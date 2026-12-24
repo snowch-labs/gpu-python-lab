@@ -42,7 +42,9 @@ test('every page has its own Source and licences: the two warnings first, then w
     assert.match(section, /^<p>Use trusted code only\. Keep secrets out of the guest\b/, name);
     assert.match(section, /NVIDIA did not make, sponsor or endorse it\./, name);
     assert.ok(section.includes(block), name);
-    assert.match(text, /<header[^]*<a [^>]*href="#source-and-licences"[^>]*>Source and licences<\/a>[^]*<\/header>/, name);
+    // The link stands beside Run, on each page that has the button, and not in the header.
+    assert.equal(/<div class="controls">(?:(?!<\/div>)[^])* data-run[ >](?:(?!<\/div>)[^])*<\/button><a class="source-link" href="#source-and-licences"[^>]*>Source and licences<\/a><\/div>/.test(text), / data-run[ >]/.test(text), name);
+    assert.doesNotMatch(/<header[^]*<\/header>/.exec(text)[0], /source-and-licences/, name);
   }
 });
 test('the names of others stand only in plain text', () => {
@@ -76,10 +78,18 @@ test('with a release pinned, the pages pass the runtime release contract', {skip
     for (const [, href, file] of sources) assert.ok(label(file), `${file} has no plain name: ${href}`);
     assert.match(trial.check('html'), new RegExp(`All ${PAGES} pages pass`));
     const name = 'first-gpu-programs/first-value', file = path.join(site, name, 'index.html'), whole = fs.readFileSync(file, 'utf8');
-    for (const part of [trial.block, 'Use trusted code only. ', 'Keep secrets out of the guest', '<a class="header-source-link" href="#source-and-licences" data-source-link>Source and licences</a>']) {
+    for (const part of [trial.block, 'Use trusted code only. ', 'Keep secrets out of the guest', '<a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a>']) {
       assert.equal(whole.split(part).length, 2, part.slice(0, 40));
       fs.writeFileSync(file, whole.replace(part, ''));
       assert.throws(() => trial.check('html'), error => error.stderr.includes(`${name}/index.html`), part.slice(0, 40));
+    }
+    // Without the link no other name, tag or place of Run gets the page past the check.
+    const bare = whole.replace('<a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a>', '');
+    for (const run of [/( data-run[^>]*>)[^<]+/, / data-run(?=[ >])/, /<button([^>]* data-run[^>]*>[^<]*)<\/button>/]) {
+      const changed = bare.replace(run, (all, one) => all.startsWith('<') ? `<a href="#"${one}</a>` : one ? one + 'Try it' : ' data-run hidden');
+      assert.notEqual(changed, bare);
+      fs.writeFileSync(file, changed);
+      assert.throws(() => trial.check('html'), error => error.stderr.includes(`${name}/index.html`), `${name}: ${run}`);
     }
     fs.writeFileSync(file, whole);
     assert.match(trial.check('site'), /holds no runtime file/);

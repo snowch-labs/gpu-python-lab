@@ -1,8 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 /* The parts that only this course has. All else is in shell/course-parts.css, which every course shares. */
 html:not(.can-run) .needs-runtime,html.can-run .no-runtime{display:none!important}
-.header-source-link{display:inline-flex;align-items:center;min-height:48px;padding:0 10px;color:var(--ink);font-weight:600;border-radius:8px;white-space:nowrap}
-.header-source-link:hover{background:var(--paper)}
 .runtime-sources{margin:.35rem 0}
 .lesson-again{margin:.2rem 0}
 .sim-note{margin-top:var(--gap-l)}

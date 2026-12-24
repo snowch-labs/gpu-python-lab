@@ -209,12 +209,13 @@ const layout = () => {
     assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
     await context.close();
   });
-  await check('Source and licences is one closed line, and the link in the header opens it', async () => {
+  await check('Source and licences is one closed line, and no link to it is in the header', async () => {
     const {page, context, go} = await open(live ?? plain);
     for (const address of ['', `${first.key}/`]) {
       await go(address);
       assert.equal(await page.locator('#source-and-licences').isVisible(), false);
-      await page.click('.header-actions a'); await rest(page);
+      assert.equal(await page.locator('header').getByText('Source and licences').count(), 0);
+      await page.click('.source-details>summary'); await rest(page);
       assert.ok(await page.locator('#source-and-licences').isVisible());
       assert.deepEqual(await page.evaluate(contrast), []);
       assert.ok((await page.evaluate(layout)).wide <= 0);
@@ -223,6 +224,34 @@ const layout = () => {
   });
 
   if (live) {
+    for (const width of [320, 390, 820, 1280]) await check(`at ${width} px the link to Source and licences stands beside Run and leaves the lesson as it is`, async () => {
+      const {page, context, go} = await open(live, {viewport: {width, height: height(width)}}), link = page.getByRole('link', {name: 'Source and licences', exact: true}).locator('visible=true');
+      const beside = async () => {
+        assert.equal(await link.count(), 1);
+        const place = await link.evaluate(node => { const row = node.closest('.controls'), run = [...row.querySelectorAll('button')].find(button => button.checkVisibility()).getBoundingClientRect(), box = node.getBoundingClientRect(); return {gap: box.left >= run.right + 6 || box.top >= run.bottom, high: box.height, edge: innerWidth - box.right}; });
+        assert.ok(place.gap && place.high >= 43.5 && place.edge >= 0, JSON.stringify(place));
+      };
+      await go(`${task.key}/`); await beside();
+      await go(`${first.key}/`); assert.equal(await link.count(), 1, 'in step 1');
+      await step(page, 'run'); await beside();
+      await link.click(); await rest(page);
+      assert.ok(await page.locator('#source-and-licences').isVisible());
+      assert.equal(await page.locator('.lesson-form').getAttribute('data-current'), 'run');
+      await context.close();
+    });
+    await check('the marks stand behind their lines and no line is cut, also with larger text', async () => {
+      const {page, context, go} = await open(live, {viewport: {width: 820, height: 1180}});
+      for (const unit of lessons) {
+        await go(`${unit.key}/`);
+        for (const high of ['24px', '27.5px', '40px']) assert.deepEqual(await page.evaluate(high => {
+          const editor = document.querySelector('.editor'), code = editor.querySelector('textarea'), each = parseFloat(high);
+          editor.style.lineHeight = high;
+          const {top} = editor.querySelector('.numbers').getBoundingClientRect();
+          return {cut: Math.max(0, code.scrollHeight - code.clientHeight), marks: [...editor.querySelectorAll('.marker')].map(mark => { const box = mark.getBoundingClientRect(); return [Math.round(((box.top - top) / each + 1) * 100) / 100, Math.round(((box.bottom - top) / each) * 100) / 100]; })};
+        }, high), {cut: 0, marks: unit.look.map(lines => [...lines])}, `${unit.id} with lines of ${high}`);
+      }
+      await context.close();
+    });
     for (const width of [390, 820]) await check(`at ${width} px: guess, run, read and fix every lesson and the task, in one window`, async () => {
       const {page, context, errors, go} = await open(live, {viewport: {width, height: height(width)}});
       await go(`${first.key}/`);

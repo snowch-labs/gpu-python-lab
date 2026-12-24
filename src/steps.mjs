@@ -94,7 +94,12 @@ export function mountSteps(lesson, {bring, moved}) {
   // for Build and run with Output, in each step.
   const slots = {read: {code: slot()}, run: {run: slot(), code: slot()}, fix: {code: slot(), run: slot()}};
   code.before(slots.read.code);
-  row('read').body.append(next('run'));
+  // The page may get the runtime ready before the learner is at Run, so on a phone the link that
+  // stands beside Run is here too, beside the button that leads there.
+  const sources = Object.assign(make('a', 'source-link', 'Source and licences'), {href: '#source-and-licences'});
+  const start = next('run');
+  start.append(' ', sources);
+  row('read').body.append(start);
   run.before(slots.run.run);
   const listing = fold('Show program.py');
   listing.append(slots.run.code);
@@ -167,6 +172,7 @@ export function mountSteps(lesson, {bring, moved}) {
   }
   function arrange() {
     root.classList.toggle('is-wide', wide.matches);
+    sources.hidden = wide.matches;
     const answered = current !== 'why' || lesson.marked;
     // GPU: step 3 shows the lines beside its picture, so the editor comes only for a change.
     const here = wide.matches ? {code: bench, run: bench} : !answered ? slots.read : current === 'why' ? trial?.open ? trying : slots.read : slots[current];

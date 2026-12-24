@@ -31,7 +31,7 @@ ${SHELL.map(file => `<link rel="stylesheet" href="${up}app/shell/${file}">`).joi
 <a class="skip" href="#main">Skip to the content</a>
 <header class="site-header">
 <a class="brand" href="${up || './'}"><span aria-hidden="true">${esc(course.mark)}</span> <span>${esc(course.name)}</span></a>
-<div class="header-actions"><a class="header-source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<div class="header-actions"></div>
 </header>
 <main id="main" tabindex="-1"${main ? ` class="${main}"` : ''}>
 ${body}
@@ -147,7 +147,7 @@ ${places.map(({from, to, say}) => `<li>${from === to ? `Line ${from}` : `Lines $
 const runCard = ({picture}) => `<section class="lesson-card lesson-run" aria-label="Run">
 <p class="no-runtime">Programs cannot run here yet. You can still read what the program does.</p>
 <div class="needs-runtime">
-<div class="controls"><button type="button" class="primary" data-run>Run</button><button type="button" data-stop hidden>Stop</button></div>
+<div class="controls"><button type="button" class="primary" data-run>Run</button><button type="button" data-stop hidden>Stop</button><a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
 <p class="run-status" data-status role="status"></p>
 <progress class="load-bar" data-bar max="100" aria-label="Getting ready" hidden></progress>
 ${picture ? `<div data-compare hidden>${pictures([['Your picture', [], 'yours'], ['Wanted', picture]])}</div>
