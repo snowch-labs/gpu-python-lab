@@ -9,12 +9,12 @@ in its name. The learner's saved work is kept under those names: do not change t
 lesson is online.
 
 A lesson is one file with these parts. Texts are HTML with only `p`, `ul`, `ol`, `li`,
-`strong`, `em`, `code`, `h3` and `a`. The tests check that, and the length of sentences.
+`strong`, `em`, `code`, `h3` and `a`. An `intro` may also hold one still picture. The tests check that, and the length of sentences.
 
 | Part | What it is |
 | --- | --- |
 | `id`, `title`, `objective` | The folder of the page, its title, and one line for the chapter's page |
-| `intro` | What the learner needs before the question, and no more |
+| `intro` | What the learner needs before the question, and no more. It holds a small still picture when the question uses parts that the learner cannot see in the code. The picture does not give the answer away |
 | `program` | The example. A line has at most 35 characters, so that a phone shows it whole |
 | `look` | The lines that the learner needs for the question, as `[from, to]`. They are marked until the first run |
 | `question`, `choices`, `right`, `why` | The guess. `why` has a text for each choice, and one under `''` for a learner who made no guess |

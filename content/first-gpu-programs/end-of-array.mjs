@@ -5,7 +5,7 @@ export default {
   objective: 'Start more threads than the array has places, safely.',
   intro: `<p>Often there are more threads than places in the array. This program starts six threads, but its array has four places.</p>
 <ul>
-<li>Line 12 starts one block with six threads. Their numbers are 0 to 5.</li>
+<li>Line 12 starts six threads as one group, which is called a <strong>block</strong>. Their numbers are 0 to 5.</li>
 <li>Line 7 lets a thread go on to line 8 only if its number is less than <code>out.size</code>, the number of places in the array.</li>
 </ul>`,
   program: `from numba import cuda

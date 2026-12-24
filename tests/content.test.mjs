@@ -27,7 +27,9 @@ test('sentences are short, with no dashes for punctuation', () => {
   }
 });
 test('the HTML of a text is whole, plain and without styles', () => {
-  for (const [where, text] of all) {
+  for (const [where, whole] of all) {
+    // The introduction may hold one still picture, with words for a learner who cannot see it.
+    const text = where.endsWith('.intro') ? whole.replace(/<figure class="intro-picture"><svg class="gpu-map" viewBox="[\d ]+" role="img" aria-label="[^"]{40,}">(?:(?!style=)[\s\S])*?<\/svg>\n<figcaption>(.*?)<\/figcaption><\/figure>/, '<p>$1</p>') : whole;
     const open = [];
     for (const [, end, name, rest] of text.matchAll(/<(\/?)([a-z0-9]+)([^>]*)>/g)) {
       assert.ok(['p', 'ul', 'ol', 'li', 'strong', 'em', 'code', 'h3', 'a'].includes(name), `${where}: ${name}`);
