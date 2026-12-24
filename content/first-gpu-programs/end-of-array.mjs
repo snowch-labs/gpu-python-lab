@@ -3,7 +3,7 @@ const stored = [0, 10, 20, 30], all = ['values', 'python', 'out', 'gpu-code'];
 export default {
   id: 'end-of-array', title: 'Stop at the end of the array',
   objective: 'Start more threads than the array has places, safely.',
-  intro: `<p>Often there are more threads than places. This program starts six threads, but the array has four places.</p>
+  intro: `<p>Often there are more threads than places in the array. This program starts six threads, but its array has four places.</p>
 <ul>
 <li>Line 12 starts one block with six threads. Their numbers are 0 to 5.</li>
 <li>Line 7 lets a thread go on to line 8 only if its number is less than <code>out.size</code>, the number of places in the array.</li>

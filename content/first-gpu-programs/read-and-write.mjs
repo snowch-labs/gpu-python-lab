@@ -32,7 +32,7 @@ print(a.copy_to_host())
     C: '<strong>Not quite: it is B.</strong> The array on the left of the equals sign gets the new value. In line 8 that is <code>out</code>, and <code>a</code> is only read.',
     '': '<strong>The answer is B.</strong> Line 8 stores the doubled numbers in <code>out</code>. It only reads <code>a</code>, so <code>a</code> does not change.',
   },
-  mapIntro: 'The GPU’s memory now holds two arrays. Watch what each thread does with them.',
+  mapIntro: 'The GPU’s memory holds two arrays. Watch what each thread does with them.',
   map: {kernel: 'twice', threads: 4, reads: [5, 6, 7, 8], host: 'numbers'},
   places: [
     {from: 11, to: 11, show: ['values', 'python', 'a', 'to-gpu'], mark: ['a'], out: empty, say: 'The four numbers are copied to the GPU’s memory. This array is called <code>a</code>.'},
