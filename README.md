@@ -141,6 +141,10 @@ is not online now:
   online with that one. To go offline, [edit `runtime.json`](https://github.com/snowch-labs/gpu-python-lab/edit/main/runtime.json)
   so that it holds only `{"runtimes": []}`, and merge that. To put the course back, revert it.
 
+A learner who saved the course has a copy on their own device. With a connection the browser asks the
+site first, so that learner sees too that the course is gone. Without a connection the saved copy
+still opens, until the learner removes it. Nobody can remove it from here.
+
 All of this takes only the course offline. The runtime has a site of its own, and that stays
 up. If the concern is about the runtime,
 [take that version down](https://github.com/snowch-labs/runtime-gpu/blob/main/tools/release/README.md#take-a-version-down) too.
