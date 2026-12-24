@@ -184,7 +184,8 @@ ${step('why', 'What happened', `<div class="lesson-feedback" data-guess-feedback
 <div data-map-box>
 ${walk(unit)}
 </div>
-<div class="map-later" data-after>
+<div class="map-later whole-program" data-after>
+<p class="whole-label">The program as a whole</p>
 ${unit.after}
 </div>
 </div>

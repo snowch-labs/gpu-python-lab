@@ -286,6 +286,8 @@ const layout = () => {
           // What stands below the picture waits for the last line, and stays when the learner starts over.
           const later = page.locator('[data-after], .lesson-try, [data-next=fix]'), shown = () => later.evaluateAll(nodes => nodes.map(node => node.checkVisibility()));
           assert.deepEqual([await shown(), await main(page)], [[false, false, false], [unit.places[0].more ? 'Next' : 'Next line']], unit.id);
+          // One box holds the picture, its buttons and the text of the line. What sums up the program has a box of its own.
+          assert.deepEqual([await page.locator('.map .map-say').count(), await page.locator('.map .map-steps').count(), await page.locator('.map .whole-program').count(), await page.locator('.whole-program .whole-label').count()], [1, 1, 0, 1], unit.id);
           // Through the picture, to its end and round to the start.
           for (const place of [...unit.places.slice(1), unit.places[0]]) {
             await page.click('.map-steps button:last-of-type');
