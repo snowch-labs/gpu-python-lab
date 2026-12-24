@@ -544,6 +544,26 @@ const layout = () => {
       assert.deepEqual(await main(page), ['Run and check']);
       await context.close();
     });
+    await check('the last page of each chapter asks what was unclear, and for a star once every part is done', async () => {
+      const {page, context, go} = await open(plain);
+      for (const chapter of COURSE.chapters) {
+        const parts = chapter.units, last = parts.at(-1), star = page.locator('.chapter-star');
+        await go(`${chapter.folder}/${last.folder}/`); await page.waitForSelector('.chapter-end');
+        assert.equal(await star.isVisible(), false, chapter.folder);
+        const form = new URL(await page.locator('.chapter-end > p a').getAttribute('href'));
+        assert.equal(form.origin + form.pathname, 'https://github.com/snowch-labs/gpu-python-lab/issues/new');
+        assert.equal(form.searchParams.get('chapter'), `Chapter ${chapter.number}: ${chapter.title}`);
+        const done = keys => page.evaluate(keys => { for (const key of keys) localStorage.setItem('gpu-python:lesson:' + key, '{"done":true}'); }, keys);
+        await done(parts.slice(1).map(part => part.key)); await page.reload(); await page.waitForSelector('.chapter-end');
+        assert.equal(await star.isVisible(), false, `${chapter.folder}: one part is left`);
+        await done([parts[0].key]); await page.reload(); await page.waitForSelector('.chapter-end');
+        // Two chapters at the most.
+        assert.equal(await star.isVisible(), chapter.number <= 2, chapter.folder);
+        await go(`${chapter.folder}/${parts[0].folder}/`);
+        assert.equal(await page.locator('.chapter-end').count(), 0, 'only the last page asks');
+      }
+      await context.close();
+    });
     await check('a browser that keeps nothing says so', async () => {
       const {page, context, go} = await open(live);
       await page.addInitScript(() => { Storage.prototype.setItem = () => { throw Error('blocked'); }; });

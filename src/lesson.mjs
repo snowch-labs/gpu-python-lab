@@ -8,6 +8,7 @@
 import {unitOf} from '../content/course.mjs';
 import {TRIES, answerTo, friendly, missed} from './answer.mjs';
 import {check} from './check.mjs';
+import {mountChapterEnd} from './shell/chapter-end.mjs';
 import {FILE, leave, warmUp, work as onGPU} from './machine.mjs';
 import {mountWalk} from './map.mjs';
 import {numbersIn, pixels} from './picture.mjs';
@@ -23,6 +24,10 @@ export function mountLesson(article, {canRun}) {
   const $ = name => article.querySelector(`[data-${name}]`);
   const ends = [], listen = (target, type, act) => { target.addEventListener(type, act); ends.push(() => target.removeEventListener(type, act)); };
   const walk = isLesson ? mountWalk($('map-box'), unit, article.querySelector('[data-step=why]')) : null;
+  // The last page of a chapter asks what was unclear and, once every part is done, for a star.
+  const end = article.dataset.parts ? mountChapterEnd({appId: 'gpu-python-lab', repository: 'https://github.com/snowch-labs/gpu-python-lab',
+    chapter: document.querySelector('#place a').textContent, after: article,
+    finished: () => article.dataset.parts.split(' ').every(part => read(part).done === true)}) : null;
   if (!canRun) return () => ends.forEach(end => end());
 
   const ui = {code: $('code'), numbers: $('numbers'), run: $('run'), stop: $('stop'), status: $('status'), bar: $('bar'), output: $('output'), hint: $('fix-feedback'), done: $('done'), reset: $('reset'), storage: $('storage'), compare: $('compare')};
@@ -121,6 +126,7 @@ export function mountLesson(article, {canRun}) {
     if (working) scrollBy({top: ui.code.getBoundingClientRect().top - top, behavior: 'instant'});
     ui.reset.textContent = mended ? 'Reset this program' : 'Reset example';
     ui.done.hidden = !record.done;
+    end?.show();
     // The first try has no hint yet, so the page only says where to look things up.
     if (isLesson) $('look-up').hidden = !mended || record.done || record.misses > 0 || !ui.hint.hidden;
     ui.run.textContent = mended ? 'Run and check' : 'Run';
