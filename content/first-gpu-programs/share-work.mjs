@@ -33,7 +33,7 @@ print(out.copy_to_host())
   mapIntro: 'Watch where the two blocks go, and which numbers their threads get.',
   map: {kernel: 'store', threads: 3, blocks: 2, places: 6},
   places: [
-    {from: 12, to: 12, show: [...all, 'threads'], mark: ['gpu-code', 'busy'], say: 'The array and the code are in the GPU’s memory. Line 12 starts two blocks. The GPU gives each block to an SM that has room. Here SM 1 gets block 0, and SM 2 gets block 1.'},
+    {from: 12, to: 12, show: [...all, 'threads'], mark: ['gpu-code', 'busy'], say: 'The array and the code are in the GPU’s memory. This line starts two blocks. The GPU gives each block to an SM that has room. Here SM 1 gets block 0, and SM 2 gets block 1.'},
     {from: 6, to: 6, show: [...all, 'threads'], mark: ['busy', 'threads'], numbers: true, say: 'Each thread gets its number. Block 0 has the threads 0, 1 and 2. Block 1 goes on with 3, 4 and 5. No number comes twice.'},
     {from: 7, to: 8, show: [...all, 'threads', 'store'], mark: ['busy', 'threads', 'out-values'], numbers: true, out: stored, say: 'All six numbers are less than 6, so every thread stores its value. Both SMs store in the same array, because all SMs use the GPU’s memory.'},
     {from: 13, to: 13, show: [...all, 'copy', 'to-cpu'], mark: ['copy', 'copy-values'], out: stored, say: 'When both blocks have ended, the array is copied back to the CPU’s memory.'},

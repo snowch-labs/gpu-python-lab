@@ -104,7 +104,7 @@ export function mountWalk(box, {program, map, places}, step) {
     at = to;
     const now = walk.now = places[at];
     draw(now);
-    say.innerHTML = `<span class="visually-hidden">${now.from === now.to ? `Line ${now.from}` : `Lines ${now.from} to ${now.to}`}: </span>${now.say}`;
+    say.innerHTML = `<b>${now.from === now.to ? `Line ${now.from}` : `Lines ${now.from} to ${now.to}`}:</b> ${now.say}`;
     [...code.children].forEach((row, i) => row.classList.toggle('is-here', i + 1 >= now.from && i + 1 <= now.to));
     back.disabled = at === 0;
     next.textContent = at === places.length - 1 ? 'Show again' : now.more ? 'Next' : 'Next line';
