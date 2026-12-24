@@ -2,12 +2,14 @@
 // node build.mjs            writes the site to out/site
 // node build.mjs offline    writes the one page that stands there while the course is offline
 import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {offlinePage} from './layout.mjs';
 import {fileURLToPath} from 'node:url';
 import {COURSE} from './content/course.mjs';
+import {LIST, listCourseFiles} from './src/shell/course-files.mjs';
 import {chapterPage, contents, homePage, lessonPage} from './layout.mjs';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
@@ -34,7 +36,7 @@ export function rehearsal(release) {
   return {pin, block: check('block'), check, version: report.version, done: () => fs.rmSync(folder, {recursive: true, force: true})};
 }
 
-export function build(out, {pin, block} = pinned()) {
+export async function build(out, {pin, block} = pinned()) {
   fs.rmSync(out, {recursive: true, force: true});
   const write = (name, text) => {
     const file = path.join(out, name);
@@ -55,6 +57,17 @@ export function build(out, {pin, block} = pinned()) {
     write(`${chapter.folder}/index.html`, chapterPage(course, chapter));
     for (const unit of chapter.units) write(`${chapter.folder}/${unit.folder}/index.html`, lessonPage(course, chapter, unit));
   }
+  // Each page names its styles and scripts with the version of all of them. Without that, a browser
+  // may show a new page with styles that it still has from before.
+  const names = () => fs.readdirSync(out, {recursive: true}).filter(name => fs.statSync(path.join(out, name)).isFile()).sort(), read = name => fs.readFileSync(path.join(out, name));
+  const sums = createHash('sha256');
+  for (const name of names()) if (/\.(css|m?js)$/.test(name)) sums.update(name).update(createHash('sha256').update(read(name)).digest());
+  const mark = sums.digest('hex').slice(0, 12);
+  for (const name of names()) if (name.endsWith('.html')) write(name, String(read(name)).replace(/(<link rel="stylesheet" href="|<script(?: type="module")? src=")([^"?]+)"/g, `$1$2?v=${mark}"`));
+  // For the course without a connection: the worker, which serves only its own folder, and the list
+  // of every file with its SHA-256. An empty or test pin has no list, because nothing can be saved then.
+  write('sw.js', "self.COURSE_ID = 'gpu-python-lab';\nimportScripts('app/shell/course-worker.js');\n");
+  if (pin.runtimes[0]?.runtime_url) write(LIST, JSON.stringify(await listCourseFiles(Object.fromEntries(names().map(name => [name, read(name)]))), null, 1) + '\n');
 }
 
 // GitHub Pages shows 404.html for every address that has no file.
@@ -65,6 +78,6 @@ export function offline(out) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  (process.argv[2] === 'offline' ? offline : build)(path.join(root, 'out/site'));
+  await (process.argv[2] === 'offline' ? offline : build)(path.join(root, 'out/site'));
   console.log('out/site');
 }

@@ -99,19 +99,24 @@ node shell.mjs import REVISION
 
 A deploy stops while `shell.json` names a revision that is not on that project's main.
 
-`tests/browser.cjs` tests the pages in Chromium with Playwright. Its first lines say how.
+`tests/browser.cjs` tests the pages in Chromium with Playwright, and `tests/offline.cjs` tests the course
+after it was saved and the server is gone. Their first lines say how.
+
+Each page names its styles and scripts with the version of all of them (`?v=`), so that a browser
+never shows a new page with old styles. `course-files.json` lists every file for the saved copy.
+`node build.mjs` writes both.
 
 | Folder or file | What it holds |
 | --- | --- |
 | `content/` | The lessons, as data, the plan of all chapters, and the compiled kernels |
 | `layout.mjs`, `build.mjs` | Turn the lessons into pages |
-| `src/app.mjs` | Starts every page, and changes the page in the same window |
+| `src/app.mjs` | Starts every page, and changes the page in the same window. After an update of the course it loads the next page in full |
 | `src/lesson.mjs`, `src/steps.mjs` | The guess, the program, the check and the learner's work, shown as four steps |
 | `src/map.mjs`, `src/picture.mjs` | The drawing of the CPU and the GPU, and pictures made of numbers |
 | `src/check.mjs`, `src/answer.mjs` | Whether a mended program is right, the answer after three wrong tries, and errors in one line |
 | `src/machine.mjs` | The link to the shared code runner and the runtime |
 | `src/shell/`, `shell.json`, `shell.mjs` | The header, Settings, the code runner and the looks from the [shared project](https://github.com/snowch-labs/course-and-lab-shared), unchanged, the revision they are from, and the command that takes them from another revision |
-| `src/header.mjs`, `src/kept.mjs` | Put the shared header and Settings on every page. Settings shows the runtime's files that the browser keeps, and removes them |
+| `src/header.mjs`, `src/kept.mjs`, `src/save-words.mjs` | Put the shared header and Settings on every page. Settings saves the course for use without a connection, and writes the learner's work to a file and reads it back |
 | `src/gpu.css` | The looks of the parts that only this course has. A check on every pull request keeps the rest shared |
 | `runtime_pin.py`, `deploy.py` | The checks of the pinned release, and of a deploy |
 

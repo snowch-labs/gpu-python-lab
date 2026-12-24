@@ -4,8 +4,6 @@ html:not(.can-run) .needs-runtime,html.can-run .no-runtime{display:none!importan
 .runtime-sources{margin:.35rem 0}
 .lesson-again{margin:.2rem 0}
 .sim-note{margin-top:var(--gap-l)}
-/* The course cannot be saved, so the shared panel does not offer to save the runtime. */
-.not-offered{display:none!important}
 
 /* The button takes two lines before it goes below the label, so that the program stays where it is. */
 .reset-button{flex:1 1 min-content;max-width:max-content;min-height:44px;margin-left:auto;padding-block:0}

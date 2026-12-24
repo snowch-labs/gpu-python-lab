@@ -3,19 +3,33 @@
 // machine.mjs adds Code runner on the pages that run programs.
 import {mountCourseReset} from './shell/course-reset.mjs';
 import {mountHeaderControls} from './shell/header-controls.mjs';
+import {mountWorkFile} from './shell/work-file.mjs';
 import {isWork} from './records.mjs';
 
 mountHeaderControls({themeKey: 'gpu-python:theme'});
-const offline = document.createElement('section'), title = document.createElement('h3'), words = document.createElement('p');
-title.textContent = 'Offline';
-words.textContent = 'The lessons need a connection. This course cannot be saved on your device yet.';
-offline.append(title, words);
-offline.id = 'course-status';
-document.getElementById('settings-course-rows').append(offline);
-// What the browser keeps of the runtime. It is looked up only when Settings opens.
+// Shown only while the part that saves the course cannot be loaded.
+const missing = document.createElement('p');
+missing.id = 'course-status';
+missing.hidden = true;
+missing.setAttribute('role', 'status');
+missing.textContent = 'This course cannot be saved now. Check your connection, and then open Settings again.';
+document.getElementById('settings-course-rows').append(missing);
 const panel = document.getElementById('app-status-dialog');
-new MutationObserver(() => { if (panel.open) import('./kept.mjs').then(({showKept}) => showKept()).catch(() => { /* The words above stay. */ }); })
-  .observe(panel, {attributes: true, attributeFilter: ['open']});
+const parts = count => count === 1 ? '1 lesson or task' : `${count} lessons and tasks`;
+mountWorkFile({appId: 'gpu-python-lab', name: 'GPU Programming in Python', isWork, after: '#course-status',
+  workKept: () => !document.querySelector('main [data-storage].is-problem'), text: {
+    exported: (file, count) => `Look in your downloads for the file ${file}. It has your work in ${parts(count)}.`,
+    question: (both, more) => `Your work here and in the file is different in ${parts(both)}. Which do you want to keep? If you use the work in the file, your work here in ${both === 1 ? 'that part of the course' : 'those parts of the course'} is lost.` +
+      (more ? ` The file also has work in ${parts(more)} that you have not started here. It comes in either way.` : ''),
+    imported: count => `The work in ${parts(count)} came in from the file.`,
+  }});
+const showSave = () => import('./kept.mjs').then(({showKept}) => showKept()).catch(() => false).then(here => {
+  missing.hidden = here;
+  // Next to the line on clearing the site's data.
+  if (here) panel.querySelector('.runtime-storage-note').after(document.getElementById('work-file'));
+});
+showSave();
+new MutationObserver(() => { if (panel.open && !missing.hidden) showSave(); }).observe(panel, {attributes: true, attributeFilter: ['open']});
 mountCourseReset({appId: 'gpu-python-lab', name: 'GPU Programming in Python', isWork, before: null, home: new URL('../', import.meta.url).href, text: {
   question: (name, count) => `Start ${name} again? This clears your programs, your answers and the done marks in ${count === 1 ? '1 lesson or task' : `${count} lessons and tasks`}. ` +
     'Your settings and other courses stay.',

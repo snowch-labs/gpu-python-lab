@@ -10,6 +10,8 @@ import {available, mountRunner} from './machine.mjs';
 
 const root = new URL('../', import.meta.url), WAIT = 8000;
 let here = location.pathname, unmount = () => {}, newest = 0;
+// The version of the course that a page was made with, from the address of its first script.
+const version = page => page.querySelector('script[type=module][src]')?.getAttribute('src').split('?')[1], own = version(document);
 const places = new Map();               // how far down each page was, for Back
 
 const canRun = Boolean(await available());
@@ -34,6 +36,9 @@ async function go(url, {push = true} = {}) {
     return;
   }
   if (turn !== newest) return;
+  // The course was updated after this window opened. The new page needs its own styles and scripts,
+  // so the browser loads that page in full. Work that the browser cannot keep stays instead.
+  if (version(next) !== own && !document.querySelector('main [data-storage].is-problem')) return push ? location.assign(url) : location.reload();
   unmount();
   if (push) { places.set(here, scrollY); history.pushState(null, '', url); }
   here = location.pathname;

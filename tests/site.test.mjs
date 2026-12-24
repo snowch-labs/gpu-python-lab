@@ -9,11 +9,14 @@ import {build, offline, pinned, rehearsal} from '../build.mjs';
 import {COURSE} from '../content/course.mjs';
 import {contents} from '../layout.mjs';
 import {label} from '../src/machine.mjs';
+import {text as saveWords} from '../src/save-words.mjs';
+import {readCourseFiles} from '../src/shell/course-files.mjs';
+import {defaultRuntimeText, wholeCourseText} from '../src/shell/runtime-offline.mjs';
 
 // The home page, and for each chapter its own page and one for each unit.
 const PAGES = COURSE.chapters.reduce((sum, chapter) => sum + 1 + chapter.units.length, 1);
 const out = fs.mkdtempSync(path.join(os.tmpdir(), 'gpu-site-test-'));
-build(out);
+await build(out);
 const files = fs.readdirSync(out, {recursive: true, withFileTypes: true}).filter(item => item.isFile()).map(item => path.join(item.parentPath, item.name));
 test.after(() => fs.rmSync(out, {recursive: true, force: true}));
 
@@ -32,9 +35,9 @@ test('every page says that programs cannot run yet, and asks nothing of other si
     assert.ok(!/ style="|<style|onclick=/.test(text), name);
   }
 });
-test('every page has its own Source and licences: the two warnings first, then who made it, then the runtime\'s block', () => {
+test('every page has its own Source and licences: the two warnings first, then who made it, then the runtime\'s block', async () => {
   const site = path.join(out, 'pinned'), block = '<div data-runtime="a-release">The files of a release</div>\n';
-  build(site, {pin: {runtimes: [{tag: 'a-release'}]}, block});
+  await build(site, {pin: {runtimes: [{tag: 'a-release'}]}, block});
   const pages = fs.readdirSync(site, {recursive: true}).filter(name => name.endsWith('.html'));
   assert.equal(pages.length, PAGES);
   for (const name of pages) {
@@ -69,9 +72,9 @@ test('with an empty pin the course goes offline: one page, at every address, tha
   assert.throws(() => pinned(folder), /pins another, but runtime-block\.html is for a-release/);
 });
 const release = process.env.GPU_RELEASE;
-test('with a release pinned, the pages pass the runtime release contract', {skip: !release && 'GPU_RELEASE is not set'}, () => {
+test('with a release pinned, the pages pass the runtime release contract', {skip: !release && 'GPU_RELEASE is not set'}, async () => {
   const trial = rehearsal(release), site = new URL('../out/site', import.meta.url).pathname;
-  build(site, trial);
+  await build(site, trial);
   try {
     const sources = [...trial.block.matchAll(/href="([^"]+)">([^<]+)<\/a>, /g)];
     assert.ok(sources.length > 5);
@@ -93,7 +96,7 @@ test('with a release pinned, the pages pass the runtime release contract', {skip
     }
     fs.writeFileSync(file, whole);
     assert.match(trial.check('site'), /holds no runtime file/);
-  } finally { build(site); trial.done(); }
+  } finally { await build(site); trial.done(); }
 });
 test('the home page has every chapter of the plan in order, and only a chapter with pages is a link', () => {
   const text = fs.readFileSync(path.join(out, 'index.html'), 'utf8'), planned = COURSE.plan.flatMap(part => part.chapters);
@@ -117,4 +120,29 @@ test('a wrong plan stops the build', () => {
 test('course.json has the number of chapters for the home page of all courses', () => {
   const {total} = contents(COURSE.plan, COURSE.chapters), ready = COURSE.chapters.length;
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(out, 'course.json'), 'utf8')), {chapters: {ready, planned: total - ready}});
+});
+test('the part of Settings that saves the course has this course\'s words, and never speaks of Linux', () => {
+  const all = {...defaultRuntimeText, ...wholeCourseText, ...saveWords, saved: saveWords.saved, status: {...defaultRuntimeText.status, ...saveWords.status}}, found = [];
+  const look = (words, place) => { for (const [name, item] of Object.entries(words)) {
+    if (typeof item === 'object') { look(item, `${place}${name}.`); continue; }
+    if (/^set/.test(name)) continue;  // Add-ons: this runtime has none.
+    const said = typeof item === 'function' ? String(item(2, 3, 4)) : item;
+    if (/Linux|undefined|NaN/.test(said)) found.push(`${place}${name}: ${said}`);
+  } };
+  look(all, '');
+  assert.deepEqual(found, []);
+});
+test('every page names its styles and scripts with one version, and the list for saving names every file', () => {
+  const marks = new Set();
+  for (const name of files.filter(name => name.endsWith('.html'))) {
+    const rows = [...fs.readFileSync(name, 'utf8').matchAll(/<(?:link rel="stylesheet" href|script(?: type="module")? src)="([^"]+)"/g)];
+    assert.ok(rows.length >= 7, name);
+    for (const [, address] of rows) marks.add(/\?v=([0-9a-f]{12})$/.exec(address)?.[1]);
+  }
+  assert.equal(marks.size, 1);
+  assert.ok(![...marks].includes(undefined));
+  const list = readCourseFiles(JSON.parse(fs.readFileSync(path.join(out, 'course-files.json'))));
+  assert.deepEqual(list.files.map(({path}) => path).sort(), files.map(name => path.relative(out, name)).filter(name => !['sw.js', 'course-files.json'].includes(name)).sort());
+  // The worker keeps this course's files under the name that Settings uses.
+  assert.match(fs.readFileSync(path.join(out, 'sw.js'), 'utf8'), /^self\.COURSE_ID = 'gpu-python-lab';\nimportScripts\('app\/shell\/course-worker\.js'\);\n$/);
 });
