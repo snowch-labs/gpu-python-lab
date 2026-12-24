@@ -117,7 +117,7 @@ export function mountWalk(box, {program, map, places}, step) {
   }
   back.addEventListener('click', () => { go(at - 1); if (!at) next.focus(); });
   next.addEventListener('click', () => go((at + 1) % places.length));
-  skip.addEventListener('click', () => { all.hidden = false; go(places.length - 1); next.focus(); });
+  skip.addEventListener('click', () => { all.hidden = false; go(places.length - 1); all.firstChild.focus({preventScroll: true}); });
   go(0);
   return walk;
 }

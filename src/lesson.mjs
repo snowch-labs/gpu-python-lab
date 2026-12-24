@@ -336,7 +336,8 @@ export function mountLesson(article, {canRun}) {
     walk.changed = drawEditor;
     // A learner who has been through the lines, or has gone on to the last step, finds everything open.
     $('next=fix').parentNode.classList.add('map-later');
-    walk.wait(place.step !== 'fix' && !record.done && !record.walked);
+    if (place.step === 'fix' || record.done) record.walked = true;
+    walk.wait(!record.walked);
     walk.ended = () => { record.walked = true; save(); announce('The explanation is below the picture.'); };
     steps.start(place);
     drawEditor();

@@ -58,7 +58,7 @@ html:not(.can-run) .needs-runtime,html.can-run .no-runtime{display:none!importan
 .pixels{display:block;width:6.2rem;aspect-ratio:1;border:1px solid var(--line)}
 @media print{.lesson-again{display:none}}
 @media screen{.is-walking .map-later,.map-paper{display:none}}
-@media print{.map-all,.map-skip,.map-steps{display:none}}
+@media print{.map-say,.map-all,.map-skip,.map-steps{display:none}}
 .map-all summary{padding-block:.6rem;font-weight:600}
 .look-up{margin:.4rem 0}
 .map-count{align-self:center;color:var(--muted)}.map-skip{margin:0}

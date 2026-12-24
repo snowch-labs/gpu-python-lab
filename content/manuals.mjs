@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT
-// The Manuals panel: every call that the lessons use, in our own words, with a link to its page in
+// The Manuals panel: every call of Numba and NumPy that the lessons use, in our own words, with a link to its page in
 // the official manual. `find` finds the call in a program. The lessons' programs decide in which
 // lessons a call shows and where it is used first, so those lists cannot go out of date.
 // `trial` is a whole program that holds the example, and `shows` is its output. The browser tests run it.
 import {COURSE} from './course.mjs';
 
-const NUMBA = 'https://numba.readthedocs.io/en/stable/cuda-reference/', NUMPY = 'https://numpy.org/doc/2.0/reference/';
+const NUMBA = 'https://numba.readthedocs.io/en/0.68.1/cuda-reference/', NUMPY = 'https://numpy.org/doc/2.0/reference/';
 const START = 'from numba import cuda\nimport numpy as np\n\n';
 const STORE = START + '@cuda.jit\ndef store(out):\n    i = cuda.grid(1)\n    if i < out.size:\n        out[i] = 10 * i\n\n';
 const KERNEL = 'Write and start a kernel', MOVE = 'Move data between CPU and GPU', ARRAY = 'Make and read arrays';
@@ -41,9 +41,9 @@ const place = unit => unit.isTask ? `the task of chapter ${unit.chapter.number}`
 export const REFERENCE = {
   calls: CALLS.map(({find, trial, shows, ...call}) => ({...call, first: place(usedIn({find})[0])})),
   manuals: [
-    {name: 'Numba', version: '0.68.1', docs: 'https://numba.readthedocs.io/en/stable/cuda/index.html'},
+    {name: 'Numba', version: '0.68.1', docs: 'https://numba.readthedocs.io/en/0.68.1/cuda/index.html'},
     {name: 'NumPy', version: '2.0.2', docs: 'https://numpy.org/doc/2.0/'},
   ],
-  limits: {title: 'What does not work on this simulated GPU', items: ['Mapped memory and managed memory.', 'Sharing GPU memory between programs.', 'Adding code written in CUDA C.']},
+  limits: {title: 'Calls that do not work here', items: ['The Numba manual also describes calls that this simulated GPU does not have. The course does not use them.', 'Examples are cuda.mapped_array and cuda.managed_array.']},
   lessons: Object.fromEntries(units.map(unit => [unit.key, CALLS.filter(({find}) => find.test(programs(unit))).map(({id}) => id)])),
 };

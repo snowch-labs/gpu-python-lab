@@ -506,7 +506,11 @@ const layout = () => {
       // Another lesson in the same window has its own calls.
       await page.click(`.pager a[href*="${first.id}"]`); await page.waitForFunction(name => document.querySelector(`article[data-lesson="${name}"][data-ready]`), first.key);
       await page.click('#manuals-open'); assert.deepEqual(await shown(), REFERENCE.lessons[first.key]); await page.keyboard.press('Escape');
-      await step(page, 'run'); await run(page); await step(page, 'why'); await page.click('.map-skip button');
+      await step(page, 'run'); await run(page); await step(page, 'why');
+      await page.locator('.map-skip button').evaluate(node => node.scrollIntoView({block: 'start'})); const before = await page.evaluate(() => scrollY);
+      await page.click('.map-skip button');
+      assert.ok(Math.abs(await page.evaluate(() => scrollY) - before) <= 2, 'Skip does not move the page');
+      assert.ok(await page.locator('.map-all summary').evaluate(node => { const box = node.getBoundingClientRect(); return node === document.activeElement && box.top >= 0 && box.bottom <= innerHeight; }), 'the focus is in view after Skip');
       assert.ok(await page.locator('.map-all').isVisible(), 'a learner who skips can read what each line does');
       await page.reload(); await page.waitForSelector('article[data-ready]');
       assert.ok(await page.locator('.lesson-try').isVisible(), 'after a reload the text below the picture is still there');
