@@ -43,7 +43,7 @@ print(a.copy_to_host())
     {from: 14, to: 14, show: [...all, 'copy', 'to-cpu'], mark: ['copy', 'copy-values'], out: doubled, say: 'The array <code>out</code> is copied to the CPU’s memory and printed. Line 15 does the same with <code>a</code>.'},
   ],
   after: `<h3>Why not store in the same array?</h3>
-<p>In lesson 1.2 a kernel doubled the numbers in one array. That is safe when each thread reads and stores only in its own place.</p>
+<p>A kernel can store its answers in the array that it reads. That is safe when each thread reads and stores only in its own place.</p>
 <p>Often a thread needs a number from another thread’s place. Then one array is not safe. The other thread may have stored its answer there already, and nobody can say which thread is first. With two arrays, all threads read the old numbers, whichever thread is first.</p>
 <p class="takeaway"><strong>Remember:</strong> when threads read each other’s places, read from one array and store in another.</p>`,
   tryIt: 'Change <code>2 * a[i]</code> on line 8 to <code>a[i] * a[i]</code>. Decide first what the two lines of Output will be, then run the program.',
