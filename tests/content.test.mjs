@@ -1,0 +1,104 @@
+// SPDX-License-Identifier: MIT
+// The rules for lesson text that a machine can check, and the check of a mended program with a
+// stand-in for the simulated GPU. It needs no runtime.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {COURSE} from '../content/course.mjs';
+import {answerTo, friendly, missed, solved} from '../src/answer.mjs';
+import {check} from '../src/check.mjs';
+
+const units = COURSE.chapters.flatMap(chapter => chapter.units), lessons = units.filter(unit => !unit.isTask);
+// Every text that a learner reads: [where, text without tags]. Programs are not text.
+const SKIP = new Set(['program', 'choices', 'right', 'wanted', 'id', 'key', 'folder', 'kind', 'solution', 'find', 'put', 'chapter', 'map', 'show', 'mark', 'repository', 'number', 'look', 'chapters']);
+function* texts(item, where) {
+  if (typeof item === 'string') yield [where, item];
+  else if (Array.isArray(item)) for (const [i, part] of item.entries()) yield* texts(part, `${where}[${i}]`);
+  else if (item && typeof item === 'object') for (const [key, part] of Object.entries(item)) if (!SKIP.has(key)) yield* texts(part, `${where}.${key}`);
+}
+const all = [...texts(COURSE, 'course'), ...COURSE.plan.flatMap((part, i) => [...texts(part.chapters, `plan[${i}]`)]), ...COURSE.chapters.flatMap(({title, lead}) => [['chapter', title], ['chapter', lead]]), ...units.flatMap(unit => [...texts(unit, unit.key)])];
+const sentences = text => text.replace(/<\/(p|li|h3|strong)>/g, '\n').replace(/<code>.*?<\/code>/g, 'code').replace(/<[^>]+>/g, '').split(/(?<=[.!?:])\s|\n/).filter(Boolean);
+
+test('sentences are short, with no dashes for punctuation', () => {
+  assert.ok(all.length > 100);
+  for (const [where, text] of all) {
+    assert.doesNotMatch(text.replace(/<code>.*?<\/code>/g, ''), /[\u2013\u2014;]| - /, where);
+    for (const sentence of sentences(text)) assert.ok(sentence.split(/\s+/).length <= 30, `${where}: ${sentence}`);
+  }
+});
+test('the HTML of a text is whole, plain and without styles', () => {
+  for (const [where, text] of all) {
+    const open = [];
+    for (const [, end, name, rest] of text.matchAll(/<(\/?)([a-z0-9]+)([^>]*)>/g)) {
+      assert.ok(['p', 'ul', 'ol', 'li', 'strong', 'em', 'code', 'h3', 'a'].includes(name), `${where}: ${name}`);
+      if (end) assert.equal(open.pop(), name, where); else open.push(name);
+      assert.match(rest, /^( class="(?:takeaway|small)"| href="[^"]+")?$/, where);
+    }
+    assert.deepEqual(open, [], where);
+    assert.doesNotMatch(text.replace(/<\/?[a-z0-9]+[^>]*>/g, ''), /<|&(?!lt;|gt;|amp;)/, where);
+  }
+});
+test('a phone shows every program line whole', () => {
+  for (const unit of units) for (const program of [unit.program, unit.fix.program, solved(unit.fix)]) {
+    assert.ok(program.endsWith('\n') && !program.includes('\t'));
+    for (const line of program.split('\n')) assert.ok(line.length <= 35, `${unit.key}: ${line}`);
+  }
+});
+test('every lesson has all its parts, and every number of a line is in its program', () => {
+  for (const lesson of lessons) {
+    const count = lesson.program.trimEnd().split('\n').length;
+    for (const part of ['title', 'objective', 'intro', 'question', 'mapIntro', 'after', 'tryIt', 'done']) assert.ok(lesson[part], `${lesson.key}: ${part}`);
+    assert.deepEqual(Object.keys(lesson.why).sort(), ['', ...Object.keys(lesson.choices)].sort(), lesson.key);
+    assert.ok(lesson.choices[lesson.right], lesson.key);
+    assert.equal(new Set(Object.values(lesson.choices)).size, 3, lesson.key);
+    for (const [letter, text] of Object.entries(lesson.why)) assert.match(text, letter === lesson.right ? /^<strong>Yes, / : letter ? new RegExp(`^<strong>Not quite: it is ${lesson.right}\\.`) : new RegExp(`^<strong>The answer is ${lesson.right}\\.`), lesson.key);
+    for (const {from, to} of lesson.places) assert.ok(from >= 1 && from <= to && to <= count, `${lesson.key}: ${from}-${to}`);
+    for (const [from, to] of lesson.look) assert.ok(from <= to && to <= count, lesson.key);
+    assert.ok(lesson.fix.hints.length && lesson.fix.pass && lesson.fix.goal, lesson.key);
+    assert.notEqual(solved(lesson.fix), lesson.program, `${lesson.key}: the example mends it`);
+    for (const [, line] of answerTo(lesson.fix)) for (const hint of lesson.fix.hints) assert.ok(!hint.includes(line.trim()), `${lesson.key}: a hint holds the answer`);
+  }
+});
+test('each change of an answer is one place in the program, and leaves the lines before it where they are', () => {
+  for (const {key, fix} of units) {
+    for (const [from, to] of fix.solution) {
+      assert.equal(fix.program.split(from).length, 2, `${key}: ${from}`);
+      assert.equal(from.split('\n').length, to.split('\n').length, key);
+    }
+    for (const [line, code] of answerTo(fix)) assert.ok(solved(fix).split('\n')[line - 1].includes(code.split('\n')[0]), key);
+    assert.match(fix.program, fix.again.find, `${key}: the check has other numbers for it`);
+  }
+});
+test('names of pages have no number, so that a lesson can move', () => {
+  assert.equal(new Set(units.map(({id}) => id)).size, units.length);
+  for (const {id, chapter} of units) assert.doesNotMatch(id + chapter.folder, /\d/);
+});
+test('only a changed program that is wrong counts as a try', () => {
+  let work = {};
+  const run = source => work = missed(work, source, 'a\n');
+  assert.deepEqual(['a', 'b', 'b\n', 'c', 'a'].map(source => run(source).misses), [0, 1, 1, 2, 3]);
+});
+test('an error is one line with its place in the learner\'s program', () => {
+  const error = 'Traceback (most recent call last):\n  File "/lib/x.py", line 90, in run\n  File "program.py", line 7, in <module>\n    store(1)\n  File "/lib/numba/y.py", line 4, in z\nNameError: name \'x\' is not defined\n';
+  assert.deepEqual(friendly(error), {line: 7, text: "NameError: name 'x' is not defined"});
+  assert.deepEqual(friendly('  File "program.py", line 2\n    a b\nSyntaxError: invalid syntax'), {line: 2, text: 'SyntaxError: invalid syntax'});
+  assert.deepEqual(friendly('odd'), {line: null, text: 'odd'});
+});
+const say = replies => async () => ({output: '', error: '', ...replies.shift()});
+test('the check: right, wrong, refused, an error, too long, no compiler, and an answer that only prints', async () => {
+  const [unit] = lessons, {fix} = unit, good = solved(fix), wanted = {output: fix.wanted + '\n'}, again = {output: fix.again.wanted + '\n'};
+  assert.equal((await check(unit, good, say([wanted, again]))).pass, true);
+  const first = await check(unit, fix.program, say([{output: '[0 0 0 0]\n'}]));
+  assert.deepEqual([first.pass, first.text], [false, fix.hints[0]]);
+  assert.equal((await check(unit, fix.program, say([{output: 'x'}]), 9)).text, fix.hints.at(-1));
+  assert.match((await check(unit, good, say([{error: 'File "program.py", line 3\nNameError: x'}]))).text, /error at line 3/);
+  assert.match((await check(unit, good, say([{late: true}]))).text, /20 seconds/);
+  assert.equal((await check(unit, good, say([{problem: 'No network.'}]))).text, 'No network.');
+  assert.deepEqual([(await check(unit, good, say([wanted, wanted]))).pass, (await check(unit, good, say([wanted, {error: 'x'}]))).pass], [false, false]);
+});
+test('the compiled kernels are those of the programs in the course', () => {
+  const ready = Object.keys(JSON.parse(readFileSync(new URL('../content/ready.json', import.meta.url))));
+  // One for each different kernel in the programs, those to mend and their answers.
+  const kernels = new Set(units.flatMap(({program, fix}) => [program, fix.program, solved(fix)]).map(source => /@cuda\.jit\n[^]*?\n\n(?=\w)/.exec(source)[0]));
+  assert.ok(ready.length >= kernels.size, `${ready.length} ready, ${kernels.size} kernels: run tools/ready.mjs`);
+});

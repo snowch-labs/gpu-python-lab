@@ -1,0 +1,105 @@
+name: Deploy the course
+# Puts main on GitHub Pages after Verify GPU Programming in Python passed there. The approval is
+# the merge. While runtime.json names no release, one page takes the place of the course.
+# It says that the course is not available. README.md says how to take the course offline.
+on:
+  workflow_run:
+    workflows: [Verify GPU Programming in Python]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  plan:
+    if: >-
+      github.repository == 'snowch-labs/gpu-python-lab' && github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.head_sha == github.sha))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      pinned: ${{ steps.pin.outputs.pinned }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - id: pin
+        run: |
+          set -eu
+          python3 -B runtime_pin.py pin
+          python3 -B -c 'import json; print("pinned=" + str(bool(json.load(open("runtime.json"))["runtimes"])).lower())' >> "$GITHUB_OUTPUT"
+  runtime:
+    # Without a pin its checks are skipped, and it passes.
+    needs: plan
+    permissions:
+      contents: read
+      attestations: read
+    uses: ./.github/workflows/runtime.yml
+  stage:
+    needs: [plan, runtime]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - run: node build.mjs ${{ needs.plan.outputs.pinned != 'true' && 'offline' || '' }}
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: out/site
+          retention-days: 1
+  pages:
+    needs: stage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency:
+      group: gpu-python-lab-pages
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      checks: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Deploy only main's head, and only with its check passed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B deploy.py gate
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+  live:
+    needs: [plan, pages]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - id: shell
+        run: echo "revision=$(node -p 'require("./shell.json").revision')" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: snowch-labs/course-and-lab-shared
+          ref: ${{ steps.shell.outputs.revision }}
+          path: .work/shared
+          persist-credentials: false
+      - name: Check every live file
+        run: |
+          node build.mjs ${{ needs.plan.outputs.pinned != 'true' && 'offline' || '' }}
+          python3 -B deploy.py live
+      - name: Do every lesson on the live site
+        if: needs.plan.outputs.pinned == 'true'
+        run: |
+          set -eu
+          npm ci --prefix .work/shared/templates/minimal-lab/tests --ignore-scripts --no-audit --no-fund
+          export CHROMIUM="$(command -v google-chrome)"
+          export NODE_PATH="$PWD/.work/shared/templates/minimal-lab/tests/node_modules"
+          HOSTED=https://snowch-labs.github.io/gpu-python-lab/ ONLY='guess, run, read' node tests/browser.cjs

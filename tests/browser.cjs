@@ -1,0 +1,447 @@
+// SPDX-License-Identifier: MIT
+// The pages in a real browser, with and without a runtime.
+//   node tests/browser.cjs                      without a runtime
+//   GPU_RELEASE=DIR node tests/browser.cjs      both. DIR is as in serve.mjs
+//   HOSTED=ADDRESS node tests/browser.cjs       the published site
+// Playwright is found through NODE_PATH. CHROMIUM names the browser. ONLY=words runs only the
+// checks with these words in their name.
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const {spawn} = require('node:child_process');
+const {chromium} = require('playwright');
+
+const root = path.dirname(__dirname), release = process.env.GPU_RELEASE, hosted = process.env.HOSTED;
+const PORT = Number(process.env.PORT ?? 8361), WIDTHS = [320, 390, 820, 1280];
+const height = width => width < 600 ? 844 : width === 820 ? 1180 : 800;
+const servers = [];
+async function serve(port, args = []) {
+  const child = spawn(process.execPath, [path.join(root, 'serve.mjs'), '--port', String(port), ...args], {stdio: ['ignore', 'pipe', 'inherit']});
+  servers.push(child);
+  await new Promise((done, fail) => { child.stdout.once('data', done); child.once('exit', code => fail(Error(`serve.mjs ended: ${code}`))); });
+  return `http://127.0.0.1:${port}/gpu-python-lab/`;
+}
+let failed = 0;
+async function check(name, task) {
+  if (process.env.ONLY && !new RegExp(process.env.ONLY).test(name)) return;
+  try { await task(); console.log(`ok   ${name}`); } catch (error) { failed++; console.log(`FAIL ${name}\n     ${String(error.stack ?? error).split('\n').slice(0, 16).join('\n     ')}`); }
+}
+const contrast = () => {
+  const parse = text => (text.match(/[\d.]+/g) ?? []).map(Number), found = [];
+  const light = ([r, g, b]) => [r, g, b].map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }).reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
+  for (const node of document.querySelectorAll('body *')) {
+    if (!node.checkVisibility() || node.getClientRects()[0]?.width <= 1 || ![...node.childNodes].some(child => child.nodeType === 3 && child.textContent.trim())) continue;
+    let under = node, back;
+    for (; under; under = under.parentElement) { back = parse(getComputedStyle(under).backgroundColor); if (back[3] !== 0 && back.length) break; }
+    if (!under) back = parse(getComputedStyle(document.documentElement).backgroundColor);
+    const style = getComputedStyle(node), [a, b] = [light(parse(style.color)), light(back)].sort((x, y) => y - x), ratio = (a + .05) / (b + .05);
+    if (ratio < 4.5) found.push(`${node.tagName}.${node.className} ${ratio.toFixed(2)} ${node.textContent.trim().slice(0, 30)}`);
+  }
+  return found;
+};
+const layout = () => {
+  const wide = document.documentElement.scrollWidth - innerWidth, small = [];
+  for (const node of document.querySelectorAll('button, select, a.button, .pager a, .place a, .lessons a, .home-rows a, .lesson-choice, .brand, .header-actions a, .lesson-quiet, .button, summary')) {
+    if (!node.checkVisibility()) continue;
+    const box = node.getBoundingClientRect();
+    if (box.height < 43.5 || box.width < 43.5) small.push(`${node.textContent.trim().slice(0, 25)} ${box.width.toFixed()}x${box.height.toFixed()}`);
+  }
+  const header = document.querySelector('.site-header'), middles = [...header.querySelectorAll('a, button')].filter(node => node.checkVisibility()).map(node => { const box = node.getBoundingClientRect(); return (box.top + box.bottom) / 2; }), rows = Math.max(...middles) - Math.min(...middles) < 8 ? 1 : 2;
+  const ids = [...document.querySelectorAll('[id]')].map(node => node.id), twice = ids.filter((id, i) => ids.indexOf(id) !== i);
+  const unnamed = [...document.querySelectorAll('button, a, input, select, textarea')].filter(node => node.checkVisibility() && !(node.getAttribute('aria-label') || node.textContent.trim() || node.labels?.length)).length;
+  return {wide, small, twice, unnamed, rows};
+};
+
+(async () => {
+  const {COURSE, nameOf} = await import('../content/course.mjs'), {solved} = await import('../src/answer.mjs');
+  const units = COURSE.chapters.flatMap(chapter => chapter.units), lessons = units.filter(unit => !unit.isTask), [first, second] = lessons, task = units.find(unit => unit.isTask);
+  const pages = ['', ...COURSE.chapters.map(item => `${item.folder}/`), ...units.map(unit => `${unit.key}/`)];
+  const browser = await chromium.launch({executablePath: process.env.CHROMIUM || undefined, args: ['--no-sandbox']});
+  const plain = hosted ?? await serve(PORT), live = hosted ?? (release ? await serve(PORT + 1, ['--release', release]) : null);
+  if (!live) console.log('skip everything that runs a program: GPU_RELEASE is not set');
+  // The introduction to the code runner covers the page at the first run. Only the checks of it see it.
+  const open = async (base, {intro = false, ...options} = {}) => {
+    const context = await browser.newContext({viewport: {width: 390, height: 844}, reducedMotion: 'reduce', ...options});
+    if (!intro) await context.addInitScript(() => { try { localStorage.setItem('gpu-python-lab:code-runner-intro:1', '1'); } catch { /* Not a page. */ } });
+    const page = await context.newPage(), errors = [];
+    page.on('pageerror', error => errors.push(String(error)));
+    page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+    page.on('response', reply => { if (reply.status() >= 400) errors.push(`${reply.status()} ${reply.url()}`); });
+    page.on('dialog', dialog => dialog.accept());
+    const go = async address => {
+      const reply = await page.goto(base + address);
+      if (reply && reply.status() >= 400) throw new Error(`${address} answered ${reply.status()}`);
+      await page.waitForSelector('html[data-ready]').catch(() => { throw new Error(`${address} did not start: ${errors.join(' | ') || 'the page has no error'}`); });
+    };
+    return {page, context, errors, go};
+  };
+  const text = (page, name) => page.locator(`[data-${name}]`).innerText();
+  const settled = page => page.waitForFunction(() => !document.querySelector('[data-run]').disabled, null, {timeout: 90_000});
+  const run = async page => { await page.click('[data-run]'); await settled(page); };
+  const rest = page => page.waitForTimeout(450);
+  const step = async (page, name) => { await page.click(`[data-next=${name}]`); await rest(page); };
+  const arrived = (page, unit) => page.waitForFunction(([key, title]) => document.querySelector('article')?.dataset.lesson === key && document.title.startsWith(title) && location.pathname.endsWith(`/${key}/`), [unit.key, nameOf(unit)]);
+  // The words of every button in the main colour. There is one at a time.
+  const main = page => page.evaluate(() => {
+    const probe = document.body.appendChild(document.createElement('i'));
+    probe.style.color = 'var(--accent)';
+    const colour = getComputedStyle(probe).color;
+    probe.remove();
+    return [...document.querySelectorAll('.lesson-form :is(button, a)')].filter(node => node.checkVisibility() && getComputedStyle(node).backgroundColor === colour).map(node => node.textContent);
+  });
+
+  for (const [kind, base] of [['no runtime', plain], ['runtime', live]].filter(([, base]) => base)) for (const theme of ['light', 'dark']) {
+    await check(`every page, ${kind}, ${theme}: fits ${WIDTHS.join(', ')} px, targets, contrast, names`, async () => {
+      const {page, context, errors, go} = await open(base, {colorScheme: theme});
+      for (const address of pages) {
+        await go(address);
+        for (const width of WIDTHS) {
+          await page.setViewportSize({width, height: height(width)});
+          await page.waitForFunction(() => { const form = document.querySelector('[data-current]'); return !form || form.classList.contains('is-wide') === matchMedia('(min-width: 48rem)').matches; });
+          const {wide, small, twice, unnamed, rows} = await page.evaluate(layout);
+          assert.ok(wide <= 0, `${address} at ${width}: ${wide} px too wide`);
+          assert.deepEqual([small, twice, unnamed], [[], [], 0], `${address} at ${width}`);
+          assert.equal(rows, 1, `${address} at ${width}: the header takes ${rows} rows`);
+          const code = page.locator('[data-code]');
+          if (await code.count()) assert.ok(await code.evaluate(node => node.scrollWidth <= node.clientWidth), `${address} at ${width}: a program line is cut`);
+        }
+        assert.deepEqual(await page.evaluate(contrast), [], address);
+      }
+      assert.deepEqual(errors, []);
+      await context.close();
+    });
+  }
+  await check('every link leads somewhere', async () => {
+    const {page, context, go} = await open(plain), seen = new Set();
+    for (const address of pages) {
+      await go(address);
+      for (const link of await page.$$eval('a[href]', nodes => nodes.map(node => node.href))) if (link.startsWith(plain)) seen.add(link);
+    }
+    for (const link of seen) {
+      const reply = await page.request.get(link.split('#')[0]);
+      assert.equal(reply.status(), 200, link);
+      if (/#[\w-]+$/.test(link)) assert.ok((await reply.text()).includes(`id="${link.split('#')[1]}"`), link);
+    }
+    await context.close();
+  });
+  await check('without scripts every lesson can be read whole', async () => {
+    const {page, context} = await open(plain, {javaScriptEnabled: false});
+    for (const lesson of lessons) {
+      await page.goto(`${plain}${lesson.key}/`);
+      const seen = (await page.locator('main').innerText()).replace(/\s+/g, ' '), words = html => html.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/\s+/g, ' ');
+      for (const part of ['Programs cannot run here yet', words(lesson.why['']), ...lesson.places.map(({say}) => words(say)), words(lesson.fix.goal)]) assert.ok(seen.includes(part), `${lesson.id}: ${part}`);
+      assert.equal(await page.locator('[data-run]').isVisible(), false);
+    }
+    await context.close();
+  });
+  await check('without a runtime no control offers to run a program', async () => {
+    if (hosted) return;
+    const {page, context, go} = await open(plain);
+    for (const unit of units) {
+      await go(`${unit.key}/`);
+      assert.doesNotMatch(await page.locator('main').innerText(), /choose Run/i, unit.id);
+      for (const button of ['run', 'stop', 'reset']) assert.equal(await page.locator(`[data-${button}]:visible`).count(), 0, `${unit.id}: ${button}`);
+    }
+    await context.close();
+  });
+  await check('text at 200% still fits, at 320, 390 and 1280 px', async () => {
+    const {page, context, go} = await open(live ?? plain);
+    for (const address of pages) for (const width of [320, 390, 1280]) {
+      await page.setViewportSize({width, height: height(width)});
+      await go(address);
+      await page.evaluate(wider => {
+        document.documentElement.style.fontSize = '200%';
+        for (const node of document.querySelectorAll('[data-reset]')) { node.hidden = false; node.textContent = 'Reset this program'; }
+        if (wider) for (const node of document.querySelectorAll('body, body *')) if (!/mono/.test(getComputedStyle(node).fontFamily)) node.style.fontFamily = 'DejaVu Sans, Verdana, sans-serif';
+      }, width > 320);
+      const {wide} = await page.evaluate(layout);
+      assert.ok(wide <= 0, `${address} at ${width}: ${wide} px too wide`);
+    }
+    await context.close();
+  });
+  await check('a link changes the page in the same window, Back returns to the same place, and a page that does not come loads as usual', async () => {
+    const {page, context, errors, go} = await open(plain);
+    await go(`${COURSE.chapters[0].folder}/`);
+    await page.evaluate(() => { window.same = true; });
+    await page.setViewportSize({width: 390, height: 400});
+    await page.locator(`[data-lesson="${lessons[3].key}"] a`).scrollIntoViewIfNeeded();
+    const down = await page.evaluate(() => scrollY);
+    assert.ok(down > 0);
+    await page.click(`[data-lesson="${lessons[3].key}"] a`); await arrived(page, lessons[3]);
+    assert.deepEqual(await page.evaluate(() => [scrollY, document.activeElement.tagName, window.same]), [0, 'H1', true]);
+    for (const link of await page.$$eval('header a, footer a', nodes => nodes.map(node => node.href))) if (link.startsWith(plain) && !link.includes('#')) assert.equal((await page.request.get(link)).status(), 200, link);
+    await page.goBack(); await page.waitForFunction(() => document.querySelector('ol.lessons'));
+    assert.deepEqual(await page.evaluate(() => [Math.round(scrollY), window.same]), [Math.round(down), true]);
+    assert.deepEqual(errors, []);
+    await page.evaluate(() => { window.fetch = () => Promise.reject(Error('No connection.')); });
+    await page.click(`[data-lesson="${first.key}"] a`); await arrived(page, first);
+    assert.equal(await page.evaluate(() => window.same), undefined);
+    await context.close();
+  });
+  await check('the home page: Start, then Continue, the count of a chapter, and the end of what is there', async () => {
+    const {page, context, go} = await open(plain);
+    await go('');
+    assert.equal(await text(page, 'next-link'), 'Start');
+    const finish = keys => page.evaluate(keys => { for (const key of keys) localStorage.setItem(`gpu-python:lesson:${key}`, '{"done":true}'); }, keys);
+    await finish([first.key]); await go('');
+    assert.deepEqual([await text(page, 'next-link'), await text(page, 'next-title'), await page.locator('[data-chapter] [data-state]').innerText()], ['Continue', nameOf(second), `1 of ${units.length} done`]);
+    await page.click('[data-next-link]'); await arrived(page, second);
+    await finish(units.map(({key}) => key)); await go('');
+    assert.equal(await page.locator('[data-chapter] [data-state]').innerText(), 'Done');
+    await context.close();
+  });
+  await check('Start the course again clears the lessons, and Undo brings the work back', async () => {
+    const {page, context, go} = await open(plain), key = `gpu-python:lesson:${first.key}`, stored = () => page.evaluate(name => localStorage.getItem(name), key);
+    await go(''); await page.evaluate(name => localStorage.setItem(name, '{"done":true}'), key);
+    await page.click('#app-status-open'); await page.click('#course-reset-start');
+    assert.match(await page.textContent('#course-reset-question'), /^Start GPU Programming in Python again\? This clears your programs, your answers and the done marks in 1 lesson or task\./);
+    await page.click('#course-reset-confirm'); await page.waitForSelector('.course-reset-notice');
+    assert.equal(await stored(), null);
+    await go(''); await page.click('#app-status-open'); await page.click('#course-reset-start');
+    await page.waitForFunction(name => localStorage.getItem(name), key);
+    await context.close();
+  });
+  await check('Settings keeps a theme, and says that nothing is saved for offline use', async () => {
+    const {page, context, go} = await open(plain, {colorScheme: 'light'});
+    await go(''); await page.click('#app-status-open'); await page.getByLabel('Dark').check();
+    assert.match(await page.locator('#app-status-dialog').innerText(), /cannot be saved on your device yet/);
+    assert.deepEqual(await page.evaluate(contrast), []);
+    await go(`${first.key}/`);
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
+    await context.close();
+  });
+  await check('Source and licences is one closed line, and the link in the header opens it', async () => {
+    const {page, context, go} = await open(live ?? plain);
+    for (const address of ['', `${first.key}/`]) {
+      await go(address);
+      assert.equal(await page.locator('#source-and-licences').isVisible(), false);
+      await page.click('.header-actions a'); await rest(page);
+      assert.ok(await page.locator('#source-and-licences').isVisible());
+      assert.deepEqual(await page.evaluate(contrast), []);
+      assert.ok((await page.evaluate(layout)).wide <= 0);
+    }
+    await context.close();
+  });
+
+  if (live) {
+    for (const width of [390, 820]) await check(`at ${width} px: guess, run, read and fix every lesson and the task, in one window`, async () => {
+      const {page, context, errors, go} = await open(live, {viewport: {width, height: height(width)}});
+      await go(`${first.key}/`);
+      for (const [i, unit] of units.entries()) {
+        await arrived(page, unit);
+        const {fix, isTask} = unit, wanted = isTask ? null : fix.wanted;
+        if (!isTask) {
+          assert.deepEqual(await main(page), ['Skip the guess'], unit.id);
+          await page.check(`input[value=${unit.right}]`); await step(page, 'run');
+          assert.deepEqual(await main(page), ['Run'], unit.id);
+          await run(page);
+          assert.equal((await text(page, 'output')).trim(), unit.choices[unit.right], unit.id);
+          assert.deepEqual(await main(page), ['Next: what happened'], unit.id);
+          await step(page, 'why');
+          assert.match(await text(page, 'guess-feedback'), new RegExp(`^Yes, ${unit.right}\\.`));
+          // Through the picture, to its end and round to the start.
+          for (const place of [...unit.places.slice(1), unit.places[0]]) {
+            await page.click('.map-steps button:last-child');
+            assert.equal((await page.locator('.map-say').innerText()).replace(/\s+/g, ' ').replace(/^Lines? [\d to]+: /, ''), place.say.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<'), unit.id);
+            assert.equal(await page.locator(width < 768 ? '.map-code .is-here' : '.marker.is-next').count() > 0, true, `${unit.id}: the line is marked`);
+          }
+          assert.deepEqual(await page.evaluate(contrast), [], unit.id);
+          assert.ok((await page.evaluate(layout)).wide <= 0, unit.id);
+          await step(page, 'fix');
+        }
+        assert.deepEqual(await main(page), ['Run and check'], unit.id);
+        await run(page);
+        assert.match(await text(page, 'fix-feedback'), /^Not yet\./, unit.id);
+        // Printing the answer is not enough.
+        if (!isTask) { await page.fill('[data-code]', `${fix.program}\nprint('${wanted}')\n`.replace(/^print\(out.*\n/m, '').replace(/^print\(values\)\n/m, '')); await run(page); assert.match(await text(page, 'fix-feedback'), /^Not yet\./, `${unit.id}: only printed`); }
+        await page.fill('[data-code]', solved(fix)); await run(page);
+        assert.match(await text(page, 'fix-feedback'), /^Yes, that is it\./, unit.id);
+        assert.equal(await page.locator('[data-done]').isVisible(), true);
+        assert.ok((await page.evaluate(layout)).wide <= 0, unit.id);
+        if (i === 0) await page.evaluate(() => { window.same = true; });
+        else assert.equal(await page.evaluate(() => window.same), true, 'the window stays, and the simulated GPU with it');
+        await page.click('[data-done] a');
+      }
+      await page.waitForSelector('ol.lessons');
+      assert.equal(await page.locator('.lessons .is-done').count(), units.length);
+      assert.deepEqual(errors, []);
+      await context.close();
+    });
+    await check('the example of every lesson can be changed as "Try a change" says', async () => {
+      const {page, context, go} = await open(live), tries = {'first-value': ['out[0] = 42', 'out[3] = 42', '[ 0  0  0 42]'], 'own-place': ['10 * i', 'i * i', '[0 1 4 9]'], 'end-of-array': ['i < out.size', 'i < 6', /Line \d+: .*(place|index|bounds|size)/i], 'share-work': ['[2, 3]', '[3, 2]', '[ 0 10 20 30 40 50]'], 'read-and-write': ['2 * a[i]', 'a[i] * a[i]', '[25 36 49 64]\n[5 6 7 8]']};
+      for (const lesson of lessons) {
+        await go(`${lesson.key}/`); await step(page, 'run'); await run(page); await step(page, 'why');
+        const trial = page.locator('.lesson-try');
+        if (!await trial.evaluate(node => node.open)) { await trial.locator('summary').click(); await rest(page); }
+        await page.fill('[data-code]', lesson.program.replace(...tries[lesson.id])); await run(page);
+        const got = (await text(page, 'output')).trim(), [, , want] = tries[lesson.id];
+        if (want instanceof RegExp) { console.log(`     ${got}`); assert.match(got, want); } else assert.equal(got, want, lesson.id);
+      }
+      await context.close();
+    });
+    await check('three wrong tries offer the answer, it changes no program, and Start again clears the lesson', async () => {
+      const {page, context, go} = await open(live);
+      await go(`${task.key}/`);
+      const ask = page.getByRole('button', {name: 'Show the answer'});
+      await run(page); await run(page);
+      for (const n of [1, 2]) { assert.equal(await ask.isVisible(), false); await page.fill('[data-code]', `${task.program}# ${n}\n`); await run(page); }
+      assert.equal(await ask.isVisible(), false, 'the program as it was given is no try');
+      await page.fill('[data-code]', `${task.program}# 3\n`); await run(page); await ask.click();
+      assert.match(await page.locator('.answer').innerText(), /Line 8 of the program you were given should be:\s+out\[i\] = min\(4 \* a\[i\], 255\)[^]*Line 23/);
+      assert.equal(await page.inputValue('[data-code]'), `${task.program}# 3\n`);
+      await page.reload(); await page.waitForSelector('html[data-ready]');
+      assert.equal(await page.inputValue('[data-code]'), `${task.program}# 3\n`, 'the program is kept');
+      assert.equal(await page.locator('.answer').isVisible(), true);
+      await page.getByRole('button', {name: 'Start this task again'}).click();
+      assert.equal(await page.inputValue('[data-code]'), task.program);
+      assert.equal(await page.locator('.answer').isVisible(), false);
+      await context.close();
+    });
+    await check('errors: a word that Python does not know, and a line that it cannot read', async () => {
+      const {page, context, go} = await open(live, {viewport: {width: 820, height: 1180}});
+      await go(`${task.key}/`);
+      await page.fill('[data-code]', task.program.replace('np.zeros', 'np.zeroes')); await run(page);
+      assert.match(await text(page, 'output'), /^Line 20: AttributeError: /);
+      assert.match(await text(page, 'fix-feedback'), /error at line 20/);
+      assert.equal(await page.locator('.marker.is-error').count(), 1);
+      await page.fill('[data-code]', task.program.replace('def brighten(a, out):', 'def brighten(a, out)')); await run(page);
+      assert.match(await text(page, 'output'), /^Line 5: SyntaxError: /);
+      await page.fill('[data-code]', task.program.replace('a[i]', 'b[i]')); await run(page);
+      console.log(`     ${(await text(page, 'output')).trim().slice(0, 200)}`);
+      assert.match(await text(page, 'output'), /NameError|TypingError|'b'/);
+      await page.fill('[data-code]', solved(task.fix)); await run(page);
+      assert.match(await text(page, 'fix-feedback'), /^Yes/);
+      await context.close();
+    });
+    await check('Stop ends a program that never ends, and the next run works', async () => {
+      const {page, context, errors, go} = await open(live);
+      await go(`${task.key}/`);
+      await page.fill('[data-code]', `${task.program}while True:\n    pass\n`); await page.click('[data-run]'); await page.waitForTimeout(6000);
+      await page.click('[data-stop]'); await settled(page);
+      assert.match(await text(page, 'status'), /^You stopped the program/);
+      await page.fill('[data-code]', solved(task.fix)); await run(page);
+      assert.match(await text(page, 'fix-feedback'), /^Yes/);
+      // Another lesson while a program runs.
+      await page.fill('[data-code]', 'while True:\n    pass\n'); await page.click('[data-run]'); await page.waitForTimeout(1500);
+      await page.click('a[rel=prev]'); await arrived(page, lessons.at(-1));
+      await step(page, 'run'); await run(page);
+      assert.equal((await text(page, 'output')).trim(), lessons.at(-1).choices[lessons.at(-1).right]);
+      assert.deepEqual(errors, []);
+      await context.close();
+    });
+    await check('a program that never ends is stopped after 20 seconds, and the next run works', async () => {
+      const {page, context, go} = await open(live);
+      await go(`${task.key}/`);
+      await page.fill('[data-code]', 'while True:\n    pass\n'); await run(page);
+      assert.match(await text(page, 'status'), /ran for 20 seconds/);
+      await page.fill('[data-code]', solved(task.fix)); await run(page);
+      assert.match(await text(page, 'fix-feedback'), /^Yes/);
+      await context.close();
+    });
+    await check('nothing of the runtime loads before the introduction is closed, and the introduction has every warning and link', async () => {
+      const {page, context, go} = await open(live, {intro: true, viewport: {width: 320, height: 568}}), seen = [];
+      context.on('request', request => { if (!request.url().startsWith(live)) seen.push(request.url()); });
+      await go(`${first.key}/`); await page.check('input[value=A]'); await step(page, 'run'); await page.waitForTimeout(1000);
+      assert.deepEqual(seen, []);
+      await page.click('[data-run]'); const intro = page.locator('#code-runner-intro-dialog'); await intro.waitFor();
+      assert.equal(await page.locator('#runner-intro-warnings').innerText(), 'Use trusted code only. Keep secrets out of the guest.');
+      await page.waitForFunction(() => document.querySelector('[data-intro-phase]').dataset.introPhase === 'done', null, {timeout: 60_000});
+      const links = selector => page.$$eval(selector, nodes => nodes.map(node => node.href));
+      assert.deepEqual(await links('[data-intro-sources] a'), await links('#source-and-licences a'));
+      const {wide, twice, unnamed} = await page.evaluate(layout);
+      assert.deepEqual([wide <= 0, twice, unnamed, await page.evaluate(contrast)], [true, [], 0, []]);
+      await page.click('[data-intro-back]');
+      assert.equal((await text(page, 'output')).trim(), first.choices[first.right]);
+      assert.deepEqual(seen.filter(href => !href.includes('/runtime-gpu/')), []);
+      await context.close();
+    });
+    await check('the simulated GPU gets ready while the learner reads, and then Run answers at once', async () => {
+      const {page, context, go} = await open(live);
+      await go(`${first.key}/`); await page.waitForTimeout(500);
+      assert.equal(page.workers().length, 0, 'nothing starts before the learner does something');
+      await page.check('input[value=A]');
+      await page.waitForFunction(() => document.querySelector('#code-runner-open').dataset.runnerAvailability === 'ready', null, {timeout: 60_000});
+      await page.waitForTimeout(3000); await step(page, 'run');
+      const start = Date.now(); await run(page); const took = Date.now() - start;
+      assert.ok(took < 1500, `${took} ms`);
+      await context.close();
+    });
+    await check('a runtime that does not arrive is not the learner\'s mistake, and the next try works', async () => {
+      const {page, context, go} = await open(live, {serviceWorkers: 'block'});
+      page.setDefaultTimeout(150_000);
+      await context.route(/runtime-gpu\/.*\.(wasm|gz|zip|data)/, route => route.abort());
+      await go(`${task.key}/`); await run(page);
+      assert.match(await text(page, 'status'), /^The simulated GPU did not arrive\. Check your connection/);
+      assert.equal(await page.locator('[data-fix-feedback]').isVisible(), false);
+      await context.unroute(/runtime-gpu\/.*\.(wasm|gz|zip|data)/);
+      await page.fill('[data-code]', solved(task.fix)); await run(page);
+      assert.match(await text(page, 'fix-feedback'), /^Yes/);
+      await context.close();
+    });
+    await check('Code runner in the header stops the simulated GPU, and the next run starts it again', async () => {
+      const {page, context, errors, go} = await open(live), panel = page.locator('#code-runner-dialog');
+      await go(`${first.key}/`); await step(page, 'run'); await run(page); await rest(page);
+      await page.click('#code-runner-open');
+      assert.deepEqual(await page.evaluate(contrast), []);
+      await panel.locator('[data-runner-free]').click(); await page.keyboard.press('Escape');
+      await page.waitForFunction(() => document.querySelector('#code-runner-open').dataset.runnerAvailability !== 'ready');
+      await run(page);
+      assert.equal((await text(page, 'output')).trim(), first.choices[first.right]);
+      assert.deepEqual(errors, []);
+      await context.close();
+    });
+    await check('Settings shows the files that the browser keeps, and removes them', async () => {
+      const {page, context, errors, go} = await open(live), says = words => page.waitForFunction(source => new RegExp(source).test(document.getElementById('app-status-dialog').innerText), words);
+      await go(`${task.key}/`); await run(page); await page.waitForTimeout(4000);
+      await page.click('#app-status-open'); await page.click('#runtime-look'); await says('Kept on this device: \\d+(\\.\\d)? MB');
+      assert.doesNotMatch((await page.locator('#app-status-dialog').innerText()).replace(/Source of.*/g, ''), /Linux|undefined|Save /);
+      assert.ok(await page.locator('#app-status-dialog').evaluate(node => node.scrollWidth <= node.clientWidth));
+      assert.deepEqual(await page.evaluate(contrast), []);
+      await page.click('#runtime-remove'); await page.click('#runtime-confirm-remove'); await says('The files were removed');
+      await page.keyboard.press('Escape'); await page.fill('[data-code]', solved(task.fix)); await run(page);
+      assert.match(await text(page, 'fix-feedback'), /^Yes/);
+      assert.deepEqual(errors, []);
+      await context.close();
+    });
+    await check('work in another tab is not written over', async () => {
+      const {page, context, go} = await open(live), other = await context.newPage();
+      await go(`${second.key}/`); await other.goto(`${live}${second.key}/`); await other.waitForSelector('html[data-ready]');
+      await other.evaluate(key => localStorage.setItem(`gpu-python:lesson:${key}`, JSON.stringify({done: true, answered: true, choice: 'B', step: 'fix'})), second.key);
+      await page.waitForFunction(() => !document.querySelector('[data-done]').hidden);
+      await page.click('[data-step=read] .step-title button').catch(() => {}); await rest(page);
+      assert.equal(await page.evaluate(key => JSON.parse(localStorage.getItem(`gpu-python:lesson:${key}`)).done, second.key), true);
+      await context.close();
+    });
+    await check('the keyboard alone does a lesson, and focus always shows', async () => {
+      const {page, context, go} = await open(live, {viewport: {width: 1280, height: 800}});
+      await go(`${second.key}/`);
+      const reach = async (selector, key = 'Tab') => {
+        for (let i = 0; i < 40; i++) {
+          await page.keyboard.press(key);
+          const [is, shows] = await page.evaluate(name => { const node = document.activeElement, style = getComputedStyle(node.matches('textarea') ? node.parentElement : node); return [node.matches(name), style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2]; }, selector);
+          assert.ok(shows, `focus does not show on the way to ${selector}`);
+          if (is) return;
+        }
+        throw Error(`${key} does not reach ${selector}`);
+      };
+      await reach('input[type=radio]'); await page.keyboard.press('ArrowDown');
+      await reach('[data-next=run]'); await page.keyboard.press('Enter'); await rest(page);
+      await reach('[data-run]', 'Shift+Tab'); await page.keyboard.press('Enter'); await settled(page); await rest(page);
+      await reach('[data-next=why]'); await page.keyboard.press('Enter'); await rest(page);
+      await reach('.map-steps button:last-child'); await page.keyboard.press('Enter');
+      assert.ok(await page.evaluate(() => document.activeElement.matches('.map-steps button')));
+      await reach('[data-next=fix]'); await page.keyboard.press('Enter'); await rest(page);
+      assert.deepEqual(await main(page), ['Run and check']);
+      await context.close();
+    });
+    await check('a browser that keeps nothing says so', async () => {
+      const {page, context, go} = await open(live);
+      await page.addInitScript(() => { Storage.prototype.setItem = () => { throw Error('blocked'); }; });
+      await go(`${first.key}/`); await page.check('input[value=A]');
+      assert.match(await text(page, 'storage'), /does not keep your changes/);
+      await context.close();
+    });
+  }
+  await browser.close();
+  console.log(failed ? `${failed} failed` : 'all passed');
+  process.exitCode = failed ? 1 : 0;
+})().catch(error => { console.error(error); process.exitCode = 1; }).finally(() => { for (const child of servers) child.kill(); });

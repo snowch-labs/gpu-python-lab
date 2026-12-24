@@ -1,0 +1,39 @@
+# Write a lesson
+
+The shared project's [course guide](https://github.com/snowch-labs/course-and-lab-shared/tree/main/docs)
+holds the rules for every course. This page says how a lesson of this course is made.
+
+`course.mjs` lists the chapters and their lessons in order. `plan.mjs` lists every chapter,
+also those not written yet. Numbers come from the order, so a file or folder has no number
+in its name. The learner's saved work is kept under those names: do not change them once a
+lesson is online.
+
+A lesson is one file with these parts. Texts are HTML with only `p`, `ul`, `ol`, `li`,
+`strong`, `em`, `code`, `h3` and `a`. The tests check that, and the length of sentences.
+
+| Part | What it is |
+| --- | --- |
+| `id`, `title`, `objective` | The folder of the page, its title, and one line for the chapter's page |
+| `intro` | What the learner needs before the question, and no more |
+| `program` | The example. A line has at most 35 characters, so that a phone shows it whole |
+| `look` | The lines that the learner needs for the question, as `[from, to]`. They are marked until the first run |
+| `question`, `choices`, `right`, `why` | The guess. `why` has a text for each choice, and one under `''` for a learner who made no guess |
+| `mapIntro`, `map`, `places` | The picture in step 3. Each place names the lines, what the picture shows and marks, and what happened there. `src/map.mjs` says what a place can hold |
+| `after` | The reason, now that the learner has seen it happen. It ends with one sentence to remember |
+| `tryIt` | One change to the example that is worth seeing |
+| `fix` | The program to mend: `goal`, `program`, `wanted`, `hints` from the first wrong try on, `solution` as changes `[from, to]`, and `pass`, the reason why it works |
+| `fix.again` | The same program with other numbers. The page runs it too, so that a program that only prints the wanted text does not pass |
+| `fix.refuse` | Optional: a function that gives the reason why a program with the right output is still wrong |
+| `done` | What the learner can do now |
+
+A chapter ends with a task: `kind: 'task'`, with `fix.explain`, a function that says what is
+still wrong, from the numbers that the program printed.
+
+Rules of this course:
+
+- One idea before the learner acts. The reason comes after they have seen it happen.
+- The answer to a program to mend is never the example of the same lesson.
+- Say what the simulated GPU shows, and never how fast a real GPU is.
+- "NVIDIA" and "CUDA" stand only in plain text, for what the course teaches and what a
+  program works with. They are not in a name, an address, a file name or a picture.
+- After each change of a kernel, make `ready.json` again. The README of the repository says how.

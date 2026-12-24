@@ -1,0 +1,57 @@
+name: Runtime pin
+# The course checks of the runtime release contract (course-and-lab-shared
+# docs/design/runtime-release-contract.md, section 5). While runtime.json names no
+# release they are skipped. Pull requests check each source file by size. The weekly
+# run and a deploy download each one in full.
+on:
+  pull_request:
+  schedule:
+    - cron: '37 5 * * 2'
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+  attestations: read
+jobs:
+  runtime:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Read the pin
+        id: pin
+        run: |
+          set -eu
+          python3 -B runtime_pin.py pin
+          python3 -B -c 'import json; r = json.load(open("runtime.json"))["runtimes"]; print("set=" + str(bool(r)).lower()); print("commit=" + (r[0]["commit"] if r else ""))' >> "$GITHUB_OUTPUT"
+      - name: "Checks 1 and 2: the release and its inventory"
+        if: steps.pin.outputs.set == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B runtime_pin.py release .work/runtime
+      - name: "Check 3: the inventory's attestation"
+        if: steps.pin.outputs.set == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ steps.pin.outputs.commit }}
+        run: |
+          gh attestation verify .work/runtime/inventory.json --repo snowch-labs/runtime-gpu \
+            --cert-identity "https://github.com/snowch-labs/runtime-gpu/.github/workflows/release.yml@refs/heads/main" \
+            --source-ref refs/heads/main --source-digest "$COMMIT" --deny-self-hosted-runners
+      - name: "Check 4: Pages serves the runtime, and every source file downloads"
+        if: steps.pin.outputs.set == 'true'
+        env:
+          FULL: ${{ github.event_name != 'pull_request' && '--full' || '' }}
+        run: |
+          set -eu
+          python3 -B runtime_pin.py pages .work/runtime
+          python3 -B runtime_pin.py sources .work/runtime $FULL
+      - name: "Checks 5 and 6: the source block on every page, and no runtime file on the site"
+        if: steps.pin.outputs.set == 'true'
+        run: |
+          set -eu
+          node build.mjs
+          python3 -B runtime_pin.py html .work/runtime
+          python3 -B runtime_pin.py site .work/runtime

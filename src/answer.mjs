@@ -1,0 +1,23 @@
+// SPDX-License-Identifier: MIT
+// What a wrong try leads to. No page code, so tests can use it.
+export const TRIES = 3;
+
+// The program to mend with the answer in it.
+export const solved = ({program, solution}) => solution.reduce((text, [from, to]) => text.replace(from, () => to), program);
+// The lines of the answer, each with its number in the program that was given: [[7, 'the line']].
+export const answerTo = ({program, solution}) => solution.map(([from, to]) => [program.slice(0, program.indexOf(from)).split('\n').length, to]);
+
+// The wrong tries of one program: {misses, tried}, with the program of the last one in `tried`.
+// A program that has not changed since then, or since it was given, is no new try.
+export function missed({misses = 0, tried}, source, given) {
+  const same = source.trimEnd() === (tried ?? given).trimEnd();
+  return same ? {misses, tried} : {misses: misses + 1, tried: source};
+}
+// The text of a Python error for a learner: where it is in their program, and what it says. The
+// lines about the inside of Python and Numba are left out.
+export function friendly(error, file = 'program.py') {
+  const lines = error.trimEnd().split('\n'), place = lines.findLastIndex(line => line.includes(`File "${file}", line `));
+  const number = place < 0 ? null : Number(/line (\d+)/.exec(lines[place])[1]);
+  const last = lines.findLastIndex(line => /^[A-Za-z_.]*(Error|Exception|Interrupt)\b/.test(line));
+  return {line: number, text: (last < 0 ? lines.at(-1) : lines[last]).trim()};
+}

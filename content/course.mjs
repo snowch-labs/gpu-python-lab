@@ -1,0 +1,37 @@
+// SPDX-License-Identifier: MIT
+// The course's contents, in order. The home page, the chapter pages, the links between lessons
+// and their numbers all come from this list. A lesson is data. README.md in this folder
+// describes it. The pages load the lessons from here too.
+import {PLAN} from './plan.mjs';
+import firstValue from './first-gpu-programs/first-value.mjs';
+import ownPlace from './first-gpu-programs/own-place.mjs';
+import endOfArray from './first-gpu-programs/end-of-array.mjs';
+import shareWork from './first-gpu-programs/share-work.mjs';
+import readAndWrite from './first-gpu-programs/read-and-write.mjs';
+import brighten from './first-gpu-programs/brighten.mjs';
+
+const course = {
+  name: 'GPU Programming in Python',
+  mark: 'GPU',
+  repository: 'https://github.com/snowch-labs/gpu-python-lab',
+  heading: 'Learn GPU programming in Python',
+  lead: 'A GPU, short for graphics processing unit, runs thousands of small jobs at the same time. Here you write GPU programs in Python with CUDA, watch what each part of the GPU does, and learn to write, check and mend programs of your own. The GPU is simulated in your browser, so you need no GPU.',
+  facts: ['For people who know Python functions, loops and lists', 'Nothing to install', 'No sign-up'],
+  plan: PLAN,
+  chapters: [
+    {folder: 'first-gpu-programs', title: 'Your first GPU programs',
+      lead: 'Run code on a GPU, give each thread its own work, and copy the results back.',
+      lessons: [firstValue, ownPlace, endOfArray, shareWork, readAndWrite], task: brighten},
+  ],
+};
+
+// A chapter's number is its place in the plan, and a lesson's number is its place in the chapter.
+const planned = PLAN.flatMap(part => part.chapters.map(({folder}) => folder));
+for (const chapter of course.chapters) {
+  chapter.number = planned.indexOf(chapter.folder) + 1;
+  chapter.units = [...chapter.lessons, chapter.task].map((unit, i) => ({...unit, chapter, folder: unit.id, key: `${chapter.folder}/${unit.id}`, isTask: unit.kind === 'task',
+    number: unit.kind === 'task' ? null : `${chapter.number}.${i + 1}`}));
+}
+export const COURSE = course;
+export const nameOf = unit => unit.isTask ? `Chapter task: ${unit.title}` : `${unit.number} ${unit.title}`;
+export const unitOf = key => course.chapters.flatMap(chapter => chapter.units).find(unit => unit.key === key);

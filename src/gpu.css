@@ -1,0 +1,63 @@
+/* SPDX-License-Identifier: MIT */
+/* The parts that only this course has. All else is in shell/course-parts.css, which every course shares. */
+html:not(.can-run) .needs-runtime,html.can-run .no-runtime{display:none!important}
+.header-source-link{display:inline-flex;align-items:center;min-height:48px;padding:0 10px;color:var(--ink);font-weight:600;border-radius:8px;white-space:nowrap}
+.header-source-link:hover{background:var(--paper)}
+.runtime-sources{margin:.35rem 0}
+.lesson-again{margin:.2rem 0}
+.sim-note{margin-top:var(--gap-l)}
+/* The course cannot be saved, so the shared panel does not offer to save the runtime. */
+.not-offered{display:none!important}
+
+/* The button takes two lines before it goes below the label, so that the program stays where it is. */
+.reset-button{flex:1 1 min-content;max-width:max-content;min-height:44px;margin-left:auto;padding-block:0}
+.run-status{min-height:3.1em}
+.load-bar{width:100%;max-width:30rem;height:.7rem;accent-color:var(--accent)}
+/* The answer after some wrong tries. */
+.answer{border-left:4px solid var(--soft);padding-left:.8rem;margin:.4rem 0 .8rem;scroll-margin:.5rem;container-type:inline-size}
+.answer>p{margin:.2rem 0}
+.answer pre{padding:.5rem;font-size:max(.8rem,min(1em,calc((100cqi - 1.05rem)/22)))}
+
+/* The picture of the CPU and the GPU. map.mjs draws it, and it goes through the program line by line. */
+.explain-box{container-type:inline-size}
+.map-list{max-width:44rem}
+.map{display:grid;gap:.6rem;max-width:24rem;margin:.6rem 0}
+.map-picture{max-width:18rem;width:100%;margin:auto}
+.map-code{background:var(--code-bg);color:var(--code-ink);border-radius:var(--round-s);margin:0;padding:.5rem 0;white-space:pre;font:15px/22px var(--mono);font-size:min(15px,calc((100cqw - 20px)/20.4));overflow:hidden}
+.map-code div{border-left:4px solid transparent;padding:0 .4rem 0 .2rem;min-height:22px}
+.map-code b{display:inline-block;width:2ch;margin-right:1ch;text-align:right;font-weight:400;color:var(--code-dim)}
+.map-code .is-here{background:var(--code-next);border-left-color:var(--code-mark)}
+.map-steps{margin:0}
+.map-say{margin:0;min-height:7.6rem}
+.map-say code{white-space:nowrap}
+@container(min-width:31rem){.map{grid-template-columns:17.4rem minmax(0,1fr);grid-template-rows:auto auto 1fr;max-width:37.5rem;gap:.7rem 1rem}.map-picture{grid-area:1/2/4/3;max-width:22rem;margin:0}.map-code{font-size:13px}.map-say{grid-column:1/-1;max-width:none;min-height:4.8rem}}
+/* Beside the steps the program is in the editor, which marks the line. */
+.is-tracing .map{display:block;max-width:22rem}.is-tracing .map-code{display:none}.is-tracing .map-picture{max-width:none;margin:0}.is-tracing .map-steps{margin:0 0 .6rem}.is-tracing .map-say{min-height:7.6rem;margin-top:.6rem}
+.gpu-map{display:block;width:100%;height:auto;font:14px system-ui,sans-serif}
+.gpu-map text{fill:currentColor}
+.gpu-map .h{font-weight:750;font-size:16px}.gpu-map .t{font-weight:650;font-size:13px}.gpu-map .s{font-size:13px;fill:var(--muted)}
+.gpu-map .c,.gpu-map .cell text{font:14px var(--mono)}
+.gpu-map .cell text{text-anchor:middle}
+.gpu-map .chip{fill:var(--page);stroke:var(--line);stroke-width:1.5}
+.gpu-map .memory{fill:var(--paper);stroke:var(--soft)}
+.gpu-map .cell rect,.gpu-map .unit{fill:var(--paper);stroke:var(--line);stroke-width:1.2}
+.gpu-map .core{fill:var(--line);opacity:.38}
+.gpu-map .move{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;opacity:0}
+.gpu-map marker path{fill:var(--accent)}
+.gpu-map .code{fill:var(--code-bg);stroke:transparent;stroke-width:2.5}.gpu-map .on-code{fill:var(--code-ink)}.gpu-map .tiny{font-size:12px}
+.gpu-map [data-part]{opacity:0}.gpu-map .is-on{opacity:1}
+.gpu-map .is-hot .code,.gpu-map .is-hot .unit,.gpu-map .is-hot .cell rect{stroke:var(--accent);stroke-width:2.5}
+.gpu-map .is-hot .core.is-busy{fill:var(--accent);opacity:1}
+.gpu-map .cell.is-new rect{fill:var(--accent)}.gpu-map .cell.is-new text{fill:var(--on-accent);font-weight:700}
+.gpu-map circle{fill:var(--paper);stroke:var(--line);stroke-width:1.5}.gpu-map .thin{stroke:var(--line);stroke-width:1.2;fill:none}
+.gpu-map .number{font:14px var(--mono);text-anchor:middle}
+.gpu-map .is-hot circle{fill:var(--accent);stroke:var(--accent)}.gpu-map .is-hot .number{fill:var(--on-accent);font-weight:700}.gpu-map .is-hot .thin{stroke:var(--accent)}
+.gpu-map .is-hot .thread.is-idle circle{fill:var(--paper);stroke:var(--line);stroke-dasharray:3 3}.gpu-map .is-hot .is-idle .number{fill:var(--muted);font-weight:400}.gpu-map .is-hot .is-idle .thin{stroke:var(--line);stroke-dasharray:3 3}
+.gpu-map .is-hot .core.is-busy.is-idle{fill:var(--line);opacity:.8}
+.gpu-map .block{fill:none;stroke:var(--line);stroke-width:1.2}.gpu-map .is-hot .block{stroke:var(--accent)}
+@media(prefers-reduced-motion:no-preference){.gpu-map [data-part]{transition:opacity .25s}}
+
+/* Pictures of 8 rows of 8 pixels. */
+.pictures{display:flex;flex-wrap:wrap;gap:.8rem 1.2rem;margin:var(--gap) 0}.pictures figure{margin:0}.pictures figcaption{font-size:var(--small);color:var(--muted);margin-top:.2rem}
+.pixels{display:block;width:6.2rem;aspect-ratio:1;border:1px solid var(--line)}
+@media print{.lesson-again{display:none}}

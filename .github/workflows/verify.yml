@@ -1,0 +1,46 @@
+name: Verify GPU Programming in Python
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: verify-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  course:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - id: shell
+        run: echo "revision=$(node -p 'require("./shell.json").revision')" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: snowch-labs/course-and-lab-shared
+          ref: ${{ steps.shell.outputs.revision }}
+          path: .work/shared
+          persist-credentials: false
+      - name: Check that every script parses
+        run: for f in *.mjs src/*.mjs src/*.js src/shell/*.mjs content/*.mjs content/*/*.mjs tools/*.mjs tests/*.mjs tests/*.cjs; do node --check "$f" || exit 1; done
+      - name: Check that the shared project's files are unchanged
+        run: node shell.mjs check .work/shared
+      # The tests that run programs need the files of a runtime release, so they are skipped
+      # here, and say so. README.md says how to run them. A deploy does every lesson on the
+      # live site.
+      - name: Check the lessons
+        run: node --test tests/*.test.mjs
+      - name: Build the site
+        run: node build.mjs
+      - name: Check that the pages keep the shared course style
+        run: node .work/shared/platform/shell/scripts/course-style.mjs --own app/gpu.css out/site
+      - name: Install the shared project's locked browser harness
+        run: npm ci --prefix .work/shared/templates/minimal-lab/tests --ignore-scripts --no-audit --no-fund
+      - name: Open every page in a browser
+        run: |
+          export CHROMIUM="$(command -v google-chrome)"
+          export NODE_PATH="$PWD/.work/shared/templates/minimal-lab/tests/node_modules"
+          node tests/browser.cjs

@@ -1,0 +1,340 @@
+// SPDX-License-Identifier: MIT
+// One lesson, or one program to write: the guess, the program and its Output, what happened, the
+// program to mend, and the learner's work. steps.mjs shows a lesson as four steps, and map.mjs
+// draws the GPU. Without a runtime the page stays as it is: text, all open.
+//
+// mountLesson(article) gives back what ends the lesson, because the next one comes in the same
+// window (app.mjs).
+import {unitOf} from '../content/course.mjs';
+import {TRIES, answerTo, friendly, missed} from './answer.mjs';
+import {check} from './check.mjs';
+import {FILE, leave, warmUp, work as onGPU} from './machine.mjs';
+import {mountWalk} from './map.mjs';
+import {numbersIn, pixels} from './picture.mjs';
+import {forget, key, read, write} from './records.mjs';
+import {mountSteps, placeOf} from './steps.mjs';
+
+const LINE = 24;                        // the editor's line height in course-parts.css
+const FIELDS = {example: 'string', fix: 'string', choice: 'string', tried: 'string', answered: 'boolean', done: 'boolean', shown: 'boolean', misses: 'number'};
+const same = (a, b) => a.trimEnd() === b.trimEnd();
+const make = (tag, props = {}) => Object.assign(document.createElement(tag), props);
+
+export function mountLesson(article, {canRun}) {
+  const unit = unitOf(article.dataset.lesson), {fix, isTask} = unit, isLesson = !isTask, id = unit.key;
+  const $ = name => article.querySelector(`[data-${name}]`);
+  const ends = [], listen = (target, type, act) => { target.addEventListener(type, act); ends.push(() => target.removeEventListener(type, act)); };
+  const walk = isLesson ? mountWalk($('map-box'), unit) : null;
+  if (!canRun) return () => ends.forEach(end => end());
+
+  const ui = {code: $('code'), numbers: $('numbers'), run: $('run'), stop: $('stop'), status: $('status'), bar: $('bar'), output: $('output'), hint: $('fix-feedback'), done: $('done'), reset: $('reset'), storage: $('storage'), compare: $('compare')};
+  const given = {example: isLesson ? unit.program : '', fix: fix.program};
+  const fresh = () => ({mode: isLesson ? 'example' : 'fix', choice: '', answered: false, done: false, misses: 0, tried: undefined, shown: false, example: undefined, fix: undefined});
+  // The learner's work in a stored record. Its other fields are the place among the steps.
+  const workIn = stored => Object.fromEntries(Object.entries(FIELDS).map(([name, type]) => [name, typeof stored[name] === type ? stored[name] : fresh()[name]]));
+  const saved = read(id), record = {...fresh(), ...workIn(saved)};
+  // The work as it was stored when this page last saw it.
+  let known = workIn(saved), stored = Object.keys(saved).length > 0, steps = null, busy = false, over = false;
+  const client = {};
+  // What the last run of each program left: {ran, output, error, line, status, missed}.
+  const results = {example: {}, fix: {}};
+  const work = mode => record.mode === mode ? ui.code.value : record[mode] ?? given[mode];
+  const fixing = () => record.mode === 'fix', result = () => results[record.mode];
+  const asGiven = () => !fixing() && same(ui.code.value, given.example);
+  // Something that a learner would miss. A look around the steps is not work.
+  const worthKeeping = () => Boolean(record.choice) || record.answered || record.done || record.misses > 0 || ['example', 'fix'].some(mode => !same(work(mode), given[mode]));
+
+  // The editor: line numbers, the lines to read before the first run, the line of an error, and the
+  // lines that the picture is at.
+  const shell = ui.code.parentElement, marks = [];
+  function mark(from, to, kind) {
+    const node = make('div', {className: 'marker ' + kind});
+    node.style.top = `calc(.6rem + ${(from - 1) * LINE}px)`;
+    node.style.height = `${(to - from + 1) * LINE}px`;
+    ui.numbers.before(node);
+    marks.push(node);
+  }
+  function drawEditor() {
+    const lines = ui.code.value.split('\n').length, now = result();
+    ui.numbers.textContent = Array.from({length: ui.code.value.replace(/\n$/, '').split('\n').length}, (_, i) => i + 1).join('\n');
+    ui.code.style.height = lines * LINE + (ui.code.scrollWidth > ui.code.clientWidth ? 16 : 0) + 'px';
+    marks.splice(0).forEach(node => node.remove());
+    if (now.line && now.ran === ui.code.value) mark(now.line, now.line, 'is-error');
+    else if (tracing()) mark(walk.now.from, walk.now.to, 'is-next');
+    else if (asGiven() && now.ran === undefined && !record.answered) for (const [from, to] of unit.look) mark(from, to, 'is-look');
+    article.classList.toggle('is-tracing', tracing());
+  }
+  // Beside the steps the program is in view, so the picture marks its lines there.
+  const tracing = () => isLesson && steps?.current === 'why' && record.answered && asGiven() && Boolean(article.querySelector('.is-wide'));
+
+  // Takes in what another tab has stored since. Where both changed the same thing, this page's change stays.
+  function join() {
+    const theirs = workIn(read(id)), {mode} = record;
+    record[mode] = ui.code.value;
+    let news = false;
+    for (const name of Object.keys(theirs)) {
+      if (theirs[name] === known[name] || record[name] !== known[name] && !(known[name] === undefined && same(record[name] ?? given[name], given[name]))) continue;
+      if (name === mode && busy) continue;
+      record[name] = theirs[name];
+      news = true;
+    }
+    known = theirs;
+    const source = record[mode] ?? given[mode];
+    if (news && source !== ui.code.value) load(source);
+    return news;
+  }
+  function save(told = false) {
+    if (over) return;
+    const news = join();
+    if (!worthKeeping() && !Object.keys(read(id)).length) return;
+    const kept = write(id, {...record, ...steps?.record()});
+    if (kept) { known = workIn(read(id)); stored = true; }
+    if (news) { draw(); steps?.render(); }
+    ui.storage.classList.toggle('is-problem', !kept);
+    if (!kept) ui.storage.textContent = 'This browser does not keep your changes. Copy your program before you leave.';
+    else if (told) ui.storage.textContent = 'Your changes are kept in this browser.';
+  }
+  const tell = (text, percent = null) => {
+    ui.status.textContent = text;
+    ui.bar.hidden = percent === null;
+    if (percent !== null) ui.bar.value = percent;
+  };
+  // A program comes into the editor. The hint about the last one goes.
+  function load(source) { ui.code.value = source; hideHint(); drawEditor(); }
+  function hideHint() { ui.hint.hidden = redo.parentNode.hidden = true; if (ui.compare) ui.compare.hidden = true; }
+  function showResult() {
+    const {output, status = '', ran} = result();
+    ui.output.textContent = output ?? '';
+    ui.output.classList.toggle('has-output', Boolean(output));
+    ui.output.classList.toggle('is-stale', ran !== undefined && ran !== ui.code.value);
+    if (!busy) tell(status);
+  }
+
+  function draw() {
+    const mended = fixing(), wrong = !ui.hint.hidden && ui.hint.classList.contains('is-wrong');
+    // Show the answer: after some wrong tries, and under the hint.
+    answer.lines.hidden = !mended || !record.shown;
+    answer.ask.parentNode.hidden = !mended || record.shown || record.misses < TRIES || record.done && !wrong;
+    ui.reset.hidden = same(ui.code.value, given[record.mode]);
+    ui.reset.textContent = mended ? 'Reset this program' : 'Reset example';
+    ui.done.hidden = !record.done;
+    ui.run.textContent = mended ? 'Run and check' : 'Run';
+    ui.run.disabled = busy;
+    ui.stop.hidden = !busy;
+    drawEditor();
+    if (!isLesson) return;
+    for (const input of $('choices').querySelectorAll('input')) input.checked = input.value === record.choice;
+    const feedback = $('guess-feedback');
+    feedback.innerHTML = unit.why[record.choice] ?? unit.why[''];
+    feedback.classList.toggle('is-wrong', Boolean(record.choice) && record.choice !== unit.right);
+    for (const node of [feedback, $('explain'), ...article.querySelectorAll('[data-ask]')]) node.hidden = !record.answered;
+  }
+  const announce = text => { if (isLesson) $('announce').textContent = text; };
+  // The example or the program to mend comes into the editor, with its last results.
+  function bring(mode) {
+    if (record.mode === mode) return;
+    record[record.mode] = ui.code.value;
+    record.mode = mode;
+    ui.code.value = record[mode] ?? given[mode];
+    showResult();
+    draw();
+  }
+
+  async function run() {
+    if (busy) return;
+    const {mode} = record, source = ui.code.value, now = results[mode] = {ran: source};
+    const mending = mode === 'fix';
+    busy = true;
+    steps ? steps.hold(hideHint) : hideHint();
+    tell('');
+    ui.output.textContent = '';
+    ui.output.classList.remove('has-output', 'is-stale');
+    draw();
+    steps?.changed();
+    let verdict = null;
+    try {
+      await onGPU(client, async ask => {
+        let reply;
+        // The first reply is shown at once. The check may run the program again with other numbers.
+        const shown = async text => {
+          const answer = await ask(text);
+          if (!reply) { reply = answer; present(now, answer); }
+          return answer;
+        };
+        if (mending) verdict = await check(unit, source, shown, record.misses);
+        else reply = await shown(source);
+        return reply.problem ? 'no-compiler' : reply.late ? 'timed-out' : reply.error ? 'program-failed' : 'done';
+      }, text => { if (!over) tell(text, /(\d+)%$/.exec(text)?.[1] ?? null); });
+    } catch (error) {
+      Object.assign(now, {status: error.message, missed: true});
+    }
+    busy = false;
+    if (over) return;
+    if (!now.missed && mode === 'example' && !now.error && asGiven()) finished(now);
+    if (verdict && !now.missed) judged(verdict, source, now);
+    showResult();
+    draw();
+    save();
+    steps?.changed();
+  }
+  // What a program printed, and what stopped it.
+  function present(now, {output, error, late, problem}) {
+    const {line, text} = error ? friendly(error, FILE) : {};
+    now.line = line;
+    now.error = Boolean(error);
+    now.output = output + (error ? `${line ? `Line ${line}: ` : ''}${text}\n` : '');
+    now.missed = Boolean(problem || late);
+    now.status = problem ?? (late ? 'The program ran for 20 seconds and did not end, so it was stopped. Look for a loop that never ends.' :
+      error ? `The program stopped with an error${line ? ` at line ${line}` : ''}. Output shows the error message.` : 'The program ran to its end.');
+    if (over) return;
+    ui.output.textContent = now.output;
+    ui.output.classList.toggle('has-output', Boolean(now.output));
+  }
+  function finished({output}) {
+    if (record.answered) return;
+    record.answered = true;
+    steps.answered('Output: ' + output.trim().split('\n').at(-1).slice(0, 60));
+    announce('The answer is in step 3.');
+  }
+  function judged({pass, head, text}, source, {output, error}) {
+    ui.hint.replaceChildren(make('strong', {textContent: head}), ' ', make('span', {innerHTML: text}));
+    ui.hint.classList.toggle('is-wrong', !pass);
+    ui.hint.hidden = false;
+    redo.parentNode.hidden = !pass;
+    if (ui.compare) {
+      ui.compare.hidden = Boolean(error);
+      $('yours').querySelector('svg').outerHTML = pixels(numbersIn(output));
+    }
+    if (pass) record.done = true;
+    else Object.assign(record, missed(record, source, given.fix));
+  }
+
+  const button = (words, act, more = '') => {
+    const node = make('button', {type: 'button', className: 'lesson-quiet', textContent: words}), line = make('p', {className: 'lesson-again'});
+    if (more) node.append(make('span', {className: 'visually-hidden', textContent: more}));
+    node.addEventListener('click', act);
+    line.append(node);
+    return node;
+  };
+  // The answer after some wrong tries. It leaves the learner's program alone.
+  const answer = {box: make('div'), ask: button('Show the answer', () => { record.shown = true; save(); draw(); answer.lines.focus({preventScroll: true}); answer.lines.scrollIntoView({block: 'nearest', behavior: 'instant'}); }), lines: make('section', {className: 'answer', tabIndex: -1})};
+  answer.lines.setAttribute('aria-label', 'The answer');
+  for (const [number, code] of answerTo(fix)) answer.lines.append(make('p', {textContent: `Line ${number} of the program you were given should be:`}), make('pre', {className: 'code-block', tabIndex: 0, textContent: code}));
+  answer.lines.append(make('p', {innerHTML: fix.pass}));
+  answer.box.append(answer.ask.parentNode, answer.lines);
+  const redo = button('Try again', () => {
+    if (busy) return;
+    load(given.fix);
+    save(); draw(); showResult();
+    steps?.changed();
+    steps?.focus();
+  }, ' with this program');
+  ui.hint.after(answer.box);
+  answer.box.after(redo.parentNode);
+  redo.parentNode.hidden = true;
+  const wait = make('p', {className: 'small'});
+  wait.setAttribute('role', 'status');
+  const restart = button(`Start this ${isLesson ? 'lesson' : 'task'} again`, () => {
+    if (busy) { wait.textContent = 'Wait until the program has ended, or choose Stop. Then start again.'; return; }
+    if (worthKeeping() && !confirm(`Start this ${isLesson ? 'lesson' : 'task'} again? This clears ${isLesson ? 'your guess, ' : ''}your program and the done mark. Other lessons stay as they are.`)) return;
+    forget(id);
+    known = workIn({});
+    Object.assign(record, fresh());
+    results.example = {}; results.fix = {};
+    load(given[record.mode]);
+    ui.storage.textContent = wait.textContent = '';
+    announce('');
+    showResult(); draw();
+    walk?.go(0);
+    steps?.restart(placeOf(null));
+    const title = article.querySelector('h1');
+    title.tabIndex = -1;
+    title.focus({preventScroll: true});
+    scrollTo(0, 0);
+    steps?.reserve();
+  });
+  article.append(restart.parentNode, wait);
+
+  const place = placeOf(saved);
+  if (isLesson && place.step === 'fix') record.mode = 'fix';
+  ui.code.value = record[record.mode] ?? given[record.mode];
+  ui.run.addEventListener('click', run);
+  ui.stop.addEventListener('click', () => leave(client));
+  ui.code.addEventListener('input', () => {
+    wait.textContent = '';
+    ui.output.classList.toggle('is-stale', result().ran !== undefined && result().ran !== ui.code.value);
+    save(true); draw(); steps?.render(); steps?.reserve(0, true);
+  });
+  ui.reset.addEventListener('click', () => {
+    if (busy || !confirm('Put the program back as it was, and lose your changes?')) return;
+    load(given[record.mode]);
+    save(); draw(); showResult();
+    steps?.changed();
+    // Not into the editor: a phone would open its keyboard.
+    if (steps) steps.focus(); else ui.run.focus();
+  });
+  // Another tab has saved this lesson. While a program runs here, the next save takes it in.
+  listen(window, 'storage', event => {
+    if (event.key !== key(id) && event.key !== null || busy || !join()) return;
+    draw();
+    steps?.changed();
+  });
+  // Back can show this page as it was. If its stored work was cleared since then, the page starts as new.
+  listen(window, 'pageshow', event => { if (event.persisted && stored && !Object.keys(read(id)).length) location.reload(); });
+  const size = new ResizeObserver(() => drawEditor());
+  size.observe(shell);
+
+  if (isLesson) {
+    $('fix-source').hidden = true;
+    const again = () => {
+      if (busy || !same(work('example'), given.example) && !confirm('Answer this question again? Your changes to the example will be cleared.')) return;
+      bring('example');
+      Object.assign(record, {choice: '', answered: false});
+      results.example = {};
+      load(given.example);
+      showResult(); draw();
+      steps.ask();
+      save();
+      $('choices').querySelector('input').focus();
+    };
+    for (const node of [$('guess-feedback'), $('choices')]) {
+      const line = button('Try again', again, ' with this question').parentNode;
+      line.dataset.ask = '';
+      node.after(line);
+    }
+    draw();
+    $('choices').addEventListener('change', event => { record.choice = event.target.value; save(); draw(); steps.render(); warmUp(given.example); });
+    const form = {
+      section: $('fix-section'), explain: $('explain'), feedback: $('guess-feedback'), fixFeedback: ui.hint, helped: answer.box, donebar: ui.done, choices: $('choices'), map: $('map-box'),
+      announce: $('announce'), redo, fix: {faulty: given.fix}, answer: unit.right, answerText: unit.right,
+      opened() { drawEditor(); if (steps?.current === 'run') warmUp(given.example); },
+    };
+    steps = mountSteps({
+      form, article, code: ui.code, reset: ui.reset, storage: ui.storage, status: ui.status, output: ui.output, follow: true, live: false,
+      get busy() { return busy; },
+      get mode() { return record.mode; },
+      get example() { return work('example'); },
+      get fix() { return fixing() ? ui.code.value : record.fix ?? null; },
+      get marked() { return record.answered; },
+      get choice() { return record.choice; },
+      get done() { return record.done; },
+      get shown() { return result().ran; },
+      get failed() { return Boolean(result().error); },
+      get missed() { return ['example', 'fix'].filter(mode => results[mode].missed).map(mode => ({mode}))[0]; },
+    }, {bring, moved: () => save()});
+    ends.push(() => steps.remove());
+    walk.changed = drawEditor;
+    steps.start(place);
+    drawEditor();
+  } else {
+    draw();
+    warmUp(given.fix);
+  }
+  article.dataset.ready = '';
+  return () => {
+    save();
+    over = true;
+    size.disconnect();
+    if (busy) leave(client);
+    ends.forEach(end => end());
+  };
+}
