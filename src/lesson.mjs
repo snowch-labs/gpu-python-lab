@@ -14,7 +14,6 @@ import {numbersIn, pixels} from './picture.mjs';
 import {forget, key, read, write} from './records.mjs';
 import {mountSteps, placeOf} from './steps.mjs';
 
-const LINE = 24;                        // the editor's line height in course-parts.css
 const FIELDS = {example: 'string', fix: 'string', choice: 'string', tried: 'string', answered: 'boolean', done: 'boolean', shown: 'boolean', misses: 'number'};
 const same = (a, b) => a.trimEnd() === b.trimEnd();
 const make = (tag, props = {}) => Object.assign(document.createElement(tag), props);
@@ -44,19 +43,21 @@ export function mountLesson(article, {canRun}) {
   const worthKeeping = () => Boolean(record.choice) || record.answered || record.done || record.misses > 0 || ['example', 'fix'].some(mode => !same(work(mode), given[mode]));
 
   // The editor: line numbers, the lines to read before the first run, the line of an error, and the
-  // lines that the picture is at.
-  const shell = ui.code.parentElement, marks = [];
+  // lines that the picture is at. All three grow with the text, because a phone can make it larger:
+  // a mark stands on line breaks, and the program is as high as the line numbers beside it.
+  const marks = [];
+  ui.code.rows = 1;
   function mark(from, to, kind) {
-    const node = make('div', {className: 'marker ' + kind});
-    node.style.top = `calc(.6rem + ${(from - 1) * LINE}px)`;
-    node.style.height = `${(to - from + 1) * LINE}px`;
+    const node = make('div', {className: 'marks', ariaHidden: 'true'});
+    node.append('\n'.repeat(from - 1), make('div', {className: 'marker ' + kind, textContent: '\n'.repeat(to - from + 1)}));
     ui.numbers.before(node);
     marks.push(node);
   }
   function drawEditor() {
-    const lines = ui.code.value.split('\n').length, now = result();
-    ui.numbers.textContent = Array.from({length: ui.code.value.replace(/\n$/, '').split('\n').length}, (_, i) => i + 1).join('\n');
-    ui.code.style.height = lines * LINE + (ui.code.scrollWidth > ui.code.clientWidth ? 16 : 0) + 'px';
+    const now = result(), lines = ui.code.value.split('\n'), last = lines.at(-1) === '' && lines.length > 1;
+    // The end of the text is a line of its own, without a number.
+    ui.numbers.textContent = lines.slice(0, last ? -1 : undefined).map((_, i) => i + 1).join('\n') + (last ? '\n\n' : '');
+    ui.numbers.style.paddingBottom = ui.code.scrollWidth > ui.code.clientWidth ? '16px' : '';
     marks.splice(0).forEach(node => node.remove());
     if (now.line && now.ran === ui.code.value) mark(now.line, now.line, 'is-error');
     else if (tracing()) mark(walk.now.from, walk.now.to, 'is-next');
@@ -281,7 +282,7 @@ export function mountLesson(article, {canRun}) {
   // Back can show this page as it was. If its stored work was cleared since then, the page starts as new.
   listen(window, 'pageshow', event => { if (event.persisted && stored && !Object.keys(read(id)).length) location.reload(); });
   const size = new ResizeObserver(() => drawEditor());
-  size.observe(shell);
+  size.observe(ui.code.parentElement);
 
   if (isLesson) {
     $('fix-source').hidden = true;
