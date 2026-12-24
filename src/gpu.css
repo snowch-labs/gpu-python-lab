@@ -14,6 +14,9 @@ html:not(.can-run) .needs-runtime,html.can-run .no-runtime{display:none!importan
 .answer>p{margin:.2rem 0}
 .answer pre{padding:.5rem;font-size:max(.8rem,min(1em,calc((100cqi - 1.05rem)/22)))}
 
+/* A still picture above the program, small enough for the program to stay near. */
+.intro-picture{max-width:22rem;margin:.8rem 0}
+.intro-picture figcaption{color:var(--muted);font-size:.95rem;margin-top:.3rem}
 /* The picture of the CPU and the GPU. map.mjs draws it, and it goes through the program line by line.
    One box holds all that changes with the line. What sums up the program has a box of its own below (.whole-program). */
 .explain-box{container-type:inline-size}
