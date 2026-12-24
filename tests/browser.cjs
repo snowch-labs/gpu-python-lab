@@ -283,12 +283,17 @@ const layout = () => {
           assert.deepEqual(await main(page), ['Next: what happened'], unit.id);
           await step(page, 'why');
           assert.match(await text(page, 'guess-feedback'), new RegExp(`^Yes, ${unit.right}\\.`));
+          // What stands below the picture waits for the last line, and stays when the learner starts over.
+          const later = page.locator('[data-after], .lesson-try, [data-next=fix]'), shown = () => later.evaluateAll(nodes => nodes.map(node => node.checkVisibility()));
+          assert.deepEqual([await shown(), await main(page)], [[false, false, false], [unit.places[0].more ? 'Next' : 'Next line']], unit.id);
           // Through the picture, to its end and round to the start.
           for (const place of [...unit.places.slice(1), unit.places[0]]) {
-            await page.click('.map-steps button:last-child');
+            await page.click('.map-steps button:last-of-type');
             assert.equal((await page.locator('.map-say').innerText()).replace(/\s+/g, ' ').replace(/^Lines? [\d to]+: /, ''), place.say.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<'), unit.id);
             assert.equal(await page.locator(width < 768 ? '.map-code .is-here' : '.marker.is-next').count() > 0, true, `${unit.id}: the line is marked`);
+            assert.deepEqual(await shown(), Array(3).fill(place === unit.places.at(-1) || place === unit.places[0]), unit.id);
           }
+          assert.deepEqual(await main(page), ['Next: fix a program'], unit.id);
           assert.deepEqual(await page.evaluate(contrast), [], unit.id);
           assert.ok((await page.evaluate(layout)).wide <= 0, unit.id);
           await step(page, 'fix');
@@ -314,7 +319,7 @@ const layout = () => {
     await check('the example of every lesson can be changed as "Try a change" says', async () => {
       const {page, context, go} = await open(live), tries = {'first-value': ['out[0] = 42', 'out[3] = 42', '[ 0  0  0 42]'], 'own-place': ['10 * i', 'i * i', '[0 1 4 9]'], 'end-of-array': ['i < out.size', 'i < 6', /Line \d+: .*(place|index|bounds|size)/i], 'share-work': ['[2, 3]', '[3, 2]', '[ 0 10 20 30 40 50]'], 'read-and-write': ['2 * a[i]', 'a[i] * a[i]', '[25 36 49 64]\n[5 6 7 8]']};
       for (const lesson of lessons) {
-        await go(`${lesson.key}/`); await step(page, 'run'); await run(page); await step(page, 'why');
+        await go(`${lesson.key}/`); await step(page, 'run'); await run(page); await step(page, 'why'); await page.click('.map-skip button');
         const trial = page.locator('.lesson-try');
         if (!await trial.evaluate(node => node.open)) { await trial.locator('summary').click(); await rest(page); }
         await page.fill('[data-code]', lesson.program.replace(...tries[lesson.id])); await run(page);
@@ -503,7 +508,9 @@ const layout = () => {
       await reach('[data-next=run]'); await page.keyboard.press('Enter'); await rest(page);
       await reach('[data-run]', 'Shift+Tab'); await page.keyboard.press('Enter'); await settled(page); await rest(page);
       await reach('[data-next=why]'); await page.keyboard.press('Enter'); await rest(page);
-      await reach('.map-steps button:last-child'); await page.keyboard.press('Enter');
+      await reach('.map-steps button:last-of-type'); await page.keyboard.press('Enter');
+      assert.ok(await page.evaluate(() => document.activeElement.matches('.map-steps button')));
+      await reach('.map-skip button'); await page.keyboard.press('Enter');
       assert.ok(await page.evaluate(() => document.activeElement.matches('.map-steps button')));
       await reach('[data-next=fix]'); await page.keyboard.press('Enter'); await rest(page);
       assert.deepEqual(await main(page), ['Run and check']);

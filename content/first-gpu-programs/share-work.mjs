@@ -3,7 +3,7 @@ const stored = [0, 10, 20, 30, 40, 50], all = ['values', 'python', 'out', 'gpu-c
 export default {
   id: 'share-work', title: 'Share the work between the SMs',
   objective: 'Start two blocks, so that two parts of the GPU work.',
-  intro: `<p>With one block, one SM runs all the threads, and the other SMs have nothing to do. This program starts two blocks, so that two SMs can work at the same time.</p>
+  intro: `<p>A GPU has groups of cores. Such a group is called an SM, short for streaming multiprocessor. With one block, one SM runs all the threads, and the other SMs have nothing to do. This program starts two blocks, so that two SMs can work at the same time.</p>
 <ul>
 <li>Line 12: <code>[2, 3]</code> starts two blocks. Each block has three threads.</li>
 <li>Line 6 gives each thread its number.</li>

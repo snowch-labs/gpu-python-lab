@@ -184,9 +184,11 @@ ${step('why', 'What happened', `<div class="lesson-feedback" data-guess-feedback
 <div data-map-box>
 ${walk(unit)}
 </div>
+<div class="map-later" data-after>
 ${unit.after}
 </div>
-<details class="lesson-try needs-runtime" open>
+</div>
+<details class="lesson-try needs-runtime map-later" open>
 <summary>Try a change (optional)</summary>
 <p>${unit.tryIt}</p>
 </details>`)}

@@ -22,7 +22,7 @@ export function mountLesson(article, {canRun}) {
   const unit = unitOf(article.dataset.lesson), {fix, isTask} = unit, isLesson = !isTask, id = unit.key;
   const $ = name => article.querySelector(`[data-${name}]`);
   const ends = [], listen = (target, type, act) => { target.addEventListener(type, act); ends.push(() => target.removeEventListener(type, act)); };
-  const walk = isLesson ? mountWalk($('map-box'), unit) : null;
+  const walk = isLesson ? mountWalk($('map-box'), unit, article.querySelector('[data-step=why]')) : null;
   if (!canRun) return () => ends.forEach(end => end());
 
   const ui = {code: $('code'), numbers: $('numbers'), run: $('run'), stop: $('stop'), status: $('status'), bar: $('bar'), output: $('output'), hint: $('fix-feedback'), done: $('done'), reset: $('reset'), storage: $('storage'), compare: $('compare')};
@@ -249,6 +249,7 @@ export function mountLesson(article, {canRun}) {
     announce('');
     showResult(); draw();
     walk?.go(0);
+    walk?.wait(true);
     steps?.restart(placeOf(null));
     const title = article.querySelector('h1');
     title.tabIndex = -1;
@@ -327,6 +328,9 @@ export function mountLesson(article, {canRun}) {
     }, {bring, moved: () => save()});
     ends.push(() => steps.remove());
     walk.changed = drawEditor;
+    // A learner who has already gone on to the last step finds everything open.
+    $('next=fix').parentNode.classList.add('map-later');
+    walk.wait(place.step !== 'fix' && !record.done);
     steps.start(place);
     drawEditor();
   } else {
