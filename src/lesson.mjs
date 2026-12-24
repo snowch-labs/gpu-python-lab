@@ -115,7 +115,10 @@ export function mountLesson(article, {canRun}) {
     // Show the answer: after some wrong tries, and under the hint.
     answer.lines.hidden = !mended || !record.shown;
     answer.ask.parentNode.hidden = !mended || record.shown || record.misses < TRIES || record.done && !wrong;
+    // Reset can bring back the bar over the program. The line in work keeps its place on the screen.
+    const working = document.activeElement === ui.code, top = working && ui.code.getBoundingClientRect().top;
     ui.reset.hidden = same(ui.code.value, given[record.mode]);
+    if (working) scrollBy({top: ui.code.getBoundingClientRect().top - top, behavior: 'instant'});
     ui.reset.textContent = mended ? 'Reset this program' : 'Reset example';
     ui.done.hidden = !record.done;
     ui.run.textContent = mended ? 'Run and check' : 'Run';
