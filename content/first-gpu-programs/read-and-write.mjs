@@ -66,6 +66,9 @@ print(out.copy_to_host())
 `, wanted: '[8 7 6 5]',
     hints: ['Thread 0 stores in the first place of <code>out</code>. Which place of <code>a</code> holds the number that belongs there?', 'Thread 0 needs place 3 of <code>a</code>, thread 1 needs place 2, and thread 3 needs place 0. Which calculation with <code>i</code> gives these places?'],
     solution: [['        out[i] = a[i]', '        out[i] = a[3 - i]']],
+    refuse(source) {
+      return /\ba\[\s*4\s*-\s*i\s*\]/.test(source) ? 'Thread 0 reads place 4 of <code>a</code> now, but the last place is place 3.' : '';
+    },
     again: {find: /\[5, 6, 7, 8\]/, put: '[1, 2, 9, 4]', wanted: '[4 9 2 1]', words: 'Output shows the wanted text, but the program does not turn other numbers around. The page put other numbers on line 10, and Output was wrong.'},
     pass: 'Each thread reads one place and stores in another. All threads read the old numbers, because no thread stores in <code>a</code>.',
   },

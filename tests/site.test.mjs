@@ -97,7 +97,7 @@ test('with a release pinned, the pages pass the runtime release contract', {skip
 });
 test('the home page has every chapter of the plan in order, and only a chapter with pages is a link', () => {
   const text = fs.readFileSync(path.join(out, 'index.html'), 'utf8'), planned = COURSE.plan.flatMap(part => part.chapters);
-  const rows = [...text.matchAll(/<li>(<a|<span class="home-planned">).*?<\/li>/g)].map(([row]) => [Number(/<\/span>(\d+)<\/span>/.exec(row)[1]), /data-chapter="([^"]+)"/.exec(row)?.[1] ?? /class="what">([^<]+)/.exec(row)[1], /Planned/.test(row)]);
+  const rows = [...text.slice(0, text.indexOf('</main>')).matchAll(/<li>(<a|<span class="home-planned">).*?<\/li>/g)].map(([row]) => [Number(/<\/span>(\d+)<\/span>/.exec(row)[1]), /data-chapter="([^"]+)"/.exec(row)?.[1] ?? /class="what">([^<]+)/.exec(row)[1], /Planned/.test(row)]);
   assert.deepEqual(rows, planned.map(({folder, title}, i) => { const live = COURSE.chapters.some(item => item.folder === folder); return [i + 1, live ? folder : title, !live]; }));
   assert.equal(text.match(/<details class="home-part"/g).length, COURSE.plan.length);
   assert.equal(text.match(/<details class="home-part" open>/g).length, 1);

@@ -40,11 +40,11 @@ print(out.copy_to_host())
     {from: 13, to: 13, show: [...all, 'copy', 'to-cpu'], mark: ['copy', 'copy-values'], out: stored, say: 'All six threads have ended. The array is copied back, and it still has four places.'},
   ],
   after: `<h3>Why start more threads than places?</h3>
-<p>Threads start in blocks, and all blocks of a launch have the same size. The length of an array seldom fits exactly. So a program starts a few threads too many, and a test such as line 7 stops the extra threads.</p>
+<p>Starting a kernel is called a launch. Threads start in blocks, and all blocks of one launch have the same size. The length of an array seldom fits exactly. So a program starts a few threads too many, and a test such as line 7 stops the extra threads.</p>
 <h3>What if the test is missing?</h3>
 <p>Then thread 4 stores after the end of the array. The simulated GPU of this course notices and stops the program. A real GPU usually says nothing, and the store can damage other data.</p>
 <p class="takeaway"><strong>Remember:</strong> before a thread uses its number as a place, test that the array has such a place.</p>`,
-  tryIt: 'Change line 7 to <code>if i &lt; 6:</code> so that all six threads go on to line 8. Run the program, and read in Output which place does not exist.',
+  tryIt: 'Change line 7 to <code>if i &lt; 6:</code> so that all six threads go on to line 8. Run the program, and read in Output which place does not exist. Output calls the number of a place its index.',
   fix: {
     goal: 'This program should double every number in the array, but the last two numbers stay as they are. Change one line, so that the program is right for an array of any length up to eight.',
     program: `from numba import cuda
@@ -61,7 +61,7 @@ out = cuda.to_device(values)
 double[1, 8](out)
 print(out.copy_to_host())
 `, wanted: '[10 12 14 16 18]',
-    hints: ['Eight threads start, so there are enough threads. Which threads does line 7 stop?', 'Line 7 stops every thread from number 3 on. The array itself knows how many places it has. Line 7 of the program in step 1 asks the array.'],
+    hints: ['Eight threads start, so there are enough threads. Which threads does line 7 stop?', 'Line 7 stops every thread from number 3 on. The array itself knows how many places it has: <code>out.size</code>.'],
     solution: [['    if i < 3:', '    if i < out.size:']],
     // A shorter array: the test has to ask the array for its length.
     again: {find: /\[5, 6, 7, 8, 9\]/, put: '[1, 2, 3, 4]', wanted: '[2 4 6 8]', words: 'All five numbers are doubled now, but the page also tried an array with four places, and the program was wrong. Let line 7 ask the array for its length.'},

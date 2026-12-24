@@ -3,10 +3,10 @@ const stored = [0, 10, 20, 30], all = ['values', 'python', 'out', 'gpu-code'];
 export default {
   id: 'own-place', title: 'Give each thread its own place',
   objective: 'Start four threads and let each one store its own value.',
-  intro: `<p>In lesson 1.1, one thread ran the kernel and stored one value. Now four threads run the same kernel, and each thread stores a value in a different place.</p>
+  intro: `<p>In lesson 1.1, one thread ran the kernel and stored one value. Now four threads run the same kernel, and each thread stores a value of its own.</p>
 <ul>
 <li>Line 11: <code>[1, 4]</code> starts one block with four threads.</li>
-<li>Line 6: <code>cuda.grid(1)</code> gives each thread its own number. The numbers start at 0. The thread calls its number <code>i</code>.</li>
+<li>Line 6: <code>cuda.grid(1)</code> gives each thread its own number. The thread calls its number <code>i</code>.</li>
 </ul>`,
   program: `from numba import cuda
 import numpy as np
