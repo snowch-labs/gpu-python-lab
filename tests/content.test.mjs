@@ -52,6 +52,8 @@ test('every lesson has all its parts, and every number of a line is in its progr
     assert.ok(lesson.choices[lesson.right], lesson.key);
     assert.equal(new Set(Object.values(lesson.choices)).size, 3, lesson.key);
     for (const [letter, text] of Object.entries(lesson.why)) assert.match(text, letter === lesson.right ? /^<strong>Yes, / : letter ? new RegExp(`^<strong>Not quite: it is ${lesson.right}\\.`) : new RegExp(`^<strong>The answer is ${lesson.right}\\.`), lesson.key);
+    // The page writes the line before the text of its step.
+    for (const {from, to, say} of lesson.places) if (from === to) assert.doesNotMatch(say, new RegExp(`\\b[Ll]ine ${from}\\b`), `${lesson.key}: the text of line ${from} names its own line again`);
     for (const {from, to} of lesson.places) assert.ok(from >= 1 && from <= to && to <= count, `${lesson.key}: ${from}-${to}`);
     for (const [from, to] of lesson.look) assert.ok(from <= to && to <= count, lesson.key);
     assert.ok(lesson.fix.hints.length && lesson.fix.pass && lesson.fix.goal, lesson.key);

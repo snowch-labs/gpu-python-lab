@@ -36,7 +36,7 @@ print(out.copy_to_host())
     {from: 12, to: 12, show: [...all, 'threads'], mark: ['gpu-code', 'busy'], say: 'The array and the code are in the GPU’s memory. Now one block with six threads starts. One SM, short for streaming multiprocessor, runs all six. An SM is a group of cores.'},
     {from: 6, to: 6, show: [...all, 'threads'], mark: ['busy', 'threads'], numbers: true, say: 'Each thread gets its number, 0 to 5. The array has places 0 to 3 only. There is no place 4 and no place 5.'},
     {from: 7, to: 7, show: [...all, 'threads'], mark: ['busy', 'threads'], numbers: true, active: 4, say: 'Every thread asks: is my number less than <code>out.size</code>, which is 4? For threads 0 to 3 the answer is yes. For threads 4 and 5 it is no.'},
-    {from: 8, to: 8, show: [...all, 'threads', 'store'], mark: ['busy', 'threads', 'out-values'], numbers: true, active: 4, out: stored, say: 'Only threads 0 to 3 run line 8. Threads 4 and 5 wait, and they store nothing.'},
+    {from: 8, to: 8, show: [...all, 'threads', 'store'], mark: ['busy', 'threads', 'out-values'], numbers: true, active: 4, out: stored, say: 'Only threads 0 to 3 run this line. Threads 4 and 5 wait, and they store nothing.'},
     {from: 13, to: 13, show: [...all, 'copy', 'to-cpu'], mark: ['copy', 'copy-values'], out: stored, say: 'All six threads have ended. The array is copied back, and it still has four places.'},
   ],
   after: `<h3>Why start more threads than places?</h3>

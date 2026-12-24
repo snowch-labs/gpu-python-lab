@@ -36,11 +36,11 @@ print(a.copy_to_host())
   map: {kernel: 'twice', threads: 4, reads: [5, 6, 7, 8], host: 'numbers'},
   places: [
     {from: 11, to: 11, show: ['values', 'python', 'a', 'to-gpu'], mark: ['a'], out: empty, say: 'The four numbers are copied to the GPU’s memory. This array is called <code>a</code>.'},
-    {from: 12, to: 12, show: arrays, mark: ['out'], out: empty, say: 'Line 12 makes room for four more numbers in the GPU’s memory. Nothing is copied. The program must not read <code>out</code> before the kernel has filled it.'},
+    {from: 12, to: 12, show: arrays, mark: ['out'], out: empty, say: 'This line makes room for four more numbers in the GPU’s memory. Nothing is copied. The program must not read <code>out</code> before the kernel has filled it.'},
     {from: 13, to: 13, show: [...all, 'threads'], mark: ['gpu-code', 'busy'], out: empty, say: 'The code of <code>twice</code> goes to the GPU, and one block with four threads starts.'},
     {from: 8, to: 8, more: true, show: [...all, 'threads', 'read'], mark: ['busy', 'threads', 'a'], numbers: true, out: empty, say: 'First, each thread reads the number in its own place of <code>a</code>. Thread 0 reads 5, and thread 3 reads 8.'},
     {from: 8, to: 8, show: [...all, 'threads', 'store'], mark: ['busy', 'threads', 'out-values'], numbers: true, out: doubled, say: 'Then each thread doubles its number and stores the answer in the same place of <code>out</code>. The array <code>a</code> has not changed.'},
-    {from: 14, to: 14, show: [...all, 'copy', 'to-cpu'], mark: ['copy', 'copy-values'], out: doubled, say: 'The array <code>out</code> is copied to the CPU’s memory and printed. Line 15 does the same with <code>a</code>.'},
+    {from: 14, to: 15, show: [...all, 'copy', 'to-cpu'], mark: ['copy', 'copy-values'], out: doubled, say: 'Line 14 copies the array <code>out</code> to the CPU’s memory and prints it. Line 15 does the same with <code>a</code>.'},
   ],
   after: `<h3>Why not store in the same array?</h3>
 <p>A kernel can store its answers in the array that it reads. That is safe when each thread reads and stores only in its own place.</p>
