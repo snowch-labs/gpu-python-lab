@@ -25,7 +25,7 @@ function drawMap(box, {kernel, threads: size, blocks = 1, places = 4, reads, hos
   }).join('');
   const each = make => Array.from({length: threads}, (_, i) => make(i)).join('');
   box.innerHTML = `<svg class="gpu-map" viewBox="0 0 320 ${366 + drop}" role="img" aria-labelledby="map-title map-say">
-<title id="map-title">The CPU with its memory above, the GPU with its memory and two SMs below</title>
+<title id="map-title">The CPU with its memory above, the GPU with its memory and two groups of cores, called SM 1 and SM 2, below</title>
 <defs><marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
 <rect class="chip" x="1" y="1" width="318" height="98" rx="12"/><rect class="memory" x="9" y="29" width="302" height="62" rx="8"/>
 <text class="h" x="11" y="21">CPU</text><text class="s" x="308" y="21" text-anchor="end">CPU memory</text>
