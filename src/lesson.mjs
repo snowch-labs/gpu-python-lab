@@ -184,8 +184,9 @@ export function mountLesson(article, {canRun}) {
     if (!now.missed && mode === 'example' && !now.error && asGiven()) finished(now);
     if (verdict && !now.missed) judged(verdict, source, now);
     showResult();
-    draw();
+    // Saved first: the end of the chapter reads what is saved.
     save();
+    draw();
     steps?.changed();
   }
   // What a program printed, and what stopped it.
