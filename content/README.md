@@ -19,7 +19,7 @@ A lesson is one file with these parts. Texts are HTML with only `p`, `ul`, `ol`,
 | `look` | The lines that the learner needs for the question, as `[from, to]`. They are marked until the first run |
 | `question`, `choices`, `right`, `why` | The guess. `why` has a text for each choice, and one under `''` for a learner who made no guess |
 | `mapIntro`, `map`, `places` | The picture in step 3. Each place names the lines, what the picture shows and marks, and what happened there. `src/map.mjs` says what a place can hold |
-| `after` | The reason, now that the learner has seen it happen. It ends with one sentence to remember |
+| `after` | The reason, now that the learner has seen it happen. It shows after the last place, so a place explains each word that it uses. It ends with one sentence to remember |
 | `tryIt` | One change to the example that is worth seeing |
 | `fix` | The program to mend: `goal`, `program`, `wanted`, `hints` from the first wrong try on, `solution` as changes `[from, to]`, and `pass`, the reason why it works |
 | `fix.again` | The same program with other numbers. The page runs it too, so that a program that only prints the wanted text does not pass |
