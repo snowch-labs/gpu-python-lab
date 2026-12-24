@@ -3,7 +3,7 @@ const stored = [0, 10, 20, 30], all = ['values', 'python', 'out', 'gpu-code'];
 export default {
   id: 'own-place', title: 'Give each thread its own place',
   objective: 'Start four threads and let each one store its own value.',
-  intro: `<p>In lesson 1.1, one thread ran the kernel and stored one value. Now four threads run the same kernel, and each thread stores a value of its own.</p>
+  intro: `<p>Four threads run the same kernel, and each thread stores a value of its own.</p>
 <ul>
 <li>Line 11: <code>[1, 4]</code> starts one block with four threads.</li>
 <li>Line 6: <code>cuda.grid(1)</code> gives each thread its own number. The thread calls its number <code>i</code>.</li>
@@ -32,7 +32,7 @@ print(out.copy_to_host())
   mapIntro: 'Line 11 starts the threads. After that, watch what the four threads do in lines 6 and 7.',
   map: {kernel: 'store', threads: 4},
   places: [
-    {from: 9, to: 10, show: ['python', 'values', 'out', 'to-gpu'], mark: ['out'], say: 'As in lesson 1.1, the CPU makes four zeros and copies them to the GPU’s memory. The GPU’s array is called <code>out</code>.'},
+    {from: 9, to: 10, show: ['python', 'values', 'out', 'to-gpu'], mark: ['out'], say: 'The CPU makes four zeros and copies them to the GPU’s memory. The GPU’s array is called <code>out</code>.'},
     {from: 11, to: 11, show: [...all, 'threads'], mark: ['gpu-code', 'busy'], say: 'The code of <code>store</code> goes to the GPU. Then <code>[1, 4]</code> starts one block with four threads. The block goes to one SM, and four cores there run the threads.'},
     {from: 6, to: 6, show: [...all, 'threads'], mark: ['busy', 'threads'], numbers: true, say: 'All four threads run line 6. Each thread gets its own number: 0, 1, 2 or 3. So <code>i</code> is a different number in each thread.'},
     {from: 7, to: 7, show: [...all, 'threads', 'store'], mark: ['busy', 'threads', 'out-values'], numbers: true, out: stored, say: 'All four threads run line 7. Each thread stores <code>10 * i</code> in <code>out[i]</code>. Thread 3 stores 30 in <code>out[3]</code>. Each thread uses a different place.'},

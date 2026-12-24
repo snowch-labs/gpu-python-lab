@@ -15,7 +15,9 @@ let pin, runner, frame, early;
 
 // The pinned runtime, or null when there is none yet.
 export const available = () => pin ??= fetch(new URL('runtime.json', root), {cache: 'no-cache'})
-  .then(reply => reply.ok ? reply.json() : null).then(data => checkPin(data, location.origin)).catch(() => null);
+  .then(reply => reply.ok ? reply.json() : null).then(data => checkPin(data, location.origin)).catch(() => null)
+  // A file that did not arrive is asked for again the next time.
+  .then(found => { if (!found) pin = null; return found; });
 
 // None of these is about the learner's program. A program that fails is an answer, not a failure.
 export const WORDS = {

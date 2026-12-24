@@ -177,6 +177,22 @@ const layout = () => {
     assert.equal(await page.evaluate(() => window.same), undefined);
     await context.close();
   });
+  await check('after an update of the course, a link in an open window loads the new page in full, and Back does too', async () => {
+    const {page, context, errors, go} = await open(plain, {serviceWorkers: 'block'}), same = () => page.evaluate(() => window.same);
+    await go(`${COURSE.chapters[0].folder}/`);
+    await page.evaluate(() => { window.same = true; });
+    await page.click(`[data-lesson="${first.key}"] a`); await arrived(page, first);
+    assert.equal(await same(), true);
+    // The course's worker is off here, because the test changes the answers between it and the page.
+    // From now on every page of the site is of another version.
+    await context.route(url => url.pathname.endsWith('/'), async route => { const reply = await route.fetch(); await route.fulfill({response: reply, body: (await reply.text()).replace(/\?v=\w+"/g, '?v=0123456789ab"')}); });
+    await page.goBack(); await page.waitForFunction(() => document.querySelector('ol.lessons') && !window.same && document.documentElement.dataset.ready === '');
+    await page.evaluate(() => { window.same = 'new'; });
+    await page.click(`[data-lesson="${second.key}"] a`); await arrived(page, second);
+    assert.equal(await same(), 'new', 'one full load is enough');
+    assert.deepEqual(errors, []);
+    await context.close();
+  });
   await check('the home page: Start, then Continue, the count of a chapter, and the end of what is there', async () => {
     const {page, context, go} = await open(plain);
     await go('');
@@ -200,10 +216,10 @@ const layout = () => {
     await page.waitForFunction(name => localStorage.getItem(name), key);
     await context.close();
   });
-  await check('Settings keeps a theme, and says that nothing is saved for offline use', async () => {
+  await check('Settings keeps a theme, and offers to save the course', async () => {
     const {page, context, go} = await open(plain, {colorScheme: 'light'});
     await go(''); await page.click('#app-status-open'); await page.getByLabel('Dark').check();
-    assert.match(await page.locator('#app-status-dialog').innerText(), /cannot be saved on your device yet/);
+    assert.match(await page.locator('#app-status-dialog').innerText(), /You can save this course on this device|This course cannot be saved now/);
     assert.deepEqual(await page.evaluate(contrast), []);
     await go(`${first.key}/`);
     assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
@@ -418,11 +434,42 @@ const layout = () => {
       assert.deepEqual(errors, []);
       await context.close();
     });
+    await check('Settings asks again for the runtime\'s address when it did not arrive', async () => {
+      const {page, context, go} = await open(live, {serviceWorkers: 'block'});
+      let down = true;
+      await context.route(/\/runtime\.json$/, route => down ? route.abort() : route.continue());
+      await go(''); await page.click('#app-status-open'); await page.waitForSelector('#course-status:visible');
+      assert.equal(await page.locator('#runtime-look').count(), 0);
+      await page.keyboard.press('Escape'); down = false;
+      await page.click('#app-status-open'); await page.waitForSelector('.runtime-storage-note:visible');
+      await page.waitForSelector('#course-status', {state: 'hidden'});
+      await context.close();
+    });
+    await check('only a learner who saved the course with an older version is offered the new one after a run', async () => {
+      const {page, context, errors, go} = await open(live), offer = page.locator('.runtime-offer');
+      await go(`${task.key}/`); await page.waitForFunction(() => window.courseCopyReady);
+      await run(page); await page.waitForTimeout(3000);
+      assert.equal(await offer.count(), 0);
+      await page.evaluate(async () => {
+        localStorage.setItem('gpu-python-lab:runtime:saved', JSON.stringify({version: 'v0.0.1', sets: ['core']}));
+        for (const name of await caches.keys()) if (name.includes('/runtime-')) await caches.delete(name);
+      });
+      await page.reload(); await page.waitForSelector("html[data-ready]"); await page.waitForFunction(() => window.courseCopyReady);
+      await run(page); await offer.waitFor();
+      assert.match(await offer.innerText(), /have a new version\. Update your saved course\?/);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await offer.getByRole('button', {name: 'Not now'}).click();
+      await page.reload(); await page.waitForSelector("html[data-ready]"); await page.waitForFunction(() => window.courseCopyReady);
+      await run(page); await page.waitForTimeout(3000);
+      assert.equal(await offer.count(), 0, 'one answer is enough');
+      assert.deepEqual(errors, []);
+      await context.close();
+    });
     await check('Settings shows the files that the browser keeps, and removes them', async () => {
       const {page, context, errors, go} = await open(live), says = words => page.waitForFunction(source => new RegExp(source).test(document.getElementById('app-status-dialog').innerText), words);
       await go(`${task.key}/`); await run(page); await page.waitForTimeout(4000);
-      await page.click('#app-status-open'); await page.click('#runtime-look'); await says('Kept on this device: \\d+(\\.\\d)? MB');
-      assert.doesNotMatch((await page.locator('#app-status-dialog').innerText()).replace(/Source of.*/g, ''), /Linux|undefined|Save /);
+      await page.click('#app-status-open'); await page.click('#runtime-look'); await says('This course is not saved on this device'); await says('Kept from your visits: \\d+(\\.\\d)? MB');
+      assert.doesNotMatch((await page.locator('#app-status-dialog').innerText()).replace(/Source of.*/g, ''), /Linux|undefined/);
       assert.ok(await page.locator('#app-status-dialog').evaluate(node => node.scrollWidth <= node.clientWidth));
       assert.deepEqual(await page.evaluate(contrast), []);
       await page.click('#runtime-remove'); await page.click('#runtime-confirm-remove'); await says('The files were removed');

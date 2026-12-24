@@ -95,7 +95,7 @@ jobs:
         run: |
           node build.mjs ${{ needs.plan.outputs.pinned != 'true' && 'offline' || '' }}
           python3 -B deploy.py live
-      - name: Do every lesson on the live site
+      - name: Do every lesson on the live site, also without a connection
         if: needs.plan.outputs.pinned == 'true'
         run: |
           set -eu
@@ -103,3 +103,4 @@ jobs:
           export CHROMIUM="$(command -v google-chrome)"
           export NODE_PATH="$PWD/.work/shared/templates/minimal-lab/tests/node_modules"
           HOSTED=https://snowch-labs.github.io/gpu-python-lab/ ONLY='guess, run, read' node tests/browser.cjs
+          HOSTED=https://snowch-labs.github.io/gpu-python-lab/ node tests/offline.cjs

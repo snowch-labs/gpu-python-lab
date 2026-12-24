@@ -3,7 +3,7 @@ const stored = [0, 10, 20, 30], all = ['values', 'python', 'out', 'gpu-code'];
 export default {
   id: 'end-of-array', title: 'Stop at the end of the array',
   objective: 'Start more threads than the array has places, safely.',
-  intro: `<p>In lesson 1.2, four threads worked on four places. Often there are more threads than places. This program starts six threads, but the array still has four places.</p>
+  intro: `<p>Often there are more threads than places in the array. This program starts six threads, but its array has four places.</p>
 <ul>
 <li>Line 12 starts one block with six threads. Their numbers are 0 to 5.</li>
 <li>Line 7 lets a thread go on to line 8 only if its number is less than <code>out.size</code>, the number of places in the array.</li>
@@ -33,7 +33,7 @@ print(out.copy_to_host())
   mapIntro: 'Watch what threads 4 and 5 do at line 7.',
   map: {kernel: 'store', threads: 6},
   places: [
-    {from: 12, to: 12, show: [...all, 'threads'], mark: ['gpu-code', 'busy'], say: 'The array and the code are in the GPU’s memory, as in lesson 1.2. Now one block with six threads starts. One SM runs all six.'},
+    {from: 12, to: 12, show: [...all, 'threads'], mark: ['gpu-code', 'busy'], say: 'The array and the code are in the GPU’s memory. Now one block with six threads starts. One SM runs all six.'},
     {from: 6, to: 6, show: [...all, 'threads'], mark: ['busy', 'threads'], numbers: true, say: 'Each thread gets its number, 0 to 5. The array has places 0 to 3 only. There is no place 4 and no place 5.'},
     {from: 7, to: 7, show: [...all, 'threads'], mark: ['busy', 'threads'], numbers: true, active: 4, say: 'Every thread asks: is my number less than <code>out.size</code>, which is 4? For threads 0 to 3 the answer is yes. For threads 4 and 5 it is no.'},
     {from: 8, to: 8, show: [...all, 'threads', 'store'], mark: ['busy', 'threads', 'out-values'], numbers: true, active: 4, out: stored, say: 'Only threads 0 to 3 run line 8. Threads 4 and 5 wait, and they store nothing.'},
