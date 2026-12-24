@@ -109,6 +109,7 @@ never shows a new page with old styles. `course-files.json` lists every file for
 | Folder or file | What it holds |
 | --- | --- |
 | `content/` | The lessons, as data, the plan of all chapters, and the compiled kernels |
+| `content/manuals.mjs` | The calls that the Manuals button explains, each with an example and its page in the official manual |
 | `layout.mjs`, `build.mjs` | Turn the lessons into pages |
 | `src/app.mjs` | Starts every page, and changes the page in the same window. After an update of the course it loads the next page in full |
 | `src/lesson.mjs`, `src/steps.mjs` | The guess, the program, the check and the learner's work, shown as four steps |

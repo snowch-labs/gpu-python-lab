@@ -46,6 +46,7 @@ async function go(url, {push = true} = {}) {
   document.querySelector('main').replaceWith(main);
   document.title = next.title;
   mount();
+  dispatchEvent(new Event('gpu-python-lab:lesson-changed'));
   const title = main.querySelector('h1');
   title.tabIndex = -1;
   title.focus({preventScroll: true});
