@@ -84,12 +84,17 @@ export function mountWalk(box, {program, map, places}, step) {
   });
   say.id = 'map-say';
   say.setAttribute('aria-live', 'polite');
+  // The text of every place, for paper, and for a learner who skipped the places.
+  const words = box.querySelector('.map-list'), paper = words.cloneNode(true), all = make('details', 'map-all');
+  paper.classList.add('map-paper');
+  all.append(make('summary', '', 'What each line does'), words);
+  all.hidden = true;
   back.type = next.type = skip.type = 'button';
   controls.append(back, next, count);
   skipLine.append(skip);
   box.className = 'map';
-  box.replaceChildren(code, controls, picture, say, skipLine);
-  const draw = drawMap(picture, map), walk = {changed() {}, now: places[0], go, wait(on) { through = !on; show(); }};
+  box.replaceChildren(code, controls, picture, say, skipLine, all, paper);
+  const draw = drawMap(picture, map), walk = {changed() {}, ended() {}, now: places[0], go, wait(on) { through = !on; all.hidden = on; all.open = false; show(); }};
   let at = 0, through = false;
   function show() {
     step.classList.toggle('is-walking', !through);
@@ -104,13 +109,15 @@ export function mountWalk(box, {program, map, places}, step) {
     back.disabled = at === 0;
     next.textContent = at === places.length - 1 ? 'Show again' : now.more ? 'Next' : 'Next line';
     count.textContent = `${at + 1} of ${places.length}`;
-    if (at === places.length - 1) through = true;
+    const first = !through && at === places.length - 1;
+    through ||= first;
     show();
     walk.changed();
+    if (first) walk.ended();
   }
   back.addEventListener('click', () => { go(at - 1); if (!at) next.focus(); });
   next.addEventListener('click', () => go((at + 1) % places.length));
-  skip.addEventListener('click', () => { go(places.length - 1); next.focus({preventScroll: true}); });
+  skip.addEventListener('click', () => { all.hidden = false; go(places.length - 1); all.firstChild.focus({preventScroll: true}); });
   go(0);
   return walk;
 }

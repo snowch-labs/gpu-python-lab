@@ -26,6 +26,14 @@ A lesson is one file with these parts. Texts are HTML with only `p`, `ul`, `ol`,
 | `fix.refuse` | Optional: a function that gives the reason why a program with the right output is still wrong |
 | `done` | What the learner can do now |
 
+`content/manuals.mjs` holds the calls of Numba and NumPy that the Manuals button shows. A call that a lesson uses
+for the first time needs an entry there, and a test stops the change without one. The programs
+of the lessons decide in which lessons a call shows. Each entry has a whole program, `trial`,
+and its output, `shows`. The browser tests run it.
+
+The first hint asks a question. When a call is missing in the program to mend, the second hint
+names the group of calls in Manuals, and not the call.
+
 A chapter ends with a task: `kind: 'task'`, with `fix.explain`, a function that says what is
 still wrong, from the numbers that the program printed.
 

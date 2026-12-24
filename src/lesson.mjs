@@ -14,7 +14,7 @@ import {numbersIn, pixels} from './picture.mjs';
 import {forget, key, read, write} from './records.mjs';
 import {mountSteps, placeOf} from './steps.mjs';
 
-const FIELDS = {example: 'string', fix: 'string', choice: 'string', tried: 'string', answered: 'boolean', done: 'boolean', shown: 'boolean', misses: 'number'};
+const FIELDS = {example: 'string', fix: 'string', choice: 'string', tried: 'string', answered: 'boolean', done: 'boolean', shown: 'boolean', walked: 'boolean', misses: 'number'};
 const same = (a, b) => a.trimEnd() === b.trimEnd();
 const make = (tag, props = {}) => Object.assign(document.createElement(tag), props);
 
@@ -27,7 +27,7 @@ export function mountLesson(article, {canRun}) {
 
   const ui = {code: $('code'), numbers: $('numbers'), run: $('run'), stop: $('stop'), status: $('status'), bar: $('bar'), output: $('output'), hint: $('fix-feedback'), done: $('done'), reset: $('reset'), storage: $('storage'), compare: $('compare')};
   const given = {example: isLesson ? unit.program : '', fix: fix.program};
-  const fresh = () => ({mode: isLesson ? 'example' : 'fix', choice: '', answered: false, done: false, misses: 0, tried: undefined, shown: false, example: undefined, fix: undefined});
+  const fresh = () => ({mode: isLesson ? 'example' : 'fix', choice: '', answered: false, done: false, misses: 0, tried: undefined, shown: false, walked: false, example: undefined, fix: undefined});
   // The learner's work in a stored record. Its other fields are the place among the steps.
   const workIn = stored => Object.fromEntries(Object.entries(FIELDS).map(([name, type]) => [name, typeof stored[name] === type ? stored[name] : fresh()[name]]));
   const saved = read(id), record = {...fresh(), ...workIn(saved)};
@@ -121,6 +121,8 @@ export function mountLesson(article, {canRun}) {
     if (working) scrollBy({top: ui.code.getBoundingClientRect().top - top, behavior: 'instant'});
     ui.reset.textContent = mended ? 'Reset this program' : 'Reset example';
     ui.done.hidden = !record.done;
+    // The first try has no hint yet, so the page only says where to look things up.
+    if (isLesson) $('look-up').hidden = !mended || record.done || record.misses > 0 || !ui.hint.hidden;
     ui.run.textContent = mended ? 'Run and check' : 'Run';
     ui.run.disabled = busy;
     ui.stop.hidden = !busy;
@@ -289,11 +291,15 @@ export function mountLesson(article, {canRun}) {
   size.observe(ui.code.parentElement);
 
   if (isLesson) {
+    // The button in the header has the panel, and gets the focus back when it closes.
+    $('open-manuals').addEventListener('click', () => document.getElementById('manuals-open').click());
     $('fix-source').hidden = true;
     const again = () => {
       if (busy || !same(work('example'), given.example) && !confirm('Answer this question again? Your changes to the example will be cleared.')) return;
       bring('example');
-      Object.assign(record, {choice: '', answered: false});
+      Object.assign(record, {choice: '', answered: false, walked: false});
+      walk.go(0);
+      walk.wait(true);
       results.example = {};
       load(given.example);
       showResult(); draw();
@@ -328,9 +334,11 @@ export function mountLesson(article, {canRun}) {
     }, {bring, moved: () => save()});
     ends.push(() => steps.remove());
     walk.changed = drawEditor;
-    // A learner who has already gone on to the last step finds everything open.
+    // A learner who has been through the lines, or has gone on to the last step, finds everything open.
     $('next=fix').parentNode.classList.add('map-later');
-    walk.wait(place.step !== 'fix' && !record.done);
+    if (place.step === 'fix' || record.done) record.walked = true;
+    walk.wait(!record.walked);
+    walk.ended = () => { record.walked = true; save(); announce('The explanation is below the picture.'); };
     steps.start(place);
     drawEditor();
   } else {

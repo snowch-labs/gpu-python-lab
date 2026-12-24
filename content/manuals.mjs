@@ -1,0 +1,49 @@
+// SPDX-License-Identifier: MIT
+// The Manuals panel: every call of Numba and NumPy that the lessons use, in our own words, with a link to its page in
+// the official manual. `find` finds the call in a program. The lessons' programs decide in which
+// lessons a call shows and where it is used first, so those lists cannot go out of date.
+// `trial` is a whole program that holds the example, and `shows` is its output. The browser tests run it.
+import {COURSE} from './course.mjs';
+
+const NUMBA = 'https://numba.readthedocs.io/en/0.68.1/cuda-reference/', NUMPY = 'https://numpy.org/doc/2.0/reference/';
+const START = 'from numba import cuda\nimport numpy as np\n\n';
+const STORE = START + '@cuda.jit\ndef store(out):\n    i = cuda.grid(1)\n    if i < out.size:\n        out[i] = 10 * i\n\n';
+const KERNEL = 'Write and start a kernel', MOVE = 'Move data between CPU and GPU', ARRAY = 'Make and read arrays';
+export const CALLS = [
+  {id: 'jit', group: KERNEL, name: '@cuda.jit', find: /@cuda\.jit\b/, what: 'Makes the function below it a kernel, a function for the GPU.', example: '@cuda.jit\ndef store(out):\n    out[0] = 42', note: 'A kernel returns nothing. It stores its results in an array.',
+    manual: 'Numba', docs: NUMBA + 'kernel.html#numba.cuda.jit', words: 'decorator compile translate', trial: START + '@cuda.jit\ndef store(out):\n    out[0] = 42\n\nout = cuda.to_device(np.zeros(4, np.int32))\nstore[1, 1](out)\nprint(out.copy_to_host())', shows: '[42  0  0  0]'},
+  {id: 'launch', group: KERNEL, name: 'kernel[blocks, threads](…)', find: /^\w+\[\w+, \w+\]\(/m, what: 'Starts the kernel. The two numbers are the blocks, and the threads in each block.', example: 'store[2, 4](out)', note: 'This line starts 2 × 4 = 8 threads.',
+    manual: 'Numba', docs: NUMBA + 'kernel.html#dispatcher-objects', words: 'launch run call', trial: STORE + 'out = cuda.to_device(np.zeros(8, np.int32))\nstore[2, 4](out)\nprint(out.copy_to_host())', shows: '[ 0 10 20 30 40 50 60 70]'},
+  {id: 'grid', group: KERNEL, name: 'cuda.grid(1)', find: /cuda\.grid\(1\)/, what: 'Gives a thread its own number. The first thread gets 0.', example: 'i = cuda.grid(1)\nout[i] = 10 * i', note: 'The numbers go on from block to block. With [2, 4] they are 0 to 7.',
+    manual: 'Numba', docs: NUMBA + 'kernel.html#numba.cuda.grid', words: 'index', trial: START + '@cuda.jit\ndef store(out):\n    i = cuda.grid(1)\n    out[i] = 10 * i\n\nout = cuda.to_device(np.zeros(8, np.int32))\nstore[2, 4](out)\nprint(out.copy_to_host())', shows: '[ 0 10 20 30 40 50 60 70]'},
+  {id: 'to-device', group: MOVE, name: 'cuda.to_device(array)', find: /cuda\.to_device\(/, what: 'Copies an array to the GPU’s memory and gives you the GPU’s array.', example: 'out = cuda.to_device(values)', note: 'The array in the CPU’s memory stays as it is.',
+    manual: 'Numba', docs: NUMBA + 'memory.html#numba.cuda.to_device', words: 'send upload', trial: STORE + 'values = np.zeros(4, np.int32)\nout = cuda.to_device(values)\nstore[1, 4](out)\nprint(values)', shows: '[0 0 0 0]'},
+  {id: 'to-host', group: MOVE, name: 'array.copy_to_host()', find: /\.copy_to_host\(\)/, what: 'Copies a GPU array back to the CPU’s memory, as a NumPy array.', example: 'print(out.copy_to_host())', note: 'Copy the result back before you print it.',
+    manual: 'Numba', docs: NUMBA + 'memory.html#numba.cuda.cudadrv.devicearray.DeviceNDArray.copy_to_host', words: 'result download', trial: STORE + 'out = cuda.to_device(np.zeros(4, np.int32))\nstore[1, 4](out)\nprint(out.copy_to_host())', shows: '[ 0 10 20 30]'},
+  {id: 'array-like', group: MOVE, name: 'cuda.device_array_like(array)', find: /cuda\.device_array_like\(/, what: 'Makes a GPU array with the same length and type, without copying the values.', example: 'out = cuda.device_array_like(a)', note: 'The places are not set to 0. Store a value in each place before you read it.',
+    manual: 'Numba', docs: NUMBA + 'memory.html#numba.cuda.device_array_like', words: 'empty new', trial: STORE + 'a = np.zeros(4, np.int32)\nout = cuda.device_array_like(a)\nstore[1, 4](out)\nprint(out.copy_to_host())', shows: '[ 0 10 20 30]'},
+  {id: 'np-array', group: ARRAY, name: 'np.array(list)', find: /np\.array\(/, what: 'Makes an array from the values in a list.', example: 'a = np.array([4, 5, 6])',
+    manual: 'NumPy', docs: NUMPY + 'generated/numpy.array.html', trial: START + 'a = np.array([4, 5, 6])\nprint(a)', shows: '[4 5 6]'},
+  {id: 'np-zeros', group: ARRAY, name: 'np.zeros(length, type)', find: /np\.zeros\(/, what: 'Makes an array filled with zeros.', example: 'values = np.zeros(4, np.int32)', note: 'This array has four places. Each one holds 0.',
+    manual: 'NumPy', docs: NUMPY + 'generated/numpy.zeros.html', words: 'empty new', trial: START + 'values = np.zeros(4, np.int32)\nprint(values)', shows: '[0 0 0 0]'},
+  {id: 'np-int32', group: ARRAY, name: 'np.int32', find: /np\.int32/, what: 'The type of a whole number that is stored in 32 bits.', example: 'values = np.zeros(4, np.int32)',
+    manual: 'NumPy', docs: NUMPY + 'arrays.scalars.html#numpy.int32', words: 'integer dtype', trial: START + 'values = np.zeros(4, np.int32)\nprint(values.dtype)', shows: 'int32'},
+  {id: 'size', group: ARRAY, name: 'array.size', find: /\.size\b/, what: 'The number of places in an array. It works in a kernel too.', example: 'if i < out.size:\n    out[i] = 10 * i', note: 'The places have the numbers 0 to size − 1.',
+    manual: 'NumPy', docs: NUMPY + 'generated/numpy.ndarray.size.html', words: 'length', trial: STORE.replace('    if i < out.size:\n        out[i] = 10 * i', '    if i < out.size:\n        out[i] = 10 * i') + 'out = cuda.to_device(np.zeros(4, np.int32))\nstore[1, 6](out)\nprint(out.copy_to_host())', shows: '[ 0 10 20 30]'},
+  {id: 'reshape', group: ARRAY, name: 'array.reshape(rows, columns)', find: /\.reshape\(/, what: 'Shows the same values as rows and columns.', example: 'rows = a.reshape(2, 3)', note: 'The number of values must stay the same: 2 × 3 = 6.',
+    manual: 'NumPy', docs: NUMPY + 'generated/numpy.ndarray.reshape.html', words: 'table shape', trial: START + 'a = np.array([1, 2, 3, 4, 5, 6])\nrows = a.reshape(2, 3)\nprint(rows)', shows: '[[1 2 3]\n [4 5 6]]'},
+];
+const units = COURSE.chapters.flatMap(({units}) => units);
+// Not the solution: a list that has a call more than the page would give the answer away.
+const programs = ({program = '', fix}) => `${program}\n${fix.program}`;
+const usedIn = ({find}) => units.filter(unit => find.test(programs(unit)));
+const place = unit => unit.isTask ? `the task of chapter ${unit.chapter.number}` : `lesson ${unit.number}`;
+export const REFERENCE = {
+  calls: CALLS.map(({find, trial, shows, ...call}) => ({...call, first: place(usedIn({find})[0])})),
+  manuals: [
+    {name: 'Numba', version: '0.68.1', docs: 'https://numba.readthedocs.io/en/0.68.1/cuda/index.html'},
+    {name: 'NumPy', version: '2.0.2', docs: 'https://numpy.org/doc/2.0/'},
+  ],
+  limits: {title: 'Calls that do not work here', items: ['The Numba manual also describes calls that this simulated GPU does not have. The course does not use them.', 'Examples are cuda.mapped_array and cuda.managed_array.']},
+  lessons: Object.fromEntries(units.map(unit => [unit.key, CALLS.filter(({find}) => find.test(programs(unit))).map(({id}) => id)])),
+};

@@ -102,3 +102,22 @@ test('the compiled kernels are those of the programs in the course', () => {
   const kernels = new Set(units.flatMap(({program, fix}) => [program, fix.program, solved(fix)]).map(source => /@cuda\.jit\n[^]*?\n\n(?=\w)/.exec(source)[0]));
   assert.ok(ready.length >= kernels.size, `${ready.length} ready, ${kernels.size} kernels: run tools/ready.mjs`);
 });
+
+test('Manuals: every call is whole, its example is in its trial program, and a lesson lists the calls of its programs', async () => {
+  const {CALLS, REFERENCE} = await import('../content/manuals.mjs'), {callReference} = await import('../src/shell/manuals.mjs');
+  callReference(REFERENCE);
+  for (const {id, find, example, trial, shows, note = '', what} of CALLS) {
+    // In a kernel the lines stand further in than in the example.
+    const flat = text => text.replace(/^ +/gm, '');
+    assert.ok(find.test(example), `${id}: the example shows the call`);
+    assert.ok(flat(trial).includes(flat(example)), `${id}: the trial program holds the example`);
+    assert.ok(shows, id);
+    for (const text of [what, note]) assert.ok(text.split(/(?<=[.:])\s/).every(line => line.split(' ').length <= 20), `${id}: ${text}`);
+  }
+  // A call of our lessons that Manuals does not know.
+  const known = CALLS.map(({find}) => new RegExp(find.source, find.flags.replace('g', '') + 'g'));
+  for (const {key, program = '', fix} of COURSE.chapters.flatMap(({units}) => units)) {
+    const rest = known.reduce((text, find) => text.replace(find, ''), `${program}\n${fix.program}`);
+    assert.deepEqual(rest.match(/\b(cuda|np)\.\w+|\.\w+\(/g) ?? [], [], `${key}: a call that is not in Manuals`);
+  }
+});

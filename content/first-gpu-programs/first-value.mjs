@@ -45,7 +45,7 @@ export default {
   fix: {
     goal: 'The kernel in this program stores 7 in the third place, but Output shows <code>[0 0 0 0]</code>. Change one line, so that the program shows the GPU’s result.',
     program: program('print(values)', 'out[2] = 7'), wanted: '[0 0 7 0]',
-    hints: ['Look at line 11. Which array did the kernel change: <code>values</code> or <code>out</code>?', 'The kernel changed <code>out</code>, in the GPU’s memory. Line 11 has to print a copy of <code>out</code>, and <code>out.copy_to_host()</code> makes this copy.'],
+    hints: ['Look at line 11. Which array did the kernel change: <code>values</code> or <code>out</code>?', 'The kernel changed <code>out</code>, in the GPU’s memory. Line 11 has to print a copy of <code>out</code>. Which call copies a GPU array back? Open Manuals and look under “Move data between CPU and GPU”.'],
     solution: [['print(values)', 'print(out.copy_to_host())']],
     // The same program with another number: the output has to come from the kernel.
     again: {find: /out\[2\] = 7\b/, put: 'out[2] = 5', wanted: '[0 0 5 0]', words: 'Output shows the wanted text, but not the number that the kernel stored. Print the array that comes back from the GPU.'},

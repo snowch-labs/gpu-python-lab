@@ -3,10 +3,13 @@
 // machine.mjs adds Code runner on the pages that run programs.
 import {mountCourseReset} from './shell/course-reset.mjs';
 import {mountHeaderControls} from './shell/header-controls.mjs';
+import {mountManuals} from './shell/manuals.mjs';
 import {mountWorkFile} from './shell/work-file.mjs';
 import {isWork} from './records.mjs';
+import {REFERENCE} from '../content/manuals.mjs';
 
 mountHeaderControls({themeKey: 'gpu-python:theme'});
+mountManuals({appId: 'gpu-python-lab', reference: REFERENCE, headerTargets: ['.header-actions'], getRoute: () => document.querySelector('article[data-lesson]')?.dataset.lesson ?? ''});
 // Shown only while the part that saves the course cannot be loaded.
 const missing = document.createElement('p');
 missing.id = 'course-status';

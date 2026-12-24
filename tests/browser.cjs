@@ -492,6 +492,34 @@ const layout = () => {
       assert.equal(await page.evaluate(key => JSON.parse(localStorage.getItem(`gpu-python:lesson:${key}`)).done, second.key), true);
       await context.close();
     });
+    await check('Manuals: the calls of the lesson, all calls, the button in step 4, and every example runs as it says', async () => {
+      const {CALLS, REFERENCE} = await import('../content/manuals.mjs');
+      const {page, context, go} = await open(live, {viewport: {width: 390, height: 844}});
+      const panel = page.locator('#manuals-dialog'), shown = () => panel.locator('.manuals-call').evaluateAll(nodes => nodes.map(node => node.dataset.call));
+      await go(''); await page.click('#manuals-open');
+      assert.equal((await shown()).length, CALLS.length, 'the home page shows all calls');
+      await page.keyboard.press('Escape');
+      await go(`${second.key}/`); await page.click('#manuals-open');
+      assert.deepEqual(await shown(), REFERENCE.lessons[second.key]);
+      assert.deepEqual(await page.evaluate(contrast), []);
+      await page.keyboard.press('Escape');
+      // Another lesson in the same window has its own calls.
+      await page.click(`.pager a[href*="${first.id}"]`); await page.waitForFunction(name => document.querySelector(`article[data-lesson="${name}"][data-ready]`), first.key);
+      await page.click('#manuals-open'); assert.deepEqual(await shown(), REFERENCE.lessons[first.key]); await page.keyboard.press('Escape');
+      await step(page, 'run'); await run(page); await step(page, 'why');
+      await page.locator('.map-skip button').evaluate(node => node.scrollIntoView({block: 'start'})); const before = await page.evaluate(() => scrollY);
+      await page.click('.map-skip button');
+      assert.ok(Math.abs(await page.evaluate(() => scrollY) - before) <= 2, 'Skip does not move the page');
+      assert.ok(await page.locator('.map-all summary').evaluate(node => { const box = node.getBoundingClientRect(); return node === document.activeElement && box.top >= 0 && box.bottom <= innerHeight; }), 'the focus is in view after Skip');
+      assert.ok(await page.locator('.map-all').isVisible(), 'a learner who skips can read what each line does');
+      await page.reload(); await page.waitForSelector('article[data-ready]');
+      assert.ok(await page.locator('.lesson-try').isVisible(), 'after a reload the text below the picture is still there');
+      await step(page, 'fix'); await page.click('[data-open-manuals]');
+      assert.ok((await panel.boundingBox()).y >= 0 && await panel.evaluate(node => node.matches(':popover-open')));
+      await page.keyboard.press('Escape');
+      for (const {id, trial, shows} of CALLS) { await page.fill('[data-code]', trial + '\n'); await run(page); assert.equal((await text(page, 'output')).trim(), shows, id); }
+      await context.close();
+    });
     await check('the keyboard alone does a lesson, and focus always shows', async () => {
       const {page, context, go} = await open(live, {viewport: {width: 1280, height: 800}});
       await go(`${second.key}/`);

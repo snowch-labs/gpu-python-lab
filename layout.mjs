@@ -12,7 +12,7 @@ const plain = text => `<pre class="code-block" tabindex="0"><code>${esc(text)}</
 // Source and licences part of every page. Their words are fixed: runtime_pin.py looks for them.
 const WARNINGS = '<p>Use trusted code only. Keep secrets out of the guest, the simulated computer part that runs your programs here.</p>\n';
 const INDEPENDENT = '<p>This is an independent project. NVIDIA did not make, sponsor or endorse it. Your programs run on a simulator, GPGPU-Sim, not on an NVIDIA GPU. NVIDIA and CUDA are trademarks or registered trademarks of NVIDIA Corporation. This course uses the names only to say what it teaches and which programs run here.</p>\n';
-const SHELL = ['app-status.css', 'code-runner.css', 'runtime-recovery.css', 'course-parts.css'];
+const SHELL = ['app-status.css', 'code-runner.css', 'manuals.css', 'runtime-recovery.css', 'course-parts.css'];
 const REPORT = 'https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern';
 
 function page(course, {title, up, body, main}) {
@@ -196,6 +196,7 @@ ${step('fix', 'Fix a program and check it', `<section class="lesson-fix" data-fi
 <p>${fix.goal}</p>
 <div class="wanted-output"><p>Output should show:</p><pre>${esc(fix.wanted)}</pre></div>
 <p class="step-how needs-runtime">Change <code>program.py</code> and then choose Run and check.</p>
+<p class="look-up" data-look-up hidden>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
 <div data-fix-source>${plain(fix.program)}</div>
 <div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
 </section>
