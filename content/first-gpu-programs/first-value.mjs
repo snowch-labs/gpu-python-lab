@@ -34,7 +34,7 @@ export default {
     {from: 8, to: 8, show: ['python', 'values'], mark: ['values'], say: 'The CPU makes an array of four zeros in its own memory. <code>np.int32</code> says that each value is a whole number stored in 32 bits.'},
     {from: 9, to: 9, show: ['python', 'values', 'out', 'to-gpu'], mark: ['out'], say: 'The four zeros are copied to the GPU’s memory. The program calls this second array <code>out</code>.'},
     {from: 10, to: 10, more: true, show: [...all, 'send'], mark: ['gpu-code'], say: '<strong>First, the code goes to the GPU.</strong> The GPU cannot run Python. So the CPU translates <code>store</code> into code for the GPU, and sends that code to the GPU’s memory.'},
-    {from: 10, to: 10, show: [...all, 'store'], mark: ['gpu-code', 'busy', 'out-values'], out: stored, say: '<strong>Then the GPU runs the code.</strong> The numbers <code>[1, 1]</code> ask for one block with one thread in it. The block goes to one SM, and one core there runs the thread. The thread stores 42 in <code>out[0]</code>.'},
+    {from: 10, to: 10, show: [...all, 'store'], mark: ['gpu-code', 'busy', 'out-values'], out: stored, say: '<strong>Then the GPU runs the code.</strong> The numbers <code>[1, 1]</code> ask for one block with one thread in it. The block goes to one SM, which is a group of cores. One core there runs the thread. The thread stores 42 in <code>out[0]</code>.'},
     {from: 11, to: 11, show: [...all, 'copy', 'to-cpu'], mark: ['copy', 'copy-values'], out: stored, say: 'The array is copied back to the CPU’s memory, and <code>print</code> shows this copy. <code>values</code> still holds four zeros.'},
   ],
   after: `<p>Lines 1 and 2 load Numba, which translates Python functions for the GPU, and NumPy, which makes arrays.</p>
@@ -51,7 +51,7 @@ export default {
   fix: {
     goal: 'The kernel in this program stores 7 in the third place, but Output shows <code>[0 0 0 0]</code>. Change one line, so that the program shows the GPU’s result.',
     program: program('print(values)', 'out[2] = 7'), wanted: '[0 0 7 0]',
-    hints: ['Look at line 11. Which array did the kernel change: <code>values</code> or <code>out</code>?', 'The kernel changed <code>out</code>, in the GPU’s memory. Line 11 has to copy <code>out</code> back before it prints. Line 11 of the program in step 1 does this.'],
+    hints: ['Look at line 11. Which array did the kernel change: <code>values</code> or <code>out</code>?', 'The kernel changed <code>out</code>, in the GPU’s memory. Line 11 has to print a copy of <code>out</code>, and <code>out.copy_to_host()</code> makes this copy.'],
     solution: [['print(values)', 'print(out.copy_to_host())']],
     // The same program with another number: the output has to come from the kernel.
     again: {find: /out\[2\] = 7\b/, put: 'out[2] = 5', wanted: '[0 0 5 0]', words: 'Output shows the wanted text, but not the number that the kernel stored. Print the array that comes back from the GPU.'},
