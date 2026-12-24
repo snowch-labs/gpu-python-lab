@@ -3,19 +3,20 @@
 // server is gone. Every page opens, also one never seen, and a program runs. Work goes to
 // a file and comes back.
 //   GPU_RELEASE=DIR node tests/offline.cjs    DIR is as in serve.mjs. BROWSER=firefox or webkit
+//   HOSTED=ADDRESS node tests/offline.cjs    the published site. The browser is offline instead of the server
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const {spawn} = require('node:child_process');
 const playwright = require('playwright');
 
-const root = path.dirname(__dirname), release = process.env.GPU_RELEASE, ENGINE = process.env.BROWSER ?? 'chromium', shots = process.env.SHOTS;
+const root = path.dirname(__dirname), release = process.env.GPU_RELEASE, hosted = process.env.HOSTED, ENGINE = process.env.BROWSER ?? 'chromium', shots = process.env.SHOTS;
 const PORT = Number(process.env.PORT ?? 8381);
 (async () => {
-  if (!release) throw Error('GPU_RELEASE is not set');
-  const server = spawn(process.execPath, [path.join(root, 'serve.mjs'), '--port', String(PORT), '--release', release], {stdio: ['ignore', 'pipe', 'inherit']});
-  await new Promise((done, fail) => { server.stdout.once('data', done); server.once('exit', code => fail(Error(`serve.mjs ended: ${code}`))); });
-  const course = `http://127.0.0.1:${PORT}/gpu-python-lab/`;
+  if (!release && !hosted) throw Error('GPU_RELEASE is not set');
+  const server = hosted ? null : spawn(process.execPath, [path.join(root, 'serve.mjs'), '--port', String(PORT), '--release', release], {stdio: ['ignore', 'pipe', 'inherit']});
+  if (server) await new Promise((done, fail) => { server.stdout.once('data', done); server.once('exit', code => fail(Error(`serve.mjs ended: ${code}`))); });
+  const course = hosted ?? `http://127.0.0.1:${PORT}/gpu-python-lab/`;
   const browser = await playwright[ENGINE].launch(ENGINE === 'chromium' ? {executablePath: process.env.CHROMIUM || undefined, args: ['--no-sandbox']}
     : ENGINE === 'firefox' ? {firefoxUserPrefs: {'dom.storageManager.prompt.testing': true, 'dom.storageManager.prompt.testing.allow': true}} : {});
   try {
@@ -51,8 +52,12 @@ const PORT = Number(process.env.PORT ?? 8381);
 
     // The server is gone. Every page of the list opens, each as a new load.
     const pages = await page.evaluate(async () => (await (await fetch('course-files.json')).json()).files.map(({path}) => path).filter(name => name.endsWith('index.html')));
-    server.removeAllListeners('exit');
-    await new Promise(done => { server.once('exit', done); server.kill(); });
+    if (server) {
+      server.removeAllListeners('exit');
+      await new Promise(done => { server.once('exit', done); server.kill(); });
+    } else await context.setOffline(true);
+    // Nothing comes from the network now, also not through the course's worker.
+    assert.equal(await page.evaluate(() => fetch(`deploy.py?${Math.random()}`).then(reply => reply.status, () => 'no connection')), 'no connection');
     assert.ok(pages.length >= 8, String(pages.length));
     for (const name of pages) {
       const answer = await page.goto(course + name.replace(/index\.html$/, ''));
@@ -96,6 +101,6 @@ const PORT = Number(process.env.PORT ?? 8381);
     console.log(`PASS the course without a connection, ${pages.length} pages`);
   } finally {
     await browser.close();
-    server.kill();
+    server?.kill();
   }
 })().catch(error => { console.error(error); process.exitCode = 1; });
