@@ -57,8 +57,7 @@ html:not(.can-run) .needs-runtime,html.can-run .no-runtime{display:none!importan
 .pictures{display:flex;flex-wrap:wrap;gap:.8rem 1.2rem;margin:var(--gap) 0}.pictures figure{margin:0}.pictures figcaption{font-size:var(--small);color:var(--muted);margin-top:.2rem}
 .pixels{display:block;width:6.2rem;aspect-ratio:1;border:1px solid var(--line)}
 @media print{.lesson-again{display:none}}
-.is-walking [data-after],.is-walking .lesson-try,.is-walking [data-next=fix]{display:none}
-@media print{.is-walking [data-after],.is-walking .lesson-try{display:block}}
+@media screen{.is-walking .map-later{display:none}}
 .map-count{align-self:center;color:var(--muted)}.map-skip{margin:0}
 /* While the learner goes through the lines, Next line is the main button. */
-.is-steps.is-onward .is-walking .map-steps .primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.is-walking .map .map-steps .map-next{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}

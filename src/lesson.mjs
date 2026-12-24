@@ -329,6 +329,7 @@ export function mountLesson(article, {canRun}) {
     ends.push(() => steps.remove());
     walk.changed = drawEditor;
     // A learner who has already gone on to the last step finds everything open.
+    $('next=fix').parentNode.classList.add('map-later');
     walk.wait(place.step !== 'fix' && !record.done);
     steps.start(place);
     drawEditor();

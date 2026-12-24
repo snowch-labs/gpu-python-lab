@@ -69,11 +69,11 @@ ${reads ? `<g data-part="read">${each(i => `<path class="move is-on" d="M${over(
 // for every place is in the page already, as a list. With scripts the picture takes its place.
 // `now` is the place that shows. `changed` is called when it moves. What stands below the picture
 // waits until the learner has been at the last place, so there is only one thing to read at a time.
-// gpu.css hides those parts of `step` while it has the class is-walking. The learner can skip.
+// Those parts have the class map-later, and gpu.css hides them while `step` has the class is-walking. The learner can skip.
 export function mountWalk(box, {program, map, places}, step) {
   const make = (tag, className, text = '') => Object.assign(document.createElement(tag), {className, textContent: text});
   const code = make('div', 'map-code'), picture = make('div', 'map-picture'), say = make('p', 'map-say'), controls = make('div', 'controls map-steps');
-  const back = make('button', '', 'Back'), next = make('button', '', 'Next line'), count = make('span', 'small map-count');
+  const back = make('button', '', 'Back'), next = make('button', 'map-next', 'Next line'), count = make('span', 'small map-count');
   const skipLine = make('p', 'map-skip'), skip = make('button', 'lesson-quiet', 'Skip to the last line');
   code.setAttribute('role', 'group');
   code.setAttribute('aria-label', 'The program');
@@ -94,7 +94,6 @@ export function mountWalk(box, {program, map, places}, step) {
   function show() {
     step.classList.toggle('is-walking', !through);
     skipLine.hidden = through;
-    next.classList.toggle('primary', !through);
   }
   function go(to) {
     at = to;
