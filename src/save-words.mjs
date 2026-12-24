@@ -3,7 +3,8 @@
 // place of the shared panel's words, which speak of Linux.
 const AGAIN = 'The files already here stay.';
 const files = (count, one = 'file', more = 'files') => `${count.toLocaleString('en')} ${count === 1 ? one : more}`;
-const saving = (done, total) => total ? `Saving: ${done.toLocaleString('en')} of ${files(total)}.` : 'Saving.';
+// all: the size of all files together, where it is known.
+const saving = (done, total, all) => total ? `Saving: ${done.toLocaleString('en')} of ${files(total)}${all ? `, ${size(all)} in all` : ''}.` : 'Saving.';
 // No words here speak of Linux: this course calls it the machine that runs your programs.
 export const text = {
   saved: {
@@ -21,10 +22,10 @@ export const text = {
   sizeRepair: bytes => `Saving again downloads the missing and damaged files, at most ${size(bytes)}.`,
   lessonsSize: bytes => `About ${size(bytes)}.`,
   progressName: 'Saving the course', saveStarting: 'Saving\u2026',
-  saving: (done, total) => `${saving(done, total)} You can close this and keep working.`,
-  savingStalled: (done, total) => `${saving(done, total)} No file has finished for a while. Saving goes on when the network answers.`,
+  saving: (done, total, all) => `${saving(done, total, all)} You can close this and keep working.`,
+  savingStalled: (done, total, all) => `${saving(done, total, all)} A large file may still be on its way. On a slow connection this can take some minutes.`,
   savingAsking: () => 'No file has arrived yet. Your browser may be asking whether this site can keep data. Look for the question near the address bar and answer it. Saving starts after either answer.',
-  savingOffline: (done, total) => `${saving(done, total)} There is no connection, so nothing more arrives. ${AGAIN}`,
+  savingOffline: (done, total, all) => `${saving(done, total, all)} There is no connection, so nothing more arrives. ${AGAIN}`,
   saveBusy: 'The course is already being saved or checked. Try again when that ends.',
   saveElsewhere: 'The course is already being saved in another tab.',
   saveGone: 'The course is not saved: its files were removed while they were being saved.',

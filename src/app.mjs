@@ -37,8 +37,8 @@ async function go(url, {push = true} = {}) {
   }
   if (turn !== newest) return;
   // The course was updated after this window opened. The new page needs its own styles and scripts,
-  // so the browser loads that page in full. Work that the browser cannot keep stays instead.
-  if (version(next) !== own && !document.querySelector('main [data-storage].is-problem')) return push ? location.assign(url) : location.reload();
+  // so the browser loads that page in full.
+  if (version(next) !== own) return push ? location.assign(url) : location.reload();
   unmount();
   if (push) { places.set(here, scrollY); history.pushState(null, '', url); }
   here = location.pathname;

@@ -64,13 +64,18 @@ const PORT = Number(process.env.PORT ?? 8381);
       assert.equal(answer.status(), 200, name);
       await page.locator('main h1').waitFor({state: 'attached'});
     }
-    // A program runs, also with a kernel that the course did not compile before.
+    // The course's own program runs, and then a kernel that nobody compiled before, which needs the compiler.
     const {COURSE} = await import('../content/course.mjs'), {solved} = await import('../src/answer.mjs');
     const task = COURSE.chapters[0].units.find(unit => unit.isTask);
     await page.goto(`${course}${task.key}/`);
     await page.waitForSelector('html[data-ready]');
     await page.fill('[data-code]', solved(task.fix) + '\n# mine\n');
     await page.click('[data-run]'); await settled();
+    assert.match(await page.textContent('[data-status]'), /^The program ran to its end/);
+    assert.match(await page.textContent('[data-fix-feedback]'), /^Yes/);
+    await page.fill('[data-code]', solved(task.fix).replace('min(4 * a[i], 255)', 'max(min(4 * a[i], 255), 0)') + '\n# mine\n');
+    await page.click('[data-run]'); await settled();
+    assert.match(await page.textContent('[data-status]'), /^The program ran to its end/);
     assert.match(await page.textContent('[data-fix-feedback]'), /^Yes/);
     await shot('run');
     // A link to another page stays in this window, so the simulated GPU stays too.
