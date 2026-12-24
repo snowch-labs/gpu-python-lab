@@ -17,7 +17,7 @@ import {fileURLToPath} from 'node:url';
 
 const root = path.dirname(fileURLToPath(import.meta.url)), folder = path.join(root, 'src/shell'), pin = path.join(root, 'shell.json');
 const SHARED = 'https://github.com/snowch-labs/course-and-lab-shared', FROM = 'platform/shell/src/';
-const FILES = ['app-status.css', 'backends.mjs', 'code-runner-host.mjs', 'code-runner-settings.mjs', 'code-runner.css', 'code-runner.mjs', 'course-copy.mjs', 'course-files.mjs', 'course-parts.css', 'course-reset.mjs', 'course-worker.js', 'header-controls.LICENSE.txt',
+const FILES = ['app-status.css', 'backends.mjs', 'chapter-end.mjs', 'code-runner-host.mjs', 'code-runner-settings.mjs', 'code-runner.css', 'code-runner.mjs', 'course-copy.mjs', 'course-files.mjs', 'course-parts.css', 'course-reset.mjs', 'course-worker.js', 'header-controls.LICENSE.txt',
   'header-controls.mjs', 'manuals.css', 'manuals.mjs', 'runtime-frame.mjs', 'runtime-offline.mjs', 'runtime-recovery.css', 'runtime-recovery.mjs', 'settings-choice.mjs', 'work-file.mjs'];
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const git = (clone, ...args) => execFileSync('git', ['-C', clone, ...args], {maxBuffer: 1 << 26});

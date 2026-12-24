@@ -539,9 +539,39 @@ const layout = () => {
       await reach('.map-steps button:last-of-type'); await page.keyboard.press('Enter');
       assert.ok(await page.evaluate(() => document.activeElement.matches('.map-steps button')));
       await reach('.map-skip button'); await page.keyboard.press('Enter');
-      assert.ok(await page.evaluate(() => document.activeElement.matches('.map-steps button')));
+      assert.ok(await page.evaluate(() => document.activeElement.matches('.map-all summary')));
       await reach('[data-next=fix]'); await page.keyboard.press('Enter'); await rest(page);
       assert.deepEqual(await main(page), ['Run and check']);
+      await context.close();
+    });
+    await check('the last page of each chapter asks what was unclear, and for a star once every part is done', async () => {
+      const {page, context, go} = await open(plain);
+      for (const chapter of COURSE.chapters) {
+        const parts = chapter.units, last = parts.at(-1), star = page.locator('.chapter-star');
+        await go(`${chapter.folder}/${last.folder}/`); await page.waitForSelector('.chapter-end');
+        assert.equal(await star.isVisible(), false, chapter.folder);
+        const form = new URL(await page.locator('.chapter-end > p a').getAttribute('href'));
+        assert.equal(form.origin + form.pathname, 'https://github.com/snowch-labs/gpu-python-lab/issues/new');
+        assert.equal(form.searchParams.get('chapter'), `Chapter ${chapter.number}: ${chapter.title}`);
+        const done = keys => page.evaluate(keys => { for (const key of keys) localStorage.setItem('gpu-python:lesson:' + key, '{"done":true}'); }, keys);
+        await done(parts.slice(1).map(part => part.key)); await page.reload(); await page.waitForSelector('.chapter-end');
+        assert.equal(await star.isVisible(), false, `${chapter.folder}: one part is left`);
+        await done([parts[0].key]); await page.reload(); await page.waitForSelector('.chapter-end');
+        // Two chapters at the most.
+        assert.equal(await star.isVisible(), chapter.number <= 2, chapter.folder);
+        await go(`${chapter.folder}/${parts[0].folder}/`);
+        assert.equal(await page.locator('.chapter-end').count(), 0, 'only the last page asks');
+      }
+      await context.close();
+    });
+    await check('the question about a star comes at once when the last part of a chapter is done', async () => {
+      const {page, context, go} = await open(live);
+      const parts = COURSE.chapters[0].units, last = parts.at(-1);
+      await go('');
+      await page.evaluate(keys => { for (const key of keys) localStorage.setItem('gpu-python:lesson:' + key, '{"done":true}'); }, parts.slice(0, -1).map(part => part.key));
+      await go(`${last.key}/`); await page.waitForSelector('.chapter-end');
+      await page.fill('[data-code]', solved(last.fix)); await run(page);
+      assert.equal(await page.locator('.chapter-star').isVisible(), true);
       await context.close();
     });
     await check('a browser that keeps nothing says so', async () => {

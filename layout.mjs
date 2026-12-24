@@ -213,7 +213,7 @@ ${runCard({picture: fix.wanted})}
 ${done}
 </div>`;
   return page(course, {title: `${nameOf(unit)} · ${course.name}`, up: '../../', body: `<p class="place" id="place"><a href="../">Chapter ${chapter.number}: ${esc(chapter.title)}</a> <span>${lesson ? `Lesson ${at + 1} of ${chapter.lessons.length}` : 'Chapter task'}</span></p>
-<article data-lesson="${unit.key}">
+<article data-lesson="${unit.key}"${lesson ? '' : ` data-parts="${units.map(part => part.key).join(' ')}"`}>
 <h1 aria-describedby="place">${esc(nameOf(unit))}</h1>
 <div class="intro">
 ${unit.intro}
