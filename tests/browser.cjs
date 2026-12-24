@@ -155,6 +155,13 @@ const layout = () => {
       }, width > 320);
       const {wide} = await page.evaluate(layout);
       assert.ok(wide <= 0, `${address} at ${width}: ${wide} px too wide`);
+      // The box of the picture cuts off what is too wide, so the page itself does not get wider.
+      const cut = await page.evaluate(() => {
+        const box = document.querySelector('.map'); if (!box) return 0;
+        const body = box.closest('.step-body'); body.hidden = false; for (const node of body.querySelectorAll('[data-explain]')) node.hidden = false;
+        return box.scrollWidth - box.clientWidth;
+      });
+      assert.ok(cut <= 0, `${address} at ${width}: ${cut} px of the picture's box are cut off`);
     }
     await context.close();
   });
@@ -288,6 +295,7 @@ const layout = () => {
           assert.deepEqual([await shown(), await main(page)], [[false, false, false], [unit.places[0].more ? 'Next' : 'Next line']], unit.id);
           // One box holds the picture, its buttons and the text of the line. What sums up the program has a box of its own.
           assert.deepEqual([await page.locator('.map .map-say').count(), await page.locator('.map .map-steps').count(), await page.locator('.map .whole-program').count(), await page.locator('.whole-program .whole-label').count()], [1, 1, 0, 1], unit.id);
+          assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.map>:not([hidden])')].filter(node => node.checkVisibility() && node.getBoundingClientRect().right > node.parentNode.getBoundingClientRect().right).map(node => node.className)), [], `${unit.id}: nothing is cut off`);
           // Through the picture, to its end and round to the start.
           for (const place of [...unit.places.slice(1), unit.places[0]]) {
             await page.click('.map-steps button:last-of-type');

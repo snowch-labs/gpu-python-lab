@@ -18,7 +18,7 @@ html:not(.can-run) .needs-runtime,html.can-run .no-runtime{display:none!importan
    One box holds all that changes with the line. What sums up the program has a box of its own below (.whole-program). */
 .explain-box{container-type:inline-size}
 .map-list{max-width:44rem}
-.map{display:grid;gap:.6rem;margin:.6rem 0;border:1px solid var(--line);border-radius:var(--round-s);overflow:hidden;padding-bottom:.6rem}
+.map{display:grid;grid-template-columns:minmax(0,1fr);gap:.6rem;margin:.6rem 0;border:1px solid var(--line);border-radius:var(--round-s);overflow:hidden;padding-bottom:.6rem}
 .map>:not(.map-code,.map-picture){margin-inline:.8rem}
 .map-picture{max-width:18rem;width:calc(100% - 1rem);margin:auto}
 .map-code{background:var(--code-bg);color:var(--code-ink);margin:0;padding:.5rem 0;white-space:pre;font:15px/22px var(--mono);font-size:min(15px,calc((100cqw - 22px)/20.4));overflow:hidden}
