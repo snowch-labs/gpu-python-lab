@@ -42,5 +42,11 @@ export const showKept = () => mounting ??= available().then(pin => {
 // learner has to remove them. Only files that nobody saved go (shell/runtime-offline.mjs).
 export async function tidyKept() {
   await showKept();
-  await panel?.tidy();
+  if (!panel) return;
+  await panel.tidy();
+  // Only a learner who saved the course with an older version is offered the new one here. The
+  // others find the button in Settings.
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(`${NAMES.appId}:runtime:saved`)); } catch { /* The browser blocks it. */ }
+  if (saved && panel.state.version && saved.version !== panel.state.version) await panel.built();
 }

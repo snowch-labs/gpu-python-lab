@@ -434,6 +434,37 @@ const layout = () => {
       assert.deepEqual(errors, []);
       await context.close();
     });
+    await check('Settings asks again for the runtime\'s address when it did not arrive', async () => {
+      const {page, context, go} = await open(live, {serviceWorkers: 'block'});
+      let down = true;
+      await context.route(/\/runtime\.json$/, route => down ? route.abort() : route.continue());
+      await go(''); await page.click('#app-status-open'); await page.waitForSelector('#course-status:visible');
+      assert.equal(await page.locator('#runtime-look').count(), 0);
+      await page.keyboard.press('Escape'); down = false;
+      await page.click('#app-status-open'); await page.waitForSelector('.runtime-storage-note:visible');
+      await page.waitForSelector('#course-status', {state: 'hidden'});
+      await context.close();
+    });
+    await check('only a learner who saved the course with an older version is offered the new one after a run', async () => {
+      const {page, context, errors, go} = await open(live), offer = page.locator('.runtime-offer');
+      await go(`${task.key}/`); await page.waitForFunction(() => window.courseCopyReady);
+      await run(page); await page.waitForTimeout(3000);
+      assert.equal(await offer.count(), 0);
+      await page.evaluate(async () => {
+        localStorage.setItem('gpu-python-lab:runtime:saved', JSON.stringify({version: 'v0.0.1', sets: ['core']}));
+        for (const name of await caches.keys()) if (name.includes('/runtime-')) await caches.delete(name);
+      });
+      await page.reload(); await page.waitForSelector("html[data-ready]"); await page.waitForFunction(() => window.courseCopyReady);
+      await run(page); await offer.waitFor();
+      assert.match(await offer.innerText(), /have a new version\. Update your saved course\?/);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await offer.getByRole('button', {name: 'Not now'}).click();
+      await page.reload(); await page.waitForSelector("html[data-ready]"); await page.waitForFunction(() => window.courseCopyReady);
+      await run(page); await page.waitForTimeout(3000);
+      assert.equal(await offer.count(), 0, 'one answer is enough');
+      assert.deepEqual(errors, []);
+      await context.close();
+    });
     await check('Settings shows the files that the browser keeps, and removes them', async () => {
       const {page, context, errors, go} = await open(live), says = words => page.waitForFunction(source => new RegExp(source).test(document.getElementById('app-status-dialog').innerText), words);
       await go(`${task.key}/`); await run(page); await page.waitForTimeout(4000);
