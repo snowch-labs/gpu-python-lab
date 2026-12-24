@@ -67,11 +67,14 @@ ${reads ? `<g data-part="read">${each(i => `<path class="move is-on" d="M${over(
 
 // Step 3 of a lesson: the marked line moves through the program, and the picture follows. The text
 // for every place is in the page already, as a list. With scripts the picture takes its place.
-// `now` is the place that shows. `changed` is called when it moves.
-export function mountWalk(box, {program, map, places}) {
+// `now` is the place that shows. `changed` is called when it moves. What stands below the picture
+// waits until the learner has been at the last place, so there is only one thing to read at a time.
+// gpu.css hides those parts of `step` while it has the class is-walking. The learner can skip.
+export function mountWalk(box, {program, map, places}, step) {
   const make = (tag, className, text = '') => Object.assign(document.createElement(tag), {className, textContent: text});
   const code = make('div', 'map-code'), picture = make('div', 'map-picture'), say = make('p', 'map-say'), controls = make('div', 'controls map-steps');
-  const back = make('button', '', 'Back'), next = make('button', '', 'Next line');
+  const back = make('button', '', 'Back'), next = make('button', '', 'Next line'), count = make('span', 'small map-count');
+  const skipLine = make('p', 'map-skip'), skip = make('button', 'lesson-quiet', 'Skip to the last line');
   code.setAttribute('role', 'group');
   code.setAttribute('aria-label', 'The program');
   program.trimEnd().split('\n').forEach((text, i) => {
@@ -81,12 +84,18 @@ export function mountWalk(box, {program, map, places}) {
   });
   say.id = 'map-say';
   say.setAttribute('aria-live', 'polite');
-  back.type = next.type = 'button';
-  controls.append(back, next);
+  back.type = next.type = skip.type = 'button';
+  controls.append(back, next, count);
+  skipLine.append(skip);
   box.className = 'map';
-  box.replaceChildren(code, controls, picture, say);
-  const draw = drawMap(picture, map), walk = {changed() {}, now: places[0], go};
-  let at = 0;
+  box.replaceChildren(code, controls, picture, say, skipLine);
+  const draw = drawMap(picture, map), walk = {changed() {}, now: places[0], go, wait(on) { through = !on; show(); }};
+  let at = 0, through = false;
+  function show() {
+    step.classList.toggle('is-walking', !through);
+    skipLine.hidden = through;
+    next.classList.toggle('primary', !through);
+  }
   function go(to) {
     at = to;
     const now = walk.now = places[at];
@@ -95,10 +104,14 @@ export function mountWalk(box, {program, map, places}) {
     [...code.children].forEach((row, i) => row.classList.toggle('is-here', i + 1 >= now.from && i + 1 <= now.to));
     back.disabled = at === 0;
     next.textContent = at === places.length - 1 ? 'Show again' : now.more ? 'Next' : 'Next line';
+    count.textContent = `${at + 1} of ${places.length}`;
+    if (at === places.length - 1) through = true;
+    show();
     walk.changed();
   }
   back.addEventListener('click', () => { go(at - 1); if (!at) next.focus(); });
   next.addEventListener('click', () => go((at + 1) % places.length));
+  skip.addEventListener('click', () => { go(places.length - 1); next.focus({preventScroll: true}); });
   go(0);
   return walk;
 }
