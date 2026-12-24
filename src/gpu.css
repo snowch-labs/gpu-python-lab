@@ -24,11 +24,11 @@ html:not(.can-run) .needs-runtime,html.can-run .no-runtime{display:none!importan
 .map-code b{display:inline-block;width:2ch;margin-right:1ch;text-align:right;font-weight:400;color:var(--code-dim)}
 .map-code .is-here{background:var(--code-next);border-left-color:var(--code-mark)}
 .map-steps{margin:0}
-.map-say{margin:0;min-height:7.6rem}
+.map-say{margin:0;min-height:8.3rem}
 .map-say code{white-space:nowrap}
 @container(min-width:31rem){.map{grid-template-columns:17.4rem minmax(0,1fr);grid-template-rows:auto auto 1fr;max-width:37.5rem;gap:.7rem 1rem}.map-picture{grid-area:1/2/4/3;max-width:22rem;margin:0}.map-code{font-size:13px}.map-say{grid-column:1/-1;max-width:none;min-height:4.8rem}}
 /* Beside the steps the program is in the editor, which marks the line. */
-.is-tracing .map{display:block;max-width:22rem}.is-tracing .map-code{display:none}.is-tracing .map-picture{max-width:none;margin:0}.is-tracing .map-steps{margin:0 0 .6rem}.is-tracing .map-say{min-height:7.6rem;margin-top:.6rem}
+.is-tracing .map{display:block;max-width:22rem}.is-tracing .map-code{display:none}.is-tracing .map-picture{max-width:none;margin:0}.is-tracing .map-steps{margin:0 0 .6rem}.is-tracing .map-say{min-height:8.3rem;margin-top:.6rem}
 .gpu-map{display:block;width:100%;height:auto;font:14px system-ui,sans-serif}
 .gpu-map text{fill:currentColor}
 .gpu-map .h{font-weight:750;font-size:16px}.gpu-map .t{font-weight:650;font-size:13px}.gpu-map .s{font-size:13px;fill:var(--muted)}
