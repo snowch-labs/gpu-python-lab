@@ -369,7 +369,8 @@ const layout = () => {
     await check('the example of every lesson can be changed as "Try a change" says', async () => {
       const {page, context, go} = await open(live), tries = {'first-value': ['out[0] = 42', 'out[3] = 42', '[ 0  0  0 42]'], 'own-place': ['10 * i', 'i * i', '[0 1 4 9]'], 'end-of-array': ['i < out.size', 'i < 6', /Line \d+: .*(place|index|bounds|size)/i], 'share-work': ['[2, 3]', '[3, 2]', '[ 0 10 20 30 40 50]'], 'read-and-write': ['2 * a[i]', 'a[i] * a[i]', '[25 36 49 64]\n[5 6 7 8]'],
         'lost-counts': ['[1, 4]', '[4, 4]', '[4]'], 'count-by-kind': ['cuda.atomic.add(counts, k, 1)', 'counts[k] += 1', '[1 1 1]'], 'wait-at-an-if': ['i < 2', 'i < 4', '[4 4 4 4]'], 'longest-loop': ['[1, 5, 2, 0]', '[2, 2, 2, 2]', '[4 4 0 0 0]'],
-        'another-result': ['total\n    if', 'total\n    cuda.syncthreads()\n    if', '[64]'], 'block-memory': ['1 - t', 't', '[10 20 30 40]'], 'block-total': ['s[0] = 0', 's[0] = 100', '[103 107]'], 'skipped-barrier': ['        cuda.syncthreads()', '    cuda.syncthreads()', '[12]']};
+        'another-result': ['total\n    if', 'total\n    cuda.syncthreads()\n    if', '[64]'], 'block-memory': ['1 - t', 't', '[10 20 30 40]'], 'block-total': ['s[0] = 0', 's[0] = 100', '[103 107]'], 'skipped-barrier': ['        cuda.syncthreads()', '    cuda.syncthreads()', '[12]'],
+        'missing-values': ['np.full(6, -1)', 'np.zeros(6, np.int64)', '[ 6  0 10  4  0  0]'], 'outside-store': ['out[i + 1]', 'out[i]', '[-1  6  2 10  4 -1]'], 'rounding': ['got == want', 'np.isclose(got, want)', '[ True  True  True  True]'], 'small-numbers': ['[100000000, 2, 2, 2, 2]', '[2, 2, 2, 2, 100000000]', '100000008']};
       for (const lesson of lessons) {
         await go(`${lesson.key}/`); await step(page, 'run'); await run(page); await step(page, 'why'); await page.click('.map-skip button');
         const trial = page.locator('.lesson-try');
