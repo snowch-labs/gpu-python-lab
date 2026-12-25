@@ -134,3 +134,34 @@ test('Manuals: every call is whole, its example is in its trial program, and a l
     assert.deepEqual(rest.match(/\b(cuda|np)\.\w+|\.\w+\(/g) ?? [], [], `${key}: a call that is not in Manuals`);
   }
 });
+
+test('chapter 3 refuses a barrier in the wrong place, and takes right programs in other forms', () => {
+  const unit = id => units.find(item => item.id === id).fix, bar = '    cuda.syncthreads()\n';
+  const says = (id, change) => { const before = solved(unit(id)), after = change(before); assert.notEqual(after, before, id); return unit(id).refuse(after); };
+  const swap = (from, to) => text => { assert.ok(text.includes(from), from); return text.replace(from, to); };
+  const rename = (from, to) => text => text.replace(new RegExp(`\\b${from}\\b`, 'g'), to), both = (...steps) => text => steps.reduce((now, step) => step(now), text);
+  for (const id of ['another-result', 'block-memory', 'block-total', 'skipped-barrier', 'warmer-than-average']) {
+    assert.equal(unit(id).refuse(solved(unit(id))), '', id);
+    assert.equal(says(id, text => text.replaceAll('syncthreads()', 'syncthreads( )  # wait')), '', id);
+    assert.ok(says(id, text => text.replaceAll(bar, '')), `${id} without a barrier`);
+    assert.ok(says(id, text => text.replaceAll(bar, '    if t == 0:\n    ' + bar)), `${id} with a barrier inside an if`);
+  }
+  const zero = '    if t == 0:\n        s[0] = 0\n', add = '    cuda.atomic.add(s, 0, a[i])\n', mean = '    mean = s[0] // 8\n';
+  assert.ok(says('block-memory', swap('    s[t] = a[i]\n' + bar, bar + '    s[t] = a[i]\n')));
+  assert.ok(says('block-memory', swap(bar + '    out[i] = s[3 - t]\n', '    out[i] = s[3 - t]\n' + bar)));
+  const eggs = '    if a[i] >= 60:\n        cuda.atomic.add(s, 0, 1)\n';
+  assert.ok(says('block-total', swap(zero + bar, bar + zero)));
+  assert.ok(says('block-total', swap(eggs + bar, bar + eggs)));
+  assert.ok(says('block-total', swap(bar + eggs, eggs + bar)));
+  assert.equal(says('skipped-barrier', rename('hot', 'n')), '');
+  assert.ok(says('skipped-barrier', both(swap(bar, ''), swap('        out[0] = hot[0]\n', '        out[0] = hot[0]\n' + bar))));
+  const task = change => says('warmer-than-average', change);
+  assert.match(task(swap(zero, '')), /^$/); // the numbers say this
+  const solution = solved(unit('warmer-than-average')); assert.ok(solution.includes(mean) && solution.includes(add) && solution.includes(zero));
+  assert.match(task(text => text.replace(bar, '').replace(zero, bar + zero)), /sets the total to 0/);
+  assert.match(task(text => text.replace(add + bar, add + '    total = s[0]\n' + bar).replace(mean, '    mean = total // 8\n')), /first line that reads/);
+  assert.match(task(both(rename('s', 'sum_'), text => text.replace(/(add\(sum_, 0, a\[i\]\)\n)    cuda\.syncthreads\(\)\n/, '$1'))), /first line that reads/);
+  assert.match(task(swap(add, '    s[0] += a[i]\n')), /cuda\.atomic\.add/);
+  assert.equal(task(swap(zero, '    s[0] = 0\n')), '');
+  assert.equal(task(swap(add, '    cuda.atomic.add(\n        s, 0, a[i])\n')), '');
+});
