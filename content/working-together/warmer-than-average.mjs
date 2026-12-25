@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import {barrierFault, sharedName} from '../barriers.mjs';
 const DAYS = ['6, 5, 4, 9, 15, 18, 14, 9', '8, 7, 7, 11, 13, 12, 9, 5', '2, 1, 0, 4, 9, 11, 8, 5'], OTHER = '1, 1, 2, 2, 3, 3, 2, 2';
 const less = rows => rows.flatMap(row => { const day = row.split(',').map(Number), mean = Math.floor(day.reduce((a, b) => a + b) / 8); return day.map(t => t - mean); });
 const wanted = less(DAYS), program = `from numba import cuda
@@ -40,7 +41,8 @@ export default {
     goal: `<p>The program is not finished. Change it, so that:</p>
 <ul>
 <li>every day has a block with eight threads</li>
-<li>each block adds up the temperatures of its own day in <code>s[0]</code>, and starts at 0</li>
+<li>the total of each day in <code>s[0]</code> starts at 0</li>
+<li>each thread adds its own temperature to the total of its day</li>
 <li>no thread uses the total before it is ready</li>
 </ul>
 <p>The lines that work out <code>mean</code> and <code>out[i]</code> are right already.</p>`,
@@ -57,13 +59,13 @@ export default {
       return 'The averages are not right yet. A total has to start at 0, and all eight threads of the day have to add their number once.';
     },
     refuse(source) {
-      const code = source.replace(/#.*/g, ''), kernel = code.slice(0, code.search(/^mean|^temps/m)), bars = [...kernel.matchAll(/^( *)cuda\.syncthreads\(\)/gm)], add = kernel.search(/cuda\.atomic\.add\(\s*s\b/), read = kernel.search(/mean\s*=/);
-      if (/\bs\[0\]\s*\+=/.test(kernel)) return 'Several threads change the total with <code>+=</code>, so some of the numbers can get lost. Use the call that lets one thread add after the other.';
-      if (add < 0) return '';
-      if (bars.some(([, space]) => space.length > 4)) return 'A barrier stands inside an <code>if</code>, so some threads can skip it.';
-      if (!bars.some(({index}) => index < add)) return 'No barrier stands before the adding. A thread can add before the 0 is there.';
-      if (!bars.some(({index}) => index > add && index < read)) return 'No barrier stands between the adding and the line that uses the total. A thread can use the total before all have added. The simulated GPU does not always show this, but a real GPU can.';
-      return '';
+      const name = sharedName(source);
+      if (name && new RegExp(`\\b${name}\\[[^\\]\\n]*\\]\\s*\\+=`).test(source.replace(/#.*/g, ''))) return 'The program adds to shared memory with <code>+=</code>. When several threads do this, some numbers can get lost. Let each thread add its own number with <code>cuda.atomic.add</code>.';
+      return {
+        inside: 'A barrier stands inside an <code>if</code> or a loop, so some threads can skip it.',
+        'before-add': 'No barrier stands between the line that sets the total to 0 and the line that adds. The simulated GPU can still give the right numbers, but on a real GPU a thread may add before the 0 is there.',
+        'before-read': 'No barrier stands between the line that adds and the first line that reads the total. The simulated GPU can still give the right numbers, but on a real GPU a thread may read before all have added.',
+      }[barrierFault(source, name)] ?? '';
     },
     solution: [['    # 1. Set the total to 0.\n\n', '    if t == 0:\n        s[0] = 0\n'], ['    # 2. Add a[i] to the total.\n\n', '    cuda.atomic.add(s, 0, a[i])\n    cuda.syncthreads()\n'], ['compare[1, 8](a, out)', 'compare[3, 8](a, out)']],
     pass: 'Each block worked out the average of its day, and every thread compared its own temperature with it. Programs compare the pixels of a picture with their neighbours in the same way.',

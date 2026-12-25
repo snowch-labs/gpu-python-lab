@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: MIT
+import {barrierFault, paramName} from '../barriers.mjs';
 const map = {arrays: [{name: 'a', values: [5, 1, 4, 2]}, {name: 'total', values: [0]}, {name: 'out', values: [0]}], threads: 5, names: [0, 1, 2, 3, 63], group: 'one block'};
 export default {
   id: 'skipped-barrier', title: 'A barrier inside an if',
-  objective: 'Find out what goes wrong when only some threads come to a barrier.',
+  objective: 'Find the right place for a barrier in a program with an if.',
   // No picture before the guess: it would show which threads wait.
   intro: `<p>A barrier is a line where the threads of a block wait for each other: <code>cuda.syncthreads()</code>. In this program it stands inside an <code>if</code>, so not every thread comes to it.</p>
 <ul>
 <li>Line 7: only threads 0 to 3 have a number to add. The other 60 threads skip lines 8 to 10.</li>
+<li>Lines 8 and 9: <code>cuda.atomic.add</code> adds the number to the total, and no other thread can change the total in between.</li>
 <li>Lines 11 and 12: thread 63, the last one, stores the total as the result.</li>
 </ul>`,
   program: `from numba import cuda
@@ -38,7 +40,7 @@ print(out.copy_to_host())
     C: '<strong>Yes, C.</strong> A thread waits only at a barrier that it comes to. Thread 63 skips the barrier, so it reads the total before the others have added.',
     '': '<strong>The answer is C.</strong> A thread waits only at a barrier that it comes to. Thread 63 skips the barrier, so it reads the total before the others have added.',
   },
-  mapIntro: 'Watch thread 63. The picture leaves out threads 4 to 62.',
+  mapIntro: 'Watch thread 63. The picture leaves out threads 4 to 62. SM is short for streaming multiprocessor, the group of cores that runs the block.',
   map,
   places: [
     {from: 7, to: 7, say: 'The test is true for threads 0 to 3. It is false for thread 63, so this thread skips the next three lines.'},
@@ -49,7 +51,7 @@ print(out.copy_to_host())
     {from: 20, to: 20, arrays: {total: [12]}, say: 'The array <code>out</code> is copied back to the CPU’s memory, and the program prints 0.'},
   ],
   after: `<h3>What does a real GPU do?</h3>
-<p>The rule is that all threads of a block come to the barrier, or none of them. When a program breaks this rule, nobody can say what happens. Often the program never ends, because the threads at the barrier wait for threads that never come.</p>
+<p>The rule is that all threads of a block come to the barrier, or none of them. When a program breaks this rule, nobody can say what happens. It can wait for ever, or give wrong numbers.</p>
 <p>So a barrier stands outside every <code>if</code> that is true for some threads only. In this program it belongs below line 10, as far to the left as the word <code>if</code>.</p>
 <p class="takeaway"><strong>Remember:</strong> a barrier works only when every thread of the block comes to it.</p>`,
   tryIt: 'Move line 10 to the left, so that it starts below the word <code>if</code> of line 7. What does Output show now?',
@@ -81,8 +83,10 @@ print(out.copy_to_host())
     solution: [['            cuda.syncthreads()', '    cuda.syncthreads()']],
     again: {find: /\[28, 19, 31, 24, 25, 30\]/, put: '[26, 27, 3, 40, 33, 31]', wanted: '[5]', words: 'Output shows the wanted count, but the program is wrong for other days. Let the threads count the hot days in <code>a</code>.'},
     refuse(source) {
-      const code = source.replace(/#.*/g, ''), at = code.search(/^    cuda\.syncthreads\(\)/m);
-      return /^ {5,}cuda\.syncthreads\(\)/m.test(code) ? 'The barrier still stands inside an <code>if</code>, so some threads skip it.' : at < 0 ? 'The program has no barrier now, so thread 40 can read too early.' : at > code.search(/=\s*hot\[0\]/) ? 'The barrier stands below the line that reads the count, so thread 40 can still read too early.' : '';
+      return {
+        inside: 'The barrier still stands inside an <code>if</code>, so some threads skip it.',
+        'before-read': 'No barrier stands between the line that adds and the line that reads the count. So thread 40 can still read too early.',
+      }[barrierFault(source, paramName(source, 1))] ?? '';
     },
     pass: 'Every thread of the block comes to the barrier now, also the 58 threads without a day.',
   },

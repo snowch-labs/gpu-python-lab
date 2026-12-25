@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import {barrierFault, sharedName} from '../barriers.mjs';
 import {threadsPicture} from '../threads.mjs';
 
 const both = {arrays: [{name: 'a', values: [10, 20, 30, 40]}, {name: 'out', values: [0, 0, 0, 0]}], threads: 4, blocks: 2, shared: {name: 's', values: ['', '']}};
@@ -53,7 +54,7 @@ print(out.copy_to_host())
     {from: 19, to: 19, arrays: {out: [20, 10, 40, 30]}, say: 'The array <code>out</code> is copied back to the CPU’s memory. Only what a thread stored in the big memory can be copied back.'},
   ],
   after: `<h3>When does shared memory help?</h3>
-<p>Threads use it for numbers that only their own block needs, and only for a short time. The way to it is shorter than the way to the big memory.</p>
+<p>Threads use it for numbers that only their own block needs, and only for a short time. The way to it is shorter than the way to the big memory. When an SM holds several blocks, each block gets a part of its own.</p>
 <p>It is small: a block can have some tens of thousands of bytes. When the block has ended, your program cannot read it any more. So store the results in the big memory.</p>
 <p class="takeaway"><strong>Remember:</strong> each block has its own shared memory. Use <code>cuda.threadIdx.x</code> for a place in it, because this number starts at 0 in every block.</p>`,
   tryIt: 'Change <code>1 - t</code> to <code>t</code>. What does each thread find in shared memory now?',
@@ -83,7 +84,7 @@ print(out.copy_to_host())
     solution: [['    out[t] = s[3 - t]', '    out[i] = s[3 - t]']],
     again: {find: /\[1, 2, 3, 4, 5, 6, 7, 8\]/, put: '[9, 7, 5, 3, 2, 4, 6, 1]', wanted: '[3 5 7 9 1 6 4 2]', words: 'Output shows the wanted numbers, but the kernel did not turn them around. The page put other numbers in <code>row</code>, and Output was wrong.'},
     refuse(source) {
-      return /^    cuda\.syncthreads\(\)/m.test(source) ? '' : 'The barrier is gone. The simulated GPU can still give the right numbers, but on a real GPU a thread may read a place before another thread has stored there.';
+      return barrierFault(source, sharedName(source)) ? 'The barrier does not stand between the line that stores in shared memory and the line that reads there. The simulated GPU can still give the right numbers, but on a real GPU a thread may read a place before another thread has stored there.' : '';
     },
     pass: 'In shared memory each thread uses its number inside the block, and in the big memory its number among all threads.',
   },

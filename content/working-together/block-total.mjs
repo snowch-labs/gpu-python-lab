@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: MIT
+import {barrierFault, sharedName} from '../barriers.mjs';
 const map = {arrays: [{name: 'a', values: [1, 2, 3, 4]}, {name: 'out', values: [0, 0]}], threads: 4, blocks: 2, shared: {name: 's', values: ['?']}}, all = [0, 1, 2, 3];
 export default {
   id: 'block-total', title: 'One total for each block',
   objective: 'Add up the numbers of each block in shared memory.',
   // No picture before the guess: the totals in the two shared memories would give the answer.
-  intro: `<p>Often a program needs one total for each group of numbers, such as one for each day. Here each block adds up its own two numbers in <code>s</code>. This place is in shared memory, the small memory that the threads of one block share.</p>
+  intro: `<p>Often a program needs one total for each group of numbers, such as one for each day. In this program the threads add their numbers to <code>s</code>. This place is in shared memory, the small memory that the threads of one block share.</p>
 <ul>
 <li>Lines 10 and 11: one thread of each block sets the total to 0.</li>
 <li>Line 13: each thread adds its number. No other thread can change the place in between.</li>
@@ -43,7 +44,7 @@ print(out.copy_to_host())
     C: '<strong>Yes, C.</strong> Each block has a total of its own. Block 0 adds 1 and 2, and block 1 adds 3 and 4.',
     '': '<strong>The answer is C.</strong> Each block has a total of its own. Block 0 adds 1 and 2, and block 1 adds 3 and 4.',
   },
-  mapIntro: 'Watch the two totals in shared memory.',
+  mapIntro: 'Watch the two totals in shared memory. SM is short for streaming multiprocessor, the group of cores that runs a block.',
   map,
   places: [
     {from: 6, to: 7, shared: ['?', '?'], say: 'Each block gets one place in shared memory. The question mark means: nobody knows which number is there.'},
@@ -55,7 +56,7 @@ print(out.copy_to_host())
     {from: 23, to: 23, arrays: {out: [3, 7]}, say: 'The array <code>out</code> is copied back to the CPU’s memory. It has one total for each block.'},
   ],
   after: `<h3>Why set the total to 0?</h3>
-<p>Shared memory is not empty at the start. It can still hold numbers from a block that ran there before.</p>
+<p>Shared memory is not empty at the start. It can still hold numbers from a block that ran there before, also from the last time you ran a program.</p>
 <p>The array <code>out</code> does not need this, because it was copied from an array of zeros.</p>
 <p>So the program has two barriers, and each one has its reason. The first one stands between the 0 and the adding. The second one stands between the adding and the reading.</p>
 <p class="takeaway"><strong>Remember:</strong> store a value in each place of shared memory before you read it or add to it.</p>`,
@@ -94,7 +95,11 @@ print(out.copy_to_host())
     solution: [['    if i == 0:', '    if t == 0:']],
     again: {find: /57, 66, 52, 59, 60, 54/, put: '61, 70, 52, 63, 48, 65', wanted: '[3 4]', words: 'Output shows the wanted counts, but the program is wrong for other boxes. Let each block count its own six eggs.'},
     refuse(source) {
-      return (source.replace(/#.*/g, '').match(/^    cuda\.syncthreads\(\)/gm) ?? []).length < 2 ? 'A barrier is missing. The simulated GPU can still give the right counts, but on a real GPU a thread may add before the 0 is there, or read before all have added.' : '';
+      return {
+        inside: 'A barrier stands inside an <code>if</code> or a loop, so some threads can skip it.',
+        'before-add': 'No barrier stands between the line that sets the total to 0 and the line that adds. The simulated GPU can still give the right numbers, but on a real GPU a thread may add before the 0 is there.',
+        'before-read': 'No barrier stands between the line that adds and the line that reads the total. The simulated GPU can still give the right numbers, but on a real GPU a thread may read before all have added.',
+      }[barrierFault(source, sharedName(source))] ?? '';
     },
     pass: 'The first thread of each block sets the total of its own block to 0.',
   },
