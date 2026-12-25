@@ -288,8 +288,10 @@ const layout = () => {
           await run(page);
           assert.equal((await text(page, 'output')).trim(), unit.choices[unit.right], unit.id);
           assert.deepEqual(await main(page), ['Next: what happened'], unit.id);
-          await step(page, 'why');
           assert.match(await text(page, 'guess-feedback'), new RegExp(`^Yes, ${unit.right}\\.`));
+          assert.equal(await page.locator('[data-guess-feedback]').isVisible(), true, 'the result stands below Output');
+          await step(page, 'why');
+          assert.equal(await page.locator('[data-guess-feedback]').isVisible(), false);
           // What stands below the picture waits for the last line, and stays when the learner starts over.
           const later = page.locator('[data-after], .lesson-try, [data-next=fix]'), shown = () => later.evaluateAll(nodes => nodes.map(node => node.checkVisibility()));
           assert.deepEqual([await shown(), await main(page)], [[false, false, false], [unit.places[0].more ? 'Next' : 'Next line']], unit.id);
@@ -352,8 +354,8 @@ const layout = () => {
         assert.deepEqual(await seen(), {ticks: [false, false, false, false], missed: 0, marks: {}, locked: false}, `guess "${guess}", before the run`);
         await step(page, 'run'); await run(page); await back();
         assert.deepEqual(await seen(), {ticks: [tick, true, false, false], missed: Number(guess === wrong), marks, locked: true}, `guess "${guess}", right after the run`);
-        assert.deepEqual(await main(page), ['Next: what happened']);
-        await step(page, 'why'); await back();
+        assert.deepEqual(await main(page), ['Next: see the result']);
+        await step(page, 'run'); await step(page, 'why'); await back();
         for (const from of ['at once', 'after a reload']) {
           assert.deepEqual(await seen(), {ticks: [tick, true, true, false], missed: Number(guess === wrong), marks, locked: true}, `guess "${guess}", ${from}`);
           assert.deepEqual(await page.evaluate(contrast), []);

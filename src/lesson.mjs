@@ -206,7 +206,8 @@ export function mountLesson(article, {canRun}) {
     if (record.answered) return;
     record.answered = true;
     steps.answered('Output: ' + output.trim().split('\n').at(-1).slice(0, 60));
-    announce(!record.choice ? 'The answer is in step 3.' : `Your guess was ${record.choice === unit.right ? '' : 'not '}right. Step 3 says why.`);
+    draw();
+    announce(steps.current === 'run' ? $('guess-feedback').textContent : !record.choice ? 'The answer is in step 2.' : `Your guess was ${record.choice === unit.right ? '' : 'not '}right. Step 2 says why.`);
   }
   function judged({pass, head, text}, source, {output, error}) {
     ui.hint.replaceChildren(make('strong', {textContent: head}), ' ', make('span', {innerHTML: text}));
@@ -311,6 +312,7 @@ export function mountLesson(article, {canRun}) {
       load(given.example);
       showResult(); draw();
       steps.ask();
+      announce('');
       save();
       $('choices').querySelector('input').focus();
     };
