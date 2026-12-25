@@ -78,7 +78,7 @@ const layout = () => {
   const settled = page => page.waitForFunction(() => !document.querySelector('[data-run]').disabled, null, {timeout: 90_000});
   const run = async page => { await page.click('[data-run]'); await settled(page); };
   const rest = page => page.waitForTimeout(450);
-  const step = async (page, name) => { await page.click(`[data-next=${name}]`); await rest(page); };
+  const step = async (page, name) => { await page.click(`[data-next=${name}]:visible`); await rest(page); };
   const arrived = (page, unit) => page.waitForFunction(([key, title]) => document.querySelector('article')?.dataset.lesson === key && document.title.startsWith(title) && location.pathname.endsWith(`/${key}/`), [unit.key, nameOf(unit)]);
   // The words of every button in the main colour. There is one at a time.
   const main = page => page.evaluate(() => {
@@ -323,6 +323,32 @@ const layout = () => {
       }
       await page.waitForSelector('ol.lessons');
       assert.equal(await page.locator('.lessons .is-done').count(), units.length);
+      assert.deepEqual(errors, []);
+      await context.close();
+    });
+    for (const width of [390, 820]) await check(`at ${width} px: a tick never stands beside a wrong answer, and the choices say which one is right`, async () => {
+      const {page, context, errors, go} = await open(live, {viewport: {width, height: height(width)}}), lesson = lessons[3];
+      const wrong = Object.keys(lesson.choices).find(value => value !== lesson.right);
+      const seen = () => page.evaluate(() => ({ticks: [...document.querySelectorAll('.step')].map(item => item.classList.contains('is-done')),
+        marks: Object.fromEntries([...document.querySelectorAll('.lesson-choice')].filter(label => label.querySelector('.lesson-verdict')).map(label => [label.querySelector('input').value, label.querySelector('.lesson-verdict').textContent])),
+        locked: [...document.querySelectorAll('.lesson-choice input')].every(input => input.disabled)}));
+      const back = async () => { await page.locator('.step-title button').first().click(); await rest(page); };
+      for (const [guess, tick, marks] of [[wrong, false, {[wrong]: 'Your guess', [lesson.right]: 'The answer'}], [lesson.right, true, {[lesson.right]: 'Your guess was right'}], ['', false, {[lesson.right]: 'The answer'}]]) {
+        await go(`${lesson.key}/`);
+        if (await page.locator('[data-ask] button').first().isVisible()) { await page.locator('[data-ask] button').first().click(); await rest(page); }
+        if (guess) await page.check(`input[value=${guess}]`);
+        assert.deepEqual(await seen(), {ticks: [false, false, false, false], marks: {}, locked: false}, `guess "${guess}", before the run`);
+        await step(page, 'run'); await run(page); await back();
+        assert.deepEqual(await seen(), {ticks: [false, true, false, false], marks: {}, locked: true}, `guess "${guess}", the answer is not read yet`);
+        assert.deepEqual(await main(page), ['Next: what happened']);
+        await step(page, 'why'); await back();
+        for (const from of ['at once', 'after a reload']) {
+          assert.deepEqual(await seen(), {ticks: [tick, true, true, false], marks, locked: true}, `guess "${guess}", ${from}`);
+          assert.deepEqual(await page.evaluate(contrast), []);
+          assert.ok((await page.evaluate(layout)).wide <= 0);
+          await go(`${lesson.key}/`);
+        }
+      }
       assert.deepEqual(errors, []);
       await context.close();
     });

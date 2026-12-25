@@ -181,12 +181,28 @@ export function mountSteps(lesson, {bring, moved}) {
     put(here.run ?? slots.run.run, run);
   }
 
+  // Once the learner has seen what happened, the choices say which one is the answer
+  // and which one was the guess. After the run they take no other guess: Try again does.
+  function markChoices() {
+    for (const label of form.choices?.querySelectorAll('.lesson-choice') ?? []) {
+      const input = label.querySelector('input'), guessed = told && input.value === lesson.choice, answer = told && input.value === form.answer;
+      input.disabled = lesson.marked;
+      label.classList.toggle('is-answer', answer);
+      label.classList.toggle('is-guess', guessed && !answer);
+      let mark = label.querySelector('.lesson-verdict');
+      if (!answer && !guessed) { mark?.remove(); continue; }
+      if (!mark) label.append(mark = make('span', 'lesson-verdict'));
+      write(mark, answer ? guessed ? 'Your guess was right' : 'The answer' : 'Your guess');
+    }
+  }
+
   function render() {
     const {marked, choice, done} = lesson, right = !choice || !form.feedback.classList.contains('is-wrong');
     // What happened gives the answer, so its row shows it only once it was read.
     told = marked && (told || current === 'why');
     const running = mode => lesson.busy && lesson.mode === mode, missed = mode => lesson.missed?.mode === mode;
-    const seen = {read: Boolean(choice) || marked, run: marked, why: told && current !== 'why', fix: done};
+    // A tick beside a guess would say that the guess was right, so it waits for the answer.
+    const seen = {read: told && Boolean(choice) && right, run: marked, why: told && current !== 'why', fix: done};
     const result = {
       read: choice ? 'Your guess: ' + choice : marked ? 'No guess' : '',
       run: running('example') ? 'Still running' : !marked && missed('example') ? 'Did not finish' :
@@ -200,11 +216,15 @@ export function mountSteps(lesson, {bring, moved}) {
       write(word, seen[id] ? ', done' : '');
       write(line, result[id]);
     }
+    markChoices();
     // A result line that comes in a step above moves the open step down. Not
     // every browser keeps the page still by itself. The first draw moves nothing.
     const slid = title.getBoundingClientRect().top - stood;
     if (drawn && !wide.matches && stood < height() && Math.abs(slid) > 1) scrollBy({top: slid, behavior: 'instant'});
-    write(row('read').body.querySelector('[data-next]'), choice || marked ? ONWARD.run : 'Skip the guess');
+    // Once the program ran, the way on from the question is what happened, not a run again.
+    const leave = row('read').body.querySelector('[data-next]');
+    leave.dataset.next = marked ? 'why' : 'run';
+    write(leave, marked ? ONWARD.why : choice ? ONWARD.run : 'Skip the guess');
     // One main button at a time: what is needed next. That is Build and run, until
     // the program has run or is fixed.
     const finished = done && lesson.fix === passed;
