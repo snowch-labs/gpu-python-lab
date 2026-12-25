@@ -54,7 +54,7 @@ const layout = () => {
 (async () => {
   const {COURSE, nameOf} = await import('../content/course.mjs'), {solved} = await import('../src/answer.mjs');
   const units = COURSE.chapters.flatMap(chapter => chapter.units), lessons = units.filter(unit => !unit.isTask), [first, second] = lessons, task = units.find(unit => unit.isTask);
-  const pages = ['', ...COURSE.chapters.map(item => `${item.folder}/`), ...units.map(unit => `${unit.key}/`)];
+  const pages = ['', `${COURSE.how.folder}/`, ...COURSE.chapters.map(item => `${item.folder}/`), ...units.map(unit => `${unit.key}/`)];
   const browser = await chromium.launch({executablePath: process.env.CHROMIUM || undefined, args: ['--no-sandbox']});
   const plain = hosted ?? await serve(PORT), live = hosted ?? (release ? await serve(PORT + 1, ['--release', release]) : null);
   if (!live) console.log('skip everything that runs a program: GPU_RELEASE is not set');

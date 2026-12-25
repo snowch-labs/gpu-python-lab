@@ -103,6 +103,7 @@ export function homePage(course) {
   const first = course.chapters[0], start = first.units[0];
   return page(course, {title: `${course.heading} · ${course.name}`, up: '', main: 'home-main', body: `<h1>${esc(course.heading)}</h1>
 <p class="lead">${esc(course.lead)}</p>
+<p class="how-link"><a href="${course.how.folder}/">${esc(course.how.question)}</a></p>
 <ul class="home-facts">
 ${course.facts.map(fact => `<li>${esc(fact)}</li>`).join('\n')}
 </ul>
@@ -118,6 +119,34 @@ ${parts.map((part, i) => partOf(part, i, i === open)).join('\n')}
 <script type="application/json" data-course>${lessonData(course.chapters)}</script>
 <p class="small">This is an independent project. NVIDIA did not make, sponsor or endorse it. NVIDIA and CUDA are trademarks of NVIDIA Corporation.</p>
 <p class="place"><a href="/">All courses</a></p>`});
+}
+
+// The page behind the question on the home page: how the course can run its programs here.
+export function howPage(course) {
+  const {question, answer, steps, see, real, different, more, work} = course.how;
+  const box = (title, rows) => `<section><h2>${title}</h2><ul>\n${rows.map(([name, text]) => `<li><strong>${esc(name)}</strong> ${esc(text)}</li>`).join('\n')}\n</ul></section>`;
+  return page(course, {title: `${question} · ${course.name}`, up: '../', body: `<p class="place"><a href="../">Contents</a></p>
+<h1>${esc(question)}</h1>
+<p class="lead">${esc(answer)}</p>
+<p class="notice no-runtime">Programs cannot run here yet. You can read the lessons.</p>
+<figure class="how-map">
+<p class="how-you">You press Run</p>
+<div class="how-browser">
+<p class="how-label">All of this happens in your browser</p>
+<ol>
+${steps.map(([name, text]) => `<li><strong>${esc(name)}</strong><span>${esc(text)}</span></li>`).join('\n')}
+</ol>
+</div>
+<p class="how-you">${esc(see)}</p>
+</figure>
+<div class="how-two">
+${box('What is real', real)}
+${box('What is different', different)}
+</div>
+${more.map(({title, text, link}) => `<h2>${esc(title)}</h2>\n<p>${esc(text)}</p>${link ? `\n<p class="how-link"><a href="${link.href}">${esc(link.name)}</a></p>` : ''}`).join('\n')}
+<h2>Where your work is kept</h2>
+<p>${esc(work)}</p>
+<p><a class="button primary" href="../">Go to the lessons</a></p>`});
 }
 
 export const chapterPage = (course, chapter) => page(course, {title: `Chapter ${chapter.number}: ${chapter.title} · ${course.name}`, up: '../', body: `<p class="place"><a href="../">Contents</a></p>

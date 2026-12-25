@@ -13,8 +13,8 @@ import {text as saveWords} from '../src/save-words.mjs';
 import {readCourseFiles} from '../src/shell/course-files.mjs';
 import {defaultRuntimeText, wholeCourseText} from '../src/shell/runtime-offline.mjs';
 
-// The home page, and for each chapter its own page and one for each unit.
-const PAGES = COURSE.chapters.reduce((sum, chapter) => sum + 1 + chapter.units.length, 1);
+// The home page, the page that says how the course works, and for each chapter its own page and one for each unit.
+const PAGES = COURSE.chapters.reduce((sum, chapter) => sum + 1 + chapter.units.length, 2);
 const out = fs.mkdtempSync(path.join(os.tmpdir(), 'gpu-site-test-'));
 await build(out);
 const files = fs.readdirSync(out, {recursive: true, withFileTypes: true}).filter(item => item.isFile()).map(item => path.join(item.parentPath, item.name));
@@ -97,6 +97,15 @@ test('with a release pinned, the pages pass the runtime release contract', {skip
     fs.writeFileSync(file, whole);
     assert.match(trial.check('site'), /holds no runtime file/);
   } finally { await build(site); trial.done(); }
+});
+test('the home page answers the first question of a new learner with a link to its own page', () => {
+  const home = fs.readFileSync(path.join(out, 'index.html'), 'utf8'), {folder, question} = COURSE.how;
+  assert.ok(home.includes(`</p>\n<p class="how-link"><a href="${folder}/">${question}</a></p>\n<ul class="home-facts">`), 'right under the description');
+  const page = fs.readFileSync(path.join(out, folder, 'index.html'), 'utf8');
+  assert.ok(page.includes(`<h1>${question}</h1>`));
+  for (const words of ['What is real', 'What is different', 'Where your work is kept']) assert.ok(page.includes(`<h2>${words}</h2>`), words);
+  assert.match(page, /ha(s|ve) no part in this course/);
+  assert.equal(page.match(/<li><strong>/g).length, COURSE.how.steps.length + COURSE.how.real.length + COURSE.how.different.length);
 });
 test('the home page has every chapter of the plan in order, and only a chapter with pages is a link', () => {
   const text = fs.readFileSync(path.join(out, 'index.html'), 'utf8'), planned = COURSE.plan.flatMap(part => part.chapters);
