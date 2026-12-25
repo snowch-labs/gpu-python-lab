@@ -103,7 +103,7 @@ test('the home page answers the first question of a new learner with a link to i
   assert.ok(home.includes(`</p>\n<p class="how-link"><a href="${folder}/">${question}</a></p>\n<ul class="home-facts">`), 'right under the description');
   const page = fs.readFileSync(path.join(out, folder, 'index.html'), 'utf8');
   assert.ok(page.includes(`<h1>${question}</h1>`));
-  for (const words of ['What is real', 'What is different', 'Where your work is kept']) assert.ok(page.includes(`<h2>${words}</h2>`), words);
+  for (const words of ['What is real', 'What is different', 'What makes this possible in a browser?', 'Where your work is kept']) assert.ok(page.includes(`<h2>${words}</h2>`), words);
   assert.match(page, /ha(s|ve) no part in this course/);
   assert.equal(page.match(/<li><strong>/g).length, COURSE.how.steps.length + COURSE.how.real.length + COURSE.how.different.length);
   // Every machine names a chapter of the plan, and says Planned until that chapter has pages.
