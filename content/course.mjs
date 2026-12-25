@@ -19,6 +19,11 @@ import blockMemory from './working-together/block-memory.mjs';
 import blockTotal from './working-together/block-total.mjs';
 import skippedBarrier from './working-together/skipped-barrier.mjs';
 import warmerThanAverage from './working-together/warmer-than-average.mjs';
+import missingValues from './finding-faults/missing-values.mjs';
+import outsideStore from './finding-faults/outside-store.mjs';
+import rounding from './finding-faults/rounding.mjs';
+import smallNumbers from './finding-faults/small-numbers.mjs';
+import centimetresToInches from './finding-faults/centimetres-to-inches.mjs';
 
 const course = {
   name: 'GPU Programming in Python',
@@ -38,6 +43,9 @@ const course = {
     {folder: 'working-together', title: 'Threads that work together',
       lead: 'Make threads wait for each other, and give each block a small memory of its own.',
       lessons: [anotherResult, blockMemory, blockTotal, skippedBarrier], task: warmerThanAverage},
+    {folder: 'finding-faults', title: 'Finding faults in a kernel',
+      lead: 'Find a value that is missing, and tell a rounding difference from a fault.',
+      lessons: [missingValues, outsideStore, rounding, smallNumbers], task: centimetresToInches},
   ],
 };
 

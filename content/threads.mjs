@@ -12,6 +12,7 @@
 //   puts    the threads that store in shared memory, each in the place under it
 //   takes   the arrows from shared memory: [thread, shared place]
 //   numbers what the circles show in place of `hold`
+// An array can have a `part`, as {name, from, count}: some of its places that have a name of their own. A frame shows it.
 // `names` has the numbers of the threads, when the picture leaves some of them out.
 const WIDTH = 320, CELL = 30, GAP = 24;
 // Five threads stand a little closer, so that their names stay inside the box.
@@ -31,11 +32,11 @@ export function threadsPicture({arrays, threads, group, names, shared, blocks = 
   const each = threads / blocks, wide = 318 / blocks - (blocks - 1) * 3, places = shared ? shared.values.length * blocks : 0;
   const home = i => (Math.floor(i / shared.values.length) + .5) * WIDTH / blocks + (i % shared.values.length - (shared.values.length - 1) / 2) * 34;
   const at = layout(arrays), n = x => Math.round(x * 10) / 10, tip = label ? 'intro-tip' : 'tip';
-  const box = ({name, values}) => {
+  const box = ({name, values, part}) => {
     const {left, cell, middle, centre} = at[name], shown = now[name] ?? values;
     const read = new Set(reads.filter(([, to]) => to === name).map(([, , i]) => i)), stored = new Set(stores.filter(([, to]) => to === name).map(([, , i]) => i));
-    return `<text class="c" x="${n(centre)}" y="42" text-anchor="middle">${name}</text>${shown.map((value, i) =>
-      `<g class="cell${stored.has(i) ? ' is-new' : read.has(i) ? ' is-read' : ''}"><rect x="${n(left + i * cell)}" y="49" width="${n(cell)}" height="28"/><text x="${n(middle(i))}" y="68">${value}</text></g>`).join('')}`;
+    return `${part ? `<text class="c" x="${n(left)}" y="42">${name}</text><text class="c" x="${n(left + (part.from + part.count / 2) * cell)}" y="42" text-anchor="middle">${part.name}</text>` : `<text class="c" x="${n(centre)}" y="42" text-anchor="middle">${name}</text>`}${shown.map((value, i) =>
+      `<g class="cell${stored.has(i) ? ' is-new' : read.has(i) ? ' is-read' : ''}"><rect x="${n(left + i * cell)}" y="49" width="${n(cell)}" height="28"/><text x="${n(middle(i))}" y="68">${value}</text></g>`).join('')}${part ? `<rect class="part" x="${n(left + part.from * cell)}" y="46" width="${n(part.count * cell)}" height="34" rx="4"/>` : ''}`;
   };
   // The shared place that a thread stores in: its own, or the only one of its block.
   const under = i => Math.floor(i / each) * (shared?.values.length ?? 0) + Math.min(i % each, (shared?.values.length ?? 1) - 1);

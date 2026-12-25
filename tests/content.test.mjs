@@ -109,6 +109,21 @@ test('the check: right, wrong, refused, an error, too long, no compiler, and an 
   assert.equal((await check(unit, good, say([{problem: 'No network.'}]))).text, 'No network.');
   assert.deepEqual([(await check(unit, good, say([wanted, wanted]))).pass, (await check(unit, good, say([wanted, {error: 'x'}]))).pass], [false, false]);
 });
+test('chapter 4 lets a learner print more, and keeps its tests as they are', async () => {
+  const unit = id => units.find(item => item.id === id), more = text => ({output: `[ 32.   50.   69.8  98.6]\n[ 1 2 3]\n${text}\n`});
+  for (const id of ['rounding', 'centimetres-to-inches']) {
+    const {fix} = unit(id), good = solved(fix), wanted = fix.shows ?? fix.wanted, other = {output: Array.isArray(fix.again.wanted) ? fix.again.wanted.join(' ') : fix.again.wanted};
+    assert.equal((await check(unit(id), good, say([more(wanted), other]))).pass, true, id);
+    assert.equal(fix.refuse(good), '');
+  }
+  assert.ok(unit('rounding').fix.refuse(solved(unit('rounding').fix).replace('c * 9 / 5 + 32\nprint', 'got\nprint')));
+  const {fix} = unit('centimetres-to-inches'), good = solved(fix);
+  assert.ok(fix.refuse(good.replace('np.isclose(got, want)', 'got == got')));
+  assert.ok(fix.refuse(good.replace('want = cm / 2.54', 'want = got')));
+  assert.equal(fix.refuse(good.replace('same = np', 'same=np').replace('want = cm / 2.54', 'want=cm/2.54')), '');
+  assert.equal(fix.refuse(good.replace('np.isclose(got, want)', 'abs(got - want) < 0.001')), '');
+  assert.ok(unit('outside-store').fix.refuse(solved(unit('outside-store').fix).replace('room[1:5]', 'room[0:4]')));
+});
 test('the compiled kernels are those of the programs in the course', () => {
   const ready = Object.keys(JSON.parse(readFileSync(new URL('../content/ready.json', import.meta.url))));
   // One for each different kernel in the programs, those to mend and their answers.

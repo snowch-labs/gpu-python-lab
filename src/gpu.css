@@ -41,6 +41,7 @@ html:not(.can-run) .needs-runtime,html.can-run .no-runtime{display:none!importan
 .gpu-map .cell text{text-anchor:middle}
 .gpu-map .chip{fill:var(--page);stroke:var(--line);stroke-width:1.5}
 .gpu-map .memory{fill:var(--paper);stroke:var(--soft)}
+.gpu-map .part{fill:none;stroke:var(--accent);stroke-width:2.5}
 .gpu-map .cell rect,.gpu-map .unit{fill:var(--paper);stroke:var(--line);stroke-width:1.2}
 .gpu-map .core{fill:var(--line);opacity:.38}
 .gpu-map .move{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;opacity:0}
