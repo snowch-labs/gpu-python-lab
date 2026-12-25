@@ -143,6 +143,28 @@ const layout = () => {
     }
     await context.close();
   });
+  await check('the text above the steps is one closed line in the step to fix, and open in the others', async () => {
+    for (const width of [390, 820]) {
+      const {page, context, errors, go} = await open(live ?? plain, {viewport: {width, height: 900}}), line = page.locator('.lesson-start'), words = page.locator('article .intro');
+      const state = async () => [await line.isVisible(), await words.isVisible()], tap = async id => { await page.click(`[data-step=${id}] .step-title button`); await page.waitForTimeout(450); };
+      await go('first-gpu-programs/first-value/');
+      for (const id of ['', 'run', 'why']) { if (id) await tap(id); assert.deepEqual(await state(), [false, true], `${width} ${id}`); }
+      await tap('fix');
+      assert.deepEqual(await state(), [true, false], String(width));
+      const title = await page.locator('[data-step=fix] .step-title').boundingBox();
+      assert.ok(title.y >= 0 && title.y < 600, `the step is in view at ${title.y}`);
+      await line.click();
+      assert.deepEqual(await state(), [true, true]);
+      await tap('read');
+      assert.deepEqual(await state(), [false, true]);
+      await tap('fix');
+      assert.deepEqual(await state(), [true, false]);
+      await page.reload(); await page.waitForSelector('article[data-ready]');
+      assert.deepEqual(await state(), [true, false], 'after a reload');
+      assert.deepEqual(errors, []);
+      await context.close();
+    }
+  });
   await check('text at 200% still fits, at 320, 390 and 1280 px', async () => {
     const {page, context, go} = await open(live ?? plain);
     for (const address of pages) for (const width of [320, 390, 1280]) {
