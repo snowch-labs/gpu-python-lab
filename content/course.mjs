@@ -2,6 +2,7 @@
 // The course's contents, in order. The home page, the chapter pages, the links between lessons
 // and their numbers all come from this list. A lesson is data. README.md in this folder
 // describes it. The pages load the lessons from here too.
+import {HOW} from './how.mjs';
 import {PLAN} from './plan.mjs';
 import firstValue from './first-gpu-programs/first-value.mjs';
 import ownPlace from './first-gpu-programs/own-place.mjs';
@@ -30,8 +31,9 @@ const course = {
   mark: 'GPU',
   repository: 'https://github.com/snowch-labs/gpu-python-lab',
   heading: 'Learn GPU programming in Python',
-  lead: 'A GPU, short for graphics processing unit, runs thousands of small jobs at the same time. Here you write GPU programs in Python with CUDA, watch what each part of the GPU does, and learn to write, check and mend programs of your own. The GPU is simulated in your browser, so you need no GPU.',
+  lead: 'A GPU, short for graphics processing unit, runs thousands of small jobs at the same time. Here you write GPU programs in Python with CUDA, watch what each part of the GPU does, and learn to write, check and mend programs of your own.',
   facts: ['For people who know Python functions, loops and lists', 'Nothing to install', 'No sign-up'],
+  how: HOW,
   plan: PLAN,
   chapters: [
     {folder: 'first-gpu-programs', title: 'Your first GPU programs',
