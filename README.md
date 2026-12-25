@@ -5,7 +5,7 @@ built and how to write programs for it in Python with CUDA. The GPU is simulated
 learner needs no GPU and installs nothing. It is for people who know Python functions,
 loops and lists.
 
-The course is being built. Chapter 1 is the first part. When `runtime.json` names a
+The course is being built. Chapters 1 and 2 are the first parts. When `runtime.json` names a
 release of the runtime, the course is online at
 [snowch-labs.github.io/gpu-python-lab](https://snowch-labs.github.io/gpu-python-lab/).
 

@@ -144,15 +144,14 @@ const walk = ({places}) => `<ol class="map-list">
 ${places.map(({from, to, say}) => `<li>${from === to ? `Line ${from}` : `Lines ${from} to ${to}`}: ${say}</li>`).join('\n')}
 </ol>`;
 
-const runCard = ({picture}) => `<section class="lesson-card lesson-run" aria-label="Run">
+const runCard = ({picture, task}) => `<section class="lesson-card lesson-run" aria-label="Run">
 <p class="no-runtime">Programs cannot run here yet. You can still read what the program does.</p>
 <div class="needs-runtime">
 <div class="controls"><button type="button" class="primary" data-run>Run</button><button type="button" data-stop hidden>Stop</button><a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
 <p class="run-status" data-status role="status"></p>
 <progress class="load-bar" data-bar max="100" aria-label="Getting ready" hidden></progress>
 ${picture ? `<div data-compare hidden>${pictures([['Your picture', [], 'yours'], ['Wanted', picture]])}</div>
-<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
-` : ''}<h3 id="output-title">Output</h3>
+` : ''}${task ? '<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>\n' : ''}<h3 id="output-title">Output</h3>
 <pre class="output" data-output tabindex="0" aria-labelledby="output-title" data-empty="Output appears here after you run the program."></pre>
 </div>
 </section>`;
@@ -207,10 +206,10 @@ ${done}`)}
 </div>` : `<div class="lesson-form">
 <div class="lesson-card">
 ${fix.goal}
-${pictures([['Now', fix.given], ['Wanted', fix.wanted]])}
+${fix.given ? pictures([['Now', fix.given], ['Wanted', fix.wanted]]) : `<div class="wanted-output"><p>Output should show:</p><pre>${esc(fix.shows)}</pre></div>`}
 ${editor(fix.program)}
 </div>
-${runCard({picture: fix.wanted})}
+${runCard({task: true, picture: fix.given && fix.wanted})}
 ${done}
 </div>`;
   return page(course, {title: `${nameOf(unit)} · ${course.name}`, up: '../../', body: `<p class="place" id="place"><a href="../">Chapter ${chapter.number}: ${esc(chapter.title)}</a> <span>${lesson ? `Lesson ${at + 1} of ${chapter.lessons.length}` : 'Chapter task'}</span></p>

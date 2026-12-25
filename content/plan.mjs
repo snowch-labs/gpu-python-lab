@@ -7,7 +7,7 @@
 export const PLAN = [
   {title: 'How a GPU works', summary: 'Write small GPU programs, and see which part of the GPU does what.', chapters: [
     {folder: 'first-gpu-programs'},
-    {folder: 'side-by-side', title: 'Threads side by side', summary: 'Let many threads count together, and see what happens when they take different ways.'},
+    {folder: 'side-by-side'},
     {folder: 'working-together', title: 'Threads that work together', summary: 'Share a small memory inside a block, and make threads wait for each other.'},
     {folder: 'finding-faults', title: 'Finding faults in a kernel', summary: 'Find a value that is missing, and tell a rounding difference from a fault.'},
     {folder: 'patterns', title: 'Patterns that programs share', summary: 'Pick values, keep some of them in order, and multiply matrices.'},

@@ -4,8 +4,12 @@ export const TRIES = 3;
 
 // The program to mend with the answer in it.
 export const solved = ({program, solution}) => solution.reduce((text, [from, to]) => text.replace(from, () => to), program);
-// The lines of the answer, each with its number in the program that was given: [[7, 'the line']].
-export const answerTo = ({program, solution}) => solution.map(([from, to]) => [program.slice(0, program.indexOf(from)).split('\n').length, to]);
+// The lines of the answer, each with its number in the program that was given, and the number of the
+// last line that it replaces: [[7, 'the line', 7]]. Empty lines at the end of an answer keep the places of the lines below.
+export const answerTo = ({program, solution}) => solution.map(([from, to]) => {
+  const first = program.slice(0, program.indexOf(from)).split('\n').length;
+  return [first, to.trimEnd(), first + from.split('\n').length - 1];
+});
 
 // The wrong tries of one program: {misses, tried}, with the program of the last one in `tried`.
 // A program that has not changed since then, or since it was given, is no new try.

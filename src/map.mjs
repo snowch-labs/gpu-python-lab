@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 // The picture of the CPU and the GPU. Each lesson shows parts of the same picture.
 // A part has a name in data-part. A place in a lesson lists the parts to show, and the parts to mark.
+import {drawThreads} from '../content/threads.mjs';
+
 const cells = (x, y, w, h, count, values = []) => Array.from({length: count}, (_, i) =>
   `<g class="cell"><rect x="${x + i * w}" y="${y}" width="${w}" height="${h}"/><text x="${x + i * w + w / 2}" y="${y + h / 2 + 5}">${values[i] ?? 0}</text></g>`).join('');
 const arrow = (name, path) => `<path class="move" data-part="${name}" d="${path}" marker-end="url(#tip)"/>`;
@@ -72,6 +74,9 @@ ${reads ? `<g data-part="read">${each(i => `<path class="move is-on" d="M${over(
 // Those parts have the class map-later, and gpu.css hides them while `step` has the class is-walking. The learner can skip.
 export function mountWalk(box, {program, map, places}, step) {
   const make = (tag, className, text = '') => Object.assign(document.createElement(tag), {className, textContent: text});
+  // The code is as large as its longest line allows: 3 more characters for the number, each .6 em wide.
+  const widest = Math.max(...program.split('\n').map(line => line.length));
+  box.style.setProperty('--map-code', Math.max(20.4, (widest + 3) * .605).toFixed(2));
   const code = make('div', 'map-code'), picture = make('div', 'map-picture'), say = make('p', 'map-say'), controls = make('div', 'controls map-steps');
   const back = make('button', '', 'Back'), next = make('button', 'map-next', 'Next line'), count = make('span', 'small map-count');
   const skipLine = make('p', 'map-skip'), skip = make('button', 'lesson-quiet', 'Skip to the last line');
@@ -94,7 +99,7 @@ export function mountWalk(box, {program, map, places}, step) {
   skipLine.append(skip);
   box.className = 'map';
   box.replaceChildren(code, controls, picture, say, skipLine, all, paper);
-  const draw = drawMap(picture, map), walk = {changed() {}, ended() {}, now: places[0], go, wait(on) { through = !on; all.hidden = on; all.open = false; show(); }};
+  const draw = (map.arrays ? drawThreads : drawMap)(picture, map), walk = {changed() {}, ended() {}, now: places[0], go, wait(on) { through = !on; all.hidden = on; all.open = false; show(); }};
   let at = 0, through = false;
   function show() {
     step.classList.toggle('is-walking', !through);
