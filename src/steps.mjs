@@ -120,7 +120,9 @@ export function mountSteps(lesson, {bring, moved}) {
   });
   again.lastChild.textContent = 'Reset example';
   const onward = next('why');
-  row('run').body.append(again, onward, listing);
+  // The result of the guess stands below Output, as soon as the program has run.
+  const verdictLine = form.feedback.nextElementSibling;
+  row('run').body.append(again, form.feedback, verdictLine, onward, listing);
   // Step: the learner follows the line that runs next, so the code starts open.
   listing.open = lesson.follow;
   const why = row('why').body, trial = why.querySelector('.lesson-try');
@@ -181,11 +183,11 @@ export function mountSteps(lesson, {bring, moved}) {
     put(here.run ?? slots.run.run, run);
   }
 
-  // Once the learner has seen what happened, the choices say which one is the answer
-  // and which one was the guess. After the run they take no other guess: Try again does.
+  // Once the program has run, the choices say which one is the answer and which one
+  // was the guess. They take no other guess then: Try again does.
   function markChoices() {
     for (const label of form.choices?.querySelectorAll('.lesson-choice') ?? []) {
-      const input = label.querySelector('input'), guessed = told && input.value === lesson.choice, answer = told && input.value === form.answer;
+      const input = label.querySelector('input'), guessed = lesson.marked && input.value === lesson.choice, answer = lesson.marked && input.value === form.answer;
       input.disabled = lesson.marked;
       label.classList.toggle('is-answer', answer);
       label.classList.toggle('is-guess', guessed && !answer);
@@ -201,10 +203,12 @@ export function mountSteps(lesson, {bring, moved}) {
     // What happened gives the answer, so its row shows it only once it was read.
     told = marked && (told || current === 'why');
     const running = mode => lesson.busy && lesson.mode === mode, missed = mode => lesson.missed?.mode === mode;
-    // A tick beside a guess would say that the guess was right, so it waits for the answer.
-    const seen = {read: told && Boolean(choice) && right, run: marked, why: told && current !== 'why', fix: done};
+    // The run answers the question, so from then on its step says whether the guess was right.
+    const wrong = marked && !right;
+    const verdict = (/[.!?…]$/.test(choice) ? ' ' : '. ') + (right ? 'It was right.' : 'It was not right.');
+    const seen = {read: marked && Boolean(choice) && right, run: marked, why: told && current !== 'why', fix: done};
     const result = {
-      read: choice ? 'Your guess: ' + choice : marked ? 'No guess' : '',
+      read: choice ? 'Your guess: ' + choice + (marked ? verdict : '') : marked ? 'No guess' : '',
       run: running('example') ? 'Still running' : !marked && missed('example') ? 'Did not finish' :
         marked ? ran : lesson.live ? 'Not at the end yet' : '',
       why: !told ? '' : !choice ? 'Answer: ' + form.answerText : right ? 'Your guess was right' : 'The answer was ' + form.answer,
@@ -213,7 +217,9 @@ export function mountSteps(lesson, {bring, moved}) {
     const title = row(current).button, stood = title.getBoundingClientRect().top;
     for (const {id, item, result: line, done: word} of rows) {
       item.classList.toggle('is-done', seen[id]);
-      write(word, seen[id] ? ', done' : '');
+      item.classList.toggle('is-missed', id === 'read' && wrong);
+      // While the step is closed its line says the same.
+      write(word, seen[id] ? ', done' : id === 'read' && wrong && current === id ? ', not right' : '');
       write(line, result[id]);
     }
     markChoices();
@@ -221,10 +227,10 @@ export function mountSteps(lesson, {bring, moved}) {
     // every browser keeps the page still by itself. The first draw moves nothing.
     const slid = title.getBoundingClientRect().top - stood;
     if (drawn && !wide.matches && stood < height() && Math.abs(slid) > 1) scrollBy({top: slid, behavior: 'instant'});
-    // Once the program ran, the way on from the question is what happened, not a run again.
+    // Once the program ran, the way on from the question is its result, not a run again.
     const leave = row('read').body.querySelector('[data-next]');
-    leave.dataset.next = marked ? 'why' : 'run';
-    write(leave, marked ? ONWARD.why : choice ? ONWARD.run : 'Skip the guess');
+    leave.dataset.next = 'run';
+    write(leave, marked ? 'Next: see the result' : choice ? ONWARD.run : 'Skip the guess');
     // One main button at a time: what is needed next. That is Build and run, until
     // the program has run or is fixed.
     const finished = done && lesson.fix === passed;
@@ -241,10 +247,10 @@ export function mountSteps(lesson, {bring, moved}) {
     first.hidden = marked;
     if (held && marked) row(current).button.focus({preventScroll: true});
     const [words, name] = edited() ? ['You have changed the program. The question is about the program as given.', running('example') ? 'See the program run' : 'Reset and run the program'] :
-      running('example') ? ['The program has not finished. The answer comes here after the run.', 'See the program run'] :
+      running('example') ? ['The program has not finished. The explanation comes here after the run.', 'See the program run'] :
       missed('example') ? ['The program did not finish. Step 2 says why.', 'Run the program again'] :
-      lesson.live ? ['The program has to run further first. Then the answer is here.', 'Go on with the program'] :
-      ['Run the program first. Then the answer is here.', 'Run the program'];
+      lesson.live ? ['The program has to run further first. Then the explanation is here.', 'Go on with the program'] :
+      ['Run the program first. Then the explanation is here.', 'Run the program'];
     write(first.firstChild, words);
     write(first.lastChild, 'Go to step 2: ' + name);
     // A build of the other program holds the editor. The step says so, and leaves
@@ -364,7 +370,7 @@ export function mountSteps(lesson, {bring, moved}) {
     if (current === 'run' && lesson.follow && listing.open && !wide.matches) return all.bottom;
     // Room for a short Output and for the button that comes after it.
     // Step: registers and an exit status can take more room than a short Output.
-    if (current === 'run') return Math.max(box.bottom + 356, item.contains(run) ? run.getBoundingClientRect().bottom + 110 : 0, again.hidden ? 0 : again.getBoundingClientRect().bottom + 40);
+    if (current === 'run') return Math.max(box.bottom + 540, item.contains(run) ? run.getBoundingClientRect().bottom + 110 : 0, again.hidden ? 0 : again.getBoundingClientRect().bottom + 40);
     return Math.min(all.bottom, box.bottom + 8);
   }
   // Keeps the title where the learner tapped. Then the page glides only as far

@@ -288,8 +288,10 @@ const layout = () => {
           await run(page);
           assert.equal((await text(page, 'output')).trim(), unit.choices[unit.right], unit.id);
           assert.deepEqual(await main(page), ['Next: what happened'], unit.id);
-          await step(page, 'why');
           assert.match(await text(page, 'guess-feedback'), new RegExp(`^Yes, ${unit.right}\\.`));
+          assert.equal(await page.locator('[data-guess-feedback]').isVisible(), true, 'the result stands below Output');
+          await step(page, 'why');
+          assert.equal(await page.locator('[data-guess-feedback]').isVisible(), false);
           // What stands below the picture waits for the last line, and stays when the learner starts over.
           const later = page.locator('[data-after], .lesson-try, [data-next=fix]'), shown = () => later.evaluateAll(nodes => nodes.map(node => node.checkVisibility()));
           assert.deepEqual([await shown(), await main(page)], [[false, false, false], [unit.places[0].more ? 'Next' : 'Next line']], unit.id);
@@ -338,10 +340,10 @@ const layout = () => {
       assert.deepEqual(errors, []);
       await context.close();
     });
-    for (const width of [390, 820]) await check(`at ${width} px: a tick never stands beside a wrong answer, and the choices say which one is right`, async () => {
+    for (const width of [390, 820]) await check(`at ${width} px: right after the run, the question says whether the guess was right`, async () => {
       const {page, context, errors, go} = await open(live, {viewport: {width, height: height(width)}}), lesson = lessons[3];
       const wrong = Object.keys(lesson.choices).find(value => value !== lesson.right);
-      const seen = () => page.evaluate(() => ({ticks: [...document.querySelectorAll('.step')].map(item => item.classList.contains('is-done')),
+      const seen = () => page.evaluate(() => ({ticks: [...document.querySelectorAll('.step')].map(item => item.classList.contains('is-done')), missed: document.querySelectorAll('.step.is-missed').length,
         marks: Object.fromEntries([...document.querySelectorAll('.lesson-choice')].filter(label => label.querySelector('.lesson-verdict')).map(label => [label.querySelector('input').value, label.querySelector('.lesson-verdict').textContent])),
         locked: [...document.querySelectorAll('.lesson-choice input')].every(input => input.disabled)}));
       const back = async () => { await page.locator('.step-title button').first().click(); await rest(page); };
@@ -349,13 +351,13 @@ const layout = () => {
         await go(`${lesson.key}/`);
         if (await page.locator('[data-ask] button').first().isVisible()) { await page.locator('[data-ask] button').first().click(); await rest(page); }
         if (guess) await page.check(`input[value=${guess}]`);
-        assert.deepEqual(await seen(), {ticks: [false, false, false, false], marks: {}, locked: false}, `guess "${guess}", before the run`);
+        assert.deepEqual(await seen(), {ticks: [false, false, false, false], missed: 0, marks: {}, locked: false}, `guess "${guess}", before the run`);
         await step(page, 'run'); await run(page); await back();
-        assert.deepEqual(await seen(), {ticks: [false, true, false, false], marks: {}, locked: true}, `guess "${guess}", the answer is not read yet`);
-        assert.deepEqual(await main(page), ['Next: what happened']);
-        await step(page, 'why'); await back();
+        assert.deepEqual(await seen(), {ticks: [tick, true, false, false], missed: Number(guess === wrong), marks, locked: true}, `guess "${guess}", right after the run`);
+        assert.deepEqual(await main(page), ['Next: see the result']);
+        await step(page, 'run'); await step(page, 'why'); await back();
         for (const from of ['at once', 'after a reload']) {
-          assert.deepEqual(await seen(), {ticks: [tick, true, true, false], marks, locked: true}, `guess "${guess}", ${from}`);
+          assert.deepEqual(await seen(), {ticks: [tick, true, true, false], missed: Number(guess === wrong), marks, locked: true}, `guess "${guess}", ${from}`);
           assert.deepEqual(await page.evaluate(contrast), []);
           assert.ok((await page.evaluate(layout)).wide <= 0);
           await go(`${lesson.key}/`);
