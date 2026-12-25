@@ -30,6 +30,8 @@ export const HOW = {
     ['Stores outside an array.', 'The simulated GPU does not notice every one, and a real GPU does not either. A lesson shows how to find such a mistake.'],
   ],
   more: [
+    {title: 'What makes this possible in a browser?', text: 'WebAssembly does. It is a form of program that every modern browser can run. Python and GPGPU-Sim were written for ordinary computers, and WebAssembly brings them into your browser, so you have nothing to install. WebAssembly itself is fast. The simulation takes the time, because the simulator does many steps for one instruction of your program.',
+      link: {name: 'The web page of WebAssembly', href: 'https://webassembly.org/'}},
     {title: 'What is GPGPU-Sim?', text: 'GPGPU-Sim is an open source simulator that began at the University of British Columbia. Researchers use it to study how GPUs work. This course uses a version that was changed to run in a browser. The makers of GPGPU-Sim have no part in this course.',
       link: {name: 'GPGPU-Sim on GitHub', href: 'https://github.com/gpgpu-sim/gpgpu-sim_distribution'}},
     {title: 'Will this help me with a real GPU?', text: 'Yes. You learn the same library, Numba, and the same ideas that people use on a computer with a GPU for CUDA. You cannot practise measuring speed here. The lessons have not been tried on a real GPU yet.'},
