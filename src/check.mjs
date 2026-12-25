@@ -6,8 +6,11 @@ import {friendly} from './answer.mjs';
 import {numbersIn} from './picture.mjs';
 
 const RIGHT = 'Yes, that is it.', WRONG = 'Not yet.';
-// The program with the threads of its launch in one block. A block has room for 1024 threads.
-export const inOneBlock = source => source.replace(/^(\w+)\[ *(\d+) *, *(\d+) *\](?= *\()/m, (all, name, blocks, threads) => blocks * threads > 1024 ? all : `${name}[1, ${blocks * threads}]`);
+// The program with the threads of its launch in one block. A block has room for 1024 threads,
+// and no program of the course needs more. Python works the number out, also from names.
+const PART = '((?:[^,()\\[\\]\\n]|\\([^,()\\n]*\\))+)';
+export const inOneBlock = source => source.replace(new RegExp(`^(\\w+)\\[${PART},${PART}\\](?= *\\()`, 'm'),
+  (all, name, blocks, threads) => blocks.trim() === '1' ? all : `${name}[1, min(1024, (${blocks.trim()}) * (${threads.trim()}))]`);
 export async function check({fix, isTask}, source, ask, tries = 0) {
   const reply = await ask(source), no = text => ({pass: false, head: WRONG, text, reply});
   const got = isTask ? numbersIn(reply.output) : reply.output.trim(), same = (a, b) => String(a) === String(b);

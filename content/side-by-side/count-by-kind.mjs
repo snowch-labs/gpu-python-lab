@@ -7,7 +7,7 @@ export default {
   objective: 'Let several threads add to the same place, one after the other.',
   intro: `<p>When several threads add to the same place, counts can get lost. This program counts without a loss. Four pieces of fruit lie in a basket. The array <code>kinds</code> has a number for each piece: 0 is an apple, 1 is a pear and 2 is a plum. The array <code>counts</code> has one place for each kind, in the same order.</p>
 <figure class="intro-picture">${threadsPicture(map, {}, 'Two arrays in the GPU’s memory. The array kinds holds 2, 0, 2 and 1. The array counts has three places that hold 0. Below stand four threads.')}
-<figcaption>Each thread looks at one piece of fruit. The four threads are one block. It runs on one SM, a part of the GPU with many cores.</figcaption></figure>
+<figcaption>Each thread looks at one piece of fruit. The four threads are one block. It runs on one SM, short for streaming multiprocessor, a part of the GPU with many cores.</figcaption></figure>
 <ul>
 <li>Line 8 adds 1 to place <code>k</code> of the array <code>counts</code>. The call <code>cuda.atomic.add</code> takes the array, the place, and the number to add. No other thread can change that place until the new number is stored.</li>
 </ul>`,
@@ -74,7 +74,7 @@ print(sums.copy_to_host())
     solution: [['sums[k] += p[i]', 'cuda.atomic.add(sums, k, p[i])']],
     again: {find: /\[5, 2, 7, 1, 4, 3\]/, put: '[9, 1, 2, 1, 1, 1]', wanted: '[12  3]', words: 'Output shows the wanted sums, but the kernel did not add up all prices. The page put other prices in the list, and Output was wrong.'},
     pass: 'The third number of the call can be any number, so threads can add up prices as well as count.',
-    race: 'On a real GPU this program could lose some of the changes. Several threads change the same place with <code>+=</code>. The simulated GPU runs one block after another, so the fault does not show when each block has only one thread.',
+    race: 'On a real GPU this program could lose some of the changes. Several threads change the same place with <code>+=</code>. The simulated GPU runs one block after another, so the fault does not show here.',
   },
   done: 'Your threads can count and add up together, and nothing gets lost.',
 };

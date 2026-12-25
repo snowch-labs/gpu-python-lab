@@ -4,7 +4,7 @@ export default {
   id: 'wait-at-an-if', title: 'When threads take different ways',
   objective: 'Find out what a thread does while others run the lines of an if.',
   // No picture before the guess: the program is short, and a picture of the waiting threads would give the answer.
-  intro: `<p>An SM, a part of the GPU with many cores, takes threads in groups of up to 32. Such a group is called a <strong>warp</strong>. Its threads run the same line at the same time. Here four threads are one warp, but only threads 0 and 1 have a reason to run line 8.</p>
+  intro: `<p>An SM, short for streaming multiprocessor, is a part of the GPU with many cores. It takes threads in groups of up to 32. Such a group is called a <strong>warp</strong>. Its threads run the same line at the same time. Here four threads are one warp, but only threads 0 and 1 have a reason to run line 8.</p>
 <ul>
 <li>Line 8 adds 1 to <code>done[0]</code>, one thread after the other.</li>
 <li>Line 9 stores what the thread finds in <code>done[0]</code> at that moment.</li>

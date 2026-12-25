@@ -52,7 +52,7 @@ export default {
       const wrong = got.findIndex((n, i) => n !== wanted[i]);
       return wrong < 0 ? '' : `All 48 hours are counted, but Output has ${got[wrong]} ${NAMES[wrong]} hours, and there are ${wanted[wrong]}. An hour with exactly 10 degrees is mild, and one with exactly 20 degrees is warm.`;
     },
-    race: 'On a real GPU this program could lose some of the changes. Several threads change the same place with <code>+=</code>. The simulated GPU runs one block after another, so the fault does not show when each block has only one thread.',
+    race: 'On a real GPU this program could lose some of the changes. Several threads change the same place with <code>+=</code>. The simulated GPU runs one block after another, so the fault does not show here.',
     solution: [['        else:\n            k = 1\n        # For a warm hour,\n        # k should be 2.', '        elif t < 20:\n            k = 1\n        else:\n            k = 2'], ['out[k] += 1', 'cuda.atomic.add(out, k, 1)'], ['count[2, 8](temps, out)', 'count[6, 8](temps, out)']],
     pass: 'Your threads sorted 48 hours into three kinds, and counted them all in one launch. Programs count the colours of a photo in the same way.',
   },

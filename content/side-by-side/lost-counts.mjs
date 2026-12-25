@@ -7,7 +7,7 @@ export default {
   objective: 'See what happens when several threads change the same number.',
   intro: `<p>Every thread can have a place of its own in an array. In this program all threads change the same place.</p>
 <figure class="intro-picture">${threadsPicture(map, {}, 'One place in the GPU’s memory, called total. It holds 0. Below it stand four threads.')}
-<figcaption>Four threads share one place. They are one block: a group of threads that runs on one SM, a part of the GPU with many cores.</figcaption></figure>
+<figcaption>Four threads share one place. They are one block: a group of threads that runs on one SM, short for streaming multiprocessor, a part of the GPU with many cores.</figcaption></figure>
 <ul>
 <li>Line 10 starts one block with four threads.</li>
 <li>Line 6 adds 1 to <code>total[0]</code>. Each thread runs this line once.</li>
@@ -71,7 +71,7 @@ print(hot.copy_to_host().sum())
     solution: [['hot[0] += 1', 'hot[i] = 1']],
     again: {find: /31, 12, 35, 40, 8, 33/, put: '29, 45, 3, 31, 30, 50', wanted: '3', words: 'Output shows the wanted number, but the kernel did not count. The page put other days in the list, and Output was wrong.'},
     pass: 'No count is lost now. At the end, the CPU adds up the places of <code>hot</code>.',
-    race: 'On a real GPU this program could lose some of the changes. Several threads change the same place with <code>+=</code>. The simulated GPU runs one block after another, so the fault does not show when each block has only one thread.',
+    race: 'On a real GPU this program could lose some of the changes. Several threads change the same place with <code>+=</code>. The simulated GPU runs one block after another, so the fault does not show here.',
   },
   done: 'You can see when a program loses counts, and why.',
 };
