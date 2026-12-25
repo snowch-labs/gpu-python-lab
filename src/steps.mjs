@@ -20,6 +20,8 @@
 // There is one editor and one Output. On a phone they go into the step that
 // needs them. From 48rem they stay on the left, and the steps change beside them.
 
+import {mountLessonStart} from './shell/lesson-start.mjs';
+
 const WIDE = '(min-width: 48rem)';
 export const STEPS = ['read', 'run', 'why', 'fix'];
 const ONWARD = {run: 'Next: run the program', why: 'Next: what happened', fix: 'Next: fix a program'};
@@ -158,6 +160,8 @@ export function mountSteps(lesson, {bring, moved}) {
   const waiting = () => lesson.busy && lesson.mode !== program();
   const edited = () => (lesson.mode === 'fix' ? lesson.example : lesson.code.value) !== lesson.code.defaultValue;
 
+  // The text above the steps is about the example, and the fix has a program of its own.
+  const opening = mountLessonStart(root.parentElement.querySelector(':scope > .intro'));
   const wide = matchMedia(WIDE), path = location.pathname;
   let current = 'read', ran = '', told = false, wasBusy = false, left = false;
   let quiet = -Infinity, gliding = false, rest = 0, drawn = false;
@@ -449,6 +453,11 @@ export function mountSteps(lesson, {bring, moved}) {
       if (other === step) other.button.setAttribute('aria-current', 'step');
       else other.button.removeAttribute('aria-current');
     }
+    // The text above the steps may close or open. The steps keep their place on the screen.
+    const at = root.getBoundingClientRect().top;
+    opening.fold(id === 'fix');
+    const slid = root.getBoundingClientRect().top - at;
+    if (place && Math.abs(slid) > 1) scrollBy({top: slid, behavior: 'instant'});
     arrange();
     rightProgram();
     render();
