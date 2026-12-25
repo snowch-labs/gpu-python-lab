@@ -120,6 +120,7 @@ test('chapter 4 lets a learner print more, and keeps its tests as they are', asy
   const {fix} = unit('centimetres-to-inches'), good = solved(fix);
   assert.ok(fix.refuse(good.replace('np.isclose(got, want)', 'got == got')));
   assert.ok(fix.refuse(good.replace('want = cm / 2.54', 'want = got')));
+  assert.equal(fix.refuse(good.replace('same = np', 'same=np').replace('want = cm / 2.54', 'want=cm/2.54')), '');
   assert.equal(fix.refuse(good.replace('np.isclose(got, want)', 'abs(got - want) < 0.001')), '');
   assert.ok(unit('outside-store').fix.refuse(solved(unit('outside-store').fix).replace('room[1:5]', 'room[0:4]')));
 });

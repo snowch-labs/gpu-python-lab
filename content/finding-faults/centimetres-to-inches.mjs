@@ -47,8 +47,8 @@ export default {
       return 'Every place has a result, but the results are not right yet. One inch is 2.54 centimetres.';
     },
     refuse(source) {
-      const lines = source.replace(/#.*/g, ''), [test = ''] = lines.match(/^same = .*(?:\n[ \t].*)*/m) ?? [];
-      if (!/^want = cm \/ 2\.54\s*$/m.test(lines)) return 'The line that works out <code>want</code> is right. Leave this line as it was, so that the test has something to compare with.';
+      const lines = source.replace(/#.*/g, ''), [test = ''] = lines.match(/^same\s*=.*(?:\n[ \t].*)*/m) ?? [];
+      if (!/^want\s*=\s*cm\s*\/\s*2\.54\s*$/m.test(lines)) return 'The line that works out <code>want</code> is right. Leave this line as it was, so that the test has something to compare with.';
       return /\bgot\b/.test(test) && /\bwant\b/.test(test) ? '' : 'The test has to compare <code>got</code> with <code>want</code>. Keep both names in the line that works out <code>same</code>.';
     },
     solution: [['cm[i] // 2.54', 'cm[i] / 2.54'], ['inch[2, 4]', 'inch[2, 5]'], ['same = got == want', 'same = np.isclose(got, want)']],
