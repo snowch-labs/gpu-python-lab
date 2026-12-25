@@ -206,7 +206,7 @@ export function mountLesson(article, {canRun}) {
     if (record.answered) return;
     record.answered = true;
     steps.answered('Output: ' + output.trim().split('\n').at(-1).slice(0, 60));
-    announce('The answer is in step 3.');
+    announce(!record.choice ? 'The answer is in step 3.' : `Your guess was ${record.choice === unit.right ? '' : 'not '}right. Step 3 says why.`);
   }
   function judged({pass, head, text}, source, {output, error}) {
     ui.hint.replaceChildren(make('strong', {textContent: head}), ' ', make('span', {innerHTML: text}));
