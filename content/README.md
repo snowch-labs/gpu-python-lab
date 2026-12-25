@@ -23,6 +23,7 @@ A lesson is one file with these parts. Texts are HTML with only `p`, `ul`, `ol`,
 | `tryIt` | One change to the example that is worth seeing |
 | `fix` | The program to mend: `goal`, `program`, `wanted`, `hints` from the first wrong try on, `solution` as changes `[from, to]`, and `pass`, the reason why it works |
 | `fix.again` | The same program with other numbers. The page runs it too, so that a program that only prints the wanted text does not pass |
+| `fix.lines` | Optional: how many of the last lines of Output count. A learner may print more above them |
 | `fix.refuse` | Optional: a function that gives the reason why a program with the right output is still wrong |
 | `done` | What the learner can do now |
 

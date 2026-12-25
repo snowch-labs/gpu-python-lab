@@ -46,9 +46,10 @@ print(room.copy_to_host())
     {from: 15, to: 15, arrays: {room: PUSHED}, say: 'Output shows two faults. The first place of <code>out</code> has no result, and the mark behind <code>out</code> is gone.'},
   ],
   after: `<h3>What happens without the room?</h3>
-<p>Then the 4 goes to a place behind the array. If another array of the program stands there, one of its numbers is now wrong. You see this later, in a part of the program that has no fault.</p>
+<p>The simulated GPU of this course checks every store, so it would stop the program with an error message. A real GPU often says nothing. Then the 4 goes to a place behind the array. If another array of the program stands there, one of its numbers is now wrong.</p>
 <p>So print the room on both sides while you test a kernel. When the marks at both ends are still there, no thread stored in the places next to the array.</p>
-<p class="takeaway"><strong>Remember:</strong> leave marked places before and after an array. When a mark is gone, a thread stored outside the array.</p>`,
+<p>One mistake leaves both marks as they are. In a kernel <code>out[-1]</code> is the last place of <code>out</code>, as in every Python list. So with <code>out[i - 1]</code> the results stay inside the array, but they stand in the wrong places.</p>
+<p class="takeaway"><strong>Remember:</strong> test a kernel with marked places around its array. When a mark is gone, a thread stored outside the array.</p>`,
   tryIt: 'Change <code>out[i + 1]</code> to <code>out[i]</code>. Are the marks at both ends still there?',
   fix: {
     goal: 'This program turns four numbers around, so that the last one comes first. Output should show [-1 40 30 20 10 -1], but one thread stores outside <code>out</code>. Change one line of the kernel.',

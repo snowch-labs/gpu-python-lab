@@ -64,12 +64,12 @@ heat[1, 4](cuda.to_device(c), out)
 got = out.copy_to_host()
 want = c * 9 / 5 + 32
 print(np.isclose(got, want))
-`, wanted: '[ True  True  True  True]',
-    hints: ['Add a line that prints <code>got</code> and <code>want</code>. How large is the difference for 21 degrees? Can rounding do that?', 'The kernel loses everything after the decimal point. Compare the way it divides with the line that works out <code>want</code>.'],
+`, wanted: '[ True  True  True  True]', lines: 1,
+    hints: ['Print <code>got</code> and <code>want</code> before the last line. How large is the difference for 21 degrees? Can rounding do that?', 'The kernel loses everything after the decimal point. Compare the way it divides with the line that works out <code>want</code>.'],
     solution: [['* 9 // 5 + 32', '* 9 / 5 + 32']],
     again: {find: /0, 10, 21, 37/, put: '3, 8, 12, 41', wanted: '[ True  True  True  True]', words: 'The program is right for these four temperatures, but wrong for others. Let the kernel work out each result from <code>c</code>.'},
     refuse: source => /^want = c \* 9 \/ 5 \+ 32\s*$/m.test(source.replace(/#.*/g, '')) && /^print\(np\.isclose\(got, want\)\)/m.test(source) && /^got = out\.copy_to_host\(\)/m.test(source) ? '' :
-      'The test itself is right. Leave the last three lines as they were, and change the kernel.',
+      'The test itself is right. Leave the lines with <code>got</code>, <code>want</code> and <code>np.isclose</code> as they were, and change the kernel.',
     pass: 'The operator <code>//</code> cuts off what comes after the decimal point, and <code>/</code> keeps it. A difference of 0.8 degrees is no rounding.',
   },
   done: 'You can compare rounded results, and tell a rounding difference from a fault.',

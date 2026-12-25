@@ -36,7 +36,7 @@ export default {
 <li>the test allows for rounding, and says that 10 of 10 agree</li>
 </ul>
 <p>The line that works out <code>want</code> is right already.</p>`,
-    program, wanted, shows: `[${inches(LENGTHS).map(n => n.padStart(4)).join(' ')}]\n10 of 10 agree`,
+    program, wanted, lines: 2, shows: `[${inches(LENGTHS).map(n => n.padStart(4)).join(' ')}]\n10 of 10 agree`,
     again: {find: new RegExp(LENGTHS[0]), put: OTHER, wanted: numbers([OTHER, LENGTHS[1]]), words: 'The results are right, but the program is wrong for other lengths. Let the kernel work out each result from <code>cm</code>.'},
     // Says what is still wrong, from the numbers that the program printed.
     explain(got) {
@@ -46,7 +46,11 @@ export default {
       if (String(got.slice(0, -2)) === String(wanted.slice(0, -2))) return `The ten results are right now, but the test says that only ${got.at(-2)} agree. The two types round in different places. Which call allows for that?`;
       return 'Every place has a result, but the results are not right yet. One inch is 2.54 centimetres.';
     },
-    refuse: source => /^want = cm \/ 2\.54\s*$/m.test(source.replace(/#.*/g, '')) ? '' : 'The line that works out <code>want</code> is right. Leave this line as it was, so that the test has something to compare with.',
+    refuse(source) {
+      const lines = source.replace(/#.*/g, ''), [test = ''] = lines.match(/^same = .*(?:\n[ \t].*)*/m) ?? [];
+      if (!/^want = cm \/ 2\.54\s*$/m.test(lines)) return 'The line that works out <code>want</code> is right. Leave this line as it was, so that the test has something to compare with.';
+      return /\bgot\b/.test(test) && /\bwant\b/.test(test) ? '' : 'The test has to compare <code>got</code> with <code>want</code>. Keep both names in the line that works out <code>same</code>.';
+    },
     solution: [['cm[i] // 2.54', 'cm[i] / 2.54'], ['inch[2, 4]', 'inch[2, 5]'], ['same = got == want', 'same = np.isclose(got, want)']],
     pass: 'You found a missing result, a wrong operator and a test that was too strict. You can use the same steps for any kernel: mark, run, compare.',
   },

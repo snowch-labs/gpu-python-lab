@@ -12,8 +12,10 @@ const PART = '((?:[^,()\\[\\]\\n]|\\([^,()\\n]*\\))+)';
 export const inOneBlock = source => source.replace(new RegExp(`^(\\w+)\\[${PART},${PART}\\](?= *\\()`, 'm'),
   (all, name, blocks, threads) => blocks.trim() === '1' ? all : `${name}[1, min(1024, (${blocks.trim()}) * (${threads.trim()}))]`);
 export async function check({fix, isTask}, source, ask, tries = 0) {
+  // With `lines` only the last lines of Output count, so a learner can print more above them to look at.
+  const shown = output => fix.lines ? output.trim().split('\n').slice(-fix.lines).join('\n') : output;
   const reply = await ask(source), no = text => ({pass: false, head: WRONG, text, reply});
-  const got = isTask ? numbersIn(reply.output) : reply.output.trim(), same = (a, b) => String(a) === String(b);
+  const got = isTask ? numbersIn(shown(reply.output)) : shown(reply.output).trim(), same = (a, b) => String(a) === String(b);
   if (reply.problem) return no(reply.problem);
   if (reply.late) return no('The program ran for 20 seconds and did not end, so it was stopped. Look for a loop that never ends.');
   const refused = fix.refuse?.(source);
@@ -29,13 +31,13 @@ export async function check({fix, isTask}, source, ask, tries = 0) {
   if (fix.race && together !== source) {
     const other = await ask(together);
     if (other.problem) return no(other.problem);
-    if (other.error || !same(isTask ? numbersIn(other.output) : other.output.trim(), got)) return no(fix.race);
+    if (other.error || !same(isTask ? numbersIn(shown(other.output)) : shown(other.output).trim(), got)) return no(fix.race);
   }
   const {find, put, wanted, words} = fix.again;
   if (find.test(source)) {
     const other = await ask(source.replace(find, put));
     if (other.problem) return no(other.problem);
-    if (other.error || !same(isTask ? numbersIn(other.output) : other.output.trim(), wanted)) return no(words);
+    if (other.error || !same(isTask ? numbersIn(shown(other.output)) : shown(other.output).trim(), wanted)) return no(words);
   }
   return {pass: true, head: RIGHT, text: fix.pass, reply};
 }
