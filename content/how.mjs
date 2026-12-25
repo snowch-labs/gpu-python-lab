@@ -18,12 +18,13 @@ export const HOW = {
   different: [
     ['Speed.', 'The simulated GPU is much slower, and it says nothing about how fast a real GPU would be.'],
     ['Size.', 'It has 64 MB of memory, so the lessons use small arrays.'],
-    ['Some mistakes.', 'It does not notice every store outside an array, and a real GPU does not either. A lesson shows how to find such a mistake.'],
+    ['Threads that do not wait.', 'A program can be right here and wrong on a real GPU, when its threads should wait for each other and do not. The lessons show where.'],
+    ['Stores outside an array.', 'The simulated GPU does not notice every one, and a real GPU does not either. A lesson shows how to find such a mistake.'],
   ],
   more: [
     {title: 'What is GPGPU-Sim?', text: 'GPGPU-Sim is an open source simulator that began at the University of British Columbia. Researchers use it to study how GPUs work. This course uses a version that was changed to run in a browser. The makers of GPGPU-Sim have no part in this course.',
       link: {name: 'GPGPU-Sim on GitHub', href: 'https://github.com/gpgpu-sim/gpgpu-sim_distribution'}},
-    {title: 'Will this help me with a real GPU?', text: 'Yes. You learn the same library, Numba, and the same ideas that people use on a computer with a GPU for CUDA. What you cannot practise here is measuring speed. The lessons have not been tried on a real GPU yet.'},
+    {title: 'Will this help me with a real GPU?', text: 'Yes. You learn the same library, Numba, and the same ideas that people use on a computer with a GPU for CUDA. You cannot practise measuring speed here. The lessons have not been tried on a real GPU yet.'},
   ],
   work: 'Your programs run on your own device, and the course does not send them anywhere. Your work is kept in this browser. In Settings you can export your work to a file, and save the course to use it without a connection.',
 };
