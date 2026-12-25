@@ -3,7 +3,8 @@ const JOBS = [1, 5, 2, 0], map = {arrays: [{name: 'rounds', values: JOBS}, {name
 export default {
   id: 'longest-loop', title: 'Wait for the longest loop',
   objective: 'See why threads with little work wait for the thread with the most work.',
-  intro: `<p>Each thread runs a loop, but they do not all have the same number of rounds. The array <code>rounds</code> says how many: 1 for thread 0, 5 for thread 1, 2 for thread 2, and none for thread 3.</p>
+  // No picture before the guess: a picture of the threads in each round would give the answer.
+  intro: `<p>The four threads of this program are one warp, a group of threads that run the same line at the same time. Each thread runs a loop, but they do not all have the same number of rounds. The array <code>rounds</code> says how many: 1 for thread 0, 5 for thread 1, 2 for thread 2, and none for thread 3.</p>
 <ul>
 <li>Line 7: in the first round <code>n</code> is 0, in the second round it is 1, and so on.</li>
 <li>Line 8: each thread that is still in its loop adds 1 to place <code>n</code> of <code>busy</code>. So <code>busy</code> shows how many threads worked in each round.</li>
@@ -66,10 +67,10 @@ out = cuda.to_device(zeros)
 sum_up[1, 5](a, out)
 print(out.copy_to_host())
 `, wanted: '[ 3  4  8  9 14]',
-    hints: ['Thread 0 does no round now, and its place holds 0. How many rounds should it do?', 'Thread 2 needs the places 0, 1 and 2. That is three rounds, one more than its own number.'],
+    hints: ['In the program that you were given, thread 0 does no round. How many rounds should it do?', 'Thread 2 needs the places 0, 1 and 2. That is three rounds, one more than its own number.'],
     solution: [['range(i)', 'range(i + 1)']],
-    again: {find: /\[3, 1, 4, 1, 5\]/, put: '[2, 1, 2, 1, 2]', wanted: '[2 3 5 6 8]', words: 'Output shows the wanted text, but the kernel did not add up the values. The page put other values on line 12, and Output was wrong.'},
-    pass: 'Thread 0 does one round, and thread 4 does five. So thread 0 waits for four rounds, and every sum is right.',
+    again: {find: /\[3, 1, 4, 1, 5\]/, put: '[2, 1, 2, 1, 2]', wanted: '[2 3 5 6 8]', words: 'Output shows the wanted text, but the kernel did not add up the values. The page put other values in the list, and Output was wrong.'},
+    pass: 'Every sum is right now. Thread 4 has the most rounds, so the other threads wait for it.',
   },
   done: 'You can say how long a warp is busy with a loop, and which threads wait.',
 };

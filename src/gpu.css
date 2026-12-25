@@ -66,6 +66,6 @@ html:not(.can-run) .needs-runtime,html.can-run .no-runtime{display:none!importan
 @media print{.map-say,.map-all,.map-skip,.map-steps{display:none}}
 .map-all summary{padding-block:.6rem;font-weight:600}
 .look-up{margin:.4rem 0}
-.map-count{align-self:center;color:var(--muted)}.map-skip{margin:0}
+.map-next{min-width:min(7.4rem,45%)}.map-count{align-self:center;color:var(--muted)}.map-skip{margin:0}
 /* While the learner goes through the lines, Next line is the main button. */
 .is-walking .map .map-steps .map-next{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}

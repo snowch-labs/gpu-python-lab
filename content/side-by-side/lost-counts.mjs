@@ -3,11 +3,11 @@ import {threadsPicture} from '../threads.mjs';
 
 const map = {arrays: [{name: 'total', values: [0]}], threads: 4, group: 'one block'};
 export default {
-  id: 'lost-counts', title: 'Counts that get lost',
+  id: 'lost-counts', title: 'Four threads, one place',
   objective: 'See what happens when several threads change the same number.',
   intro: `<p>Every thread can have a place of its own in an array. In this program all threads change the same place.</p>
 <figure class="intro-picture">${threadsPicture(map, {}, 'One place in the GPU’s memory, called total. It holds 0. Below it stand four threads.')}
-<figcaption>Four threads share one place.</figcaption></figure>
+<figcaption>Four threads share one place. They are one block: a group of threads that runs on one SM, a part of the GPU with many cores.</figcaption></figure>
 <ul>
 <li>Line 10 starts one block with four threads.</li>
 <li>Line 6 adds 1 to <code>total[0]</code>. Each thread runs this line once.</li>
@@ -46,7 +46,7 @@ print(total.copy_to_host())
 <p>This fault is called a <strong>race</strong>. Threads use the same place, at least one of them changes it, and the result depends on which thread comes first.</p>
 <p>A race does not always show. On another GPU, or on another day, this program might print 2 or even 4. It is wrong in any case.</p>
 <p class="takeaway"><strong>Remember:</strong> when several threads change the same place with <code>+=</code>, some of the changes can get lost.</p>`,
-  tryIt: 'Change <code>[1, 4]</code> to <code>[4, 4]</code>, so that 16 threads start. Is any count still lost?',
+  tryIt: 'Change <code>[1, 4]</code> to <code>[4, 4]</code>, so that 16 threads start. Is any count still lost? The simulated GPU runs the four blocks one after another. A real GPU runs them together, so it may show another number.',
   fix: {
     goal: 'This program counts the days that were warmer than 30 degrees. There are four such days, but Output shows 1. The last line adds up all places of <code>hot</code>. Let each thread store its 1 in a place of its own. Change one line.',
     program: `from numba import cuda
@@ -67,10 +67,11 @@ hot = cuda.to_device(zeros)
 find[1, 6](a, hot)
 print(hot.copy_to_host().sum())
 `, wanted: '4',
-    hints: ['All threads change the same place of <code>hot</code>. Which place is it?', 'The array <code>hot</code> has six places, one for each thread. Which number is different in every thread?'],
+    hints: ['In the program that you were given, all threads change the same place of <code>hot</code>. Which place is it?', 'The array <code>hot</code> has six places, one for each thread. Which number is different in every thread?'],
     solution: [['hot[0] += 1', 'hot[i] = 1']],
-    again: {find: /31, 12, 35, 40, 8, 33/, put: '29, 45, 3, 31, 30, 50', wanted: '3', words: 'Output shows the wanted number, but the kernel did not count. The page put other days on line 11, and Output was wrong.'},
-    pass: 'No two threads share a place now, so no count is lost. The CPU adds up the six places at the end.',
+    again: {find: /31, 12, 35, 40, 8, 33/, put: '29, 45, 3, 31, 30, 50', wanted: '3', words: 'Output shows the wanted number, but the kernel did not count. The page put other days in the list, and Output was wrong.'},
+    pass: 'No count is lost now. At the end, the CPU adds up the places of <code>hot</code>.',
+    race: 'On a real GPU this program could lose some of the changes. Several threads change the same place with <code>+=</code>. The simulated GPU runs one block after another, so the fault does not show when each block has only one thread.',
   },
   done: 'You can see when a program loses counts, and why.',
 };

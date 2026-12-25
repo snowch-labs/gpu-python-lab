@@ -46,11 +46,13 @@ export default {
       if (got.length !== 3) return 'The page looks for three numbers in Output. Leave the last line as it is.';
       const sum = got[0] + got[1] + got[2];
       if (sum < 48) return `The three counts add up to ${sum}, and there are 48 hours. Do enough threads start? And what happens when several threads change the same count?`;
-      if (sum > 48) return `The three counts add up to ${sum}, and there are only 48 hours. Each thread should count its own hour once.`;
+      if (sum > 48) return `The three counts add up to ${sum}, and there are only 48 hours. Each thread should count its own hour once, and a thread without an hour should count nothing.`;
+      if (String([...got].sort()) === String([...wanted].sort()) && String(got) !== String(wanted)) return 'The three numbers are right, but they stand in the wrong places. Place 0 is for cold hours, place 1 for mild hours and place 2 for warm hours.';
       if (!got[2]) return 'All 48 hours are counted. Next, let the warm hours count in place 2.';
       const wrong = got.findIndex((n, i) => n !== wanted[i]);
       return wrong < 0 ? '' : `All 48 hours are counted, but Output has ${got[wrong]} ${NAMES[wrong]} hours, and there are ${wanted[wrong]}. An hour with exactly 10 degrees is mild, and one with exactly 20 degrees is warm.`;
     },
+    race: 'On a real GPU this program could lose some of the changes. Several threads change the same place with <code>+=</code>. The simulated GPU runs one block after another, so the fault does not show when each block has only one thread.',
     solution: [['        else:\n            k = 1\n        # For a warm hour,\n        # k should be 2.', '        elif t < 20:\n            k = 1\n        else:\n            k = 2'], ['out[k] += 1', 'cuda.atomic.add(out, k, 1)'], ['count[2, 8](temps, out)', 'count[6, 8](temps, out)']],
     pass: 'Your threads sorted 48 hours into three kinds, and counted them all in one launch. Programs count the colours of a photo in the same way.',
   },

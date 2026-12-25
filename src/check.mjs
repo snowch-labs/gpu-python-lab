@@ -6,6 +6,8 @@ import {friendly} from './answer.mjs';
 import {numbersIn} from './picture.mjs';
 
 const RIGHT = 'Yes, that is it.', WRONG = 'Not yet.';
+// The program with the threads of its launch in one block. A block has room for 1024 threads.
+export const inOneBlock = source => source.replace(/^(\w+)\[ *(\d+) *, *(\d+) *\](?= *\()/m, (all, name, blocks, threads) => blocks * threads > 1024 ? all : `${name}[1, ${blocks * threads}]`);
 export async function check({fix, isTask}, source, ask, tries = 0) {
   const reply = await ask(source), no = text => ({pass: false, head: WRONG, text, reply});
   const got = isTask ? numbersIn(reply.output) : reply.output.trim(), same = (a, b) => String(a) === String(b);
@@ -18,6 +20,14 @@ export async function check({fix, isTask}, source, ask, tries = 0) {
     return no(`Python stopped with an error${line ? ` at line ${line}` : ''}. The error message is in Output.`);
   }
   if (!same(got, fix.wanted)) return no(isTask ? fix.explain(got) : fix.hints[Math.min(tries, fix.hints.length - 1)]);
+  // The simulated GPU runs blocks one after another, so a race between blocks does not show.
+  // With all threads in one block it does.
+  const together = inOneBlock(source);
+  if (fix.race && together !== source) {
+    const other = await ask(together);
+    if (other.problem) return no(other.problem);
+    if (other.error || !same(isTask ? numbersIn(other.output) : other.output.trim(), got)) return no(fix.race);
+  }
   const {find, put, wanted, words} = fix.again;
   if (find.test(source)) {
     const other = await ask(source.replace(find, put));

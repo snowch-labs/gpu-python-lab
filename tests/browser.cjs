@@ -313,6 +313,12 @@ const layout = () => {
         assert.match(await text(page, 'fix-feedback'), /^Not yet\./, unit.id);
         // Printing the answer is not enough.
         if (!isTask) { await page.fill('[data-code]', `${fix.program}\nprint('${wanted}')\n`.replace(/^print\((?!').*\n/mg, '')); await run(page); assert.match(await text(page, 'fix-feedback'), /^Not yet\./, `${unit.id}: only printed`); }
+        // One thread in each block hides a race on the simulated GPU, and the check still finds it.
+        if (fix.race) {
+          const racy = (isTask ? solved(fix).replace('cuda.atomic.add(out, k, 1)', 'out[k] += 1') : fix.program).replace(/^(\w+)\[(\d+), (\d+)\]/m, (_, name, blocks, threads) => `${name}[${blocks * threads}, 1]`);
+          await page.fill('[data-code]', racy); await run(page);
+          assert.match(await text(page, 'fix-feedback'), /^Not yet\.\s+On a real GPU this program could lose/, `${unit.id}: a race that does not show`);
+        }
         await page.fill('[data-code]', solved(fix)); await run(page);
         assert.match(await text(page, 'fix-feedback'), /^Yes, that is it\./, unit.id);
         assert.equal(await page.locator('[data-done]').isVisible(), true);
