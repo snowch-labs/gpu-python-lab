@@ -122,9 +122,24 @@ ${parts.map((part, i) => partOf(part, i, i === open)).join('\n')}
 }
 
 // The page behind the question on the home page: how the course can run its programs here.
+// One machine of the picture on the page that answers the first question.
+const box = item => {
+  if (Array.isArray(item)) return `<div class="how-row">${item.map(box).join('')}</div>`;
+  if (item.yours) return `<div class="how-part is-yours">${esc(item.yours)}</div>`;
+  return `<div class="how-part">${esc(item.name ?? item)}${(item.holds ?? []).map(box).join('')}</div>`;
+};
+const machine = (course, {name, chapter, boxes, between, text}) => `<div class="how-machine">
+<p class="how-name"><strong>${esc(name)}</strong>${course.chapters.some(({folder}) => folder === chapter) ? '' : ' <span class="how-planned">Planned</span>'}</p>
+${boxes.map(box).join('\n')}${between ? `\n<p class="how-link-between">${esc(between)}</p>` : ''}
+<p class="how-text">${esc(text)}</p>
+</div>`;
+const machines = (course, {title, list}, start = '') => `<p class="how-pick">${esc(title)}</p>${start}
+<div class="how-machines">
+${list.map(item => machine(course, item)).join('\n')}
+</div>`;
 export function howPage(course) {
-  const {question, answer, steps, see, real, different, more, work} = course.how;
-  const box = (title, rows) => `<section><h2>${title}</h2><ul>\n${rows.map(([name, text]) => `<li><strong>${esc(name)}</strong> ${esc(text)}</li>`).join('\n')}\n</ul></section>`;
+  const {question, answer, steps, machines: inside, desk, see, real, different, more, work} = course.how;
+  const list = (title, rows) => `<section><h2>${title}</h2><ul>\n${rows.map(([name, text]) => `<li><strong>${esc(name)}</strong> ${esc(text)}</li>`).join('\n')}\n</ul></section>`;
   return page(course, {title: `${question} · ${course.name}`, up: '../', body: `<p class="place"><a href="../">Contents</a></p>
 <h1>${esc(question)}</h1>
 <p class="lead">${esc(answer)}</p>
@@ -136,12 +151,13 @@ export function howPage(course) {
 <ol>
 ${steps.map(([name, text]) => `<li><strong>${esc(name)}</strong><span>${esc(text)}</span></li>`).join('\n')}
 </ol>
+${machines(course, inside)}
 </div>
-<p class="how-you">${esc(see)}</p>
+${desk ? `${machines(course, desk, '\n<div class="how-desk">\n<p class="how-label">On your desk</p>')}\n</div>\n` : ''}<p class="how-you">${esc(see)}</p>
 </figure>
 <div class="how-two">
-${box('What is real', real)}
-${box('What is different', different)}
+${list('What is real', real)}
+${list('What is different', different)}
 </div>
 ${more.map(({title, text, link}) => `<h2>${esc(title)}</h2>\n<p>${esc(text)}</p>${link ? `\n<p class="how-link"><a href="${link.href}">${esc(link.name)}</a></p>` : ''}`).join('\n')}
 <h2>Where your work is kept</h2>

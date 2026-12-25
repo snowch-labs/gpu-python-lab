@@ -106,6 +106,10 @@ test('the home page answers the first question of a new learner with a link to i
   for (const words of ['What is real', 'What is different', 'Where your work is kept']) assert.ok(page.includes(`<h2>${words}</h2>`), words);
   assert.match(page, /ha(s|ve) no part in this course/);
   assert.equal(page.match(/<li><strong>/g).length, COURSE.how.steps.length + COURSE.how.real.length + COURSE.how.different.length);
+  // Every machine names a chapter of the plan, and says Planned until that chapter has pages.
+  const machines = [...COURSE.how.machines.list, ...COURSE.how.desk?.list ?? []], inPlan = COURSE.plan.flatMap(part => part.chapters.map(chapter => chapter.folder));
+  assert.deepEqual([...page.matchAll(/<p class="how-name"><strong>([^<]+)<\/strong>( <span class="how-planned">Planned<\/span>)?<\/p>/g)].map(([, name, planned]) => [name, Boolean(planned)]),
+    machines.map(({name, chapter}) => { assert.ok(inPlan.includes(chapter), chapter); return [name, !COURSE.chapters.some(({folder}) => folder === chapter)]; }));
 });
 test('the home page has every chapter of the plan in order, and only a chapter with pages is a link', () => {
   const text = fs.readFileSync(path.join(out, 'index.html'), 'utf8'), planned = COURSE.plan.flatMap(part => part.chapters);
