@@ -1,0 +1,58 @@
+// SPDX-License-Identifier: MIT
+const HOURS = ['7, 6, 5, 5, 6, 8, 11, 14', '17, 19, 21, 23, 24, 24, 22, 20', '18, 16, 14, 12, 11, 10, 9, 8', '8, 7, 7, 6, 7, 9, 12, 16', '19, 22, 25, 27, 28, 27, 25, 23', '20, 18, 15, 13, 12, 11, 10, 9'];
+const numbers = rows => rows.join().split(',').map(Number), kinds = rows => numbers(rows).reduce((sums, t) => sums.with(Math.min(Math.trunc(t / 10), 2), sums[Math.min(Math.trunc(t / 10), 2)] + 1), [0, 0, 0]);
+const OTHER = '3, 4, 5, 6, 7, 21, 22, 13', wanted = kinds(HOURS), program = `from numba import cuda
+import numpy as np
+
+@cuda.jit
+def count(temps, out):
+    i = cuda.grid(1)
+    if i < temps.size:
+        t = temps[i]
+        if t < 10:
+            k = 0
+        else:
+            k = 1
+        # For a warm hour,
+        # k should be 2.
+        out[k] += 1
+
+hours = np.array([
+${HOURS.map(row => '  ' + row + ',').join('\n')}
+])
+zeros = np.zeros(3, np.int32)
+temps = cuda.to_device(hours)
+out = cuda.to_device(zeros)
+count[2, 8](temps, out)
+print(out.copy_to_host())
+`;
+const NAMES = ['cold', 'mild', 'warm'];
+export default {
+  id: 'warm-hours', kind: 'task', title: 'Count cold, mild and warm hours',
+  objective: 'Sort the hours of two days by their temperature, and count them.',
+  intro: '<p>A weather station wrote down the temperature every hour for two days. That makes 48 numbers. The array <code>out</code> has three places: place 0 is for cold hours, place 1 for mild hours and place 2 for warm hours.</p>',
+  program,
+  fix: {
+    goal: `<p>The program is not finished. Change it, so that:</p>
+<ul>
+<li>the kernel looks at all 48 hours</li>
+<li>an hour below 10 degrees counts as cold, and an hour with 20 degrees or more counts as warm. All other hours are mild</li>
+<li>no hour gets lost</li>
+</ul>`,
+    program, wanted, shows: `[${wanted.map(n => String(n).padStart(2)).join(' ')}]`,
+    again: {find: new RegExp(HOURS[3]), put: OTHER, wanted: kinds(HOURS.with(3, OTHER)), words: 'The three counts are right, but the program is wrong for other temperatures. Let the kernel count the hours in <code>temps</code>.'},
+    // Says what is still wrong, from the numbers that the program printed.
+    explain(got) {
+      if (got.length !== 3) return 'The page looks for three numbers in Output. Leave the last line as it is.';
+      const sum = got[0] + got[1] + got[2];
+      if (sum < 48) return `The three counts add up to ${sum}, and there are 48 hours. Do enough threads start? And what happens when several threads change the same count?`;
+      if (sum > 48) return `The three counts add up to ${sum}, and there are only 48 hours. Each thread should count its own hour once.`;
+      if (!got[2]) return 'All 48 hours are counted. Next, let the warm hours count in place 2.';
+      const wrong = got.findIndex((n, i) => n !== wanted[i]);
+      return wrong < 0 ? '' : `All 48 hours are counted, but Output has ${got[wrong]} ${NAMES[wrong]} hours, and there are ${wanted[wrong]}. An hour with exactly 10 degrees is mild, and one with exactly 20 degrees is warm.`;
+    },
+    solution: [['        else:\n            k = 1\n        # For a warm hour,\n        # k should be 2.', '        elif t < 20:\n            k = 1\n        else:\n            k = 2'], ['out[k] += 1', 'cuda.atomic.add(out, k, 1)'], ['count[2, 8](temps, out)', 'count[6, 8](temps, out)']],
+    pass: 'Your threads sorted 48 hours into three kinds, and counted them all in one launch. Programs count the colours of a photo in the same way.',
+  },
+  done: 'This was the last page of chapter 2. You can let threads count together without a loss, and you know when some of them wait.',
+};

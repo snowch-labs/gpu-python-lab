@@ -9,6 +9,11 @@ import endOfArray from './first-gpu-programs/end-of-array.mjs';
 import shareWork from './first-gpu-programs/share-work.mjs';
 import readAndWrite from './first-gpu-programs/read-and-write.mjs';
 import brighten from './first-gpu-programs/brighten.mjs';
+import lostCounts from './side-by-side/lost-counts.mjs';
+import countByKind from './side-by-side/count-by-kind.mjs';
+import waitAtAnIf from './side-by-side/wait-at-an-if.mjs';
+import longestLoop from './side-by-side/longest-loop.mjs';
+import warmHours from './side-by-side/warm-hours.mjs';
 
 const course = {
   name: 'GPU Programming in Python',
@@ -22,6 +27,9 @@ const course = {
     {folder: 'first-gpu-programs', title: 'Your first GPU programs',
       lead: 'Run code on a GPU, give each thread its own work, and copy the results back.',
       lessons: [firstValue, ownPlace, endOfArray, shareWork, readAndWrite], task: brighten},
+    {folder: 'side-by-side', title: 'Threads side by side',
+      lead: 'Let many threads count together, and see what happens when they take different ways.',
+      lessons: [lostCounts, countByKind, waitAtAnIf, longestLoop], task: warmHours},
   ],
 };
 

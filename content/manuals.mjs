@@ -8,7 +8,7 @@ import {COURSE} from './course.mjs';
 const NUMBA = 'https://numba.readthedocs.io/en/0.68.1/cuda-reference/', NUMPY = 'https://numpy.org/doc/2.0/reference/';
 const START = 'from numba import cuda\nimport numpy as np\n\n';
 const STORE = START + '@cuda.jit\ndef store(out):\n    i = cuda.grid(1)\n    if i < out.size:\n        out[i] = 10 * i\n\n';
-const KERNEL = 'Write and start a kernel', MOVE = 'Move data between CPU and GPU', ARRAY = 'Make and read arrays';
+const KERNEL = 'Write and start a kernel', MOVE = 'Move data between CPU and GPU', ARRAY = 'Make and read arrays', SHARE = 'Share a place between threads';
 export const CALLS = [
   {id: 'jit', group: KERNEL, name: '@cuda.jit', find: /@cuda\.jit\b/, what: 'Makes the function below it a kernel, a function for the GPU.', example: '@cuda.jit\ndef store(out):\n    out[0] = 42', note: 'A kernel returns nothing. It stores its results in an array.',
     manual: 'Numba', docs: NUMBA + 'kernel.html#numba.cuda.jit', words: 'decorator compile translate', trial: START + '@cuda.jit\ndef store(out):\n    out[0] = 42\n\nout = cuda.to_device(np.zeros(4, np.int32))\nstore[1, 1](out)\nprint(out.copy_to_host())', shows: '[42  0  0  0]'},
@@ -22,14 +22,20 @@ export const CALLS = [
     manual: 'Numba', docs: NUMBA + 'memory.html#numba.cuda.cudadrv.devicearray.DeviceNDArray.copy_to_host', words: 'result download', trial: STORE + 'out = cuda.to_device(np.zeros(4, np.int32))\nstore[1, 4](out)\nprint(out.copy_to_host())', shows: '[ 0 10 20 30]'},
   {id: 'array-like', group: MOVE, name: 'cuda.device_array_like(array)', find: /cuda\.device_array_like\(/, what: 'Makes a GPU array with the same length and type, without copying the values.', example: 'out = cuda.device_array_like(a)', note: 'The places are not set to 0. Store a value in each place before you read it.',
     manual: 'Numba', docs: NUMBA + 'memory.html#numba.cuda.device_array_like', words: 'empty new', trial: STORE + 'a = np.zeros(4, np.int32)\nout = cuda.device_array_like(a)\nstore[1, 4](out)\nprint(out.copy_to_host())', shows: '[ 0 10 20 30]'},
+  {id: 'atomic-add', group: SHARE, name: 'cuda.atomic.add(array, place, number)', find: /cuda\.atomic\.add\(/, what: 'Adds a number to one place of an array. No other thread can change that place in between.', example: 'cuda.atomic.add(counts, 0, 1)', note: 'Use it when several threads add to the same place.',
+    manual: 'Numba', docs: NUMBA + 'kernel.html#numba.cuda.atomic.add', words: 'count sum race together', trial: START + '@cuda.jit\ndef count(counts):\n    cuda.atomic.add(counts, 0, 1)\n\ncounts = cuda.to_device(np.zeros(1, np.int32))\ncount[2, 4](counts)\nprint(counts.copy_to_host())', shows: '[8]'},
   {id: 'np-array', group: ARRAY, name: 'np.array(list)', find: /np\.array\(/, what: 'Makes an array from the values in a list.', example: 'a = np.array([4, 5, 6])',
     manual: 'NumPy', docs: NUMPY + 'generated/numpy.array.html', trial: START + 'a = np.array([4, 5, 6])\nprint(a)', shows: '[4 5 6]'},
   {id: 'np-zeros', group: ARRAY, name: 'np.zeros(length, type)', find: /np\.zeros\(/, what: 'Makes an array filled with zeros.', example: 'values = np.zeros(4, np.int32)', note: 'This array has four places. Each one holds 0.',
     manual: 'NumPy', docs: NUMPY + 'generated/numpy.zeros.html', words: 'empty new', trial: START + 'values = np.zeros(4, np.int32)\nprint(values)', shows: '[0 0 0 0]'},
   {id: 'np-int32', group: ARRAY, name: 'np.int32', find: /np\.int32/, what: 'The type of a whole number that is stored in 32 bits.', example: 'values = np.zeros(4, np.int32)',
     manual: 'NumPy', docs: NUMPY + 'arrays.scalars.html#numpy.int32', words: 'integer dtype', trial: START + 'values = np.zeros(4, np.int32)\nprint(values.dtype)', shows: 'int32'},
+  {id: 'np-int64', group: ARRAY, name: 'np.int64', find: /np\.int64/, what: 'The type of a whole number that is stored in 64 bits. Whole numbers in a list become this type.', example: 'sums = np.zeros(2, np.int64)',
+    manual: 'NumPy', docs: NUMPY + 'arrays.scalars.html#numpy.int64', words: 'integer dtype', trial: START + 'sums = np.zeros(2, np.int64)\nprint(sums.dtype)', shows: 'int64'},
   {id: 'size', group: ARRAY, name: 'array.size', find: /\.size\b/, what: 'The number of places in an array. It works in a kernel too.', example: 'if i < out.size:\n    out[i] = 10 * i', note: 'The places have the numbers 0 to size − 1.',
     manual: 'NumPy', docs: NUMPY + 'generated/numpy.ndarray.size.html', words: 'length', trial: STORE.replace('    if i < out.size:\n        out[i] = 10 * i', '    if i < out.size:\n        out[i] = 10 * i') + 'out = cuda.to_device(np.zeros(4, np.int32))\nstore[1, 6](out)\nprint(out.copy_to_host())', shows: '[ 0 10 20 30]'},
+  {id: 'sum', group: ARRAY, name: 'array.sum()', find: /\.sum\(\)/, what: 'Adds up all values of an array on the CPU.', example: 'print(a.sum())', note: 'Copy a GPU array back to the CPU’s memory first.',
+    manual: 'NumPy', docs: NUMPY + 'generated/numpy.ndarray.sum.html', words: 'total add', trial: START + 'a = np.array([4, 5, 6])\nprint(a.sum())', shows: '15'},
   {id: 'reshape', group: ARRAY, name: 'array.reshape(rows, columns)', find: /\.reshape\(/, what: 'Shows the same values as rows and columns.', example: 'rows = a.reshape(2, 3)', note: 'The number of values must stay the same: 2 × 3 = 6.',
     manual: 'NumPy', docs: NUMPY + 'generated/numpy.ndarray.reshape.html', words: 'table shape', trial: START + 'a = np.array([1, 2, 3, 4, 5, 6])\nrows = a.reshape(2, 3)\nprint(rows)', shows: '[[1 2 3]\n [4 5 6]]'},
 ];

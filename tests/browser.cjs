@@ -206,10 +206,10 @@ const layout = () => {
     assert.equal(await text(page, 'next-link'), 'Start');
     const finish = keys => page.evaluate(keys => { for (const key of keys) localStorage.setItem(`gpu-python:lesson:${key}`, '{"done":true}'); }, keys);
     await finish([first.key]); await go('');
-    assert.deepEqual([await text(page, 'next-link'), await text(page, 'next-title'), await page.locator('[data-chapter] [data-state]').innerText()], ['Continue', nameOf(second), `1 of ${units.length} done`]);
+    assert.deepEqual([await text(page, 'next-link'), await text(page, 'next-title'), await page.locator('[data-chapter] [data-state]').first().innerText()], ['Continue', nameOf(second), `1 of ${COURSE.chapters[0].units.length} done`]);
     await page.click('[data-next-link]'); await arrived(page, second);
     await finish(units.map(({key}) => key)); await go('');
-    assert.equal(await page.locator('[data-chapter] [data-state]').innerText(), 'Done');
+    assert.deepEqual(await page.locator('[data-chapter] [data-state]').allInnerTexts(), COURSE.chapters.map(() => 'Done'));
     await context.close();
   });
   await check('Start the course again clears the lessons, and Undo brings the work back', async () => {
@@ -312,7 +312,7 @@ const layout = () => {
         await run(page);
         assert.match(await text(page, 'fix-feedback'), /^Not yet\./, unit.id);
         // Printing the answer is not enough.
-        if (!isTask) { await page.fill('[data-code]', `${fix.program}\nprint('${wanted}')\n`.replace(/^print\(out.*\n/m, '').replace(/^print\(values\)\n/m, '')); await run(page); assert.match(await text(page, 'fix-feedback'), /^Not yet\./, `${unit.id}: only printed`); }
+        if (!isTask) { await page.fill('[data-code]', `${fix.program}\nprint('${wanted}')\n`.replace(/^print\((?!').*\n/mg, '')); await run(page); assert.match(await text(page, 'fix-feedback'), /^Not yet\./, `${unit.id}: only printed`); }
         await page.fill('[data-code]', solved(fix)); await run(page);
         assert.match(await text(page, 'fix-feedback'), /^Yes, that is it\./, unit.id);
         assert.equal(await page.locator('[data-done]').isVisible(), true);
@@ -320,9 +320,12 @@ const layout = () => {
         if (i === 0) await page.evaluate(() => { window.same = true; });
         else assert.equal(await page.evaluate(() => window.same), true, 'the window stays, and the simulated GPU with it');
         await page.click('[data-done] a');
+        if (!isTask) continue;
+        // A task leads to the page of the next chapter, or back to its own.
+        await page.waitForSelector('ol.lessons');
+        if (units[i + 1]) await page.click(`[data-lesson="${units[i + 1].key}"] a`);
+        else assert.equal(await page.locator('.lessons .is-done').count(), COURSE.chapters.at(-1).units.length);
       }
-      await page.waitForSelector('ol.lessons');
-      assert.equal(await page.locator('.lessons .is-done').count(), units.length);
       assert.deepEqual(errors, []);
       await context.close();
     });
@@ -353,7 +356,8 @@ const layout = () => {
       await context.close();
     });
     await check('the example of every lesson can be changed as "Try a change" says', async () => {
-      const {page, context, go} = await open(live), tries = {'first-value': ['out[0] = 42', 'out[3] = 42', '[ 0  0  0 42]'], 'own-place': ['10 * i', 'i * i', '[0 1 4 9]'], 'end-of-array': ['i < out.size', 'i < 6', /Line \d+: .*(place|index|bounds|size)/i], 'share-work': ['[2, 3]', '[3, 2]', '[ 0 10 20 30 40 50]'], 'read-and-write': ['2 * a[i]', 'a[i] * a[i]', '[25 36 49 64]\n[5 6 7 8]']};
+      const {page, context, go} = await open(live), tries = {'first-value': ['out[0] = 42', 'out[3] = 42', '[ 0  0  0 42]'], 'own-place': ['10 * i', 'i * i', '[0 1 4 9]'], 'end-of-array': ['i < out.size', 'i < 6', /Line \d+: .*(place|index|bounds|size)/i], 'share-work': ['[2, 3]', '[3, 2]', '[ 0 10 20 30 40 50]'], 'read-and-write': ['2 * a[i]', 'a[i] * a[i]', '[25 36 49 64]\n[5 6 7 8]'],
+        'lost-counts': ['[1, 4]', '[4, 4]', '[4]'], 'count-by-kind': ['cuda.atomic.add(counts, k, 1)', 'counts[k] += 1', '[1 1 1]'], 'wait-at-an-if': ['i < 2', 'i < 4', '[4 4 4 4]'], 'longest-loop': ['[1, 5, 2, 0]', '[2, 2, 2, 2]', '[4 4 0 0 0]']};
       for (const lesson of lessons) {
         await go(`${lesson.key}/`); await step(page, 'run'); await run(page); await step(page, 'why'); await page.click('.map-skip button');
         const trial = page.locator('.lesson-try');
@@ -407,10 +411,11 @@ const layout = () => {
       await page.fill('[data-code]', solved(task.fix)); await run(page);
       assert.match(await text(page, 'fix-feedback'), /^Yes/);
       // Another lesson while a program runs.
+      const before = units[units.indexOf(task) - 1];
       await page.fill('[data-code]', 'while True:\n    pass\n'); await page.click('[data-run]'); await page.waitForTimeout(1500);
-      await page.click('a[rel=prev]'); await arrived(page, lessons.at(-1));
+      await page.click('a[rel=prev]'); await arrived(page, before);
       await step(page, 'run'); await run(page);
-      assert.equal((await text(page, 'output')).trim(), lessons.at(-1).choices[lessons.at(-1).right]);
+      assert.equal((await text(page, 'output')).trim(), before.choices[before.right]);
       assert.deepEqual(errors, []);
       await context.close();
     });

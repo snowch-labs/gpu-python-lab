@@ -231,7 +231,7 @@ export function mountLesson(article, {canRun}) {
   // The answer after some wrong tries. It leaves the learner's program alone.
   const answer = {box: make('div'), ask: button('Show the answer', () => { record.shown = true; save(); draw(); answer.lines.focus({preventScroll: true}); answer.lines.scrollIntoView({block: 'nearest', behavior: 'instant'}); }), lines: make('section', {className: 'answer', tabIndex: -1})};
   answer.lines.setAttribute('aria-label', 'The answer');
-  for (const [number, code] of answerTo(fix)) answer.lines.append(make('p', {textContent: `Line ${number} of the program you were given should be:`}), make('pre', {className: 'code-block', tabIndex: 0, textContent: code}));
+  for (const [number, code, last] of answerTo(fix)) answer.lines.append(make('p', {textContent: last > number ? `In place of lines ${number} to ${last} of the program you were given:` : `Line ${number} of the program you were given should be:`}), make('pre', {className: 'code-block', tabIndex: 0, textContent: code}));
   answer.lines.append(make('p', {innerHTML: fix.pass}));
   answer.box.append(answer.ask.parentNode, answer.lines);
   const redo = button('Try again', () => {
