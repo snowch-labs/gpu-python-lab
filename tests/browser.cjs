@@ -143,9 +143,10 @@ const layout = () => {
     }
     await context.close();
   });
-  await check('the text above the steps is one closed line in the step to fix, and open in the others', async () => {
+  // Without a runtime there are no steps to open.
+  if (live) await check('the text above the steps is one closed line in the step to fix, and open in the others', async () => {
     for (const width of [390, 820]) {
-      const {page, context, errors, go} = await open(live ?? plain, {viewport: {width, height: 900}}), line = page.locator('.lesson-start'), words = page.locator('article .intro');
+      const {page, context, errors, go} = await open(live, {viewport: {width, height: 900}}), line = page.locator('.lesson-start'), words = page.locator('article .intro');
       const state = async () => [await line.isVisible(), await words.isVisible()], tap = async id => { await page.click(`[data-step=${id}] .step-title button`); await page.waitForTimeout(450); };
       await go('first-gpu-programs/first-value/');
       for (const id of ['', 'run', 'why']) { if (id) await tap(id); assert.deepEqual(await state(), [false, true], `${width} ${id}`); }
@@ -161,6 +162,14 @@ const layout = () => {
       assert.deepEqual(await state(), [true, false]);
       await page.reload(); await page.waitForSelector('article[data-ready]');
       assert.deepEqual(await state(), [true, false], 'after a reload');
+      // The text above the steps closes and opens, and the steps stay where they are on the screen.
+      if (width === 820) for (const id of ['fix', 'read', 'fix', 'read']) {
+        await page.evaluate(() => scrollBy({top: document.querySelector('.lesson-form').getBoundingClientRect().top - 8, behavior: 'instant'}));
+        await page.waitForTimeout(100);
+        const [before, after] = await page.evaluate(id => { const top = () => document.querySelector('.lesson-form').getBoundingClientRect().top, was = top(); document.querySelector(`[data-step=${id}] .step-title button`).click(); return [was, top()]; }, id);
+        assert.ok(Math.abs(after - before) < 2, `the steps moved from ${before} to ${after} (${id})`);
+        await page.waitForTimeout(450);
+      }
       assert.deepEqual(errors, []);
       await context.close();
     }
