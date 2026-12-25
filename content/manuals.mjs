@@ -8,6 +8,7 @@ import {COURSE} from './course.mjs';
 const NUMBA = 'https://numba.readthedocs.io/en/0.68.1/cuda-reference/', NUMPY = 'https://numpy.org/doc/2.0/reference/';
 const START = 'from numba import cuda\nimport numpy as np\n\n';
 const STORE = START + '@cuda.jit\ndef store(out):\n    i = cuda.grid(1)\n    if i < out.size:\n        out[i] = 10 * i\n\n';
+const SWAP = START + '@cuda.jit\ndef swap(out):\n    s = cuda.shared.array(4, np.int32)\n    t = cuda.threadIdx.x\n    s[t] = 10 * t\n    cuda.syncthreads()\n    out[t] = s[3 - t]\n\nout = cuda.to_device(np.zeros(4, np.int32))\nswap[1, 4](out)\nprint(out.copy_to_host())';
 const KERNEL = 'Write and start a kernel', MOVE = 'Move data between CPU and GPU', ARRAY = 'Make and read arrays', SHARE = 'Share a place between threads';
 export const CALLS = [
   {id: 'jit', group: KERNEL, name: '@cuda.jit', find: /@cuda\.jit\b/, what: 'Makes the function below it a kernel, a function for the GPU.', example: '@cuda.jit\ndef store(out):\n    out[0] = 42', note: 'A kernel returns nothing. It stores its results in an array.',
@@ -24,6 +25,16 @@ export const CALLS = [
     manual: 'Numba', docs: NUMBA + 'memory.html#numba.cuda.device_array_like', words: 'empty new', trial: STORE + 'a = np.zeros(4, np.int32)\nout = cuda.device_array_like(a)\nstore[1, 4](out)\nprint(out.copy_to_host())', shows: '[ 0 10 20 30]'},
   {id: 'atomic-add', group: SHARE, name: 'cuda.atomic.add(array, place, number)', find: /cuda\.atomic\.add\(/, what: 'Adds a number to one place of an array. No other thread can change that place in between.', example: 'cuda.atomic.add(counts, 0, 1)', note: 'Use it when several threads add to the same place.',
     manual: 'Numba', docs: NUMBA + 'kernel.html#numba.cuda.atomic.add', words: 'count sum race together', trial: START + '@cuda.jit\ndef count(counts):\n    cuda.atomic.add(counts, 0, 1)\n\ncounts = cuda.to_device(np.zeros(1, np.int32))\ncount[2, 4](counts)\nprint(counts.copy_to_host())', shows: '[8]'},
+  {id: 'syncthreads', group: SHARE, name: 'cuda.syncthreads()', find: /cuda\.syncthreads\(\)/, what: 'A barrier. Each thread waits here until all threads of its block have come to this line.', example: 's[t] = 10 * t\ncuda.syncthreads()\nout[t] = s[3 - t]', note: 'Every thread of the block must come to it. Do not put it inside an if.',
+    manual: 'Numba', docs: NUMBA + 'kernel.html#numba.cuda.syncthreads', words: 'barrier wait synchronize', trial: SWAP, shows: '[30 20 10  0]'},
+  {id: 'shared-array', group: SHARE, name: 'cuda.shared.array(length, type)', find: /cuda\.shared\.array\(/, what: 'Makes an array in shared memory. Each block has its own.', example: 's = cuda.shared.array(4, np.int32)', note: 'Its places are not set to 0. Store a value in each place before you read it.',
+    manual: 'Numba', docs: NUMBA + 'memory.html#numba.cuda.shared.array', words: 'block small fast', trial: SWAP, shows: '[30 20 10  0]'},
+  {id: 'thread-index', group: KERNEL, name: 'cuda.threadIdx.x', find: /cuda\.threadIdx\.x/, what: 'The number of the thread inside its own block.', example: 't = cuda.threadIdx.x', note: 'It starts at 0 in every block.',
+    manual: 'Numba', docs: NUMBA + 'kernel.html#numba.cuda.threadIdx', words: 'index', trial: START + '@cuda.jit\ndef store(out):\n    i = cuda.grid(1)\n    t = cuda.threadIdx.x\n    out[i] = t\n\nout = cuda.to_device(np.zeros(8, np.int32))\nstore[2, 4](out)\nprint(out.copy_to_host())', shows: '[0 1 2 3 0 1 2 3]'},
+  {id: 'block-index', group: KERNEL, name: 'cuda.blockIdx.x', find: /cuda\.blockIdx\.x/, what: 'The number of the block that the thread belongs to.', example: 'b = cuda.blockIdx.x', note: 'All threads of a block have the same number here.',
+    manual: 'Numba', docs: NUMBA + 'kernel.html#numba.cuda.blockIdx', words: 'index', trial: START + '@cuda.jit\ndef store(out):\n    i = cuda.grid(1)\n    b = cuda.blockIdx.x\n    out[i] = b\n\nout = cuda.to_device(np.zeros(8, np.int32))\nstore[2, 4](out)\nprint(out.copy_to_host())', shows: '[0 0 0 0 1 1 1 1]'},
+  {id: 'np-ones', group: ARRAY, name: 'np.ones(length, type)', find: /np\.ones\(/, what: 'Makes an array filled with ones.', example: 'a = np.ones(4, np.int64) * 5', note: 'With * 5 behind it, every place holds 5.',
+    manual: 'NumPy', docs: NUMPY + 'generated/numpy.ones.html', trial: START + 'a = np.ones(4, np.int64) * 5\nprint(a)', shows: '[5 5 5 5]'},
   {id: 'np-array', group: ARRAY, name: 'np.array(list)', find: /np\.array\(/, what: 'Makes an array from the values in a list.', example: 'a = np.array([4, 5, 6])',
     manual: 'NumPy', docs: NUMPY + 'generated/numpy.array.html', trial: START + 'a = np.array([4, 5, 6])\nprint(a)', shows: '[4 5 6]'},
   {id: 'np-zeros', group: ARRAY, name: 'np.zeros(length, type)', find: /np\.zeros\(/, what: 'Makes an array filled with zeros.', example: 'values = np.zeros(4, np.int32)', note: 'This array has four places. Each one holds 0.',

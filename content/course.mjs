@@ -14,6 +14,11 @@ import countByKind from './side-by-side/count-by-kind.mjs';
 import waitAtAnIf from './side-by-side/wait-at-an-if.mjs';
 import longestLoop from './side-by-side/longest-loop.mjs';
 import warmHours from './side-by-side/warm-hours.mjs';
+import readTooEarly from './working-together/read-too-early.mjs';
+import blockMemory from './working-together/block-memory.mjs';
+import blockTotal from './working-together/block-total.mjs';
+import skippedBarrier from './working-together/skipped-barrier.mjs';
+import warmerThanAverage from './working-together/warmer-than-average.mjs';
 
 const course = {
   name: 'GPU Programming in Python',
@@ -30,6 +35,9 @@ const course = {
     {folder: 'side-by-side', title: 'Threads side by side',
       lead: 'Let many threads count together, and see what happens when they take different ways.',
       lessons: [lostCounts, countByKind, waitAtAnIf, longestLoop], task: warmHours},
+    {folder: 'working-together', title: 'Threads that work together',
+      lead: 'Make threads wait for each other, and give each block a small memory of its own.',
+      lessons: [readTooEarly, blockMemory, blockTotal, skippedBarrier], task: warmerThanAverage},
   ],
 };
 
