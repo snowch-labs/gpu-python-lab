@@ -7,8 +7,16 @@ export const HOW = {
   steps: [
     ['Python runs your program', 'It is real Python, with the library Numba.'],
     ['Numba prepares the kernel', 'The kernel is the function that you wrote for the GPU. Numba turns the kernel into GPU instructions. For the programs of the lessons this work is already done, so they start sooner.'],
-    ['GPGPU-Sim, the simulated GPU, runs the instructions', 'It works them out for every thread, and keeps the numbers in its own memory.'],
   ],
+  // What runs the instructions, as boxes from top to bottom. A list is one row. A box may hold
+  // more boxes. "chapter" is the first chapter that uses the machine: until that chapter has
+  // pages, the page says Planned.
+  machines: {title: 'GPGPU-Sim runs the instructions on one GPU or on two', list: [
+    {name: 'One GPU', chapter: 'first-gpu-programs', boxes: [{name: 'Simulated GPU', holds: ['Cores', 'Memory']}],
+      text: 'Every thread is worked out, one instruction at a time. The threads share the cores and the memory of one GPU.'},
+    {name: 'Two GPUs', chapter: 'two-gpus', boxes: [[{name: 'GPU 0', holds: ['Cores', 'Memory']}, {name: 'GPU 1', holds: ['Cores', 'Memory']}]], between: 'Results are copied from one GPU to the other',
+      text: 'You split one job, copy results across, and join them. The two GPUs take turns, so you see what is copied, and not a gain in speed.'},
+  ]},
   see: 'You see the output, and what the threads did',
   real: [
     ['Your program.', 'You write the same Python and the same kernels as for a GPU in a computer.'],
