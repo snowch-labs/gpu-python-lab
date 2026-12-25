@@ -11,9 +11,9 @@ export const HOW = {
   // What runs the instructions, as boxes from top to bottom. A list is one row. A box may hold
   // more boxes. "chapter" is the first chapter that uses the machine: until that chapter has
   // pages, the page says Planned.
-  machines: {title: 'GPGPU-Sim runs the instructions on one GPU or on two', list: [
+  machines: {title: 'GPGPU-Sim, the simulated GPU, runs the instructions', list: [
     {name: 'One GPU', chapter: 'first-gpu-programs', boxes: [{name: 'Simulated GPU', holds: ['Cores', 'Memory']}],
-      text: 'Every thread is worked out, one instruction at a time. The threads share the cores and the memory of one GPU.'},
+      text: 'GPGPU-Sim works out each instruction for every thread. The threads share the cores and the memory of one GPU.'},
     {name: 'Two GPUs', chapter: 'two-gpus', boxes: [[{name: 'GPU 0', holds: ['Cores', 'Memory']}, {name: 'GPU 1', holds: ['Cores', 'Memory']}]], between: 'Results are copied from one GPU to the other',
       text: 'You split one job, copy results across, and join them. The two GPUs take turns, so you see what is copied, and not a gain in speed.'},
   ]},
