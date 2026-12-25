@@ -341,7 +341,10 @@ export function mountSteps(lesson, {bring, moved}) {
   function showNext() {
     if (wide.matches || current !== 'run' || onward.hidden) return;
     const over = onward.getBoundingClientRect().bottom - height() + 8;
-    if (over > 0) glide(Math.min(over, run.querySelector('.controls').getBoundingClientRect().top - 8));
+    if (over <= 0) return;
+    // Run stays in view, unless a long Output would then push the result of the guess below the screen.
+    const result = form.feedback.hidden ? 0 : form.feedback.getBoundingClientRect().bottom - height() + 8;
+    glide(Math.max(Math.min(over, run.querySelector('.controls').getBoundingClientRect().top - 8), result));
   }
 
   // Only as tall as it takes to keep the page from sliding when a step gets
