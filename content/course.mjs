@@ -14,7 +14,7 @@ import countByKind from './side-by-side/count-by-kind.mjs';
 import waitAtAnIf from './side-by-side/wait-at-an-if.mjs';
 import longestLoop from './side-by-side/longest-loop.mjs';
 import warmHours from './side-by-side/warm-hours.mjs';
-import readTooEarly from './working-together/read-too-early.mjs';
+import anotherResult from './working-together/another-result.mjs';
 import blockMemory from './working-together/block-memory.mjs';
 import blockTotal from './working-together/block-total.mjs';
 import skippedBarrier from './working-together/skipped-barrier.mjs';
@@ -37,7 +37,7 @@ const course = {
       lessons: [lostCounts, countByKind, waitAtAnIf, longestLoop], task: warmHours},
     {folder: 'working-together', title: 'Threads that work together',
       lead: 'Make threads wait for each other, and give each block a small memory of its own.',
-      lessons: [readTooEarly, blockMemory, blockTotal, skippedBarrier], task: warmerThanAverage},
+      lessons: [anotherResult, blockMemory, blockTotal, skippedBarrier], task: warmerThanAverage},
   ],
 };
 

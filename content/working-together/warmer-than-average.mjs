@@ -6,7 +6,8 @@ import numpy as np
 
 @cuda.jit
 def compare(a, out):
-    s = cuda.shared.array(1, np.int64)
+    s = cuda.shared.array(
+        1, np.int64)
     i = cuda.grid(1)
     t = cuda.threadIdx.x
     # 1. Set the total to 0.

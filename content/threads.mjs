@@ -14,7 +14,8 @@
 //   numbers what the circles show in place of `hold`
 // `names` has the numbers of the threads, when the picture leaves some of them out.
 const WIDTH = 320, CELL = 30, GAP = 24;
-const threadAt = (i, threads) => WIDTH * (i + .5) / threads;
+// Five threads stand a little closer, so that their names stay inside the box.
+const threadAt = (i, threads) => threads > 4 ? 5 + (WIDTH - 10) * (i + .5) / threads : WIDTH * (i + .5) / threads;
 
 function layout(arrays) {
   const cells = arrays.reduce((sum, {values}) => sum + values.length, 0), cell = Math.min(CELL, (WIDTH - 24 - GAP * (arrays.length - 1)) / cells);

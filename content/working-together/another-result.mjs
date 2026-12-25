@@ -3,7 +3,7 @@ import {threadsPicture} from '../threads.mjs';
 
 const map = {arrays: [{name: 'sums', values: [0, '…', 0]}, {name: 'out', values: [0]}], threads: 2, names: [0, 63], group: 'one block'};
 export default {
-  id: 'read-too-early', title: 'A thread that reads too early',
+  id: 'another-result', title: 'Use the result of another thread',
   objective: 'Make the threads of a block wait for each other.',
   intro: `<p>A thread can use a number that another thread of its block has worked out. In this program thread 0 needs the result of thread 63.</p>
 <figure class="intro-picture">${threadsPicture(map, {}, 'Two arrays in the GPU’s memory, called sums and out. All places hold 0. Below them stand thread 0 and thread 63, the first and the last thread of one block.')}
