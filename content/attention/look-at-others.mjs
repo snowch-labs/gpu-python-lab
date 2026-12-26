@@ -40,7 +40,7 @@ export default {
   intro: `<p>In a language model each word is a few numbers. Here one word looks at four words. It has a <strong>query</strong>, <code>q</code>: two numbers for what it looks for. Each of the four words has a <strong>key</strong>, two numbers for what it offers, and a <strong>value</strong>, one number that it passes on.</p>
 <ul>
 <li>Lines 8 to 10: thread j works out the score of word j. It multiplies the query and the key of word j, number by number, and adds the two results. A key that fits the query gets a high score.</li>
-<li>Lines 10 to 12: softmax, as in the lessons before. The scores are small here, so <code>math.exp</code> cannot give a number that is too large.</li>
+<li>Lines 10 to 12: softmax turns the scores into probabilities. Each thread takes <code>math.exp</code> of its score and adds the result to the total <code>t</code>. The scores are small here, so <code>math.exp</code> cannot give a number that is too large.</li>
 <li>Lines 13 and 14: each thread divides its result by the total, which gives the probability of its word. Then it adds the product of that probability and the value to <code>out</code>.</li>
 </ul>
 <figure class="intro-picture">${threadsPicture(map, {}, 'The GPU’s memory holds the values v of four words, 10, 20, 30 and 40, and a place out. Below them are four threads of one block.')}
