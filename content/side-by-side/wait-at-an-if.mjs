@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 import {warpPicture} from '../threads.mjs';
-const map = {arrays: [{name: 'done', values: [0]}, {name: 'seen', values: [0, 0, 0, 0]}], threads: 4, group: 'one warp'}, all = [0, 1, 2, 3];
+const map = {arrays: [{name: 'done', values: [0]}, {name: 'seen', values: [0, 0, 0, 0]}], threads: 4, group: 'one warp', lanes: true}, all = [0, 1, 2, 3];
 export default {
   id: 'wait-at-an-if', title: 'When threads take different ways',
   objective: 'Find out what a thread does while others run the lines of an if.',
@@ -40,14 +40,14 @@ print(seen.copy_to_host())
     C: '<strong>Not quite: it is A.</strong> No thread goes on to line 11 alone. The warp runs line 11 when both sides are done, so every thread finds 12.',
     '': '<strong>The answer is A.</strong> A thread that skips a line waits there for the others. So no thread comes to line 11 before all four have added. Then each of them finds 12.',
   },
-  mapIntro: 'Watch the threads that skip a line. The table below the picture fills in, one row for each line.',
+  mapIntro: 'Each thread has a lane beside the code, and its dot stands at the line it runs. A dashed dot waits at the next line it will run. Watch the threads that skip a line.',
   map,
   places: [
-    {from: 6, to: 6, hold: all, row: ['i', ...all], say: 'The four threads of the warp get their numbers together.'},
-    {from: 7, to: 7, hold: all, row: ['<code>i &lt; 2</code>', 'yes', 'yes', 'no', 'no'], say: 'The test is true for threads 0 and 1, and false for threads 2 and 3. So the threads of this warp take different ways. This is called <strong>divergence</strong>.'},
-    {from: 10, to: 10, hold: all, waits: [0, 1], stores: [[2, 'done', 0], [3, 'done', 0]], arrays: {done: [10]}, row: ['adds', 'waits', 'waits', 5, 5], say: 'The warp runs one side after the other, and the simulated GPU starts with the <code>else</code> side. Threads 2 and 3 add 5 each. Threads 0 and 1 skip this line, so they wait.'},
-    {from: 8, to: 8, hold: all, waits: [2, 3], stores: [[0, 'done', 0], [1, 'done', 0]], arrays: {done: [12]}, row: ['adds', 1, 1, 'waits', 'waits'], say: 'Now threads 0 and 1 add 1 each. Threads 2 and 3 skip this line, so now they wait.'},
-    {from: 11, to: 11, hold: [12, 12, 12, 12], stores: all.map(i => [i, 'seen', i]), arrays: {done: [12], seen: [12, 12, 12, 12]}, row: ['finds', 12, 12, 12, 12], say: 'Both sides are done, and the warp is together again. Each thread reads <code>done[0]</code>, finds 12, and stores it.'},
+    {from: 6, to: 6, hold: all, say: 'The four threads of the warp get their numbers together.'},
+    {from: 7, to: 7, hold: all, say: 'The test is true for threads 0 and 1, and false for threads 2 and 3. So the threads of this warp take different ways. This is called <strong>divergence</strong>.'},
+    {from: 10, to: 10, hold: all, at: [8, 8, 10, 10], waits: [0, 1], stores: [[2, 'done', 0], [3, 'done', 0]], arrays: {done: [10]}, say: 'The warp runs one side after the other, and the simulated GPU starts with the <code>else</code> side. Threads 2 and 3 add 5 each. Threads 0 and 1 skip this line, so they wait at line 8.'},
+    {from: 8, to: 8, hold: all, at: [8, 8, 11, 11], waits: [2, 3], stores: [[0, 'done', 0], [1, 'done', 0]], arrays: {done: [12]}, say: 'Now threads 0 and 1 add 1 each. Threads 2 and 3 have finished their side, so now they wait at line 11.'},
+    {from: 11, to: 11, hold: [12, 12, 12, 12], stores: all.map(i => [i, 'seen', i]), arrays: {done: [12], seen: [12, 12, 12, 12]}, say: 'Both sides are done, and the warp is together again. Each thread reads <code>done[0]</code>, finds 12, and stores it.'},
     {from: 18, to: 18, arrays: {done: [12], seen: [12, 12, 12, 12]}, say: 'The array <code>seen</code> is copied back to the CPU’s memory. The four numbers show that no thread ran ahead.'},
   ],
   after: `<h3>Threads that skip a line wait</h3>

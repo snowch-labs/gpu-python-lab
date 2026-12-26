@@ -69,8 +69,9 @@ export function mountLesson(article, {canRun}) {
     else if (asGiven() && now.ran === undefined && !record.answered) for (const [from, to] of unit.look) mark(from, to, 'is-look');
     article.classList.toggle('is-tracing', tracing());
   }
-  // Beside the steps the program is in view, so the picture marks its lines there.
-  const tracing = () => isLesson && steps?.current === 'why' && record.answered && asGiven() && Boolean(article.querySelector('.is-wide'));
+  // Beside the steps the program is in view, so the picture marks its lines there. A lesson whose
+  // threads stand in lanes beside the code keeps its own code, because the lanes are part of the picture.
+  const tracing = () => isLesson && !unit.map?.lanes && steps?.current === 'why' && record.answered && asGiven() && Boolean(article.querySelector('.is-wide'));
 
   // Takes in what another tab has stored since. Where both changed the same thing, this page's change stays.
   function join() {

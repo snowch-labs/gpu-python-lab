@@ -28,7 +28,8 @@ function layout(arrays) {
   }));
 }
 // Everything as text, so that a lesson's introduction can hold the same picture, standing still.
-export function threadsPicture({arrays, threads, group, names, shared, blocks = 1}, {arrays: now = {}, hold = [], numbers, waits = [], reads = [], stores = [], puts = [], takes = [], shared: inside} = {}, label = '') {
+// With `lanes`, the threads stand beside the code, so the picture holds only the GPU's memory.
+export function threadsPicture({arrays, threads, group, names, shared, blocks = 1, lanes}, {arrays: now = {}, hold = [], numbers, waits = [], reads = [], stores = [], puts = [], takes = [], shared: inside} = {}, label = '') {
   const each = threads / blocks, wide = 318 / blocks - (blocks - 1) * 3, places = shared ? shared.values.length * blocks : 0;
   const home = i => (Math.floor(i / shared.values.length) + .5) * WIDTH / blocks + (i % shared.values.length - (shared.values.length - 1) / 2) * 34;
   const at = layout(arrays), n = x => Math.round(x * 10) / 10, tip = label ? 'intro-tip' : 'tip';
@@ -40,6 +41,7 @@ export function threadsPicture({arrays, threads, group, names, shared, blocks = 
     return `${part ? `<text class="c" x="${n(left)}" y="42">${name}</text><text class="c" x="${n(left + (part.from + part.count / 2) * cell)}" y="42" text-anchor="middle">${part.name}</text>` : `<text class="c" x="${n(centre)}" y="42" text-anchor="middle">${name}</text>`}${shown.map((value, i) =>
       `<g class="cell${stored.has(i) ? ' is-new' : read.has(i) ? ' is-read' : ''}"><rect x="${n(left + i * cell)}" y="49" width="${n(cell)}" height="28"/><text x="${n(middle(i))}" y="68">${value}</text></g>`).join('')}${part ? `<rect class="part" x="${n(left + part.from * cell)}" y="46" width="${n(part.count * cell)}" height="34" rx="4"/>` : ''}`;
   };
+  if (lanes && !label) return `<svg class="gpu-map" viewBox="0 0 320 88" role="img" aria-labelledby="map-title map-say"><title id="map-title">The arrays in the GPU’s memory</title><rect class="chip" x="1" y="1" width="318" height="86" rx="12"/><text class="s" x="11" y="20">GPU memory</text>${arrays.map(box).join('')}</svg>`;
   // The shared place that a thread stores in: its own, or the only one of its block.
   const under = i => Math.floor(i / each) * (shared?.values.length ?? 0) + Math.min(i % each, (shared?.values.length ?? 1) - 1);
   const line = (from, to) => `<path class="move is-on" d="M${from.map(n).join(' ')}L${to.map(n).join(' ')}" marker-end="url(#${tip})"/>`;
@@ -99,15 +101,4 @@ export function matrixPicture(matrices, signs, words, label) {
       `<g class="cell${kind(r, c) ? ` ${kind(r, c)}` : ''}"><rect x="${at + c * cell}" y="${38 + r * cell}" width="${cell}" height="${cell}"/><text x="${at + c * cell + cell / 2}" y="${58 + r * cell}">${value}</text></g>`).join('')).join('')}${signs[k] ? `<text class="h" x="${at + wide(m) + gap / 2}" y="${44 + high / 2}" text-anchor="middle">${signs[k]}</text>` : ''}`;
   });
   return still(high + 76, label, `<rect class="chip" x="1" y="1" width="318" height="${high + 74}" rx="12"/>${parts.join('')}<text class="s" x="160" y="${high + 62}" text-anchor="middle">${words}</text>`);
-}
-// A table with one row for each line that the threads have run so far, and one column for each thread.
-// A place with `row: [what, ...cells]` adds a row, and the row of the place that shows is marked.
-// `upTo` is that place, counted from 0. The whole table stands on paper and for a page without scripts.
-export function lineTable(places, upTo = places.length - 1) {
-  const rows = places.slice(0, upTo + 1).map((place, k) => [place, k]).filter(([{row}]) => row);
-  const count = places.find(({row}) => row)?.row.length - 1;
-  if (!count) return '';
-  const head = Array.from({length: count}, (_, i) => `<th scope="col" aria-label="thread ${i}">${i}</th>`).join('');
-  return `<table class="line-table"><caption>What each thread does, line by line</caption><thead><tr><td></td><th colspan="${count}">thread</th></tr><tr><th scope="col">Line</th>${head}</tr></thead><tbody>${rows.map(([{from, row: [what, ...cells]}, k]) =>
-    `<tr${k === upTo ? ' class="is-here"' : ''}><th scope="row">${from} <span>${what}</span></th>${cells.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 }

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 import {warpPicture} from '../threads.mjs';
-const map = {arrays: [{name: 'a', values: [0, 0, 0, 0, 0]}, {name: 'out', values: [0, 0, 0, 0]}], threads: 4, group: 'one warp'}, all = [0, 1, 2, 3];
+const map = {arrays: [{name: 'a', values: [0, 0, 0, 0, 0]}, {name: 'out', values: [0, 0, 0, 0]}], threads: 4, group: 'one warp', lanes: true}, all = [0, 1, 2, 3];
 const stored = [10, 20, 30, 40, 0], found = [20, 30, 40, 0];
 export default {
   id: 'move-together', title: 'A warp moves together',
@@ -37,12 +37,12 @@ print(out.copy_to_host())
     C: '<strong>Not quite: it is A.</strong> Line 8 reads <code>a[i + 1]</code>, the place of the next thread. Thread 0 finds the 20 of thread 1, not its own 10.',
     '': '<strong>The answer is A.</strong> The four threads run line 7 at the same time. So all four numbers are stored before any thread reads on line 8. Place 4 has no thread, and still holds 0.',
   },
-  mapIntro: 'Watch when the numbers come into <code>a</code>. The table below the picture fills in, one row for each line.',
+  mapIntro: 'Each thread has a lane beside the code, and its dot stands at the line it runs. Watch when the numbers come into <code>a</code>.',
   map,
   places: [
-    {from: 6, to: 6, hold: all, row: ['i', ...all], say: 'The four threads of the warp get their numbers together. The table shows the number of each thread.'},
-    {from: 7, to: 7, hold: stored.slice(0, 4), stores: all.map(i => [i, 'a', i]), arrays: {a: stored}, row: ['stores', 10, 20, 30, 40], say: 'Each thread stores its number in its own place of <code>a</code>. The warp waits until all four have stored. Only then does it go on to line 8.'},
-    {from: 8, to: 8, hold: found, reads: all.map(i => [i, 'a', i + 1]), stores: all.map(i => [i, 'out', i]), arrays: {a: stored, out: found}, row: ['finds', ...found], say: 'Each thread reads the place on its right, and stores what it finds in <code>out</code>. The numbers of line 7 are all there. Thread 3 reads place 4, which still holds the 0 from the start.'},
+    {from: 6, to: 6, hold: all, say: 'The four dots stand on the same line. The four threads of the warp get their numbers together.'},
+    {from: 7, to: 7, hold: stored.slice(0, 4), stores: all.map(i => [i, 'a', i]), arrays: {a: stored}, say: 'Each thread stores its number in its own place of <code>a</code>. The warp waits until all four have stored. Only then does it go on to line 8.'},
+    {from: 8, to: 8, hold: found, reads: all.map(i => [i, 'a', i + 1]), stores: all.map(i => [i, 'out', i]), arrays: {a: stored, out: found}, say: 'Each thread reads the place on its right, and stores what it finds in <code>out</code>. The numbers of line 7 are all there. Thread 3 reads place 4, which still holds the 0 from the start.'},
     {from: 15, to: 15, arrays: {a: stored, out: found}, say: 'The array <code>out</code> is copied back to the CPU’s memory. Each thread found the number of its neighbour.'},
   ],
   after: `<h3>A wait after every line</h3>
