@@ -39,6 +39,10 @@ import edgeValues from './exchanging/edge-values.mjs';
 import tradeEdges from './exchanging/trade-edges.mjs';
 import oneTotal from './exchanging/one-total.mjs';
 import warmerThanMean from './exchanging/warmer-than-mean.mjs';
+import probabilities from './attention/probabilities.mjs';
+import noOverflow from './attention/no-overflow.mjs';
+import lookAtOthers from './attention/look-at-others.mjs';
+import wordsBefore from './attention/words-before.mjs';
 import blurPicture from './projects/blur.mjs';
 import blurOnTwo from './projects/blur-on-two.mjs';
 
@@ -75,6 +79,9 @@ const course = {
     {folder: 'exchanging', title: 'Exchanging results',
       lead: 'Let two GPUs trade the edges of their work, and share one total.',
       lessons: [edgeValues, tradeEdges, oneTotal], task: warmerThanMean},
+    {folder: 'attention', title: 'Attention',
+      lead: 'Let each word look at the other words, and turn scores into probabilities.',
+      lessons: [probabilities, noOverflow, lookAtOthers], task: wordsBefore},
   ],
   // The optional project at the end of a part, in a row of its own. `part` is the place of the part in plan.mjs, from 0.
   projects: [blurPicture, blurOnTwo],
