@@ -4,6 +4,8 @@
 (() => {
   // The page of rules hides the rules of lessons ahead. With scripts it waits to be drawn until it knows which.
   document.documentElement.classList.add('has-js');
+  // If the course's script cannot run, every rule shows once the page has loaded.
+  addEventListener('load', () => document.querySelector('[data-rules-list]')?.classList.add('is-ready'));
   try {
     const saved = localStorage.getItem('gpu-python:theme');
     if (saved === 'dark' || saved === 'light') document.documentElement.dataset.theme = saved;

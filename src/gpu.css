@@ -83,7 +83,7 @@ html:not(.can-run) .needs-runtime,html.can-run .no-runtime{display:none!importan
 .rules{list-style:none;margin:var(--gap-s) 0 var(--gap-l);padding:0;border-top:1px solid var(--soft)}
 .rules li{border-bottom:1px solid var(--soft);padding:.7rem 0 .8rem;border-left:4px solid var(--accent);padding-left:.9rem}
 .rules p{margin:0 0 .3rem;font-size:var(--large)}
-.rules a{font-size:var(--small)}.rules-n{font-variant-numeric:tabular-nums}.rules-list{display:block}
+.rules a{font-size:var(--small)}.rules-n{font-variant-numeric:tabular-nums}.rules-list{margin-block-end:var(--gap)}
 .rules-chapter h2{margin-bottom:0}.rules-ahead,.rules-none{color:var(--muted)}
 .rules-link{margin:var(--gap) 0}
 .has-js [data-rules-list]:not(.is-ready){visibility:hidden}
