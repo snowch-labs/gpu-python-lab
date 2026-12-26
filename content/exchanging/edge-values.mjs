@@ -38,10 +38,10 @@ z = ob.copy_to_host()
 print(np.concatenate((y, z)))
 `, look: [[16, 22]],
   question: 'On one GPU, the sums would be <code>[2 3 3 3 3 3 3 2]</code>. What will Output show with two GPUs?',
-  choices: {A: '[2 3 3 3 3 3 3 2]', B: '[2 3 3 2 2 3 3 2]', C: '[3 3 3 3 3 3 3 3]'}, right: 'B',
+  choices: {A: '[2 3 3 3 3 3 3 2]', B: '[2 3 3 2 2 3 3 2]', C: '[2 3 3 3 2 3 3 3]'}, right: 'B',
   why: {
-    A: '<strong>Not quite: it is B.</strong> Thread 3 on GPU 0 gets <code>a</code>, which has only four places. It has no value after it there, so its sum is 2. Thread 0 on GPU 1 has no value before it in <code>b</code>.',
-    C: '<strong>Not quite: it is B.</strong> The first and the last value of <code>x</code> have only one neighbour, so the <code>if</code> lines give them a sum of 2. After the split, thread 3 on GPU 0 and thread 0 on GPU 1 also miss a neighbour.',
+    A: '<strong>Not quite: it is B.</strong> Thread 3 on GPU 0 gets <code>a</code>, which has only four places. Thread 3 has no value after its own in <code>a</code>, so its sum is 2. Thread 0 on GPU 1 has no value before it in <code>b</code>.',
+    C: '<strong>Not quite: it is B.</strong> <code>v.size</code> is the size of the array that the kernel gets, not the size of <code>x</code>. On each GPU that array has four places, so thread 3 skips the value after its own, and its sum is 2.',
     B: '<strong>Yes, B.</strong> Thread 3 on GPU 0 has no value after it in <code>a</code>, and thread 0 on GPU 1 has no value before it in <code>b</code>. So both sums are 2.',
     '': '<strong>The answer is B.</strong> Thread 3 on GPU 0 has no value after it in <code>a</code>, and thread 0 on GPU 1 has no value before it in <code>b</code>. So both sums are 2.',
   },

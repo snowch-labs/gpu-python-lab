@@ -5,7 +5,7 @@ export default {
   id: 'one-total', title: 'Share one total',
   objective: 'Give both GPUs the total of all values, from the part sum of each GPU.',
   intro: `<p>Two GPUs have added up eight values, each GPU its own half. The part sum of GPU 0 is 10, in <code>t0</code>, and the part sum of GPU 1 is 26, in <code>t1</code>. Now both GPUs need the total of all eight values. When every GPU ends with the same total, this is called an all-reduce.</p>
-<p>Each GPU gets the part sum of the other GPU, straight with peer access, in a small array: <code>r0</code> on GPU 0 and <code>r1</code> on GPU 1. Then the kernel <code>add</code> adds it to its own part sum.</p>
+<p>Each GPU gets the part sum of the other GPU, straight with peer access, in a small array: <code>r0</code> on GPU 0 and <code>r1</code> on GPU 1. Then the kernel <code>add</code> adds that part sum to the part sum of its own GPU.</p>
 <figure class="intro-picture">${gpusPicture(map, {values: {t0: [10], t1: [26]}}, 'GPU 0 holds t0 with 10. GPU 1 holds t1 with 26.')}
 <figcaption>Each GPU has the part sum of its own half.</figcaption></figure>`,
   program: `from numba import cuda
@@ -34,11 +34,11 @@ add[1, 1](t1, r1)
 print(t0.copy_to_host())
 print(t1.copy_to_host())
 `, look: [[16, 23]],
-  question: 'Line 21 adds on GPU 0, and line 23 on GPU 1. What will Output show?',
+  question: 'Lines 21 and 23 start the kernel <code>add</code>. What will Output show?',
   choices: {A: '[36]\n[36]', B: '[36]\n[26]', C: '[36]\n[62]'}, right: 'A',
   why: {
     A: '<strong>Yes, A.</strong> Each GPU got the part sum of the other one and added it to its own: 10 + 26 on GPU 0, and 26 + 10 on GPU 1.',
-    B: '<strong>Not quite: it is A.</strong> Both GPUs add. Line 16 gave GPU 1 the part sum of GPU 0, and line 23 adds it to <code>t1</code>. So GPU 1 has the total too.',
+    B: '<strong>Not quite: it is A.</strong> Both GPUs add. Line 16 gave GPU 1 the part sum of GPU 0, and line 23 adds that 10 to <code>t1</code>. So GPU 1 has the total too.',
     C: '<strong>Not quite: it is A.</strong> Line 16 copied 10 into <code>r1</code> before GPU 0 added. A copy is not linked to the array that it came from, so <code>r1</code> keeps 10, and GPU 1 gets 26 + 10.',
     '': '<strong>The answer is A.</strong> Each GPU got the part sum of the other one and added it to its own: 10 + 26 on GPU 0, and 26 + 10 on GPU 1.',
   },

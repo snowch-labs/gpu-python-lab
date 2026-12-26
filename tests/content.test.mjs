@@ -128,7 +128,7 @@ test('the compiled kernels are those of the programs in the course', () => {
   const ready = Object.keys(JSON.parse(readFileSync(new URL('../content/ready.json', import.meta.url))));
   // One for each different kernel in the programs, those to mend and their answers. A program that
   // only copies has none.
-  const kernels = new Set(units.flatMap(({program, fix}) => [program, fix.program, solved(fix)]).map(source => /@cuda\.jit\n[^]*?\n\n(?=\w)/.exec(source)?.[0]).filter(Boolean));
+  const kernels = new Set(units.flatMap(({program, fix}) => [program, fix.program, solved(fix)]).filter(source => source.includes('@cuda.jit')).map(source => /@cuda\.jit\n[^]*?\n\n(?=\w)/.exec(source)[0]));
   assert.ok(ready.length >= kernels.size, `${ready.length} ready, ${kernels.size} kernels: run tools/ready.mjs`);
 });
 
