@@ -172,7 +172,7 @@ ${more.map(({title, text, link}) => `<h2>${esc(title)}</h2>\n<p>${esc(text)}</p>
 export const ruleOf = ({after = ''}) => after.match(/<p class="takeaway"><strong>Remember:<\/strong> ([\s\S]*?)<\/p>/)?.[1].replace(/^[a-z]/, letter => letter.toUpperCase());
 
 // Every lesson's rule in one place, in the order of the lessons. A script shows only the rules
-// that the learner has seen in their lessons. Without scripts, and on paper, all of them stand here.
+// that the learner has seen in their lessons. Without scripts, all of them stand here.
 export function rulesPage(course) {
   const chapters = course.chapters.map(chapter => ({chapter, units: chapter.units.filter(ruleOf)})).filter(({units}) => units.length);
   return page(course, {title: `Rules so far · ${course.name}`, up: '../', body: `<p class="place"><a href="../">Contents</a></p>
@@ -180,12 +180,14 @@ export function rulesPage(course) {
 <p class="lead">Each lesson ends with one rule to remember. Here they stand together, in the order of the lessons. A rule shows here once you have seen it in its lesson.</p>
 <p class="notice no-runtime">Programs cannot run here yet. You can read the lessons.</p>
 <p class="rules-none" data-rules-none hidden>No rules yet. The first one comes at the end of lesson 1.1.</p>
+<div class="rules-list" data-rules-list>
 ${chapters.map(({chapter, units}) => `<section class="rules-chapter" data-rules-chapter aria-labelledby="rules-${chapter.folder}">
 <h2 id="rules-${chapter.folder}">Chapter ${chapter.number}: ${esc(chapter.title)}</h2>
 <ul class="rules">
-${units.map(unit => `<li data-rule="${unit.key}"><p>${ruleOf(unit)}</p><a href="../${chapter.folder}/${unit.folder}/"><span class="n">${unit.number}</span> ${esc(unit.title)}</a></li>`).join('\n')}
+${units.map(unit => `<li data-rule="${unit.key}"><p>${ruleOf(unit)}</p><a href="../${chapter.folder}/${unit.folder}/"><span class="rules-n">${unit.number}</span> ${esc(unit.title)}</a></li>`).join('\n')}
 </ul>
 </section>`).join('\n')}
+</div>
 <p class="rules-ahead" data-rules-ahead hidden></p>
 <p><a class="button primary" href="../">Go to the lessons</a></p>`});
 }

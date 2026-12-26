@@ -64,9 +64,10 @@ function showCourse(chapters) {
 
 // Draws the page that is open, and gives back what ends it.
 // The rules page shows the rule of each lesson where the learner has walked through step 3, which ends with it.
-function showRules() {
+export function showRules() {
   const items = [...document.querySelectorAll('[data-rule]')];
   if (!items.length) return;
+  document.querySelector('[data-rules-list]').classList.add('is-ready');
   for (const item of items) {
     const {done, walked} = read(item.dataset.rule);
     item.hidden = !(done === true || walked === true);
