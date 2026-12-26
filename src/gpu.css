@@ -94,3 +94,6 @@ html:not(.can-run) .needs-runtime,html.can-run .no-runtime{display:none!importan
 .memory-piece{fill:var(--paper);stroke:var(--line)}.memory-piece.is-asked{fill:var(--accent);stroke:var(--accent)}
 .memory-count{font-weight:700;fill:var(--ink)}
 .memory-map .s{font-size:13px;fill:var(--muted)}
+.counts-empty{fill:none;stroke:var(--line);stroke-dasharray:2 2}
+.counts-thread{fill:var(--paper)}
+.warp-empty{fill:none;stroke:var(--line);stroke-dasharray:2 2}

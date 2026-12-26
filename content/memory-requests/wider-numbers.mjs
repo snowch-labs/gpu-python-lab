@@ -49,6 +49,7 @@ print(out_b.copy_to_host().sum())
       {line: 13, say: 'Numbers of 8 bytes: 8 requests, twice as many.'},
     ],
     columns: ['requests'],
+    shows: ['4 requests', '8 requests'],
   },
   mapIntro: 'Watch how many pieces the warp needs for each kind of number.',
   map,

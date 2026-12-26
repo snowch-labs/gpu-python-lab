@@ -35,6 +35,10 @@ import widerNumbers from './memory-requests/wider-numbers.mjs';
 import alongTheRow from './memory-requests/along-the-row.mjs';
 import turnInShared from './memory-requests/turn-in-shared.mjs';
 import hourlyMeans from './memory-requests/hourly-means.mjs';
+import readOnce from './less-work/read-once.mjs';
+import blockSize from './less-work/block-size.mjs';
+import warpsTalk from './less-work/warps-talk.mjs';
+import oneSum from './less-work/one-sum.mjs';
 import ownMemory from './two-gpus/own-memory.mjs';
 import splitWork from './two-gpus/split-work.mjs';
 import gpuToGpu from './two-gpus/gpu-to-gpu.mjs';
@@ -74,6 +78,9 @@ const course = {
     {folder: 'memory-requests', title: 'Fewer trips to memory',
       lead: 'Arrange the data so that a warp reads it with few requests to memory.',
       lessons: [neighbours, widerNumbers, alongTheRow, turnInShared], task: hourlyMeans},
+    {folder: 'less-work', title: 'Less work',
+      lead: 'Read a value once, fill the warps, and let the threads of a warp pass values to each other.',
+      lessons: [readOnce, blockSize, warpsTalk], task: oneSum},
     {folder: 'two-gpus', title: 'Two GPUs, two memories',
       lead: 'Split the work, join the results, and copy from one GPU to the other.',
       lessons: [ownMemory, splitWork, gpuToGpu], task: joinOnOne},
