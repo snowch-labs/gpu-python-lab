@@ -45,6 +45,10 @@ const READY = 'Getting the simulated GPU ready\u2026', BUILDING = 'Getting the c
 // compiler. The runtime compiles any other kernel.
 const readyMade = () => fetch(new URL('content/ready.json', root)).then(reply => reply.ok ? reply.json() : undefined).catch(() => undefined);
 
+// A program that selects a GPU runs with two simulated GPUs, each with its own memory. Every other
+// program sees one GPU, as before.
+export const modeOf = source => /\bcuda\.select_device\(/.test(source) ? 'multi-cuda' : 'cuda';
+
 // `open` gives the runtime's frame, connected.
 export function machine(open, {ready = readyMade, warm = () => null} = {}) {
   let asked = false, running = false, quiet, frame, bytes = null, tell = () => {};
@@ -77,7 +81,7 @@ export function machine(open, {ready = readyMade, warm = () => null} = {}) {
         if (!running) await start(context);
         lost.push(1);
         try {
-          const reply = await frame.call('run', {source, filename: FILE, limit: LIMIT});
+          const reply = await frame.call('run', {source, filename: FILE, limit: LIMIT, mode: modeOf(source)});
           if (reply.memory) bytes = reply.memory;
           // Python cannot be interrupted, so a program that ran too long took the runtime with it.
           if (reply.ended) running = false;

@@ -9,6 +9,7 @@ const NUMBA = 'https://numba.readthedocs.io/en/0.68.1/cuda-reference/', NUMPY = 
 const START = 'from numba import cuda\nimport numpy as np\n\n';
 const STORE = START + '@cuda.jit\ndef store(out):\n    i = cuda.grid(1)\n    if i < out.size:\n        out[i] = 10 * i\n\n';
 const SWAP = START + '@cuda.jit\ndef swap(out):\n    s = cuda.shared.array(4, np.int32)\n    t = cuda.threadIdx.x\n    s[t] = 10 * t\n    cuda.syncthreads()\n    out[t] = s[3 - t]\n\nout = cuda.to_device(np.zeros(4, np.int32))\nswap[1, 4](out)\nprint(out.copy_to_host())';
+const TWO = 'Use two GPUs', PAIR = START + 'cuda.select_device(0)\na = cuda.to_device(np.array([1, 2, 3]))\ng0 = cuda.current_context()\ncuda.select_device(1)\ng1 = cuda.current_context()\n';
 const KERNEL = 'Write and start a kernel', MOVE = 'Move data between CPU and GPU', ARRAY = 'Make and read arrays', SHARE = 'Share a place between threads';
 export const CALLS = [
   {id: 'jit', group: KERNEL, name: '@cuda.jit', find: /@cuda\.jit\b/, what: 'Makes the function below it a kernel, a function for the GPU.', example: '@cuda.jit\ndef store(out):\n    out[0] = 42', note: 'A kernel returns nothing. It stores its results in an array.',
@@ -59,6 +60,18 @@ export const CALLS = [
     manual: 'NumPy', docs: NUMPY + 'generated/numpy.isclose.html', words: 'compare equal rounding test', trial: START + 'got = np.array([0.1, 0.2], np.float32)\nwant = np.array([0.1, 0.3])\nprint(np.isclose(got, want))', shows: '[ True False]'},
   {id: 'round', group: ARRAY, name: 'array.round(digits)', find: /\.round\(/, what: 'Rounds every number to this many digits after the decimal point.', example: 'print(a.round(1))', note: 'The array itself stays as it is.',
     manual: 'NumPy', docs: NUMPY + 'generated/numpy.ndarray.round.html', words: 'decimal', trial: START + 'a = np.array([3.937, 9.843])\nprint(a.round(1))', shows: '[3.9 9.8]'},
+  {id: 'np-arange', group: ARRAY, name: 'np.arange(start, stop)', find: /np\.arange\(/, what: 'Makes an array of the whole numbers from start up to stop, without stop itself.', example: 'x = np.arange(1, 5)',
+    manual: 'NumPy', docs: NUMPY + 'generated/numpy.arange.html', words: 'range numbers', trial: START + 'x = np.arange(1, 5)\nprint(x)', shows: '[1 2 3 4]'},
+  {id: 'np-concatenate', group: ARRAY, name: 'np.concatenate((a, b))', find: /np\.concatenate\(/, what: 'Joins arrays into one: first the values of a, then those of b.', example: 'print(np.concatenate((y, z)))',
+    manual: 'NumPy', docs: NUMPY + 'generated/numpy.concatenate.html', words: 'join append', trial: START + 'y = np.array([1, 2])\nz = np.array([7, 8])\nprint(np.concatenate((y, z)))', shows: '[1 2 7 8]'},
+  {id: 'select-device', group: TWO, name: 'cuda.select_device(number)', find: /cuda\.select_device\(/, what: 'Selects a GPU by its number. The first GPU is 0.', example: 'cuda.select_device(1)', note: 'Later copies and kernels go to that GPU, until the program selects another one.',
+    manual: 'Numba', docs: NUMBA + 'host.html#numba.cuda.select_device', words: 'device choose gpu', trial: START + 'cuda.select_device(1)\nb = cuda.to_device(np.array([5, 6]))\nprint(b.copy_to_host())', shows: '[5 6]'},
+  {id: 'current-context', group: TWO, name: 'cuda.current_context()', find: /cuda\.current_context\(\)/, what: 'Gives the context of the selected GPU: its state, with its memory.', example: 'g0 = cuda.current_context()', note: 'Give the handle of the context to enable_peer_access.',
+    manual: 'Numba', docs: NUMBA + 'host.html#numba.cuda.current_context', words: 'context state', trial: PAIR + 'print(g0 is g1)', shows: 'False'},
+  {id: 'peer-access', group: TWO, name: 'context.enable_peer_access(handle)', find: /\.enable_peer_access\(/, what: 'Lets the selected GPU read the memory of the GPU that the handle names.', example: 'g1.enable_peer_access(g0.handle)', note: 'Call it with the GPU selected that gets the copy.',
+    manual: 'Numba', docs: NUMBA + 'host.html#device-management', words: 'peer access copy between', trial: PAIR + 'g1.enable_peer_access(g0.handle)\nb = cuda.device_array_like(a)\nb.copy_to_device(a)\nprint(b.copy_to_host())', shows: '[1 2 3]'},
+  {id: 'copy-to-device', group: TWO, name: 'array.copy_to_device(other)', find: /\.copy_to_device\(/, what: 'Copies the values of other into this GPU array. Other can be on the CPU or on a GPU.', example: 'b.copy_to_device(a)', note: 'From another GPU, the GPU of b needs peer access.',
+    manual: 'Numba', docs: NUMBA + 'memory.html#numba.cuda.cudadrv.devicearray.DeviceNDArray.copy_to_device', words: 'copy peer move', trial: PAIR + 'g1.enable_peer_access(g0.handle)\nb = cuda.device_array_like(a)\nb.copy_to_device(a)\nprint(b.copy_to_host())', shows: '[1 2 3]'},
 ];
 const units = COURSE.chapters.flatMap(({units}) => units);
 // Not the solution: a list that has a call more than the page would give the answer away.
