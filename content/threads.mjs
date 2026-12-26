@@ -76,3 +76,27 @@ export function warpPicture(jobs, label) {
 export function drawThreads(box, map) {
   return place => { box.innerHTML = threadsPicture(map, place); };
 }
+const tip = '<defs><marker id="intro-tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M0 0L10 5L0 10z"/></marker></defs>';
+// Rows of numbers, one under the other, each with its name on the left. An arrow [row, from, to] runs from a place
+// of a row to a place in the row below. A mark [row, place, kind] gives a cell the class is-read or is-new.
+export function rowsPicture(rows, {arrows = [], marks = []}, label) {
+  const cell = 34, left = 104, y = r => 12 + 56 * r, x = i => left + cell * i + cell / 2, last = y(rows.length - 1);
+  const kind = (r, i) => marks.find(([row, place]) => row === r && place === i)?.[2];
+  return still(last + 42, label, `${tip}<rect class="chip" x="1" y="1" width="318" height="${last + 40}" rx="12"/>${rows.map(({name, values}, r) =>
+    `<text class="s" x="${left - 10}" y="${y(r) + 19}" text-anchor="end">${name}</text>${values.map((value, i) =>
+      `<g class="cell${kind(r, i) ? ` ${kind(r, i)}` : ''}"><rect x="${left + cell * i}" y="${y(r)}" width="${cell}" height="28"/><text x="${x(i)}" y="${y(r) + 19}">${value}</text></g>`).join('')}`).join('')}${arrows.map(([r, from, to]) =>
+    `<path class="move is-on" d="M${x(from)} ${y(r) + 31}L${x(to)} ${y(r + 1) - 4}" marker-end="url(#intro-tip)"/>`).join('')}`);
+}
+// Matrices side by side, with a sign between two of them, and a line of words below. A matrix is
+// {name, rows, marks}, and a mark [row, column, kind] gives a cell the class is-read or is-new.
+export function matrixPicture(matrices, signs, words, label) {
+  const cell = 30, gap = 34, wide = ({rows}) => rows[0].length * cell, high = Math.max(...matrices.map(({rows}) => rows.length)) * cell;
+  let left = (WIDTH - matrices.reduce((sum, m) => sum + wide(m), 0) - gap * (matrices.length - 1)) / 2;
+  const parts = matrices.map((m, k) => {
+    const at = left, kind = (r, c) => m.marks?.find(([row, column]) => row === r && column === c)?.[2];
+    left += wide(m) + gap;
+    return `<text class="c" x="${at + wide(m) / 2}" y="28" text-anchor="middle">${m.name}</text>${m.rows.map((row, r) => row.map((value, c) =>
+      `<g class="cell${kind(r, c) ? ` ${kind(r, c)}` : ''}"><rect x="${at + c * cell}" y="${38 + r * cell}" width="${cell}" height="${cell}"/><text x="${at + c * cell + cell / 2}" y="${58 + r * cell}">${value}</text></g>`).join('')).join('')}${signs[k] ? `<text class="h" x="${at + wide(m) + gap / 2}" y="${44 + high / 2}" text-anchor="middle">${signs[k]}</text>` : ''}`;
+  });
+  return still(high + 76, label, `<rect class="chip" x="1" y="1" width="318" height="${high + 74}" rx="12"/>${parts.join('')}<text class="s" x="160" y="${high + 62}" text-anchor="middle">${words}</text>`);
+}

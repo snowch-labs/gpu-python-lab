@@ -24,6 +24,11 @@ import missingValues from './finding-faults/missing-values.mjs';
 import outsideStore from './finding-faults/outside-store.mjs';
 import rounding from './finding-faults/rounding.mjs';
 import smallNumbers from './finding-faults/small-numbers.mjs';
+import pickValues from './patterns/pick-values.mjs';
+import runningTotals from './patterns/running-totals.mjs';
+import keepInOrder from './patterns/keep-in-order.mjs';
+import multiplyMatrices from './patterns/multiply-matrices.mjs';
+import bestScores from './patterns/best-scores.mjs';
 import centimetresToInches from './finding-faults/centimetres-to-inches.mjs';
 
 const course = {
@@ -48,6 +53,9 @@ const course = {
     {folder: 'finding-faults', title: 'Finding faults in a kernel',
       lead: 'Find a value that is missing, and tell a rounding difference from a fault.',
       lessons: [missingValues, outsideStore, rounding, smallNumbers], task: centimetresToInches},
+    {folder: 'patterns', title: 'Patterns that programs share',
+      lead: 'Pick values, keep some of them in order, and multiply matrices.',
+      lessons: [pickValues, runningTotals, keepInOrder, multiplyMatrices], task: bestScores},
   ],
 };
 
