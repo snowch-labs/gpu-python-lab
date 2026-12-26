@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 import {matrixPicture} from '../threads.mjs';
-const GOT = [19, 22, 43, 50];
-const map = {arrays: [{name: 'a', values: [1, 2, 3, 4]}, {name: 'b', values: [5, 6, 7, 8]}, {name: 'out', values: [0, 0, 0, 0]}], threads: 4, group: 'one block'};
+const GOT = [4, 6, 7, 3];
+const map = {arrays: [{name: 'a', values: [1, 2, 3, 1]}, {name: 'b', values: [2, 0, 1, 3]}, {name: 'out', values: [0, 0, 0, 0]}], threads: 4, group: 'one block'};
 // The picture works out one place with other numbers, so that the answer stays open.
 const product = matrixPicture([{name: 'a', rows: [[2, 1], [0, 3]], marks: [[0, 0, 'is-read'], [0, 1, 'is-read']]}, {name: 'b', rows: [[4, 1], [2, 5]], marks: [[0, 0, 'is-read'], [1, 0, 'is-read']]}, {name: 'out', rows: [[10, '?'], ['?', '?']], marks: [[0, 0, 'is-new']]}],
   ['×', '='], 'out[0, 0] is 2 × 4 + 1 × 2 = 10',
@@ -30,8 +30,8 @@ def mul(a, b, out):
         s += a[r, k] * b[k, c]
     out[r, c] = s
 
-a = np.array([[1, 2], [3, 4]])
-b = np.array([[5, 6], [7, 8]])
+a = np.array([[1, 2], [3, 1]])
+b = np.array([[2, 0], [1, 3]])
 a = cuda.to_device(a)
 b = cuda.to_device(b)
 zeros = np.zeros((2, 2), np.int64)
@@ -40,18 +40,18 @@ mul[1, 4](a, b, out)
 print(out.copy_to_host())
 `, look: [[7, 12], [14, 15]],
   question: 'Four threads multiply the matrices <code>a</code> and <code>b</code>. What will Output show?',
-  choices: {A: '[[ 5 12]\n [21 32]]', B: '[[19 22]\n [43 50]]', C: '[[23 34]\n [31 46]]'}, right: 'B',
+  choices: {A: '[[2 0]\n [3 3]]', B: '[[4 6]\n [7 3]]', C: '[[ 2  4]\n [10  5]]'}, right: 'B',
   why: {
-    A: '<strong>Not quite: it is B.</strong> These are the products of the numbers at the same place. A matrix product takes a whole row of <code>a</code> and a whole column of <code>b</code>: 1 × 5 + 2 × 7 is 19.',
-    B: '<strong>Yes, B.</strong> Row 0 of <code>a</code> and column 0 of <code>b</code> give 1 × 5 + 2 × 7, which is 19. The other three numbers come the same way.',
+    A: '<strong>Not quite: it is B.</strong> These are the products of the numbers at the same place. A matrix product takes a whole row of <code>a</code> and a whole column of <code>b</code>: 1 × 2 + 2 × 1 is 4.',
+    B: '<strong>Yes, B.</strong> Row 0 of <code>a</code> and column 0 of <code>b</code> give 1 × 2 + 2 × 1, which is 4. The other three numbers come the same way.',
     C: '<strong>Not quite: it is B.</strong> This is the product of <code>b</code> and <code>a</code>, in the other order. The kernel takes the rows from <code>a</code> and the columns from <code>b</code>.',
-    '': '<strong>The answer is B.</strong> Row 0 of <code>a</code> and column 0 of <code>b</code> give 1 × 5 + 2 × 7, which is 19. The other three numbers come the same way.',
+    '': '<strong>The answer is B.</strong> Row 0 of <code>a</code> and column 0 of <code>b</code> give 1 × 2 + 2 × 1, which is 4. The other three numbers come the same way.',
   },
   mapIntro: 'The picture shows each matrix with its rows one after the other: row 0, then row 1. Watch which numbers thread 3 reads.',
   map,
   places: [
     {from: 6, to: 8, hold: ['0 0', '0 1', '1 0', '1 1'], say: 'Each thread works out its row <code>r</code> and its column <code>c</code>. Thread 3 gets row 1 and column 1.'},
-    {from: 9, to: 11, hold: GOT, reads: [[3, 'a', 2], [3, 'a', 3], [3, 'b', 1], [3, 'b', 3]], say: 'Each thread multiplies its row of <code>a</code> with its column of <code>b</code>, in pairs, and adds. Thread 3 works out 3 × 6 + 4 × 8, which is 50.'},
+    {from: 9, to: 11, hold: GOT, reads: [[3, 'a', 2], [3, 'a', 3], [3, 'b', 1], [3, 'b', 3]], say: 'Each thread multiplies its row of <code>a</code> with its column of <code>b</code>, in pairs, and adds. Thread 3 works out 3 × 0 + 1 × 3, which is 3.'},
     {from: 12, to: 12, hold: GOT, stores: [0, 1, 2, 3].map(i => [i, 'out', i]), arrays: {out: GOT}, say: 'Each thread stores its sum at its row and column of <code>out</code>.'},
     {from: 21, to: 21, arrays: {out: GOT}, say: 'Output shows the matrix <code>out</code>, one row on each line.'},
   ],

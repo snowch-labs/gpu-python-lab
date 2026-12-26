@@ -4,7 +4,7 @@ const map = {arrays: [{name: 'a', values: [3, 1, 4, 2]}, {name: 'out', values: [
 const ONE = [3, 4, 5, 6], TWO = [3, 4, 8, 10];
 // The picture shows the two rounds with other numbers, so that the answer stays open.
 const rounds = rowsPicture([{name: 'start', values: [1, 1, 1, 1]}, {name: 'round 1', values: [1, 2, 2, 2]}, {name: 'round 2', values: [1, 2, 3, 4]}],
-  {arrows: [[0, 0, 0], [0, 0, 1], [0, 1, 1], [0, 1, 2], [0, 2, 2], [0, 2, 3], [0, 3, 3], [1, 0, 2], [1, 1, 3], [1, 2, 2], [1, 3, 3]]},
+  {arrows: [[0, 0, 0], [0, 0, 1], [0, 1, 1], [0, 1, 2], [0, 2, 2], [0, 2, 3], [0, 3, 3], [1, 0, 0], [1, 1, 1], [1, 0, 2], [1, 1, 3], [1, 2, 2], [1, 3, 3]]},
   'Three rows of four numbers. The start is 1, 1, 1, 1. In round 1 each place adds the place to its left, which gives 1, 2, 2, 2. In round 2 each place adds the place two to its left, which gives 1, 2, 3, 4.');
 export default {
   id: 'running-totals', title: 'Running totals in rounds',

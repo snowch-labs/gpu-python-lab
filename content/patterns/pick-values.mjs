@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 import {threadsPicture} from '../threads.mjs';
-const A = [40, 10, 30, 20], AT = [3, 0, 0, 2], GOT = [20, 40, 40, 30];
+const A = [7, 1, 5, 2], AT = [3, 0, 0, 2], GOT = [2, 7, 7, 5];
 const map = {arrays: [{name: 'a', values: A}, {name: 'at', values: AT}, {name: 'out', values: [0, 0, 0, 0]}], threads: 4, group: 'one block'}, all = [0, 1, 2, 3];
 export default {
   id: 'pick-values', title: 'Pick values by their place',
@@ -12,7 +12,7 @@ export default {
 <li>Line 7 does both reads, and stores the picked value in the thread’s own place of <code>out</code>.</li>
 <li>Line 15 starts one block with four threads.</li>
 </ul>
-<figure class="intro-picture">${threadsPicture(map, {arrays: {out: ['?', '?', '?', '?']}}, 'The GPU’s memory holds three arrays: a with 40, 10, 30 and 20, at with 3, 0, 0 and 2, and out with four places that are not known yet. Below are four threads in one block.')}
+<figure class="intro-picture">${threadsPicture(map, {arrays: {out: ['?', '?', '?', '?']}}, 'The GPU’s memory holds three arrays: a with 7, 1, 5 and 2, at with 3, 0, 0 and 2, and out with four places that are not known yet. Below are four threads in one block.')}
 <figcaption>The array at says which place of a each thread reads.</figcaption></figure>`,
   program: `from numba import cuda
 import numpy as np
@@ -22,7 +22,7 @@ def pick(a, at, out):
     i = cuda.grid(1)
     out[i] = a[at[i]]
 
-a = np.array([40, 10, 30, 20])
+a = np.array([7, 1, 5, 2])
 at = np.array([3, 0, 0, 2])
 a = cuda.to_device(a)
 at = cuda.to_device(at)
@@ -32,9 +32,9 @@ pick[1, 4](a, at, out)
 print(out.copy_to_host())
 `, look: [[7, 7], [9, 10]],
   question: 'Four threads pick values from <code>a</code>. What will Output show?',
-  choices: {A: '[40 10 30 20]', B: '[30  0 20 40]', C: '[20 40 40 30]'}, right: 'C',
+  choices: {A: '[7 1 5 2]', B: '[5 0 2 7]', C: '[2 7 7 5]'}, right: 'C',
   why: {
-    A: '<strong>Not quite: it is C.</strong> No thread reads the place with its own number. Thread 0 reads <code>at[0]</code>, which is 3, so it picks <code>a[3]</code>, which is 20.',
+    A: '<strong>Not quite: it is C.</strong> No thread reads the place with its own number. Thread 0 reads <code>at[0]</code>, which is 3, so it picks <code>a[3]</code>, which is 2.',
     B: '<strong>Not quite: it is C.</strong> The array <code>at</code> does not say where a value goes. It says where each thread reads, and each thread stores in its own place.',
     C: '<strong>Yes, C.</strong> Thread 0 picks <code>a[3]</code>, threads 1 and 2 both pick <code>a[0]</code>, and thread 3 picks <code>a[2]</code>.',
     '': '<strong>The answer is C.</strong> Thread 0 picks <code>a[3]</code>, threads 1 and 2 both pick <code>a[0]</code>, and thread 3 picks <code>a[2]</code>.',
@@ -44,7 +44,7 @@ print(out.copy_to_host())
   places: [
     {from: 6, to: 6, hold: all, say: 'Each thread gets its own number <code>i</code>, from 0 to 3.'},
     {from: 7, to: 7, hold: AT, reads: all.map(i => [i, 'at', i]), say: 'First each thread reads <code>at[i]</code>. This is the place of <code>a</code> that the thread picks. Threads 1 and 2 both get 0.'},
-    {from: 7, to: 7, hold: GOT, reads: AT.map((place, i) => [i, 'a', place]), stores: all.map(i => [i, 'out', i]), arrays: {out: GOT}, say: 'Then each thread reads <code>a</code> at that place, and stores the value in its own place of <code>out</code>. Two threads read <code>a[0]</code>, and both get 40.'},
+    {from: 7, to: 7, hold: GOT, reads: AT.map((place, i) => [i, 'a', place]), stores: all.map(i => [i, 'out', i]), arrays: {out: GOT}, say: 'Then each thread reads <code>a</code> at that place, and stores the value in its own place of <code>out</code>. Two threads read <code>a[0]</code>, and both get 7.'},
     {from: 16, to: 16, arrays: {out: GOT}, say: 'Output shows the four picked values.'},
   ],
   after: `<h3>Why may two threads read the same place?</h3>
@@ -52,7 +52,7 @@ print(out.copy_to_host())
 <p>Storing is different. If <code>at</code> said where each thread stores, two threads could store in the same place. Then one of the two values would be lost.</p>
 <p>So in picking, the places to read may repeat, and each thread stores in its own place.</p>
 <p class="takeaway"><strong>Remember:</strong> to pick, a thread reads from the place that an array of place numbers gives, and stores in its own place.</p>`,
-  tryIt: 'Change <code>at</code> to <code>[1, 1, 1, 1]</code>. Which value does each thread pick now?',
+  tryIt: 'Change <code>at</code> to <code>[2, 2, 2, 2]</code>. Which value does each thread pick now?',
   fix: {
     goal: 'A canteen has four dishes, and <code>price</code> holds what each dish costs. The array <code>dish</code> says which dish the canteen serves on each of four days. Output should show the price of each day: [5 8 5 12]. Change one line.',
     program: `from numba import cuda
