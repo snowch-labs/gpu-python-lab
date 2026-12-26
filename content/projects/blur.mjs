@@ -237,7 +237,7 @@ export default {
     again: again([...blur(OTHER), total(OTHER)], 'Your Output is right, but the program is wrong for another picture. Let each thread add the pixel that it stores.'),
     answer: FOUR,
     why: '<code>cuda.atomic.add</code> lets 64 threads add to the same place without losing an addition.',
-    pass: 'All 64 threads added to the same place in the GPU’s memory, one after another. The last step makes this faster.',
+    pass: 'All 64 threads added to the same place in the GPU’s memory, one after another. The last step needs only 2 of these additions.',
   }, {
     id: 'block-total',
     title: 'One addition from each block',
