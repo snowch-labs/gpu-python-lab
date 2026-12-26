@@ -113,6 +113,7 @@ never shows a new page with old styles. `course-files.json` lists every file for
 | `layout.mjs`, `build.mjs` | Turn the lessons into pages |
 | `src/app.mjs` | Starts every page, and changes the page in the same window. After an update of the course it loads the next page in full |
 | `src/lesson.mjs`, `src/steps.mjs` | The guess, the program, the check and the learner's work, shown as four steps |
+| `src/project.mjs` | The project at the end of a part: one program in steps, each with its check, hints and outline |
 | `src/map.mjs`, `src/picture.mjs` | The drawing of the CPU and the GPU, and pictures made of numbers |
 | `src/check.mjs`, `src/answer.mjs` | Whether a mended program is right, the answer after three wrong tries, and errors in one line |
 | `src/machine.mjs` | The link to the shared code runner and the runtime |

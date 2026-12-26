@@ -10,7 +10,7 @@ import {check} from '../src/check.mjs';
 
 const units = COURSE.chapters.flatMap(chapter => chapter.units), lessons = units.filter(unit => !unit.isTask);
 // Every text that a learner reads: [where, text without tags]. Programs are not text.
-const SKIP = new Set(['program', 'choices', 'right', 'wanted', 'id', 'key', 'folder', 'kind', 'solution', 'find', 'put', 'chapter', 'map', 'show', 'mark', 'repository', 'number', 'look', 'chapters']);
+const SKIP = new Set(['program', 'choices', 'right', 'wanted', 'id', 'key', 'folder', 'kind', 'solution', 'find', 'put', 'chapter', 'map', 'show', 'mark', 'repository', 'number', 'look', 'chapters', 'answer']);
 function* texts(item, where) {
   if (typeof item === 'string') yield [where, item];
   else if (Array.isArray(item)) for (const [i, part] of item.entries()) yield* texts(part, `${where}[${i}]`);
@@ -128,7 +128,7 @@ test('the compiled kernels are those of the programs in the course', () => {
   const ready = Object.keys(JSON.parse(readFileSync(new URL('../content/ready.json', import.meta.url))));
   // One for each different kernel in the programs, those to mend and their answers. A program that
   // only copies has none.
-  const kernels = new Set(units.flatMap(({program, fix}) => [program, fix.program, solved(fix)]).filter(source => source.includes('@cuda.jit')).map(source => /@cuda\.jit\n[^]*?\n\n(?=\w)/.exec(source)[0]));
+  const kernels = new Set([...units.flatMap(({program, fix}) => [program, fix.program, solved(fix)]), ...COURSE.projects.flatMap(({steps}) => steps.flatMap(({program, answer}) => [program, answer]))].filter(source => source.includes('@cuda.jit')).map(source => /@cuda\.jit\n[^]*?\n\n(?=\w)/.exec(source)[0]));
   assert.ok(ready.length >= kernels.size, `${ready.length} ready, ${kernels.size} kernels: run tools/ready.mjs`);
 });
 
@@ -180,4 +180,37 @@ test('chapter 3 refuses a barrier in the wrong place, and takes right programs i
   assert.match(task(swap(add, '    s[0] += a[i]\n')), /cuda\.atomic\.add/);
   assert.equal(task(swap(zero, '    s[0] = 0\n')), '');
   assert.equal(task(swap(add, '    cuda.atomic.add(\n        s, 0, a[i])\n')), '');
+});
+
+test('a project: four or five steps, each begins with the answer of the step before, and its lines are short', () => {
+  for (const {key, steps, part} of COURSE.projects) {
+    assert.ok(steps.length >= 4 && steps.length <= 5, key);
+    assert.ok(COURSE.plan[part], key);
+    for (const [i, {program, answer, help, outline, wanted, again, explain}] of steps.entries()) {
+      if (i) assert.equal(program, steps[i - 1].answer, `${key} step ${i + 1}`);
+      for (const line of answer.split('\n')) assert.ok(line.length <= 35, `${key} step ${i + 1}: ${line}`);
+      assert.ok(help.length && outline.length && wanted.length >= 64, key);
+      assert.match(answer, again.find, `${key} step ${i + 1}: the second run changes the picture`);
+      assert.equal(typeof explain(wanted.slice(0, -1)), 'string');
+    }
+  }
+});
+test('the blur project refuses a block total without shared memory, or with a barrier missing', () => {
+  const step = COURSE.projects[0].steps[4], bar = '    cuda.syncthreads()\n';
+  assert.equal(step.refuse(step.answer), '');
+  assert.match(step.refuse(step.program), /shared array/);
+  assert.match(step.refuse(step.answer.replace(bar, '')), /sets the shared total to 0/);
+  assert.match(step.refuse(step.answer.replace(`add(b, 0, v)\n${bar}`, 'add(b, 0, v)\n')), /reads it/);
+  assert.match(step.refuse(step.answer.replace('cuda.atomic.add(b, 0, v)', 'cuda.atomic.add(total, 0, v)')), /No thread adds to the shared array/);
+  assert.match(step.refuse(step.answer.replace('cuda.atomic.add(b, 0, v)', 'b[0] += v')), /add to <code>b\[0\]<\/code> without/);
+  assert.match(step.refuse(step.answer.replace('cuda.atomic.add(\n            total, 0, b[0])', 'total[0] += b[0]')), /add to <code>total\[0\]<\/code> without/);
+  assert.equal(step.refuse(step.answer.replace('    t = cuda', '    # total[0] += v\n    t = cuda')), '', 'a comment is no program');
+  assert.match(step.refuse(step.answer.replace('cuda.atomic.add(\n            total, 0, b[0])', 'total[0] = total[0] + b[0]')), /add to <code>total\[0\]<\/code> without/);
+  const four = COURSE.projects[0].steps[3];
+  assert.equal(four.refuse(four.answer), '');
+  assert.match(four.refuse(four.answer.replace('cuda.atomic.add(total, 0, v)', 'total[0] += v')), /without <code>cuda.atomic.add/);
+  // A hint about a total of 0 says what the step asks for.
+  const zero = [...four.wanted.slice(0, 64), 0];
+  assert.match(four.explain(zero), /Each thread should add its pixel/);
+  assert.match(step.explain(zero), /thread 0 of each block should add the block total/);
 });

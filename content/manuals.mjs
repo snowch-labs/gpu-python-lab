@@ -85,5 +85,7 @@ export const REFERENCE = {
     {name: 'NumPy', version: '2.0.2', docs: 'https://numpy.org/doc/2.0/'},
   ],
   limits: {title: 'Calls that do not work here', items: ['The Numba manual also describes calls that this simulated GPU does not have. The course does not use them.', 'Examples are cuda.mapped_array and cuda.managed_array.']},
-  lessons: Object.fromEntries(units.map(unit => [unit.key, CALLS.filter(({find}) => find.test(programs(unit))).map(({id}) => id)])),
+  // A project lists the calls of all its steps: its goals name them.
+  lessons: Object.fromEntries([...units.map(unit => [unit.key, programs(unit)]), ...COURSE.projects.map(({key, steps}) => [key, steps.map(({program, answer}) => `${program}\n${answer}`).join('\n')])]
+    .map(([key, text]) => [key, CALLS.filter(({find}) => find.test(text)).map(({id}) => id)])),
 };

@@ -15,6 +15,7 @@ export const progress = done => {
   return count === done.length ? 'Done' : count ? `${count} of ${done.length} done` : '';
 };
 const isDone = ({key}) => read(key).done === true;
+const steps = row => Number(row.dataset.steps);
 
 // The list of lessons on a chapter's page.
 function showLessons() {
@@ -33,6 +34,12 @@ function showCourse(chapters) {
     const row = document.querySelector(`[data-chapter="${chapter.folder}"]`), own = chapter.lessons.map(isDone);
     row.classList.toggle('is-done', own.every(Boolean));
     row.querySelector('[data-state]').textContent = progress(own);
+  }
+  // A project is optional: it counts for itself, and not towards the course.
+  for (const row of document.querySelectorAll('[data-project]')) {
+    const {done: finished, stage, passed} = read(row.dataset.project), count = (Number.isSafeInteger(stage) && stage > 0 ? Math.min(stage, steps(row) - 1) : 0) + (typeof passed === 'string' ? 1 : 0);
+    row.classList.toggle('is-done', finished === true);
+    row.querySelector('[data-state]').textContent = finished === true ? 'Done' : count ? `${count} of ${steps(row)} steps done` : 'Optional';
   }
   const card = document.querySelector('[data-next]'), part = name => card.querySelector(`[data-next-${name}]`), link = part('link');
   part('progress').textContent = (count ? `${count} of ${lessons.length} done. ` : '') + (works() ? 'Your progress is kept in this browser.' : 'This browser does not keep your progress. Its settings may not allow it.');
