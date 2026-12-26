@@ -12,6 +12,7 @@ import readAndWrite from './first-gpu-programs/read-and-write.mjs';
 import brighten from './first-gpu-programs/brighten.mjs';
 import lostCounts from './side-by-side/lost-counts.mjs';
 import countByKind from './side-by-side/count-by-kind.mjs';
+import moveTogether from './side-by-side/move-together.mjs';
 import waitAtAnIf from './side-by-side/wait-at-an-if.mjs';
 import longestLoop from './side-by-side/longest-loop.mjs';
 import warmHours from './side-by-side/warm-hours.mjs';
@@ -56,7 +57,7 @@ const course = {
       lessons: [firstValue, ownPlace, endOfArray, shareWork, readAndWrite], task: brighten},
     {folder: 'side-by-side', title: 'Threads side by side',
       lead: 'Let many threads count together, and see what happens when they take different ways.',
-      lessons: [lostCounts, countByKind, waitAtAnIf, longestLoop], task: warmHours},
+      lessons: [lostCounts, countByKind, moveTogether, waitAtAnIf, longestLoop], task: warmHours},
     {folder: 'working-together', title: 'Threads that work together',
       lead: 'Make threads wait for each other, and give each block a small memory of its own.',
       lessons: [anotherResult, blockMemory, blockTotal, skippedBarrier], task: warmerThanAverage},

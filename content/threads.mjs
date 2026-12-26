@@ -6,6 +6,9 @@
 //   hold    what each thread holds, or '' for nothing
 //   waits   the numbers of the threads that wait here
 //   reads, stores   the arrows: [thread, name of the array, place]
+// With `lanes: true` on the map, the threads stand in lanes beside the code, and the picture shows only
+// the GPU's memory. Then `hold` only says that the threads are at the place's first line, `at` gives the
+// line of each thread where they differ, and the threads in `waits` stand there dashed.
 // With `shared`, as {name, values}, each block has that array in its own shared memory. `blocks` says how many
 // blocks the threads are in. Then a place can also hold:
 //   shared  the values of all shared places, block after block
@@ -28,7 +31,8 @@ function layout(arrays) {
   }));
 }
 // Everything as text, so that a lesson's introduction can hold the same picture, standing still.
-export function threadsPicture({arrays, threads, group, names, shared, blocks = 1}, {arrays: now = {}, hold = [], numbers, waits = [], reads = [], stores = [], puts = [], takes = [], shared: inside} = {}, label = '') {
+// With `lanes`, the threads stand beside the code, so the picture holds only the GPU's memory.
+export function threadsPicture({arrays, threads, group, names, shared, blocks = 1, lanes}, {arrays: now = {}, hold = [], numbers, waits = [], reads = [], stores = [], puts = [], takes = [], shared: inside} = {}, label = '') {
   const each = threads / blocks, wide = 318 / blocks - (blocks - 1) * 3, places = shared ? shared.values.length * blocks : 0;
   const home = i => (Math.floor(i / shared.values.length) + .5) * WIDTH / blocks + (i % shared.values.length - (shared.values.length - 1) / 2) * 34;
   const at = layout(arrays), n = x => Math.round(x * 10) / 10, tip = label ? 'intro-tip' : 'tip';
@@ -40,6 +44,7 @@ export function threadsPicture({arrays, threads, group, names, shared, blocks = 
     return `${part ? `<text class="c" x="${n(left)}" y="42">${name}</text><text class="c" x="${n(left + (part.from + part.count / 2) * cell)}" y="42" text-anchor="middle">${part.name}</text>` : `<text class="c" x="${n(centre)}" y="42" text-anchor="middle">${name}</text>`}${shown.map((value, i) =>
       `<g class="cell${stored.has(i) ? ' is-new' : read.has(i) ? ' is-read' : ''}"><rect x="${n(left + i * cell)}" y="49" width="${n(cell)}" height="28"/><text x="${n(middle(i))}" y="68">${value}</text></g>`).join('')}${part ? `<rect class="part" x="${n(left + part.from * cell)}" y="46" width="${n(part.count * cell)}" height="34" rx="4"/>` : ''}`;
   };
+  if (lanes && !label) return `<svg class="gpu-map" viewBox="0 0 320 88" role="img" aria-labelledby="map-title map-say"><title id="map-title">The arrays in the GPU’s memory</title><rect class="chip" x="1" y="1" width="318" height="86" rx="12"/><text class="s" x="11" y="20">GPU memory</text>${arrays.map(box).join('')}</svg>`;
   // The shared place that a thread stores in: its own, or the only one of its block.
   const under = i => Math.floor(i / each) * (shared?.values.length ?? 0) + Math.min(i % each, (shared?.values.length ?? 1) - 1);
   const line = (from, to) => `<path class="move is-on" d="M${from.map(n).join(' ')}L${to.map(n).join(' ')}" marker-end="url(#${tip})"/>`;
