@@ -224,6 +224,14 @@ test('the project on two GPUs asks for both GPUs, joins on GPU 0 from step 3, an
   assert.match(four.refuse(four.answer.replace('print(w.copy_to_host())', 'print(oa.copy_to_host())\nprint(w.copy_to_host())')), /copies 2 arrays/);
   assert.match(four.refuse(four.answer.replace('print(w.copy_to_host())', 'print(w)')), /copies nothing/);
   assert.equal(three.refuse(three.answer.replace('print(w.copy_to_host())', '# y = oa.copy_to_host()\nprint(w.copy_to_host())')), '');
+  // A program that does all the work on one GPU, with GPU 1 only selected, is refused.
+  const alone = one.program.replace('a = cuda.to_device(p)', 'cuda.select_device(1)\na = cuda.to_device(p)');
+  for (const step of [two, three]) assert.match(step.refuse(alone), /whole picture/);
+  assert.match(four.refuse(alone.replace('print(o.copy', 'blur[2, 32](o, a, 8)\nprint(o.copy')), /whole picture/);
+  const halves = one.answer.replace('cuda.select_device(1)\n', '').replace('blur[1, 32](b, ob, 4)', 'cuda.select_device(1)\nblur[1, 32](b, ob, 4)');
+  assert.equal(one.refuse(halves), '', 'GPU 1 selected just before its launch is right');
+  assert.match(one.refuse(one.answer.replace('blur[1, 32](b, ob, 4)\n', '').replace('blur[1, 32](a, oa, 4)', 'blur[1, 32](a, oa, 4)\nblur[1, 32](b, ob, 4)')), /only on GPU 0/);
+  assert.match(one.refuse(one.answer.replace('cuda.select_device(1)\n', 'cuda.select_device(1)  # GPU 1\n').replace('blur[1, 32](a, oa, 4)\n', '')), /only on GPU 1/);
   assert.match(one.explain(blur(PICTURE)), /blur on one GPU/);
   assert.match(one.explain([...seam(PICTURE).slice(32), ...seam(PICTURE).slice(0, 32)]), /bottom half stands on top/);
   assert.match(two.explain(seam(PICTURE)), /picture of step 1/);

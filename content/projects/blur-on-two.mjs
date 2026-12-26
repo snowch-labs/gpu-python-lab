@@ -2,12 +2,12 @@
 // The project of part 3. One program goes through all its steps: each step begins with the
 // program that passed the step before. README.md in this folder's parent says what a project holds.
 
-// The picture: a letter P, 8 rows of 8 pixels. Rows 2 to 5 all differ, so the blur of rows 3 and
-// 4, beside the middle, needs both halves, and a wrong edge row shows. AGAIN is another row 4,
-// for the second run of a check.
+// The picture: a letter P, 8 rows of 8 pixels. Rows 1 to 6 of its blur all differ, so a wrong
+// edge row shows, and the blur of rows 3 and 4, beside the middle, needs both halves. AGAIN is
+// another row 4, for the second run of a check.
 const LETTER = ['0, 0, 0, 0, 0, 0, 0, 0', '0, 240, 240, 240, 240, 0, 0, 0', '0, 240, 0, 0, 0, 240, 0, 0', '0, 240, 0, 0, 0, 240, 0, 0',
-  '0, 240, 240, 240, 240, 0, 0, 0', '0, 240, 0, 0, 0, 0, 0, 0', '0, 240, 0, 0, 0, 0, 0, 0', '0, 0, 0, 0, 0, 0, 0, 0'];
-const ROW = /0, 240, 240, 240, 240, 0, 0, 0(?=,\n  0, 240, 0, 0, 0, 0, 0, 0)/, AGAIN = '0, 240, 240, 0, 240, 240, 0, 0';
+  '0, 240, 240, 240, 0, 0, 0, 0', '0, 240, 0, 0, 0, 0, 0, 0', '0, 240, 0, 0, 0, 0, 0, 0', '0, 0, 0, 0, 0, 0, 0, 0'];
+const ROW = /0, 240, 240, 240, 0, 0, 0, 0/, AGAIN = '0, 240, 0, 240, 240, 0, 0, 0';
 const numbers = rows => rows.join().split(',').map(Number);
 export const PICTURE = numbers(LETTER), OTHER = numbers(LETTER.with(4, AGAIN));
 
@@ -140,10 +140,28 @@ const again = (wanted, words) => ({find: ROW, put: AGAIN, wanted, words});
 // Lines that run, without comments.
 const code = source => source.replace(/#.*/g, '');
 const BOTH = 'In this step both GPUs work. Select GPU 1 with <code>cuda.select_device(1)</code> before you copy the bottom half to it.';
-const twoGpus = source => /\bcuda\.select_device\(\s*1\s*\)/.test(code(source)) ? '' : BOTH;
+// The GPUs on which the program starts `blur`: GPU 0 until a line selects another one.
+function launches(source) {
+  const on = new Set();
+  let now = 0;
+  for (const line of code(source).split('\n')) {
+    const picked = /^\s*cuda\.select_device\(\s*(\d+)\s*\)/.exec(line);
+    if (picked) now = Number(picked[1]);
+    else if (/\bblur\s*\[/.test(line)) on.add(now);
+  }
+  return on;
+}
+function twoGpus(source) {
+  if (!/\bcuda\.select_device\(\s*1\s*\)/.test(code(source))) return BOTH;
+  if (/\bto_device\(\s*p\s*\)/.test(code(source))) return 'Your program copies the whole picture <code>p</code> to a GPU. Give each GPU only the rows of <code>p</code> that it needs, with a slice such as <code>p[:4]</code>.';
+  const on = launches(source);
+  if (!on.has(0) || !on.has(1)) return `Your program starts <code>blur</code> only on GPU ${on.has(1) ? 1 : 0}. Each GPU should blur its own half, so start <code>blur</code> once with GPU 0 selected and once with GPU 1 selected.`;
+  return '';
+}
 // From step 3 on, the halves are joined on GPU 0, so only the whole picture goes to the CPU.
 function oneCopy(source) {
-  if (twoGpus(source)) return BOTH;
+  const both = twoGpus(source);
+  if (both) return both;
   const copies = code(source).match(/\.copy_to_host\(/g)?.length ?? 0;
   return copies === 1 ? '' : copies > 1
     ? `Your program copies ${copies} arrays to the CPU. From this step on, join the halves on GPU 0, and copy only the whole picture to the CPU.`
@@ -165,7 +183,7 @@ export default {
   steps: [{
     id: 'half-on-each',
     title: 'Half a picture on each GPU',
-    goal: `<p>The kernel <code>blur</code> gives each thread one pixel. Thread <code>i</code> has row <code>i // 8</code> and column <code>i % 8</code>. The pixel becomes the mean of the square of 3 rows and 3 columns around it. Only pixels inside the array count, and <code>rows</code> is the number of rows of the array.</p>
+    goal: `<p>The kernel <code>blur</code> gives each thread one pixel. Thread <code>i</code> has row <code>i // 8</code> and column <code>i % 8</code>. The pixel becomes the mean of the square of 3 rows and 3 columns around it. Only pixels inside the array count, and <code>rows</code> is the number of rows of the array. <code>range(y0, y1)</code> gives the rows from <code>y0</code> up to <code>y1</code>, without <code>y1</code>.</p>
 <p>Let GPU 0 blur the top half, rows 0 to 3, and GPU 1 the bottom half. <code>p[:4]</code> is rows 0 to 3 of <code>p</code>, and <code>p[4:]</code> is rows 4 to 7. Each half needs 32 threads.</p>
 <p>Copy both blurred halves to the CPU, and join them. <code>np.concatenate((y, z))</code> puts the rows of <code>z</code> under the rows of <code>y</code>. Rows 3 and 4 will not match the blur on one GPU yet.</p>`,
     help: ['Select GPU 0 with <code>cuda.select_device(0)</code>. Then copy <code>p[:4]</code> to it, make an array for the result beside it, and start the kernel there. Do the same on GPU 1 with <code>p[4:]</code>.',
@@ -179,7 +197,7 @@ export default {
       if (same(got, PICTURE)) return 'Output shows the picture as it was, without a blur. Start the kernel on each GPU, and print the arrays with the results.';
       if (same(got, blur(PICTURE))) return 'Output shows the blur on one GPU. In this step each GPU blurs only its own half, so rows 3 and 4 come out different.';
       if (same(got, [...want.slice(32), ...want.slice(0, 32)])) return 'Each half is right, but the bottom half stands on top. Put the result of GPU 0 first in <code>np.concatenate</code>.';
-      return `${compare(got, want)} GPU 0 should blur <code>p[:4]</code>, and GPU 1 <code>p[4:]</code>, each as a picture of 4 rows. Then Output joins the result of GPU 0 above the result of GPU 1.`;
+      return `${compare(got, want)} GPU 0 should blur <code>p[:4]</code>, and GPU 1 <code>p[4:]</code>, each as a picture of 4 rows. Then <code>np.concatenate</code> puts the result of GPU 0 above the result of GPU 1.`;
     },
     refuse: twoGpus,
     again: again(seam(OTHER), 'Your picture is right, but the program is wrong for another picture. Let each GPU blur the half of <code>p</code> that it got.'),
@@ -201,7 +219,7 @@ export default {
       if (same(got, seam(PICTURE))) return 'Output is the picture of step 1: rows 3 and 4 still miss the other half. Give GPU 0 rows 0 to 4, and GPU 1 rows 3 to 7.';
       if (same(got, flat([...pass(rows.slice(0, 5), {count: 4, height: 4}), ...pass(rows.slice(3), {first: 1, count: 4, height: 4})])))
         return 'The kernel still reads only 4 rows of each array, so it never reads the last row. Each array has 5 rows now, so give the kernel 5 as <code>rows</code>.';
-      return `${compare(got, want)} Each GPU should blur rows <code>first</code> to <code>first + 3</code> of its array of 5 rows, and Output joins those rows.`;
+      return `${compare(got, want)} Each GPU should blur rows <code>first</code> to <code>first + 3</code> of its array of 5 rows. Then <code>np.concatenate</code> joins those rows.`;
     },
     refuse: twoGpus,
     again: again(blur(OTHER), 'Your picture is right, but the program is wrong for another picture. Let each GPU blur the rows of <code>p</code> that it got.'),
@@ -213,14 +231,14 @@ export default {
     title: 'Join the halves on GPU 0',
     goal: `<p>So far both halves went to the CPU, and the CPU joined them. Now join them on GPU 0, and copy only the whole picture to the CPU.</p>
 <p>Make an array <code>w</code> of 8 rows on GPU 0, like <code>p</code>. Copy the blurred rows of GPU 0 into its top half, and the blurred rows of GPU 1 straight into its bottom half, with peer access. Output stays the same.</p>`,
-    help: ['<code>cuda.current_context()</code> gives the selected GPU, so keep it as <code>g0</code> on GPU 0 and as <code>g1</code> on GPU 1. Then select GPU 0, and call <code>g0.enable_peer_access(g1.handle)</code>.',
+    help: ['<code>cuda.current_context()</code> gives the context of the selected GPU, so keep it as <code>g0</code> on GPU 0 and as <code>g1</code> on GPU 1. Then select GPU 0, and call <code>g0.enable_peer_access(g1.handle)</code>.',
       '<code>w[4:].copy_to_device(ob[1:])</code> copies rows 1 to 4 of <code>ob</code>, on GPU 1, into rows 4 to 7 of <code>w</code>, on GPU 0. Copy <code>oa[:4]</code> into <code>w[:4]</code> in the same way.'],
     outline: ['keep cuda.current_context() as g0 on GPU 0, and as g1 on GPU 1', 'select GPU 0, and give it peer access to GPU 1', 'make w like p on GPU 0', 'copy oa[:4] into w[:4], and ob[1:] into w[4:]', 'copy w to the CPU, and print it'],
     wanted: blur(PICTURE),
     explain(got) {
       const want = blur(PICTURE), rows = rowsOf(PICTURE);
       if (got.length !== 64) return COUNT(got);
-      if (same(got, [...want.slice(0, 32), ...rows.slice(4).flat()])) return 'The top half is blurred, but the bottom half is the picture as it was. Copy the result of GPU 1, <code>ob</code>, into <code>w</code>, not <code>b</code>.';
+      if (same(got, [...want.slice(0, 32), ...rows.slice(4).flat()])) return 'The top half is blurred, but the bottom half of <code>w</code> holds the rows of the picture as it was. Copy the result of GPU 1, <code>ob[1:]</code>, into <code>w[4:]</code>.';
       return `${compare(got, want)} Rows 0 to 3 of <code>w</code> should come from <code>oa[:4]</code>, and rows 4 to 7 from <code>ob[1:]</code>.`;
     },
     refuse: oneCopy,
@@ -234,7 +252,7 @@ export default {
     goal: `<p>A softer picture comes from a second blur of the blurred picture. Each GPU blurs its result again. The halos must hold the blurred edge rows now, and those rows are only on the other GPU.</p>
 <p>So the GPUs trade edge rows between the two blurs. Row 3 of <code>oa</code> goes into the halo of <code>ob</code>, row 0. Row 1 of <code>ob</code> goes into the halo of <code>oa</code>, row 4. Then blur <code>oa</code> into <code>a</code>, and <code>ob</code> into <code>b</code>, and join those.</p>`,
     help: ['Each GPU needs peer access to the other one before it gets a copy. Call <code>g1.enable_peer_access(g0.handle)</code> with GPU 1 selected, and <code>g0.enable_peer_access(g1.handle)</code> with GPU 0 selected.',
-      'With GPU 1 selected, <code>ob[:1].copy_to_device(oa[3:4])</code> fills the halo of <code>ob</code>. Start the second blur on GPU 1 after this copy, and before <code>oa</code> gets its halo.'],
+      'With GPU 1 selected, <code>ob[:1].copy_to_device(oa[3:4])</code> fills the halo of <code>ob</code>. Start the second blur on GPU 1 after this copy, while GPU 1 is still selected.'],
     outline: ['on GPU 1: peer access to GPU 0, copy oa[3:4] into ob[:1], and blur ob into b', 'on GPU 0: peer access to GPU 1, copy ob[1:2] into oa[4:], and blur oa into a', 'copy a[:4] and b[1:] into w, and print it'],
     wanted: twice(PICTURE),
     explain(got) {
@@ -248,9 +266,9 @@ export default {
       return `${compare(got, want)} Before the second blur, each halo should get the blurred edge row of the other GPU. Then each GPU blurs its own 4 rows again, with the same <code>rows</code> and <code>first</code> as before.`;
     },
     refuse: oneCopy,
-    again: again(twice(OTHER), 'Your picture is right, but the program is wrong for another picture. Let both blurs work on the rows of <code>p</code>.'),
+    again: again(twice(OTHER), 'Your picture is right, but the program is wrong for another picture. Check which rows go into the halos: <code>oa[3:4]</code> into <code>ob[:1]</code>, and <code>ob[1:2]</code> into <code>oa[4:]</code>.'),
     answer: TWICE,
     why: 'Between the blurs, each halo got the blurred edge row of the other GPU, so the second blur of rows 3 and 4 read the newest rows.',
-    pass: 'Two GPUs blurred the picture twice and gave the same picture as one GPU. Each round, only two rows crossed between the GPUs. Programs that blur large photos on many GPUs trade their edges in the same way.',
+    pass: 'Two GPUs blurred the picture twice and gave the same picture as one GPU. Between the two blurs, only two rows crossed between the GPUs. Programs that blur large photos on many GPUs trade their edges in the same way.',
   }],
 };
