@@ -214,3 +214,22 @@ test('the blur project refuses a block total without shared memory, or with a ba
   assert.match(four.explain(zero), /Each thread should add its pixel/);
   assert.match(step.explain(zero), /thread 0 of each block should add the block total/);
 });
+test('the project on two GPUs asks for both GPUs, joins on GPU 0 from step 3, and gives its specific hints only for their whole picture', async () => {
+  const project = COURSE.projects.find(({id}) => id === 'blur-on-two-gpus'), {PICTURE, blur, seam, twice} = await import('../content/projects/blur-on-two.mjs');
+  const [one, two, three, four] = project.steps;
+  for (const step of project.steps) assert.equal(step.refuse(step.answer), '', step.id);
+  assert.match(one.refuse(one.program), /select_device\(1\)/);
+  assert.match(one.refuse(one.answer.replace('cuda.select_device(1)\n', '# cuda.select_device(1)\n')), /select_device\(1\)/, 'a comment is no program');
+  assert.match(three.refuse(three.program), /copies 2 arrays/);
+  assert.match(four.refuse(four.answer.replace('print(w.copy_to_host())', 'print(oa.copy_to_host())\nprint(w.copy_to_host())')), /copies 2 arrays/);
+  assert.match(four.refuse(four.answer.replace('print(w.copy_to_host())', 'print(w)')), /copies nothing/);
+  assert.equal(three.refuse(three.answer.replace('print(w.copy_to_host())', '# y = oa.copy_to_host()\nprint(w.copy_to_host())')), '');
+  assert.match(one.explain(blur(PICTURE)), /blur on one GPU/);
+  assert.match(one.explain([...seam(PICTURE).slice(32), ...seam(PICTURE).slice(0, 32)]), /bottom half stands on top/);
+  assert.match(two.explain(seam(PICTURE)), /picture of step 1/);
+  assert.match(four.explain(blur(PICTURE)), /blurred once/);
+  assert.match(one.explain(PICTURE.slice(0, 32)), /shows 32 numbers/);
+  // One wrong pixel is no specific mistake: the general hint names it.
+  const near = twice(PICTURE).with(27, 1);
+  assert.match(four.explain(near), /^Row 3, column 3 of your picture is 1/);
+});

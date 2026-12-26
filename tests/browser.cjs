@@ -465,6 +465,22 @@ const layout = () => {
       assert.deepEqual(errors, []);
       await context.close();
     });
+    await check('the project on two GPUs: the given program asks for GPU 1, every answer passes, and the home row says Done', async () => {
+      const {page, context, go, errors} = await open(live), project = COURSE.projects.find(({id}) => id === 'blur-on-two-gpus'), {steps} = project;
+      const hint = () => page.locator('[data-fix-feedback]').innerText();
+      await go(`${project.key}/`);
+      await run(page);
+      assert.match(await hint(), /^Not right yet\.\s+In this step both GPUs work/);
+      for (const [i, {answer}] of steps.entries()) {
+        await page.fill('[data-code]', answer); await run(page);
+        assert.match(await hint(), i < steps.length - 1 ? new RegExp(`^Step ${i + 1} done\\.`) : /^Your program is right\./);
+        if (i < steps.length - 1) await page.click('[data-next-step]');
+      }
+      await go('');
+      assert.equal(await page.locator(`[data-project="${project.key}"] [data-state]`).innerText(), 'Done');
+      assert.deepEqual(errors, []);
+      await context.close();
+    });
     await check('errors: a word that Python does not know, and a line that it cannot read', async () => {
       const {page, context, go} = await open(live, {viewport: {width: 820, height: 1180}});
       await go(`${task.key}/`);
