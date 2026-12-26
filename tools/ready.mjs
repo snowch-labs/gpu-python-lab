@@ -11,21 +11,23 @@ import {solved} from '../src/answer.mjs';
 const {chromium} = createRequire(import.meta.url)('playwright');
 const units = COURSE.chapters.flatMap(chapter => chapter.units);
 export const programs = units.flatMap(({program, fix}) => [program, fix.program, solved(fix)]);
+// A program to mend may stop with an error, as the learner first sees it. The others may not.
+const faulty = units.map(({fix}) => fix.program).filter(source => !units.some(({program, fix, kind}) => (kind !== 'task' && source === program) || source === solved(fix)));
 const browser = await chromium.launch(process.env.CHROMIUM ? {executablePath: process.env.CHROMIUM} : {}), page = await browser.newPage();
 await page.goto(process.argv[2]);
-const entries = await page.evaluate(async programs => {
-  const {available} = await import(new URL('app/machine.mjs', document.baseURI)), {openRuntimeFrame} = await import(new URL('app/shell/runtime-frame.mjs', document.baseURI));
+const entries = await page.evaluate(async ([programs, faulty]) => {
+  const {available, modeOf} = await import(new URL('app/machine.mjs', document.baseURI)), {openRuntimeFrame} = await import(new URL('app/shell/runtime-frame.mjs', document.baseURI));
   const frame = openRuntimeFrame((await available()).runtime_url, {title: 'Runtime'});
   await frame.ready;
   await frame.call('start', {compiler: 'early'});
   const all = {};
   for (const source of [...new Set(programs)]) {
-    const reply = await frame.call('run', {source, filename: 'program.py', entries: true});
-    if (reply.programError) throw Error(reply.error);
-    Object.assign(all, reply.entries);
+    const reply = await frame.call('run', {source, filename: 'program.py', entries: true, mode: modeOf(source)});
+    if (reply.programError && !faulty.includes(source)) throw Error(reply.error);
+    Object.assign(all, reply.entries ?? {});
   }
   return all;
-}, programs);
+}, [programs, faulty]);
 await browser.close();
 const file = new URL('../content/ready.json', import.meta.url);
 fs.writeFileSync(file, JSON.stringify(entries, Object.keys(entries).sort(), 1) + '\n');

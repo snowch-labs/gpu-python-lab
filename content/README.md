@@ -27,6 +27,12 @@ A lesson is one file with these parts. Texts are HTML with only `p`, `ul`, `ol`,
 | `fix.refuse` | Optional: a function that gives the reason why a program with the right output is still wrong |
 | `done` | What the learner can do now |
 
+A program that calls `cuda.select_device` runs with two simulated GPUs, each with a memory of its own
+(`modeOf` in `src/machine.mjs`). Every other program sees one GPU. In a lesson about two GPUs, `map` has
+`gpus: 2`, and step 3 draws the CPU and both GPUs: `content/gpus.mjs` says what a place can hold. The
+simulated GPUs run one after the other, and a copy between them has no real time. Such a lesson says so,
+and counts copies and values in place of time.
+
 `content/manuals.mjs` holds the calls of Numba and NumPy that the Manuals button shows. A call that a lesson uses
 for the first time needs an entry there, and a test stops the change without one. The programs
 of the lessons decide in which lessons a call shows. Each entry has a whole program, `trial`,

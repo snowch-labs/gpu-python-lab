@@ -240,7 +240,8 @@ const layout = () => {
     assert.deepEqual([await text(page, 'next-link'), await text(page, 'next-title'), await page.locator('[data-chapter] [data-state]').first().innerText()], ['Continue', nameOf(second), `1 of ${COURSE.chapters[0].units.length} done`]);
     await page.click('[data-next-link]'); await arrived(page, second);
     await finish(units.map(({key}) => key)); await go('');
-    assert.deepEqual(await page.locator('[data-chapter] [data-state]').allInnerTexts(), COURSE.chapters.map(() => 'Done'));
+    // The chapters of a closed part are in the page too, so their text counts.
+    assert.deepEqual(await page.locator('[data-chapter] [data-state]').allTextContents(), COURSE.chapters.map(() => 'Done'));
     await context.close();
   });
   await check('Start the course again clears the lessons, and Undo brings the work back', async () => {
@@ -402,7 +403,7 @@ const layout = () => {
         'lost-counts': ['[1, 4]', '[4, 4]', '[4]'], 'count-by-kind': ['cuda.atomic.add(counts, k, 1)', 'counts[k] += 1', '[1 1 1]'], 'wait-at-an-if': ['i < 2', 'i < 4', '[4 4 4 4]'], 'longest-loop': ['[1, 5, 2, 0]', '[2, 2, 2, 2]', '[4 4 0 0 0]'],
         'another-result': ['total\n    if', 'total\n    cuda.syncthreads()\n    if', '[64]'], 'block-memory': ['1 - t', 't', '[10 20 30 40]'], 'block-total': ['s[0] = 0', 's[0] = 100', '[103 107]'], 'skipped-barrier': ['        cuda.syncthreads()', '    cuda.syncthreads()', '[12]'],
         'missing-values': ['np.full(6, -1)', 'np.zeros(6, np.int64)', '[ 6  0 10  4  0  0]'], 'outside-store': ['out[i + 1]', 'out[i]', '[-1  6  2 10  4 -1]'], 'rounding': ['got == want', 'np.isclose(got, want)', '[ True  True  True  True]'], 'small-numbers': ['[100000000, 2, 2, 2, 2]', '[2, 2, 2, 2, 100000000]', '100000008'],
-        'pick-values': ['[3, 0, 0, 2]', '[2, 2, 2, 2]', '[5 5 5 5]'], 'running-totals': ['[3, 1, 4, 2]', '[1, 2, 3, 4]', '[ 1  3  6 10]'], 'keep-in-order': [/>= 50/g, '< 50', '[35 18 -1 -1 -1]'], 'multiply-matrices': ['[[2, 0], [1, 3]]', '[[1, 0], [0, 1]]', '[[1 2]\n [3 1]]']};
+        'pick-values': ['[3, 0, 0, 2]', '[2, 2, 2, 2]', '[5 5 5 5]'], 'own-memory': ['double[1, 4](b)', 'double[1, 4](a)', /Line \d+: .*selected device/i], 'split-work': ['np.arange(1, 9)', 'np.arange(11, 19)', '[121 144 169 196 225 256 289 324]'], 'gpu-to-gpu': ['g1.enable_peer_access', '# g1.enable_peer_access', /Line \d+: .*peer access/i], 'running-totals': ['[3, 1, 4, 2]', '[1, 2, 3, 4]', '[ 1  3  6 10]'], 'keep-in-order': [/>= 50/g, '< 50', '[35 18 -1 -1 -1]'], 'multiply-matrices': ['[[2, 0], [1, 3]]', '[[1, 0], [0, 1]]', '[[1 2]\n [3 1]]']};
       for (const lesson of lessons) {
         await go(`${lesson.key}/`); await step(page, 'run'); await run(page); await step(page, 'why'); await page.click('.map-skip button');
         const trial = page.locator('.lesson-try');
