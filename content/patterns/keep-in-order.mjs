@@ -13,7 +13,7 @@ export default {
 <p>A kept value gets its place from a count: how many kept values come before it. The first kept value has none before it, so it goes to place 0.</p>
 <ul>
 <li>Lines 9 to 11: each thread with a kept value counts the kept values at the places before its own. The count is <code>p</code>.</li>
-<li>Line 16 fills <code>out</code> with the mark -1. A place that still shows -1 got no value.</li>
+<li>Lines 16 and 17 fill <code>out</code> with the mark -1. A place that still shows -1 got no value.</li>
 </ul>
 <figure class="intro-picture">${kept}
 <figcaption>Each kept value goes to the place that its count gives.</figcaption></figure>`,
@@ -57,7 +57,7 @@ print(out.copy_to_host())
   after: `<h3>Why count, and not take the next free place?</h3>
 <p>A program could keep one count of the places used so far. The call <code>cuda.atomic.add</code> adds 1 to such a count for one thread after the other, so each kept thread gets a free place. But the places then go to the threads in the order that they get there, and on a real GPU that order can change from run to run.</p>
 <p>A count gives each kept value the same place in every run. But each thread counts from the start again, and with a million values that is a lot of reading.</p>
-<p>Running totals give the same places with less work. Write 1 for each value to keep and 0 for the others. At a kept value, the running total minus 1 is its place.</p>
+<p>Running totals give the same places with less work. A running total holds the sum of all values up to its place. Write 1 for each value to keep and 0 for the others. At a kept value, the running total minus 1 is its place.</p>
 <p class="takeaway"><strong>Remember:</strong> a kept value goes to the place that says how many kept values come before it.</p>`,
   tryIt: 'Change <code>a[i] &gt;= 50</code> and <code>a[j] &gt;= 50</code> to <code>&lt; 50</code>. Which values are kept now, and where?',
   fix: {

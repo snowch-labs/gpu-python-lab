@@ -54,7 +54,7 @@ print(out.copy_to_host())
 <p class="takeaway"><strong>Remember:</strong> to pick, a thread reads from the place that an array of place numbers gives, and stores in its own place.</p>`,
   tryIt: 'Change <code>at</code> to <code>[2, 2, 2, 2]</code>. Which value does each thread pick now?',
   fix: {
-    goal: 'A canteen has four dishes, and <code>price</code> holds what each dish costs. The array <code>dish</code> says which dish the canteen serves on each of four days. Output should show the price of each day: [5 8 5 12]. Change one line.',
+    goal: 'A canteen has four dishes, and <code>price</code> holds what each dish costs. The array <code>dish</code> says which dish the canteen serves on each of four days. Output should show the price of each day: [ 5  8  5 12]. Change one line.',
     program: `from numba import cuda
 import numpy as np
 

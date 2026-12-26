@@ -10,7 +10,7 @@ export default {
   id: 'running-totals', title: 'Running totals in rounds',
   objective: 'Work out a running total for each place, in a few rounds.',
   intro: `<p>A running total holds the sum of all values up to its place. For the values 3, 1 and 4 the running totals are 3, 4 and 8.</p>
-<p>The threads of one block work them out in rounds. In round 1 each thread adds the value one place to its left. In round 2 it adds the value two places to its left.</p>
+<p>The threads of one block work them out in rounds. In round 1 each thread adds the value one place to its left. In round 2 each thread adds the sum that now stands two places to its left.</p>
 <ul>
 <li>The values stand in <code>s</code>, in shared memory, the small memory that the threads of one block share.</li>
 <li>The call <code>cuda.threadIdx.x</code> gives a thread its number in the block.</li>

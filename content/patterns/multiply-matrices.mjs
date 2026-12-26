@@ -12,7 +12,7 @@ export default {
   intro: `<p>A matrix is a table of numbers in rows and columns. In NumPy, <code>a[r, c]</code> is the number of <code>a</code> in row <code>r</code> and column <code>c</code>. Both numbers start at 0.</p>
 <p>The product of the matrices <code>a</code> and <code>b</code> is a new matrix. Its number in row <code>r</code> and column <code>c</code> comes from row <code>r</code> of <code>a</code> and column <code>c</code> of <code>b</code>. Multiply them in pairs, then add the products.</p>
 <ul>
-<li>Lines 7 and 8: thread <code>i</code> works out its row and column. <code>i // 2</code> divides without a remainder, and <code>i % 2</code> is the remainder.</li>
+<li>Lines 7 and 8: thread <code>i</code> works out its row and column. <code>i // 2</code> divides and drops the remainder, and <code>i % 2</code> is the remainder.</li>
 <li>Lines 10 and 11 multiply the pairs and add them up.</li>
 </ul>
 <figure class="intro-picture">${product}
@@ -61,7 +61,7 @@ print(out.copy_to_host())
 <p class="takeaway"><strong>Remember:</strong> the number in row <code>r</code> and column <code>c</code> of a product comes from row <code>r</code> of the first matrix and column <code>c</code> of the second.</p>`,
   tryIt: 'Change <code>b</code> to <code>[[1, 0], [0, 1]]</code>. What do you see in <code>out</code>, and why?',
   fix: {
-    goal: 'Three bags hold apples and pears. Row <code>r</code> of <code>n</code> says how many of each fruit bag <code>r</code> holds. In <code>p</code>, row 0 holds the price of an apple at shop 0 and shop 1, and row 1 the price of a pear. Output should show what each bag costs at each shop. Change one line.',
+    goal: 'Three bags hold apples and pears. In <code>n</code>, row <code>r</code> is bag <code>r</code>: column 0 counts its apples, and column 1 its pears. In <code>p</code>, row 0 holds the price of an apple at shop 0 and shop 1, and row 1 the price of a pear. Output should show what each bag costs at each shop. Change one line.',
     program: `from numba import cuda
 import numpy as np
 

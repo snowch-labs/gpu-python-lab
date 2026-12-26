@@ -13,7 +13,7 @@ import numpy as np
 def score(right, pts, out):
     i = cuda.grid(1)
     s = 0
-    # 1. Add up the score of i.
+    # 1. Work out player i's score.
 
     out[i] = s
 
@@ -62,11 +62,11 @@ export default {
       if (got.length !== 12) return 'The page looks for twelve numbers in Output: six scores, then the six places of <code>best</code>. Leave the last two lines as they are.';
       const scores = got.slice(0, 6), best = got.slice(6);
       if (scores.every(n => n === 0)) return 'Every score is 0. For each of the three questions, add its points to <code>s</code> when the player got it right.';
-      if (String(scores) !== String(wanted.slice(0, 6))) return 'Some scores are not right yet. Player 0 got questions 0 and 1 right, so the score is 3 + 5, which is 8. Does the loop look at all three questions?';
+      if (String(scores) !== String(wanted.slice(0, 6))) return 'Some scores are not right yet. Player 0 got questions 0 and 1 right, so the score is 3 + 5, which is 8. Does your code add the points of all three questions?';
       if (best.filter(n => n !== -1).length === 1) return 'The scores are right, but only one place of <code>best</code> holds a score. Each kept score needs its own place: count the kept scores before place <code>i</code>.';
       return 'The scores are right, but the kept scores are not yet in their places. Count only the scores of 10 or more that stand before place <code>i</code>.';
     },
-    solution: [['    # 1. Add up the score of i.\n\n', '    for k in range(3):\n        s += right[i, k] * pts[k]\n'],
+    solution: [['    # 1. Work out player i\'s score.\n\n', '    for k in range(3):\n        s += right[i, k] * pts[k]\n'],
       ['        # 2. Count the scores of 10\n        # or more before place i.\n\n', '        for j in range(i):\n            if a[j] >= 10:\n                p += 1\n']],
     pass: 'The first kernel multiplied a matrix with a list of points, and the second one kept the best scores in order. Many programs join small patterns like these.',
   },
