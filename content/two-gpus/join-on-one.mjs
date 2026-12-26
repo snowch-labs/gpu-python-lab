@@ -57,10 +57,10 @@ export default {
     explain(got) {
       if (got.length !== 8) return 'The page looks for the eight numbers of <code>whole</code> in Output. Leave the last line as it is.';
       const first = got.slice(0, 4), second = got.slice(4), right = [wanted.slice(0, 4), wanted.slice(4)];
-      if (same(second, right[1]) && first.every(k => k === 0)) return 'The last four numbers are right, and the first four are 0. So <code>c</code> still holds zeros: copy <code>a</code> into <code>c</code>.';
+      if (same(second, right[1]) && first.every(k => k === 0)) return 'The last four numbers are right, and the first four are 0. These are the values that the simulated GPU gives a new array, so <code>c</code> got no values from <code>a</code>. Copy <code>a</code> into <code>c</code>.';
       if (same(first, right[0]) && second.every(k => k === 0)) return 'The first four numbers are right, and the last four are 0. Let each thread of <code>join</code> also put a value of <code>second</code> in <code>whole</code>, four places further on.';
       if (same(first, right[0]) && same(second, wanted.slice(4).map(k => k / 3))) return 'The first four numbers are right. The last four are the second half of <code>v</code>, but not multiplied by 3. Start <code>scale</code> on GPU 1 with <code>b</code>.';
-      if (same(first, right[0]) && same(second, right[0])) return 'The last four numbers repeat the first four. GPU 1 should get the second half of <code>v</code>, the part from place 4 on.';
+      if (same(first, right[0]) && same(second, right[0])) return 'The last four numbers repeat the first four. They should be the second half of <code>v</code>, multiplied by 3. Look at what part 1 copies to GPU 1, and at what part 3 puts in <code>whole</code>.';
       return `Some numbers are not right yet. <code>whole</code> should hold the eight values of <code>v</code> in their order, each multiplied by 3: ${row(wanted)}.`;
     },
     solution: [['    # 3. Put the values of second\n    # after those of first.\n\n', '    whole[i + 4] = second[i]\n\n\n'],

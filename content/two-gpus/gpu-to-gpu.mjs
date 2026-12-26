@@ -13,9 +13,9 @@ export default {
 import numpy as np
 
 @cuda.jit
-def double(a):
+def double(v):
     i = cuda.grid(1)
-    a[i] = 2 * a[i]
+    v[i] = 2 * v[i]
 
 x = np.array([1, 2, 3, 4])
 cuda.select_device(0)
@@ -32,11 +32,11 @@ cuda.select_device(0)
 print(a.copy_to_host())
 `, look: [[15, 18]],
   question: 'Line 17 copies <code>a</code> into <code>b</code>, and line 18 doubles <code>b</code> on GPU 1. What will Output show?',
-  choices: {A: '[2 4 6 8]\n[2 4 6 8]', B: '[2 4 6 8]\n[1 2 3 4]', C: '[0 0 0 0]\n[1 2 3 4]'}, right: 'B',
+  choices: {A: '[2 4 6 8]\n[2 4 6 8]', B: '[2 4 6 8]\n[1 2 3 4]', C: '[0 0 0 0]\n[0 0 0 0]'}, right: 'B',
   why: {
     A: '<strong>Not quite: it is B.</strong> Peer access lets the copy go straight, but <code>b</code> is still an array of its own on GPU 1. Doubling <code>b</code> does not change <code>a</code>.',
     B: '<strong>Yes, B.</strong> The copy put 1, 2, 3 and 4 into <code>b</code>, and the kernel doubled them. The array <code>a</code> on GPU 0 kept its values.',
-    C: '<strong>Not quite: it is B.</strong> <code>b.copy_to_device(a)</code> copies into <code>b</code>, from <code>a</code>. So <code>b</code> gets 1, 2, 3 and 4 before the kernel doubles them.',
+    C: '<strong>Not quite: it is B.</strong> <code>b.copy_to_device(a)</code> copies into <code>b</code>, from <code>a</code>, and not the other way. So <code>b</code> gets 1, 2, 3 and 4 before the kernel doubles them, and <code>a</code> keeps its values.',
     '': '<strong>The answer is B.</strong> The copy put 1, 2, 3 and 4 into <code>b</code>, and the kernel doubled them. The array <code>a</code> on GPU 0 kept its values.',
   },
   mapIntro: 'Watch the route that the values take from GPU 0 to GPU 1.',
@@ -44,7 +44,7 @@ print(a.copy_to_host())
   places: carry([
     {from: 9, to: 11, on: 0, moves: ['cpu>0'], values: {x: X, a: X}, marks: ['a'], say: 'GPU 0 is selected, and <code>a</code>, a copy of <code>x</code>, goes into its memory.'},
     {from: 12, to: 15, on: 1, say: 'Lines 12 and 14 keep the contexts of both GPUs. Line 15 lets GPU 1, now selected, read the memory of GPU 0.'},
-    {from: 16, to: 16, on: 1, values: {b: [0, 0, 0, 0]}, marks: ['b'], say: 'An array <code>b</code> of the same length is made in the memory of GPU 1. Nothing is copied into it yet.'},
+    {from: 16, to: 16, on: 1, values: {b: ['', '', '', '']}, marks: ['b'], say: 'An array <code>b</code> of the same length is made in the memory of GPU 1. Its values are not set yet.'},
     {from: 17, to: 17, on: 1, moves: ['0>1'], values: {b: X}, marks: ['b'], say: 'The values of <code>a</code> go straight from GPU 0 into <code>b</code> on GPU 1. They do not pass the CPU.'},
     {from: 18, to: 18, on: 1, runs: [1, 'double'], values: {b: TWICE}, marks: ['b'], say: 'The kernel doubles <code>b</code> on GPU 1. The array <code>a</code> on GPU 0 does not change.'},
     {from: 19, to: 21, on: 0, moves: ['1>cpu', '0>cpu'], say: 'Output shows <code>b</code>, then <code>a</code>, which still holds 1, 2, 3 and 4.'},

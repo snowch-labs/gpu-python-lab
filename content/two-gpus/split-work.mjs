@@ -6,16 +6,16 @@ export default {
   id: 'split-work', title: 'Split the work over two GPUs',
   objective: 'Give each GPU half of an array, and join the two halves of the result.',
   intro: `<p>Two GPUs can share one job: each GPU works on half of the values. In Python, <code>x[:4]</code> is the part of <code>x</code> before place 4, and <code>x[4:]</code> is the part from place 4 to the end.</p>
-<p>This program copies the first half of <code>x</code> to GPU 0 and the second half to GPU 1. On each GPU, four threads square the values. Thread 0 squares place 0 of its array.</p>
+<p>This program copies the first half of <code>x</code> to GPU 0 and the second half to GPU 1. On each GPU, four threads square the values. Thread 0 squares place 0 of its array. Line 20 joins the two halves into one array with <code>np.concatenate</code>.</p>
 <figure class="intro-picture">${gpusPicture(map, {values: {x: X}}, 'The CPU’s memory holds x with the numbers 1 to 8. Below are GPU 0 and GPU 1, each with an empty memory of its own.')}
 <figcaption>Eight values in the CPU’s memory, and two GPUs.</figcaption></figure>`,
   program: `from numba import cuda
 import numpy as np
 
 @cuda.jit
-def square(a):
+def square(v):
     i = cuda.grid(1)
-    a[i] = a[i] * a[i]
+    v[i] = v[i] * v[i]
 
 x = np.arange(1, 9)
 cuda.select_device(0)
@@ -30,7 +30,7 @@ cuda.select_device(1)
 z = b.copy_to_host()
 print(np.concatenate((y, z)))
 `, look: [[11, 15]],
-  question: 'Both GPUs start the same kernel, and on both of them thread 0 squares place 0. What will Output show?',
+  question: 'Lines 12 and 15 start the same kernel on both GPUs, and on both of them thread 0 squares place 0. What will Output show?',
   choices: {A: '[ 1  4  9 16 25 36 49 64]', B: '[ 1  4  9 16  1  4  9 16]', C: '[ 1  4  9 16  5  6  7  8]'}, right: 'A',
   why: {
     A: '<strong>Yes, A.</strong> Place 0 of <code>b</code> holds 5, the first value of the second half. So thread 0 on GPU 1 squares 5, and each GPU does its half.',

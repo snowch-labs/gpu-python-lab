@@ -13,9 +13,9 @@ export default {
 import numpy as np
 
 @cuda.jit
-def double(a):
+def double(v):
     i = cuda.grid(1)
-    a[i] = 2 * a[i]
+    v[i] = 2 * v[i]
 
 x = np.array([1, 2, 3, 4])
 cuda.select_device(0)
@@ -28,11 +28,11 @@ cuda.select_device(0)
 print(a.copy_to_host())
 `, look: [[10, 14]],
   question: 'Line 14 starts the kernel with <code>b</code>. What will Output show?',
-  choices: {A: '[2 4 6 8]\n[2 4 6 8]', B: '[2 4 6 8]\n[1 2 3 4]', C: '[1 2 3 4]\n[2 4 6 8]'}, right: 'B',
+  choices: {A: '[2 4 6 8]\n[2 4 6 8]', B: '[2 4 6 8]\n[1 2 3 4]', C: '[1 2 3 4]\n[1 2 3 4]'}, right: 'B',
   why: {
     A: '<strong>Not quite: it is B.</strong> The GPUs do not share one memory. The kernel ran on GPU 1 and doubled <code>b</code>. The array <code>a</code> is in the memory of GPU 0, so it kept 1, 2, 3 and 4.',
+    C: '<strong>Not quite: it is B.</strong> A kernel does not always run on GPU 0. It runs on the selected GPU, which is GPU 1 at line 14, so it doubles <code>b</code>.',
     B: '<strong>Yes, B.</strong> The kernel ran on GPU 1, the selected GPU, and doubled <code>b</code>. The array <code>a</code> is in the memory of GPU 0, so it kept its values.',
-    C: '<strong>Not quite: it is B.</strong> A kernel does not always run on GPU 0. It runs on the selected GPU, which is GPU 1 at line 14, and it doubles <code>b</code>.',
     '': '<strong>The answer is B.</strong> The kernel ran on GPU 1, the selected GPU, and doubled <code>b</code>. The array <code>a</code> is in the memory of GPU 0, so it kept its values.',
   },
   mapIntro: 'Watch which GPU is selected, and where each array is.',
@@ -47,7 +47,8 @@ print(a.copy_to_host())
   ]),
   after: `<h3>Why did <code>a</code> keep its values?</h3>
 <p>The two GPUs do not share a memory. A copy goes into the memory of the GPU that is selected at that line, and it stays there. So <code>a</code> and <code>b</code> are two arrays in two memories, with the same values at first.</p>
-<p>A kernel also runs on the selected GPU. It can only use arrays in the memory of that GPU. When the kernel doubled <code>b</code> on GPU 1, it could not reach <code>a</code> on GPU 0.</p>
+<p>A kernel also runs on the selected GPU. When the kernel doubled <code>b</code> on GPU 1, it did not reach <code>a</code> on GPU 0. Here a kernel can only use arrays in the memory of the selected GPU, and Output says so when it gets an array of the other GPU.</p>
+<p>A copy back to the CPU with <code>copy_to_host</code> works whichever GPU is selected, because Numba knows the GPU of each array. The programs here often select it first anyway, so that each line is easy to follow.</p>
 <p>A real computer has a number for each GPU too, and the first one is GPU 0.</p>
 <p class="takeaway"><strong>Remember:</strong> select a GPU before you copy to it or start a kernel on it. An array stays in the memory of the GPU that it was copied to.</p>`,
   tryIt: 'Change <code>double[1, 4](b)</code> to <code>double[1, 4](a)</code>. GPU 1 is still selected. What does Output say?',
