@@ -5,9 +5,9 @@
 // The picture: a letter P, 8 rows of 8 pixels. Rows 2 to 5 all differ, so the blur of rows 3 and
 // 4, beside the middle, needs both halves, and a wrong edge row shows. AGAIN is another row 4,
 // for the second run of a check.
-const LETTER = ['0, 0, 0, 0, 0, 0, 0, 0', '0, 90, 90, 90, 90, 0, 0, 0', '0, 90, 0, 0, 0, 90, 0, 0', '0, 90, 0, 0, 0, 90, 0, 0',
-  '0, 90, 90, 90, 90, 0, 0, 0', '0, 90, 0, 0, 0, 0, 0, 0', '0, 90, 0, 0, 0, 0, 0, 0', '0, 0, 0, 0, 0, 0, 0, 0'];
-const ROW = /0, 90, 90, 90, 90, 0, 0, 0(?=,\n  0, 90, 0, 0, 0, 0, 0, 0)/, AGAIN = '0, 90, 90, 0, 90, 90, 0, 0';
+const LETTER = ['0, 0, 0, 0, 0, 0, 0, 0', '0, 240, 240, 240, 240, 0, 0, 0', '0, 240, 0, 0, 0, 240, 0, 0', '0, 240, 0, 0, 0, 240, 0, 0',
+  '0, 240, 240, 240, 240, 0, 0, 0', '0, 240, 0, 0, 0, 0, 0, 0', '0, 240, 0, 0, 0, 0, 0, 0', '0, 0, 0, 0, 0, 0, 0, 0'];
+const ROW = /0, 240, 240, 240, 240, 0, 0, 0(?=,\n  0, 240, 0, 0, 0, 0, 0, 0)/, AGAIN = '0, 240, 240, 0, 240, 240, 0, 0';
 const numbers = rows => rows.join().split(',').map(Number);
 export const PICTURE = numbers(LETTER), OTHER = numbers(LETTER.with(4, AGAIN));
 
