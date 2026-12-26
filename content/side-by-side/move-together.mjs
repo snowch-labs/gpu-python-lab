@@ -75,7 +75,7 @@ print(out.copy_to_host())
     hints: ['Which line stores the squares, and which line reads them? In which order does the warp run these two lines?', 'Picture the wait after each line. All squares must be in <code>sq</code> before a thread reads the square of its neighbour.'],
     solution: [['    out[i] = sq[i] + sq[i + 1]\n    sq[i] = a[i] * a[i]', '    sq[i] = a[i] * a[i]\n    out[i] = sq[i] + sq[i + 1]']],
     again: {find: /\[1, 2, 3, 4\]/, put: '[2, 1, 5, 3]', wanted: '[ 5 26 34  9]', words: 'Output shows the wanted text, but the kernel did not add the squares. The page put other numbers in the array <code>a</code>, and Output was wrong.'},
-    pass: 'All four squares are stored on line 7. So on line 8 every thread finds the square of its neighbour.',
+    pass: 'All four squares are stored on line 7. So on line 8 every thread finds the square of its neighbour. On a real GPU, this program would also need the real wait of chapter 3.',
   },
   done: 'You can tell what each thread of a warp finds, line by line.',
 };

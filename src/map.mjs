@@ -91,10 +91,12 @@ export function mountWalk(box, {program, map, places}, step) {
   say.id = 'map-say';
   say.setAttribute('aria-live', 'polite');
   // The text of every place, for paper, and for a learner who skipped the places.
-  // A lesson whose places fill a table has it whole after the list, and step by step below the words.
+  // A lesson whose places fill a table has it whole on paper, and step by step below the words.
   const words = box.querySelector('.map-list'), whole = box.querySelector('.line-table'), paper = make('div', 'map-paper'), all = make('details', 'map-all');
   paper.append(...[words, whole].filter(Boolean).map(node => node.cloneNode(true)));
-  all.append(make('summary', '', 'What each line does'), words, ...whole ? [whole] : []);
+  // On screen the table below the words shows each row, so the list keeps only the words.
+  all.append(make('summary', '', 'What each line does'), words);
+  whole?.remove();
   const table = make('div', 'map-table');
   all.hidden = true;
   back.type = next.type = skip.type = 'button';

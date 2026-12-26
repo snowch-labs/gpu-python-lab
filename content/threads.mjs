@@ -108,6 +108,6 @@ export function lineTable(places, upTo = places.length - 1) {
   const count = places.find(({row}) => row)?.row.length - 1;
   if (!count) return '';
   const head = Array.from({length: count}, (_, i) => `<th scope="col" aria-label="thread ${i}">${i}</th>`).join('');
-  return `<table class="line-table"><caption>What each thread does, line by line</caption><thead><tr><td></td><th scope="colgroup" colspan="${count}">thread</th></tr><tr><th scope="col">Line</th>${head}</tr></thead><tbody>${rows.map(([{from, row: [what, ...cells]}, k]) =>
+  return `<table class="line-table"><caption>What each thread does, line by line</caption><thead><tr><td></td><th colspan="${count}">thread</th></tr><tr><th scope="col">Line</th>${head}</tr></thead><tbody>${rows.map(([{from, row: [what, ...cells]}, k]) =>
     `<tr${k === upTo ? ' class="is-here"' : ''}><th scope="row">${from} <span>${what}</span></th>${cells.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 }
