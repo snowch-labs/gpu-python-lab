@@ -63,9 +63,24 @@ function showCourse(chapters) {
 }
 
 // Draws the page that is open, and gives back what ends it.
+// The rules page shows the rule of each lesson where the learner has walked through step 3, which ends with it.
+function showRules() {
+  const items = [...document.querySelectorAll('[data-rule]')];
+  if (!items.length) return;
+  for (const item of items) {
+    const {done, walked} = read(item.dataset.rule);
+    item.hidden = !(done === true || walked === true);
+  }
+  for (const section of document.querySelectorAll('[data-rules-chapter]')) section.hidden = !section.querySelector('[data-rule]:not([hidden])');
+  const ahead = items.filter(item => item.hidden).length, note = document.querySelector('[data-rules-ahead]');
+  document.querySelector('[data-rules-none]').hidden = ahead < items.length;
+  note.hidden = !ahead || ahead === items.length;
+  note.textContent = `${ahead} more ${ahead === 1 ? 'rule comes' : 'rules come'} with the lessons ahead.`;
+}
+
 export function mountHome() {
   const course = document.querySelector('[data-course]');
-  const show = () => course ? showCourse(JSON.parse(course.textContent)) : showLessons();
+  const show = () => { showRules(); return course ? showCourse(JSON.parse(course.textContent)) : showLessons(); };
   const here = show();
   // The part that the card leads to is open, once, when the page opens.
   if (here) for (const part of document.querySelectorAll('main > details.home-part')) part.open = Boolean(part.querySelector(`[data-chapter="${here.folder}"]`));

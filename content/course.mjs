@@ -50,6 +50,8 @@ const course = {
   lead: 'A GPU, short for graphics processing unit, runs thousands of small jobs at the same time. Here you write GPU programs in Python with CUDA, watch what each part of the GPU does, and learn to write, check and mend programs of your own.',
   facts: ['For people who know Python functions, loops and lists', 'Nothing to install', 'No sign-up'],
   how: HOW,
+  // The folder of the page that holds every lesson's rule.
+  rules: 'rules',
   plan: PLAN,
   chapters: [
     {folder: 'first-gpu-programs', title: 'Your first GPU programs',
