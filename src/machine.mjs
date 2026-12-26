@@ -77,15 +77,18 @@ export function machine(open, {ready = readyMade, warm = () => null} = {}) {
     async boot(context) { try { await start(context); } catch (error) { throw plain(error); } },
     async exec({task}, context) {
       tell = context.stage;
-      const ask = async source => {
+      // With {counts: true} the runtime counts each line, when it can: see src/counts.mjs.
+      const ask = async (source, {counts = false} = {}) => {
         if (!running) await start(context);
         lost.push(1);
         try {
-          const reply = await frame.call('run', {source, filename: FILE, limit: LIMIT, mode: modeOf(source)});
+          const counting = counts;
+          const reply = await frame.call('run', {source, filename: FILE, limit: LIMIT, mode: modeOf(source), ...(counting ? {counts: true} : {})});
           if (reply.memory) bytes = reply.memory;
           // Python cannot be interrupted, so a program that ran too long took the runtime with it.
           if (reply.ended) running = false;
-          return {output: reply.stdout ?? '', error: reply.programError ? reply.error ?? 'The program failed.' : '', late: Boolean(reply.timeout)};
+          const launches = counting ? (reply.launchReport?.launches ?? []).map(launch => launch.counts).filter(Boolean) : [];
+          return {output: reply.stdout ?? '', error: reply.programError ? reply.error ?? 'The program failed.' : '', late: Boolean(reply.timeout), counts: launches};
         } catch (error) {
           const words = COMPILER[error.detail?.frameCode ?? error.code];
           if (words && running) return {output: '', error: '', problem: words};

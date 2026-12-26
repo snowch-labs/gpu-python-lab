@@ -8,6 +8,7 @@
 import {unitOf} from '../content/course.mjs';
 import {TRIES, answerTo, friendly, missed} from './answer.mjs';
 import {check} from './check.mjs';
+import {countsHtml} from './counts.mjs';
 import {mountChapterEnd} from './shell/chapter-end.mjs';
 import {FILE, leave, warmUp, work as onGPU} from './machine.mjs';
 import {mountWalk} from './map.mjs';
@@ -30,7 +31,7 @@ export function mountLesson(article, {canRun}) {
     finished: () => article.dataset.parts.split(' ').every(part => read(part).done === true)}) : null;
   if (!canRun) return () => ends.forEach(end => end());
 
-  const ui = {code: $('code'), numbers: $('numbers'), run: $('run'), stop: $('stop'), status: $('status'), bar: $('bar'), output: $('output'), hint: $('fix-feedback'), done: $('done'), reset: $('reset'), storage: $('storage'), compare: $('compare')};
+  const ui = {code: $('code'), numbers: $('numbers'), run: $('run'), stop: $('stop'), status: $('status'), bar: $('bar'), output: $('output'), hint: $('fix-feedback'), done: $('done'), reset: $('reset'), storage: $('storage'), compare: $('compare'), counts: article.querySelector('[data-counts]')};
   const given = {example: isLesson ? unit.program : '', fix: fix.program};
   const fresh = () => ({mode: isLesson ? 'example' : 'fix', choice: '', answered: false, done: false, misses: 0, tried: undefined, shown: false, walked: false, example: undefined, fix: undefined});
   // The learner's work in a stored record. Its other fields are the place among the steps.
@@ -160,6 +161,7 @@ export function mountLesson(article, {canRun}) {
     tell('');
     ui.output.textContent = '';
     ui.output.classList.remove('has-output', 'is-stale');
+    if (ui.counts) ui.counts.hidden = true;
     draw();
     steps?.changed();
     let verdict = null;
@@ -168,8 +170,8 @@ export function mountLesson(article, {canRun}) {
         let reply;
         // The first reply is shown at once. The check may run the program again with other numbers.
         const shown = async text => {
-          const answer = await ask(text);
-          if (!reply) { reply = answer; present(now, answer); }
+          const answer = await ask(text, {counts: Boolean(unit.counts) && !mending});
+          if (!reply) { reply = answer; present(now, answer, text); }
           return answer;
         };
         if (mending) verdict = await check(unit, source, shown, record.misses);
@@ -190,7 +192,7 @@ export function mountLesson(article, {canRun}) {
     steps?.changed();
   }
   // What a program printed, and what stopped it.
-  function present(now, {output, error, late, problem}) {
+  function present(now, {output, error, late, problem, counts}, source) {
     const {line, text} = error ? friendly(error, FILE) : {};
     now.line = line;
     now.error = Boolean(error);
@@ -201,6 +203,12 @@ export function mountLesson(article, {canRun}) {
     if (over) return;
     ui.output.textContent = now.output;
     ui.output.classList.toggle('has-output', Boolean(now.output));
+    // What the simulated GPU counted, below Output.
+    if (ui.counts) {
+      const html = error ? '' : countsHtml(unit.counts, counts, source);
+      ui.counts.querySelector('[data-counts-body]').innerHTML = html;
+      ui.counts.hidden = !html;
+    }
   }
   function finished({output}) {
     if (record.answered) return;

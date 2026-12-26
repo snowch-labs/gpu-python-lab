@@ -3,6 +3,7 @@
 // A part has a name in data-part. A place in a lesson lists the parts to show, and the parts to mark.
 import {drawThreads} from '../content/threads.mjs';
 import {drawGpus} from '../content/gpus.mjs';
+import {drawMemory} from '../content/memory.mjs';
 
 const cells = (x, y, w, h, count, values = []) => Array.from({length: count}, (_, i) =>
   `<g class="cell"><rect x="${x + i * w}" y="${y}" width="${w}" height="${h}"/><text x="${x + i * w + w / 2}" y="${y + h / 2 + 5}">${values[i] ?? 0}</text></g>`).join('');
@@ -100,7 +101,7 @@ export function mountWalk(box, {program, map, places}, step) {
   skipLine.append(skip);
   box.className = 'map';
   box.replaceChildren(code, controls, picture, say, skipLine, all, paper);
-  const draw = (map.gpus ? drawGpus : map.arrays ? drawThreads : drawMap)(picture, map), walk = {changed() {}, ended() {}, now: places[0], go, wait(on) { through = !on; all.hidden = on; all.open = false; show(); }};
+  const draw = (map.gpus ? drawGpus : map.memory ? drawMemory : map.arrays ? drawThreads : drawMap)(picture, map), walk = {changed() {}, ended() {}, now: places[0], go, wait(on) { through = !on; all.hidden = on; all.open = false; show(); }};
   let at = 0, through = false;
   function show() {
     step.classList.toggle('is-walking', !through);

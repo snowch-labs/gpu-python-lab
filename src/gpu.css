@@ -72,3 +72,25 @@ html:not(.can-run) .needs-runtime,html.can-run .no-runtime{display:none!importan
 .is-walking .map .map-steps .map-next{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 .project-wanted{white-space:pre;overflow-x:auto;overflow-wrap:normal}
 .project-next{margin:.8rem 0 0}
+/* What the simulated GPU counted, below Output: two equal pictures, then a table (src/counts.mjs). */
+.counts{margin-top:1rem;border-top:1px solid var(--line);padding-top:.8rem}
+.counts h3{margin:0 0 .3rem}
+.counts-grid{display:grid;grid-template-columns:1fr;gap:.8rem;margin:.6rem 0}
+@media (min-width:600px){.counts-grid{grid-template-columns:1fr 1fr}}
+.counts-card{border:1px solid var(--line);border-radius:var(--round-s);padding:.6rem .7rem;background:var(--paper)}
+.counts-head{margin:0 0 .4rem}.counts-kernel{color:var(--muted);font-size:var(--small)}
+.counts-say{margin:.3rem 0 0;font-size:var(--small);color:var(--muted)}
+.counts-strip{width:100%;max-width:22rem;height:auto;display:block}
+.counts-thread{fill:var(--paper);stroke:var(--muted);stroke-width:1.2}
+.counts-request{fill:var(--accent)}
+.counts-small{font-size:13px;fill:var(--muted)}.counts-big{font-size:13px;font-weight:700;fill:var(--ink)}
+.counts-table{border-collapse:collapse;width:100%;font-size:var(--small);margin-top:.4rem}
+.counts-table th,.counts-table td{border-bottom:1px solid var(--line);padding:.25rem .4rem;text-align:right}
+.counts-table th:nth-child(2),.counts-table td:nth-child(2){text-align:left}.counts-table td code{white-space:nowrap}
+.counts-note{color:var(--muted);margin:.5rem 0 0}
+/* The warp and the pieces of memory that a line asks for (content/memory.mjs). */
+.memory-map{width:100%;height:auto;display:block}
+.memory-thread{fill:var(--paper);stroke:var(--muted);stroke-width:1.2}.memory-thread.is-busy{fill:var(--accent);stroke:var(--accent)}
+.memory-piece{fill:var(--paper);stroke:var(--line)}.memory-piece.is-asked{fill:var(--accent);stroke:var(--accent)}
+.memory-count{font-weight:700;fill:var(--ink)}
+.memory-map .s{font-size:13px;fill:var(--muted)}
