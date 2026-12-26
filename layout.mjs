@@ -118,6 +118,7 @@ ${course.facts.map(fact => `<li>${esc(fact)}</li>`).join('\n')}
 </section>
 <h2>Contents</h2>
 ${parts.map((part, i) => partOf({...part, projects: course.projects.filter(project => project.part === i)}, i, i === open)).join('\n')}
+<p class="rules-link"><a href="${course.rules}/">Rules so far</a>: the rule of each lesson, in one place</p>
 <script type="application/json" data-course>${lessonData(course.chapters)}</script>
 <p class="small">This is an independent project. NVIDIA did not make, sponsor or endorse it. NVIDIA and CUDA are trademarks of NVIDIA Corporation.</p>
 <p class="place"><a href="/">All courses</a></p>`});
@@ -167,13 +168,38 @@ ${more.map(({title, text, link}) => `<h2>${esc(title)}</h2>\n<p>${esc(text)}</p>
 <p><a class="button primary" href="../">Go to the lessons</a></p>`});
 }
 
+// The one sentence that a lesson asks the learner to remember, without its label, with a capital first letter.
+export const ruleOf = ({after = ''}) => after.match(/<p class="takeaway"><strong>Remember:<\/strong> ([\s\S]*?)<\/p>/)?.[1].replace(/^[a-z]/, letter => letter.toUpperCase());
+
+// Every lesson's rule in one place, in the order of the lessons. A script shows only the rules
+// that the learner has seen in their lessons. Without scripts, all of them stand here.
+export function rulesPage(course) {
+  const chapters = course.chapters.map(chapter => ({chapter, units: chapter.units.filter(ruleOf)})).filter(({units}) => units.length);
+  return page(course, {title: `Rules so far · ${course.name}`, up: '../', body: `<p class="place"><a href="../">Contents</a></p>
+<h1>Rules so far</h1>
+<p class="lead">Each lesson ends with one rule to remember. Here they stand together, in the order of the lessons. A rule shows here once you have seen it in its lesson.</p>
+<p class="notice no-runtime">Programs cannot run here yet. You can read the lessons.</p>
+<p class="rules-none" data-rules-none hidden>No rules yet. The first one comes at the end of lesson 1.1.</p>
+<div class="rules-list" data-rules-list>
+${chapters.map(({chapter, units}) => `<section class="rules-chapter" data-rules-chapter aria-labelledby="rules-${chapter.folder}">
+<h2 id="rules-${chapter.folder}">Chapter ${chapter.number}: ${esc(chapter.title)}</h2>
+<ul class="rules">
+${units.map(unit => `<li data-rule="${unit.key}"><p>${ruleOf(unit)}</p><a href="../${chapter.folder}/${unit.folder}/"><span class="rules-n">${unit.number}</span> ${esc(unit.title)}</a></li>`).join('\n')}
+</ul>
+</section>`).join('\n')}
+</div>
+<p class="rules-ahead" data-rules-ahead hidden></p>
+<p><a class="button primary" href="../">Go to the lessons</a></p>`});
+}
+
 export const chapterPage = (course, chapter) => page(course, {title: `Chapter ${chapter.number}: ${chapter.title} · ${course.name}`, up: '../', body: `<p class="place"><a href="../">Contents</a></p>
 <h1>Chapter ${chapter.number}: ${esc(chapter.title)}</h1>
 <p class="lead">${esc(chapter.lead)}</p>
 <p class="notice no-runtime">Programs cannot run here yet. You can read the lessons.</p>
 <ol class="lessons">
 ${chapter.units.map(unit => `<li data-lesson="${unit.key}"><a href="${unit.folder}/"><span class="tick" aria-hidden="true"></span><span class="n">${unit.isTask ? 'Task' : unit.number}</span><span class="what"><span class="name">${esc(unit.title)}</span> <span class="objective">${esc(unit.objective)}</span></span><span class="state" data-state></span></a></li>`).join('\n')}
-</ol>`});
+</ol>
+<p class="rules-link"><a href="../${course.rules}/">Rules so far</a></p>`});
 
 function editor(source) {
   const rows = source.replace(/\n$/, '').split('\n').length;
@@ -233,6 +259,7 @@ ${walk(unit)}
 <div class="map-later whole-program" data-after>
 <p class="whole-label">The program as a whole</p>
 ${unit.after}
+<p class="rules-link"><a href="../../${course.rules}/">All rules so far</a></p>
 </div>
 </div>
 <details class="lesson-try needs-runtime map-later" open>

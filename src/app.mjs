@@ -4,7 +4,7 @@
 // which takes some seconds to start, stays for the next lesson. Any other link, and a page that
 // does not come, is an ordinary page load.
 import './header.mjs';
-import {mountHome} from './home.mjs';
+import {mountHome, showRules} from './home.mjs';
 import {mountLesson} from './lesson.mjs';
 import {mountProject} from './project.mjs';
 import {available, mountRunner} from './machine.mjs';
@@ -15,6 +15,8 @@ let here = location.pathname, unmount = () => {}, newest = 0;
 const version = page => page.querySelector('script[type=module][src]')?.getAttribute('src').split('?')[1], own = version(document);
 const places = new Map();               // how far down each page was, for Back
 
+// The rules of lessons ahead go before the page waits for the runtime, so they never show.
+showRules();
 const canRun = Boolean(await available());
 document.documentElement.classList.toggle('can-run', canRun);
 // The icon, the header and the footer stay, and their links have to work from every page.

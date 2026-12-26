@@ -45,7 +45,7 @@ print(out.copy_to_host())
 <p>All threads of one block run on the same SM. So a program with one block keeps only one SM busy. With many blocks, the GPU can share the work between all its SMs.</p>
 <p>You do not say which SM runs which block. The GPU decides. An SM can hold several blocks at once. When all SMs are full, the other blocks wait. So the same program runs on a small GPU and on a large GPU.</p>
 <p>Do not count on block 0 ending before block 1. Any block can be the first to end.</p>
-<p class="takeaway"><strong>Remember:</strong> in <code>[2, 3]</code> the first number says how many blocks start, and the second number says how many threads each block has.</p>`,
+<p class="takeaway"><strong>Remember:</strong> in a launch such as <code>store[2, 3]</code>, the first number says how many blocks start, and the second number says how many threads each block has.</p>`,
   tryIt: 'Change <code>[2, 3]</code> to <code>[3, 2]</code>. Decide first whether Output will change, then run the program.',
   fix: {
     goal: 'This program should double all five numbers, but the last one stays as it is. Change one line. Leave two threads in each block.',
