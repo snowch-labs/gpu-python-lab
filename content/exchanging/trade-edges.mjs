@@ -55,7 +55,7 @@ print(b.copy_to_host())
 <p class="takeaway"><strong>Remember:</strong> to trade edges, copy the edge value of each GPU into the halo of the other one. Each GPU needs peer access to read the other.</p>`,
   tryIt: 'Change <code>x = np.arange(1, 9)</code> to <code>x = np.arange(11, 19)</code>. Which values cross now?',
   fix: {
-    goal: 'Now <code>x</code> has ten values, so each GPU holds five and a halo. Each GPU first doubles its values. Then the GPUs trade edges, and <code>sum3</code> adds each value to its neighbours. Output should show the sums of the doubled values. Change one line.',
+    goal: 'Now <code>x</code> has ten values, so each GPU holds five and a halo. Each GPU first doubles its values. Then the GPUs trade edges, and <code>sum3</code> adds each value to its neighbours. Output should show the sums of the doubled values: <code>[ 6 12 18 24 30 36 42 48 54 38]</code>. Change one line.',
     program: `from numba import cuda
 import numpy as np
 
