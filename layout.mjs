@@ -284,12 +284,12 @@ export function projectPage(course, project) {
   const later = course.chapters.find(chapter => chapter.number > contents(course.plan, course.chapters).parts.slice(0, project.part + 1).flatMap(({chapters}) => chapters).length);
   const onward = later ? {href: `${up}${later.folder}/`, text: `Go on to Chapter ${later.number}: ${later.title}`} : {href: up, text: 'Back to the contents'};
   const more = (summary, body) => `<details class="step-more"><summary>${summary}</summary>\n${body}\n</details>`;
-  const step = ({title, goal, wanted, help, outline, number}) => `<li class="step project-step">
+  const step = ({title, goal, wanted, help, outline, number}) => `<li class="step">
 <h2 class="step-title" id="step-${number}"><button type="button" aria-expanded="true" aria-controls="project-step-${number}"><span class="step-name">${esc(title)}</span> <span class="step-result"></span></button></h2>
 <div class="step-body" id="project-step-${number}">
 ${goal}
 ${pictures([['Wanted', wanted.slice(0, 64)]])}
-<div class="wanted-output"><p>Output should show:</p><pre tabindex="0">${printed(wanted)}</pre></div>
+<div class="wanted-output"><p>Output should show:</p><pre class="project-wanted" tabindex="0">${printed(wanted)}</pre></div>
 ${help.map((text, n) => more(`Hint ${n + 1}`, `<p>${text}</p>`)).join('\n')}
 ${more('Show an outline', `<p>Each line is one thing to do. Write your own Python for it.</p>\n<ul>\n${outline.map(line => `<li>${esc(line)}</li>`).join('\n')}\n</ul>`)}
 </div>
@@ -304,7 +304,7 @@ ${project.intro}
 <p>${finished.text}</p>
 ${pictures(finished.pictures)}
 <p class="notice no-runtime">Programs cannot run here yet. You can read the steps.</p>
-<ol class="steps project-steps">
+<ol class="steps" data-project-steps>
 ${steps.map(step).join('\n')}
 </ol>
 <div class="lesson-form" data-project-bench>

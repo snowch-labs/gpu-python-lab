@@ -18,7 +18,7 @@ const same = (a, b) => a.trimEnd() === b.trimEnd();
 export function mountProject(article, {canRun}) {
   const project = COURSE.projects.find(item => item.key === article.dataset.lesson), {steps} = project, id = project.key, last = steps.length - 1;
   const $ = name => article.querySelector(`[data-${name}]`);
-  const items = [...article.querySelectorAll('.project-step')], titles = items.map(item => item.querySelector('.step-title button')), bodies = items.map(item => item.querySelector('.step-body'));
+  const items = [...article.querySelectorAll('[data-project-steps]>.step')], titles = items.map(item => item.querySelector('.step-title button')), bodies = items.map(item => item.querySelector('.step-body'));
   const ends = [], listen = (target, type, act) => { target.addEventListener(type, act); ends.push(() => target.removeEventListener(type, act)); };
   const unfold = (i, open) => { bodies[i].hidden = !open; titles[i].setAttribute('aria-expanded', String(open)); };
   for (const [i, button] of titles.entries()) listen(button, 'click', () => unfold(i, bodies[i].hidden));

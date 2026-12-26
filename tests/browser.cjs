@@ -437,7 +437,7 @@ const layout = () => {
       const hint = () => page.locator('[data-fix-feedback]').innerText(), state = async () => { await go(''); return page.locator(`[data-project="${project.key}"] [data-state]`).innerText(); };
       assert.equal(await state(), 'Optional');
       await go(`${project.key}/`);
-      assert.equal(await page.locator('.project-step [aria-current=step]').innerText(), `${steps[0].title}`);
+      assert.equal(await page.locator('[data-project-steps] [aria-current=step]').innerText(), `${steps[0].title}`);
       await run(page);
       assert.match(await hint(), /^Not right yet\.\s+Every pixel of out is 0/);
       for (const n of [1, 2, 3]) { assert.equal(await ask.isVisible(), false); await page.fill('[data-code]', `${steps[0].program}# ${n}\n`); await run(page); }
