@@ -141,20 +141,27 @@ const again = (wanted, words) => ({find: ROW, put: AGAIN, wanted, words});
 const code = source => source.replace(/#.*/g, '');
 const BOTH = 'In this step both GPUs work. Select GPU 1 with <code>cuda.select_device(1)</code> before you copy the bottom half to it.';
 // The GPUs on which the program starts `blur`: GPU 0 until a line selects another one.
+// `starts` counts the lines that start it on each GPU, and `wide` is a start with other than [1, 32].
 function launches(source) {
-  const on = new Set();
-  let now = 0;
+  const starts = [0, 0];
+  let now = 0, wide = false;
   for (const line of code(source).split('\n')) {
     const picked = /^\s*cuda\.select_device\(\s*(\d+)\s*\)/.exec(line);
     if (picked) now = Number(picked[1]);
-    else if (/\bblur\s*\[/.test(line)) on.add(now);
+    else if (/\bblur\s*\[/.test(line)) {
+      starts[now] = (starts[now] ?? 0) + 1;
+      if (!/\bblur\s*\[\s*1\s*,\s*32\s*\]/.test(line)) wide = true;
+    }
   }
-  return on;
+  return {on: new Set(starts.flatMap((n, gpu) => n ? [gpu] : [])), starts, wide};
 }
+// A loop outside the kernel can start blur more often than its lines show.
+const loops = source => /^(for|while)\b/m.test(code(source));
 function twoGpus(source) {
   if (!/\bcuda\.select_device\(\s*1\s*\)/.test(code(source))) return BOTH;
-  if (/\bto_device\(\s*p\s*\)/.test(code(source))) return 'Your program copies the whole picture <code>p</code> to a GPU. Give each GPU only the rows of <code>p</code> that it needs, with a slice such as <code>p[:4]</code>.';
-  const on = launches(source);
+  if (/\bto_device\(\s*p\s*(\[\s*0?\s*:\s*8?\s*\])?\s*\)/.test(code(source))) return 'Your program copies the whole picture <code>p</code> to a GPU. Give each GPU only the rows of <code>p</code> that it needs, with a slice such as <code>p[:4]</code>.';
+  const {on, wide} = launches(source);
+  if (wide) return 'Each GPU blurs only its own 4 rows, 32 pixels, so start <code>blur</code> with <code>[1, 32]</code>.';
   if (!on.has(0) || !on.has(1)) return `Your program starts <code>blur</code> only on GPU ${on.has(1) ? 1 : 0}. Each GPU should blur its own half, so start <code>blur</code> once with GPU 0 selected and once with GPU 1 selected.`;
   return '';
 }
@@ -166,6 +173,15 @@ function oneCopy(source) {
   return copies === 1 ? '' : copies > 1
     ? `Your program copies ${copies} arrays to the CPU. From this step on, join the halves on GPU 0, and copy only the whole picture to the CPU.`
     : 'Your program copies nothing to the CPU. Copy the whole picture from GPU 0 to the CPU, and print it.';
+}
+
+// In step 4 each GPU blurs its own rows twice: two starts of blur with each GPU selected.
+const times = n => n === 1 ? 'once' : `${n} times`;
+function blurTwice(source) {
+  const first = oneCopy(source);
+  if (first || loops(source)) return first;
+  const {starts} = launches(source);
+  return starts[0] >= 2 && starts[1] >= 2 ? '' : `Your program starts <code>blur</code> ${times(starts[0])} with GPU 0 selected, and ${times(starts[1])} with GPU 1 selected. In this step each GPU blurs its own rows twice, with the trade of the edge rows between the two blurs.`;
 }
 
 export default {
@@ -194,7 +210,7 @@ export default {
     explain(got) {
       const want = seam(PICTURE);
       if (got.length !== 64) return COUNT(got);
-      if (same(got, PICTURE)) return 'Output shows the picture as it was, without a blur. Start the kernel on each GPU, and print the arrays with the results.';
+      if (same(got, PICTURE)) return 'Output shows the picture as it was, without a blur. Copy the results <code>oa</code> and <code>ob</code> to the CPU, not <code>a</code> and <code>b</code>.';
       if (same(got, blur(PICTURE))) return 'Output shows the blur on one GPU. In this step each GPU blurs only its own half, so rows 3 and 4 come out different.';
       if (same(got, [...want.slice(32), ...want.slice(0, 32)])) return 'Each half is right, but the bottom half stands on top. Put the result of GPU 0 first in <code>np.concatenate</code>.';
       return `${compare(got, want)} GPU 0 should blur <code>p[:4]</code>, and GPU 1 <code>p[4:]</code>, each as a picture of 4 rows. Then <code>np.concatenate</code> puts the result of GPU 0 above the result of GPU 1.`;
@@ -258,14 +274,14 @@ export default {
     explain(got) {
       const want = twice(PICTURE), zeros = Array(8).fill(0);
       if (got.length !== 64) return COUNT(got);
-      if (same(got, blur(PICTURE))) return 'Output shows the picture blurred once. Blur the results <code>oa</code> and <code>ob</code> again, into <code>a</code> and <code>b</code>, and join <code>a</code> and <code>b</code>.';
+      if (same(got, blur(PICTURE))) return 'Output shows the picture blurred once. Blur <code>oa</code> into <code>a</code> and <code>ob</code> into <code>b</code>, and fill <code>w</code> from <code>a[:4]</code> and <code>b[1:]</code>, not from <code>oa</code> and <code>ob</code>.';
       if (same(got, twoRounds(PICTURE, (round, top, bottom) => round ? [rowsOf(PICTURE)[4], rowsOf(PICTURE)[3]] : [bottom[0], top[3]])))
         return 'The second blur used halos with the rows of the picture from before the first blur. Copy the blurred edge rows between the GPUs: <code>oa[3:4]</code> into <code>ob[:1]</code>, and <code>ob[1:2]</code> into <code>oa[4:]</code>.';
       if (same(got, twoRounds(PICTURE, (round, top, bottom) => round ? [zeros, zeros] : [bottom[0], top[3]])))
         return 'In the second blur, the halos are 0. Fill them with the blurred edge rows of the other GPU before the second blur.';
       return `${compare(got, want)} Before the second blur, each halo should get the blurred edge row of the other GPU. Then each GPU blurs its own 4 rows again, with the same <code>rows</code> and <code>first</code> as before.`;
     },
-    refuse: oneCopy,
+    refuse: blurTwice,
     again: again(twice(OTHER), 'Your picture is right, but the program is wrong for another picture. Check which rows go into the halos: <code>oa[3:4]</code> into <code>ob[:1]</code>, and <code>ob[1:2]</code> into <code>oa[4:]</code>.'),
     answer: TWICE,
     why: 'Between the blurs, each halo got the blurred edge row of the other GPU, so the second blur of rows 3 and 4 read the newest rows.',

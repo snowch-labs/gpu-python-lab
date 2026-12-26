@@ -232,6 +232,11 @@ test('the project on two GPUs asks for both GPUs, joins on GPU 0 from step 3, an
   assert.equal(one.refuse(halves), '', 'GPU 1 selected just before its launch is right');
   assert.match(one.refuse(one.answer.replace('blur[1, 32](b, ob, 4)\n', '').replace('blur[1, 32](a, oa, 4)', 'blur[1, 32](a, oa, 4)\nblur[1, 32](b, ob, 4)')), /only on GPU 0/);
   assert.match(one.refuse(one.answer.replace('cuda.select_device(1)\n', 'cuda.select_device(1)  # GPU 1\n').replace('blur[1, 32](a, oa, 4)\n', '')), /only on GPU 1/);
+  // The second blur on GPU 0 alone, after the join, is refused. So is a whole slice of p, and a wider start.
+  assert.match(four.refuse(three.answer.replace('print(w.copy_to_host())', 'w2 = cuda.device_array_like(w)\nblur[2, 32](w, w2, 8, 0)\nprint(w2.copy_to_host())')), /\[1, 32\]/);
+  assert.match(four.refuse(three.answer.replace('print(w.copy_to_host())', 'w2 = cuda.device_array_like(w)\nblur[1, 32](w, w2, 8, 0)\nprint(w2.copy_to_host())')), /2 times with GPU 0 selected, and once with GPU 1/);
+  assert.match(two.refuse(two.answer.replace('p[:5]', 'p[:]')), /whole picture/);
+  assert.equal(four.refuse(four.answer.replace('blur[1, 32](ob, b, 5, 1)', 'blur[1,32](ob, b, 5, 1)')), '');
   assert.match(one.explain(blur(PICTURE)), /blur on one GPU/);
   assert.match(one.explain([...seam(PICTURE).slice(32), ...seam(PICTURE).slice(0, 32)]), /bottom half stands on top/);
   assert.match(two.explain(seam(PICTURE)), /picture of step 1/);
