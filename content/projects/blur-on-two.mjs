@@ -141,7 +141,8 @@ const again = (wanted, words) => ({find: ROW, put: AGAIN, wanted, words});
 const code = source => source.replace(/#.*/g, '');
 const BOTH = 'In this step both GPUs work. Select GPU 1 with <code>cuda.select_device(1)</code> before you copy the bottom half to it.';
 // The GPUs on which the program starts `blur`: GPU 0 until a line selects another one.
-// `starts` counts the lines that start it on each GPU, and `wide` is a start with other than [1, 32].
+// `starts` counts the lines that start it on each GPU, and `wide` is a start with a number of
+// threads other than 32. A start with names in place of numbers is not counted as wide.
 function launches(source) {
   const starts = [0, 0];
   let now = 0, wide = false;
@@ -150,7 +151,8 @@ function launches(source) {
     if (picked) now = Number(picked[1]);
     else if (/\bblur\s*\[/.test(line)) {
       starts[now] = (starts[now] ?? 0) + 1;
-      if (!/\bblur\s*\[\s*1\s*,\s*32\s*\]/.test(line)) wide = true;
+      const size = /\bblur\s*\[\s*(\d+)\s*,\s*(\d+)\s*\]/.exec(line);
+      if (size && size[1] * size[2] !== 32) wide = true;
     }
   }
   return {on: new Set(starts.flatMap((n, gpu) => n ? [gpu] : [])), starts, wide};
@@ -159,9 +161,9 @@ function launches(source) {
 const loops = source => /^(for|while)\b/m.test(code(source));
 function twoGpus(source) {
   if (!/\bcuda\.select_device\(\s*1\s*\)/.test(code(source))) return BOTH;
-  if (/\bto_device\(\s*p\s*(\[\s*0?\s*:\s*8?\s*\])?\s*\)/.test(code(source))) return 'Your program copies the whole picture <code>p</code> to a GPU. Give each GPU only the rows of <code>p</code> that it needs, with a slice such as <code>p[:4]</code>.';
+  if (/\bto_device\(\s*p\s*(\[\s*0?\s*:\s*8?\s*\])?\s*\)/.test(code(source))) return 'Your program copies the whole picture <code>p</code> to a GPU. Each GPU needs only its own rows of <code>p</code>, such as <code>p[:4]</code>. For an empty array of 8 rows, use <code>cuda.device_array_like(p)</code>.';
   const {on, wide} = launches(source);
-  if (wide) return 'Each GPU blurs only its own 4 rows, 32 pixels, so start <code>blur</code> with <code>[1, 32]</code>.';
+  if (wide) return 'Each GPU blurs only its own 4 rows, 32 pixels, so start <code>blur</code> with 32 threads, for example <code>[1, 32]</code>.';
   if (!on.has(0) || !on.has(1)) return `Your program starts <code>blur</code> only on GPU ${on.has(1) ? 1 : 0}. Each GPU should blur its own half, so start <code>blur</code> once with GPU 0 selected and once with GPU 1 selected.`;
   return '';
 }

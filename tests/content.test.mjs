@@ -236,6 +236,10 @@ test('the project on two GPUs asks for both GPUs, joins on GPU 0 from step 3, an
   assert.match(four.refuse(three.answer.replace('print(w.copy_to_host())', 'w2 = cuda.device_array_like(w)\nblur[2, 32](w, w2, 8, 0)\nprint(w2.copy_to_host())')), /\[1, 32\]/);
   assert.match(four.refuse(three.answer.replace('print(w.copy_to_host())', 'w2 = cuda.device_array_like(w)\nblur[1, 32](w, w2, 8, 0)\nprint(w2.copy_to_host())')), /2 times with GPU 0 selected, and once with GPU 1/);
   assert.match(two.refuse(two.answer.replace('p[:5]', 'p[:]')), /whole picture/);
+  // 32 threads in another shape are right. So is a start with names.
+  for (const step of project.steps) assert.equal(step.refuse(step.answer.replaceAll('blur[1, 32]', 'blur[2, 16]')), '', step.id);
+  assert.equal(one.refuse(one.answer.replace('blur[1, 32](a', 'blur[k, 32](a')), '');
+  assert.match(three.refuse(three.answer.replace('w = cuda.device_array_like(p)', 'w = cuda.to_device(p)')), /device_array_like\(p\)/);
   assert.equal(four.refuse(four.answer.replace('blur[1, 32](ob, b, 5, 1)', 'blur[1,32](ob, b, 5, 1)')), '');
   assert.match(one.explain(blur(PICTURE)), /blur on one GPU/);
   assert.match(one.explain([...seam(PICTURE).slice(32), ...seam(PICTURE).slice(0, 32)]), /bottom half stands on top/);
