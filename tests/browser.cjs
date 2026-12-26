@@ -477,7 +477,8 @@ const layout = () => {
         if (i < steps.length - 1) await page.click('[data-next-step]');
       }
       await go('');
-      assert.equal(await page.locator(`[data-project="${project.key}"] [data-state]`).innerText(), 'Done');
+      // Part 3 is closed on the home page, so its row's text is read without showing it.
+      assert.equal(await page.locator(`[data-project="${project.key}"] [data-state]`).textContent(), 'Done');
       assert.deepEqual(errors, []);
       await context.close();
     });
