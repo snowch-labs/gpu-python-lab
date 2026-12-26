@@ -5,7 +5,7 @@ export default {
   id: 'longest-loop', title: 'Wait for the longest loop',
   objective: 'See why threads with little work wait for the thread with the most work.',
   // The picture shows the rounds of each thread. How many threads work in each round is the question.
-  intro: `<p>The four threads of this program are one warp, a group of threads that run the same line at the same time. Each thread runs a loop, but they do not all have the same number of rounds. The array <code>rounds</code> says how many: 1 for thread 0, 5 for thread 1, 2 for thread 2, and none for thread 3.</p>
+  intro: `<p>The four threads of this program are one warp, a group of threads that run the same line at the same time. They run on one SM, short for streaming multiprocessor, which is a group of cores. Each thread runs a loop, but they do not all have the same number of rounds. The array <code>rounds</code> says how many: 1 for thread 0, 5 for thread 1, 2 for thread 2, and none for thread 3.</p>
 <ul>
 <li>Line 7: in the first round <code>n</code> is 0, in the second round it is 1, and so on.</li>
 <li>Line 8: each thread that is still in its loop adds 1 to place <code>n</code> of <code>busy</code>. So <code>busy</code> shows how many threads worked in each round.</li>

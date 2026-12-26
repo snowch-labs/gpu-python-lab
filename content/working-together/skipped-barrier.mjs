@@ -6,7 +6,7 @@ export default {
   id: 'skipped-barrier', title: 'A barrier inside an if',
   objective: 'Find the right place for a barrier in a program with an if.',
   // The picture shows who has a number to add. Who waits is the question.
-  intro: `<p>A barrier is a line where the threads of a block wait for each other: <code>cuda.syncthreads()</code>. In this program it stands inside an <code>if</code>, so not every thread comes to it.</p>
+  intro: `<p>A barrier is a line where the threads of a block wait for each other: <code>cuda.syncthreads()</code>. In this program it stands inside an <code>if</code>, so not every thread comes to it. The block runs on one SM, short for streaming multiprocessor, which is a group of cores.</p>
 <ul>
 <li>Line 7: only threads 0 to 3 have a number to add. The other 60 threads skip lines 8 to 10.</li>
 <li>Lines 8 and 9: <code>cuda.atomic.add</code> adds the number to the total, and no other thread can change the total in between.</li>

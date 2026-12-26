@@ -1,5 +1,5 @@
 {
-  "revision": "c37b512ab8de3947666102612c32db5d9d453cfb",
+  "revision": "5573e88680970d562b04ee8c3f99f60b2b2dc242",
   "files": {
     "app-status.css": "ca76df8b261d8afd13dc0c4688402ffca971cce4f6176ca08dff5541ad1d6544",
     "backends.mjs": "82dd95d52703fa24cdda347aaa207d6d5dcdbee55868d64be77c59105c5958dd",
@@ -10,7 +10,7 @@
     "code-runner.mjs": "6c387b2b9cd7a35ae9f24d6cb07bc4e75ece1f086f41e414679fa6ee9fa988fa",
     "course-copy.mjs": "7dab3623811ab178db3695f1d366ef75fb70af32930c5e90bb9b6b1da0463a4d",
     "course-files.mjs": "1dfcd117d3ddb4f386939fe73f56d974ce325d7d8b2243352946de101a4e849d",
-    "course-parts.css": "d770db1e12a942c08d70039e7c5c934a3c559462dd2184fb85d68bc307137012",
+    "course-parts.css": "0313047745095eb95cd3309d434e85512eb8661d3b94ac54ffc40705b86f63c0",
     "course-reset.mjs": "639c93880ccd31b94b1d6d38ba849af22fa27b132d0a1723426c2849dbcef311",
     "course-worker.js": "0fed00d0fea7f83d8de25dfe95f79cf7faf5d3a3ab19f5a3ede174854127d571",
     "header-controls.LICENSE.txt": "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd",
