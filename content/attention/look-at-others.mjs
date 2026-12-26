@@ -78,7 +78,7 @@ export default {
     wanted: '[19.8]',
     hints: ['The score multiplies the query and the key number by number. Which number of the key meets the third number of the query?', 'The third number of the query, <code>q[2]</code>, belongs with the third number of the key of word j.'],
     solution: [['    c = q[2] * k[j, 1]', '    c = q[2] * k[j, 2]']],
-    again: {find: /query = \[1, 0, 1\]/, put: 'query = [1, 0, 2]', wanted: '[21.2]', words: 'The mix is right for this query, but not for other ones. Each number of the query should meet the same number of the key.'},
+    again: {find: /query = \[1, 0, 1\]/, put: 'query = [2, 1, 3]', wanted: '[21.8]', words: 'The mix is right for this query, but not for other ones. Each number of the query should meet the same number of the key.'},
     pass: 'Each number of the query now meets the same number of the key, so each score says how well the key fits the query.',
   },
   done: 'You can let one word look at the others, as attention does.',
