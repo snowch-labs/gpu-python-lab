@@ -22,7 +22,6 @@ export const PLAN = [
   {title: 'Two GPUs', summary: 'Split one job over two GPUs, and put the results together.', chapters: [
     {folder: 'two-gpus', title: 'Two GPUs, two memories', summary: 'Split the work, join the results, and copy from one GPU to the other.'},
     {folder: 'exchanging', title: 'Exchanging results', summary: 'Let two GPUs trade the edges of their work, and share one total.'},
-    {folder: 'blur-on-two', title: 'Project: a blur on two GPUs', summary: 'Blur one picture on two GPUs, and get the same picture as on one.'},
   ]},
   {title: 'Language models', summary: 'Write the steps of a small language model as GPU programs.', chapters: [
     {folder: 'attention', title: 'Attention', summary: 'Let each word look at the other words, and turn scores into probabilities.'},

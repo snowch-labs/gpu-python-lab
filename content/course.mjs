@@ -39,6 +39,7 @@ import tradeEdges from './exchanging/trade-edges.mjs';
 import oneTotal from './exchanging/one-total.mjs';
 import warmerThanMean from './exchanging/warmer-than-mean.mjs';
 import blurPicture from './projects/blur.mjs';
+import blurOnTwo from './projects/blur-on-two.mjs';
 
 const course = {
   name: 'GPU Programming in Python',
@@ -73,7 +74,7 @@ const course = {
       lessons: [edgeValues, tradeEdges, oneTotal], task: warmerThanMean},
   ],
   // The optional project at the end of a part, in a row of its own. `part` is the place of the part in plan.mjs, from 0.
-  projects: [blurPicture],
+  projects: [blurPicture, blurOnTwo],
 };
 
 // A chapter's number is its place in the plan, and a lesson's number is its place in the chapter.

@@ -214,3 +214,42 @@ test('the blur project refuses a block total without shared memory, or with a ba
   assert.match(four.explain(zero), /Each thread should add its pixel/);
   assert.match(step.explain(zero), /thread 0 of each block should add the block total/);
 });
+test('the project on two GPUs asks for both GPUs, joins on GPU 0 from step 3, and gives its specific hints only for their whole picture', async () => {
+  const project = COURSE.projects.find(({id}) => id === 'blur-on-two-gpus'), {PICTURE, blur, seam, twice} = await import('../content/projects/blur-on-two.mjs');
+  const [one, two, three, four] = project.steps;
+  for (const step of project.steps) assert.equal(step.refuse(step.answer), '', step.id);
+  assert.match(one.refuse(one.program), /select_device\(1\)/);
+  assert.match(one.refuse(one.answer.replace('cuda.select_device(1)\n', '# cuda.select_device(1)\n')), /select_device\(1\)/, 'a comment is no program');
+  assert.match(three.refuse(three.program), /copies 2 arrays/);
+  assert.match(four.refuse(four.answer.replace('print(w.copy_to_host())', 'print(oa.copy_to_host())\nprint(w.copy_to_host())')), /copies 2 arrays/);
+  assert.match(four.refuse(four.answer.replace('print(w.copy_to_host())', 'print(w)')), /copies nothing/);
+  assert.equal(three.refuse(three.answer.replace('print(w.copy_to_host())', '# y = oa.copy_to_host()\nprint(w.copy_to_host())')), '');
+  // A program that does all the work on one GPU, with GPU 1 only selected, is refused.
+  const alone = one.program.replace('a = cuda.to_device(p)', 'cuda.select_device(1)\na = cuda.to_device(p)');
+  for (const step of [two, three]) assert.match(step.refuse(alone), /whole picture/);
+  assert.match(four.refuse(alone.replace('print(o.copy', 'blur[2, 32](o, a, 8)\nprint(o.copy')), /whole picture/);
+  const halves = one.answer.replace('cuda.select_device(1)\n', '').replace('blur[1, 32](b, ob, 4)', 'cuda.select_device(1)\nblur[1, 32](b, ob, 4)');
+  assert.equal(one.refuse(halves), '', 'GPU 1 selected just before its launch is right');
+  assert.match(one.refuse(one.answer.replace('blur[1, 32](b, ob, 4)\n', '').replace('blur[1, 32](a, oa, 4)', 'blur[1, 32](a, oa, 4)\nblur[1, 32](b, ob, 4)')), /only on GPU 0/);
+  assert.match(one.refuse(one.answer.replace('cuda.select_device(1)\n', 'cuda.select_device(1)  # GPU 1\n').replace('blur[1, 32](a, oa, 4)\n', '')), /only on GPU 1/);
+  // The second blur on GPU 0 alone, after the join, is refused. So is a whole slice of p, and a wider start.
+  assert.match(four.refuse(three.answer.replace('print(w.copy_to_host())', 'w2 = cuda.device_array_like(w)\nblur[2, 32](w, w2, 8, 0)\nprint(w2.copy_to_host())')), /\[1, 32\]/);
+  assert.match(four.refuse(three.answer.replace('print(w.copy_to_host())', 'w2 = cuda.device_array_like(w)\nblur[1, 32](w, w2, 8, 0)\nprint(w2.copy_to_host())')), /2 times with GPU 0 selected, and once with GPU 1/);
+  assert.match(two.refuse(two.answer.replace('p[:5]', 'p[:]')), /whole picture/);
+  // A start inside a loop counts twice, and a GPU that blurs the other half again is refused.
+  assert.match(four.refuse(three.answer.replace('print(w.copy_to_host())', 'w2 = cuda.device_array_like(w)\nfor f in (0, 4):\n    blur[1, 32](w, w2, 8, f)\nprint(w2.copy_to_host())')), /3 times with GPU 0/);
+  assert.match(three.refuse(three.answer.replace('w = cuda.device_array_like(p)', 'c = cuda.to_device(p[3:])\noc = cuda.device_array_like(c)\nblur[1, 32](c, oc, 5, 1)\nw = cuda.device_array_like(p)').replace('w[4:].copy_to_device(ob[1:])', 'w[4:].copy_to_device(oc[1:])')), /2 times with GPU 0 selected. In this step each GPU blurs its own half once/);
+  // 32 threads in another shape are right. So is a start with names.
+  for (const step of project.steps) assert.equal(step.refuse(step.answer.replaceAll('blur[1, 32]', 'blur[2, 16]')), '', step.id);
+  assert.equal(one.refuse(one.answer.replace('blur[1, 32](a', 'blur[k, 32](a')), '');
+  assert.match(three.refuse(three.answer.replace('w = cuda.device_array_like(p)', 'w = cuda.to_device(p)')), /device_array_like\(p\)/);
+  assert.equal(four.refuse(four.answer.replace('blur[1, 32](ob, b, 5, 1)', 'blur[1,32](ob, b, 5, 1)')), '');
+  assert.match(one.explain(blur(PICTURE)), /blur on one GPU/);
+  assert.match(one.explain([...seam(PICTURE).slice(32), ...seam(PICTURE).slice(0, 32)]), /bottom half stands on top/);
+  assert.match(two.explain(seam(PICTURE)), /picture of step 1/);
+  assert.match(four.explain(blur(PICTURE)), /blurred once/);
+  assert.match(one.explain(PICTURE.slice(0, 32)), /shows 32 numbers/);
+  // One wrong pixel is no specific mistake: the general hint names it.
+  const near = twice(PICTURE).with(27, 1);
+  assert.match(four.explain(near), /^Row 3, column 3 of your picture is 1/);
+});
