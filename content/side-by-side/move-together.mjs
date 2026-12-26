@@ -6,7 +6,7 @@ export default {
   id: 'move-together', title: 'A warp moves together',
   objective: 'Find out how the threads of one warp go through the lines of a kernel.',
   // The picture says what each thread does, and nothing about when. When is the question.
-  intro: `<p>An SM, short for streaming multiprocessor, is a part of the GPU with many cores. It takes threads in groups of up to 32. Such a group is called a <strong>warp</strong>. Its threads run the same line at the same time. Here the four threads are one warp.</p>
+  intro: `<p>An SM, short for streaming multiprocessor, is a part of the GPU with many cores. It takes threads in groups of up to 32. Such a group is called a <strong>warp</strong>. Its threads run the same line at the same time. A warp never mixes the threads of two blocks. Every program so far had blocks of up to 32 threads, so each of its blocks was one warp. Here the four threads are one warp.</p>
 <ul>
 <li>Line 7: each thread stores a number in its own place of <code>a</code>.</li>
 <li>Line 8: each thread reads the place of the next thread, its neighbour on the right.</li>
