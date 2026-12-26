@@ -23,7 +23,7 @@ export function memoryPicture({memory, threads = 32}, {work = false, pieces: ask
   let y = 80;
   for (const {name, rows, pieces, words} of arrays) {
     const cellW = Math.min(64, (WIDTH - 64) / pieces), cellH = Math.max(4, Math.min(14, 230 / allRows)), left = (WIDTH - cellW * pieces) / 2 + 12;
-    svg += `<text x="${x0}" y="${y}" class="s">${words ?? `Memory of ${esc(name)}: ${rows} ${rows === 1 ? 'row' : 'rows'}, each of ${pieces} pieces of 32 bytes`}</text>`;
+    svg += `<text x="${x0}" y="${y}" class="s">${words ?? `${esc(name)}: ${rows} ${rows === 1 ? 'row' : 'rows'} of ${pieces} pieces, 32 bytes each`}</text>`;
     y += 10;
     for (let row = 0; row < rows; row++) {
       for (let piece = 0; piece < pieces; piece++) {
@@ -45,13 +45,13 @@ export function drawMemory(box, map) {
 // A place can hold `lanes`: for each warp [threads at work, threads waiting], and `steps`, the warp
 // steps that the picture names. Lanes without a thread are drawn empty.
 export function warpsPicture(map, {lanes = [], steps, say = ''} = {}) {
-  const cell = (WIDTH - 16) / 32, x0 = 8, rowH = 22, top = 8;
+  const cell = (WIDTH - 16) / 32, x0 = 8, rowH = 28, top = 8;
   let svg = '';
   lanes.forEach(([work, wait], r) => {
-    svg += `<text x="${x0}" y="${top + r * rowH + 10}" class="s">warp ${r}</text>`;
+    svg += `<text x="${x0}" y="${top + r * rowH + 11}" class="s">warp ${r}</text>`;
     for (let lane = 0; lane < 32; lane++) {
       const kind = lane < work ? 'memory-piece is-asked' : lane < work + wait ? 'memory-piece' : 'warp-empty';
-      svg += `<rect x="${x0 + lane * cell + 1}" y="${top + r * rowH + 13}" width="${cell - 2}" height="7" rx="1.5" class="${kind}"/>`;
+      svg += `<rect x="${x0 + lane * cell + 1}" y="${top + r * rowH + 17}" width="${cell - 2}" height="8" rx="1.5" class="${kind}"/>`;
     }
   });
   const y = top + lanes.length * rowH + 22;
