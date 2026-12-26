@@ -8,6 +8,7 @@
 import {COURSE} from '../content/course.mjs';
 import {TRIES, friendly, missed} from './answer.mjs';
 import {check} from './check.mjs';
+import {countsHtml} from './counts.mjs';
 import {FILE, leave, warmUp, work as onGPU} from './machine.mjs';
 import {numbersIn, pixels} from './picture.mjs';
 import {forget, key, read, write} from './records.mjs';
@@ -25,7 +26,7 @@ export function mountProject(article, {canRun}) {
   if (!canRun) return () => ends.forEach(end => end());
 
   const ui = {bench: $('project-bench'), code: $('code'), numbers: $('numbers'), run: $('run'), stop: $('stop'), status: $('status'), bar: $('bar'), output: $('output'), hint: $('fix-feedback'),
-    reset: $('reset'), storage: $('storage'), compare: $('compare'), next: $('next-step'), done: $('done')};
+    reset: $('reset'), storage: $('storage'), compare: $('compare'), counts: $('counts'), next: $('next-step'), done: $('done')};
   const given = steps[0].program;
   // stage: the step that the learner is at. base: the program with which that step began.
   // passed: the program that passed the step, until the learner goes on.
@@ -118,8 +119,11 @@ export function mountProject(article, {canRun}) {
     for (const i of steps.keys()) unfold(i, i === record.stage);
     ui.code.value = record.source;
     ui.hint.hidden = true;
-    ui.compare.hidden = true;
-    ui.compare.querySelector('figure:last-child svg').outerHTML = pixels(wanted.slice(0, 64));
+    if (ui.compare) {
+      ui.compare.hidden = true;
+      ui.compare.querySelector('figure:last-child svg').outerHTML = pixels(wanted.slice(0, 64));
+    }
+    if (ui.counts) ui.counts.hidden = true;
     answer.lines.replaceChildren(make('p', {textContent: `This is one program that passes step ${number}. Other programs can pass too.`}),
       make('pre', {className: 'code-block', tabIndex: 0}), make('p', {innerHTML: why}));
     answer.lines.querySelector('pre').append(make('code', {textContent: whole.trimEnd()}));
@@ -132,7 +136,7 @@ export function mountProject(article, {canRun}) {
     ui.hint.replaceChildren(make('strong', {textContent: head}), ' ', make('span', {innerHTML: text}));
     ui.hint.classList.toggle('is-wrong', !pass);
     ui.hint.hidden = false;
-    if (output !== undefined) {
+    if (output !== undefined && ui.compare) {
       ui.compare.hidden = Boolean(error);
       ui.compare.querySelector('[data-yours] svg').outerHTML = pixels(numbersIn(output));
     }
@@ -145,7 +149,8 @@ export function mountProject(article, {canRun}) {
     const source = ui.code.value, now = result = {ran: source}, fix = step();
     busy = true;
     ui.hint.hidden = true;
-    ui.compare.hidden = true;
+    if (ui.compare) ui.compare.hidden = true;
+    if (ui.counts) ui.counts.hidden = true;
     tell('');
     ui.output.textContent = '';
     ui.output.classList.remove('has-output', 'is-stale');
@@ -155,8 +160,8 @@ export function mountProject(article, {canRun}) {
       await onGPU(client, async ask => {
         let reply;
         const shown = async text => {
-          const got = await ask(text);
-          if (!reply) { reply = got; present(now, got); }
+          const got = await ask(text, {counts: !reply && Boolean(fix.counts)});
+          if (!reply) { reply = got; present(now, got, text); }
           return got;
         };
         verdict = await check({fix, isTask: true}, source, shown, record.misses);
@@ -183,7 +188,7 @@ export function mountProject(article, {canRun}) {
     save();
     draw();
   }
-  function present(now, {output, error, late, problem}) {
+  function present(now, {output, error, late, problem, counts}, source) {
     const {line, text} = error ? friendly(error, FILE) : {};
     now.line = line;
     now.error = Boolean(error);
@@ -194,6 +199,12 @@ export function mountProject(article, {canRun}) {
     if (over) return;
     ui.output.textContent = now.output;
     ui.output.classList.toggle('has-output', Boolean(now.output));
+    // What the simulated GPU counted, below Output, when the step asks for it.
+    if (ui.counts) {
+      const html = error ? '' : countsHtml(step().counts, counts, source);
+      ui.counts.querySelector('[data-counts-body]').innerHTML = html;
+      ui.counts.hidden = !html;
+    }
   }
   function goOn() {
     if (busy || record.passed === null) return;

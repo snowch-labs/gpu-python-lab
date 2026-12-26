@@ -318,7 +318,9 @@ const layout = () => {
           await page.check(`input[value=${unit.right}]`); await step(page, 'run');
           assert.deepEqual(await main(page), ['Run'], unit.id);
           await run(page);
-          assert.equal((await text(page, 'output')).trim(), unit.choices[unit.right], unit.id);
+          // A guess about counts is answered below Output, in the pictures of what the simulated GPU counted.
+          if (unit.counts) assert.deepEqual(await page.locator('[data-counts] .counts-big').allTextContents(), unit.counts.shows, unit.id);
+          else assert.equal((await text(page, 'output')).trim(), unit.choices[unit.right], unit.id);
           assert.deepEqual(await main(page), ['Next: what happened'], unit.id);
           assert.match(await text(page, 'guess-feedback'), new RegExp(`^Yes, ${unit.right}\\.`));
           assert.equal(await page.locator('[data-guess-feedback]').isVisible(), true, 'the result stands below Output');
@@ -344,6 +346,8 @@ const layout = () => {
           assert.deepEqual(await page.evaluate(contrast), [], unit.id);
           assert.ok((await page.evaluate(layout)).wide <= 0, unit.id);
           await step(page, 'fix');
+          // The counts of the example do not stand under the program to mend.
+          if (unit.counts) assert.equal(await page.locator('[data-counts]').isVisible(), false, unit.id);
         }
         assert.deepEqual(await main(page), ['Run and check'], unit.id);
         await run(page);
@@ -404,6 +408,9 @@ const layout = () => {
     await check('the example of every lesson can be changed as "Try a change" says', async () => {
       const {page, context, go} = await open(live), tries = {'first-value': ['out[0] = 42', 'out[3] = 42', '[ 0  0  0 42]'], 'own-place': ['10 * i', 'i * i', '[0 1 4 9]'], 'end-of-array': ['i < out.size', 'i < 6', /Line \d+: .*(place|index|bounds|size)/i], 'share-work': ['[2, 3]', '[3, 2]', '[ 0 10 20 30 40 50]'], 'read-and-write': ['2 * a[i]', 'a[i] * a[i]', '[25 36 49 64]\n[5 6 7 8]'],
         'lost-counts': ['[1, 4]', '[4, 4]', '[4]'], 'probabilities': ['[2, 1, 0, 1]', '[12, 11, 10, 11]', '[0.53 0.2  0.07 0.2 ]'], 'no-overflow': ['s = np.array(scores, np.float32)\nd = cuda.to_device(s)\none = np.zeros(1, np.float32)', 's = np.array(scores, np.float64)\nd = cuda.to_device(s)\none = np.zeros(1, np.float64)', '[0.41 0.15 0.41 0.02]'], 'look-at-others': ['query = [1, 2]', 'query = [0, 0]', '[25.]'], 'count-by-kind': ['cuda.atomic.add(counts, k, 1)', 'counts[k] += 1', '[1 1 1]'], 'move-together': ['    a[i] = 10 * (i + 1)\n    out[i] = a[i + 1]', '    out[i] = a[i + 1]\n    a[i] = 10 * (i + 1)', '[0 0 0 0]'], 'wait-at-an-if': ['i < 2', 'i < 4', '[4 4 4 4]'], 'longest-loop': ['[1, 5, 2, 0]', '[2, 2, 2, 2]', '[4 4 0 0 0]'],
+        'neighbours': ['x = m[i, 0]', 'x = m[0, i]', '32.0'], 'wider-numbers': ['np.float64', 'np.int8', '32'], 'along-the-row': ['out[x, y] = v', 'out[y, x] = v', '1024.0'],
+        'turn-in-shared': ['out[y, x] = t[x, y]', 'out[x, y] = t[y, x]', '1.0 1.0'], 'read-once': ['a[i-1] + ', '', '62.0'], 'block-size': ['double[5, 8](a, out)', 'double[2, 20](a, out)', '80.0'],
+        'warps-talk': ['v = a[t]\n    step = 16', 'v = a[t]\n    step = 8', '[16.]'],
         'another-result': ['total\n    if', 'total\n    cuda.syncthreads()\n    if', '[64]'], 'block-memory': ['1 - t', 't', '[10 20 30 40]'], 'block-total': ['s[0] = 0', 's[0] = 100', '[103 107]'], 'skipped-barrier': ['        cuda.syncthreads()', '    cuda.syncthreads()', '[12]'],
         'missing-values': ['np.full(6, -1)', 'np.zeros(6, np.int64)', '[ 6  0 10  4  0  0]'], 'outside-store': ['out[i + 1]', 'out[i]', '[-1  6  2 10  4 -1]'], 'rounding': ['got == want', 'np.isclose(got, want)', '[ True  True  True  True]'], 'small-numbers': ['[100000000, 2, 2, 2, 2]', '[2, 2, 2, 2, 100000000]', '100000008'],
         'pick-values': ['[3, 0, 0, 2]', '[2, 2, 2, 2]', '[5 5 5 5]'], 'own-memory': ['double[1, 4](b)', 'double[1, 4](a)', /Line \d+: .*selected device/i], 'split-work': ['np.arange(1, 9)', 'np.arange(11, 19)', '[121 144 169 196 225 256 289 324]'], 'gpu-to-gpu': ['g1.enable_peer_access', '# g1.enable_peer_access', /Line \d+: .*peer access/i], 'edge-values': ['np.ones(8, np.int64)', 'np.arange(1, 9)', '[ 3  6  9  7 11 18 21 15]'], 'trade-edges': ['np.arange(1, 9)', 'np.arange(11, 19)', '[11 12 13 14 15]\n[14 15 16 17 18]'], 'one-total': ['np.array([26])', 'np.array([5])', '[15]\n[15]'], 'running-totals': ['[3, 1, 4, 2]', '[1, 2, 3, 4]', '[ 1  3  6 10]'], 'keep-in-order': [/>= 50/g, '< 50', '[35 18 -1 -1 -1]'], 'multiply-matrices': ['[[2, 0], [1, 3]]', '[[1, 0], [0, 1]]', '[[1 2]\n [3 1]]']};
@@ -414,6 +421,8 @@ const layout = () => {
         await page.fill('[data-code]', lesson.program.replace(...tries[lesson.id])); await run(page);
         const got = (await text(page, 'output')).trim(), [, , want] = tries[lesson.id];
         if (want instanceof RegExp) { console.log(`     ${got}`); assert.match(got, want); } else assert.equal(got, want, lesson.id);
+        // The notes under the pictures are about the example: after a change they are left out.
+        if (lesson.counts) assert.deepEqual([await page.locator('[data-counts] .counts-say').count(), await page.locator('[data-counts]').isVisible()], [0, true], lesson.id);
       }
       await context.close();
     });
@@ -465,6 +474,23 @@ const layout = () => {
       await page.getByRole('button', {name: 'Start this project again'}).click();
       assert.equal(await page.inputValue('[data-code]'), steps[0].program);
       assert.equal(await state(), 'Optional');
+      assert.deepEqual(errors, []);
+      await context.close();
+    });
+    await check('the slow kernel: the given program is refused, every answer passes, and the counts below Output show each step', async () => {
+      const {page, context, go, errors} = await open(live), project = COURSE.projects.find(({id}) => id === 'slow-kernel'), {steps} = project;
+      const hint = () => page.locator('[data-fix-feedback]').innerText();
+      await go(`${project.key}/`);
+      await run(page);
+      assert.match(await hint(), /^Not right yet\.\s+Start 2 blocks of 32 threads/);
+      for (const [i, {answer}] of steps.entries()) {
+        await page.fill('[data-code]', answer); await run(page);
+        assert.match(await hint(), i < steps.length - 1 ? new RegExp(`^Step ${i + 1} done\\.`) : /^Your program is right\./);
+        // What the simulated GPU counted, for each line of the kernel, with the columns of this step.
+        assert.equal(await page.locator('[data-counts]').isVisible(), true, `step ${i + 1}`);
+        assert.ok(await page.locator('[data-counts] .counts-table tbody tr').count() >= 4, `step ${i + 1}`);
+        if (i < steps.length - 1) await page.click('[data-next-step]');
+      }
       assert.deepEqual(errors, []);
       await context.close();
     });

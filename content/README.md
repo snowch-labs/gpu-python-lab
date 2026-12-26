@@ -25,6 +25,7 @@ A lesson is one file with these parts. Texts are HTML with only `p`, `ul`, `ol`,
 | `fix.again` | The same program with other numbers. The page runs it too, so that a program that only prints the wanted text does not pass |
 | `fix.lines` | Optional: how many of the last lines of Output count. A learner may print more above them |
 | `fix.refuse` | Optional: a function that gives the reason why a program with the right output is still wrong |
+| `counts` | Optional: the counts below Output. `cards` are pictures of chosen lines, each with `say`, true for the example only; `columns` are the columns of the table, only those the lesson explains; `shows` is the big number on each card, which the browser tests check. `src/counts.mjs` says what else it can hold |
 | `done` | What the learner can do now |
 
 A program that calls `cuda.select_device` runs with two simulated GPUs, each with a memory of its own
@@ -56,6 +57,9 @@ the place of the part in `plan.mjs` counted from 0. `projects/blur.mjs` is the m
 - Each step has a `goal`, closed hints in `help`, an `outline`, and the checks of a task:
   `wanted`, `explain`, `again`, and where needed `race` and `refuse`. `answer` is one whole
   program that passes, and the next step's `program` is made from it. `why` is one sentence.
+- A step may have `counts`, as a lesson has: then the first run of each step shows the table of
+  counts below Output (no cards). `pictures: false` on the project leaves out the picture of the
+  wanted output, for a project whose output is one number.
 - A step uses only what the chapters of its part and the parts before it have shown. Something
   small and new, such as `range` with two numbers, is explained in the goal.
 - Break each step's answer in many small ways, and read the hint that each broken program gets.

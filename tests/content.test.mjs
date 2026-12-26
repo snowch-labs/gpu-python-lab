@@ -183,13 +183,14 @@ test('chapter 3 refuses a barrier in the wrong place, and takes right programs i
 });
 
 test('a project: four or five steps, each begins with the answer of the step before, and its lines are short', () => {
-  for (const {key, steps, part} of COURSE.projects) {
+  for (const {key, steps, part, pictures} of COURSE.projects) {
     assert.ok(steps.length >= 4 && steps.length <= 5, key);
     assert.ok(COURSE.plan[part], key);
     for (const [i, {program, answer, help, outline, wanted, again, explain}] of steps.entries()) {
       if (i) assert.equal(program, steps[i - 1].answer, `${key} step ${i + 1}`);
       for (const line of answer.split('\n')) assert.ok(line.length <= 35, `${key} step ${i + 1}: ${line}`);
-      assert.ok(help.length && outline.length && wanted.length >= 64, key);
+      // A project without pictures checks a few numbers.
+      assert.ok(help.length && outline.length && wanted.length >= (pictures === false ? 1 : 64), key);
       assert.match(answer, again.find, `${key} step ${i + 1}: the second run changes the picture`);
       assert.equal(typeof explain(wanted.slice(0, -1)), 'string');
     }
@@ -252,4 +253,16 @@ test('the project on two GPUs asks for both GPUs, joins on GPU 0 from step 3, an
   // One wrong pixel is no specific mistake: the general hint names it.
   const near = twice(PICTURE).with(27, 1);
   assert.match(four.explain(near), /^Row 3, column 3 of your picture is 1/);
+});
+
+test('the notes under the count pictures go when the example changes, even by one blank line', async () => {
+  const {countsHtml} = await import('../src/counts.mjs');
+  const neighbours = units.find(unit => unit.id === 'neighbours'), {program} = neighbours;
+  // A stand-in for one launch: one warp that ran each line once, with 4 requests.
+  const lines = program.split('\n').map((_, n) => n + 1), six = [1, 32, 0, 0, 4, 4];
+  const launch = {version: 1, lines: lines.map(line => ({line, warpSteps: 1, active: 32, idle: 0, off: 0, requests: 4, cacheLines: 4})), warps: [{warp: 0, lines: Object.fromEntries(lines.map(line => [line, six]))}]};
+  const notes = source => (countsHtml(neighbours.counts, [launch], source, program).match(/counts-say/g) ?? []).length;
+  assert.ok(notes(program) > 0, 'the example has its notes');
+  assert.equal(notes(`${program}   \n\n`), notes(program), 'spaces and blank lines at the end change nothing');
+  for (const changed of [`\n${program}`, program.replace('\n\n', '\n'), program.replace('m[0, i]', 'm[i, 0]')]) assert.equal(notes(changed), 0, JSON.stringify(changed.slice(0, 40)));
 });

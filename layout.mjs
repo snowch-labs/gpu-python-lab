@@ -217,7 +217,7 @@ const walk = ({places}) => `<ol class="map-list">
 ${places.map(({from, to, say}) => `<li>${from === to ? `Line ${from}` : `Lines ${from} to ${to}`}: ${say}</li>`).join('\n')}
 </ol>`;
 
-const runCard = ({picture, task}) => `<section class="lesson-card lesson-run" aria-label="Run">
+const runCard = ({picture, task, counts}) => `<section class="lesson-card lesson-run" aria-label="Run">
 <p class="no-runtime">Programs cannot run here yet. You can still read what the program does.</p>
 <div class="needs-runtime">
 <div class="controls"><button type="button" class="primary" data-run>Run</button><button type="button" data-stop hidden>Stop</button><a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
@@ -226,7 +226,9 @@ const runCard = ({picture, task}) => `<section class="lesson-card lesson-run" ar
 ${picture ? `<div data-compare hidden>${pictures([['Your picture', [], 'yours'], ['Wanted', picture]])}</div>
 ` : ''}${task ? '<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>\n' : ''}<h3 id="output-title">Output</h3>
 <pre class="output" data-output tabindex="0" aria-labelledby="output-title" data-empty="Output appears here after you run the program."></pre>
-</div>
+${counts ? `<section class="counts" data-counts aria-labelledby="counts-title" hidden><h3 id="counts-title">What the simulated GPU counted</h3><div data-counts-body></div>
+<p class="small counts-note">These are counts in this model GPU, not times.</p></section>
+` : ''}</div>
 </section>`;
 
 export function lessonPage(course, chapter, unit) {
@@ -249,7 +251,7 @@ ${step('read', 'Read the program and guess', `${editor(unit.program)}
 ${Object.entries(unit.choices).map(([letter, out]) => `<label class="lesson-choice"><input type="radio" name="guess" value="${letter}" autocomplete="off"><span class="lesson-letter">${letter}</span><code class="lesson-out">${esc(out)}</code></label>`).join('\n')}
 </fieldset>
 </div>`)}
-${step('run', 'Run the program', runCard({}))}
+${step('run', 'Run the program', runCard({counts: Boolean(unit.counts)}))}
 ${step('why', 'What happened', `<div class="lesson-feedback" data-guess-feedback>${unit.why['']}</div>
 <div class="lesson-explain explain-box" data-explain>
 <p>${unit.mapIntro}</p>
@@ -329,7 +331,7 @@ ${project.intro}
 </div>
 <h2>What your finished program can do</h2>
 <p>${finished.text}</p>
-${pictures(finished.pictures)}
+${finished.pictures ? pictures(finished.pictures) : ''}
 <p class="notice no-runtime">Programs cannot run here yet. You can read the steps.</p>
 <ol class="steps" data-project-steps>
 ${steps.map(step).join('\n')}
@@ -338,7 +340,7 @@ ${steps.map(step).join('\n')}
 <div class="lesson-card">
 ${editor(steps[0].program)}
 </div>
-${runCard({task: true, picture: steps[0].wanted.slice(0, 64)})}
+${runCard({task: true, picture: project.pictures === false ? null : steps[0].wanted.slice(0, 64), counts: steps.some(step => step.counts)})}
 <p class="project-next"><button type="button" class="button primary" data-next-step hidden>Go to step 2</button></p>
 <div class="lesson-done" data-done hidden><p><strong>Project done.</strong> ${steps.at(-1).pass}</p><a class="button primary" href="${onward.href}">${esc(onward.text)}</a></div>
 </div>

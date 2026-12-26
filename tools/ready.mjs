@@ -11,23 +11,28 @@ import {solved} from '../src/answer.mjs';
 const {chromium} = createRequire(import.meta.url)('playwright');
 const units = COURSE.chapters.flatMap(chapter => chapter.units);
 export const programs = [...units.flatMap(({program, fix}) => [program, fix.program, solved(fix)]), ...COURSE.projects.flatMap(({steps}) => steps.flatMap(({program, answer}) => [program, answer]))];
+// Programs that the page runs with counts compile with line numbers, into other kernels: a lesson's
+// example, and the programs of a project step that shows counts.
+export const counted = [...units.filter(unit => unit.counts).map(({program}) => program),
+  ...COURSE.projects.flatMap(({steps}) => steps.filter(step => step.counts).flatMap(({program, answer}) => [program, answer]))];
 // A program to mend may stop with an error, as the learner first sees it. The others may not.
 const faulty = units.map(({fix}) => fix.program).filter(source => !units.some(({program, fix, kind}) => (kind !== 'task' && source === program) || source === solved(fix)));
 const browser = await chromium.launch(process.env.CHROMIUM ? {executablePath: process.env.CHROMIUM} : {}), page = await browser.newPage();
 await page.goto(process.argv[2]);
-const entries = await page.evaluate(async ([programs, faulty]) => {
+const entries = await page.evaluate(async ([programs, faulty, counted]) => {
   const {available, modeOf} = await import(new URL('app/machine.mjs', document.baseURI)), {openRuntimeFrame} = await import(new URL('app/shell/runtime-frame.mjs', document.baseURI));
   const frame = openRuntimeFrame((await available()).runtime_url, {title: 'Runtime'});
   await frame.ready;
   await frame.call('start', {compiler: 'early'});
   const all = {};
-  for (const source of [...new Set(programs)]) {
-    const reply = await frame.call('run', {source, filename: 'program.py', entries: true, mode: modeOf(source)});
+  const runs = [...[...new Set(programs)].map(source => [source, false]), ...[...new Set(counted)].map(source => [source, true])];
+  for (const [source, counts] of runs) {
+    const reply = await frame.call('run', {source, filename: 'program.py', entries: true, mode: modeOf(source), ...(counts ? {counts} : {})});
     if (reply.programError && !faulty.includes(source)) throw Error(reply.error);
     Object.assign(all, reply.entries ?? {});
   }
   return all;
-}, [programs, faulty]);
+}, [programs, faulty, counted]);
 await browser.close();
 const file = new URL('../content/ready.json', import.meta.url);
 fs.writeFileSync(file, JSON.stringify(entries, Object.keys(entries).sort(), 1) + '\n');
