@@ -41,7 +41,7 @@ export default {
     explain(got) {
       if (got.length !== 4) return 'The page looks for four whole numbers on the last line of Output. A mean with a part after the point is not right yet: each mean is the sum of the 8 hours divided by 8.';
       if (got.every((n, i) => n === wanted[i] * 8)) return 'Output shows the sum of the 8 hours of each thermometer. The mean is that sum divided by 8.';
-      return got.every((n, i) => n === wanted[i]) ? '' : 'Output does not show the means yet. In the array with one row for each hour, thermometer <code>i</code> at hour <code>h</code> is in row <code>h</code>, place <code>i</code>. Store it there too, where the array is filled.';
+      return got.every((n, i) => n === wanted[i]) ? '' : 'Output does not show the means yet. Each mean is the sum of the 8 hours of one thermometer, divided by 8. Does each thread read the 8 hours of its own thermometer, from the places where the program stored them?';
     },
     refuse(source) {
       if (/float64/.test(source)) return 'Some numbers still take 8 bytes. Make every array hold <code>np.float32</code>.';

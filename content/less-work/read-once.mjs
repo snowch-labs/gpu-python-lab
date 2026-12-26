@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-const map = {memory: {name: 'a', rows: 1, pieces: 8, words: 'a: 64 numbers of 4 bytes, in 8 pieces of 32 bytes'}, threads: 32};
+const map = {memory: {name: 'a', rows: 1, pieces: 8, words: 'a: 64 numbers of 4 bytes,\nin 8 pieces of 32 bytes'}, threads: 32};
 const first = count => Array.from({length: count}, (_, p) => [0, p]);
 export default {
   id: 'read-once', title: 'Read a value once',
@@ -40,10 +40,10 @@ print(out.copy_to_host().sum())
   question: 'Line 8 reads three numbers of <code>a</code> for each thread. Line 17 reads one. How do the requests of line 8 compare with those of line 17?',
   choices: {A: 'about the same', B: 'about 3 times as many', C: 'about half'}, right: 'B',
   why: {
-    A: '<strong>Not quite: it is B.</strong> The three numbers of a thread are neighbours, but each of the three reads is a request of its own for the whole warp. So line 8 asks for its pieces three times.',
-    B: '<strong>Yes, B.</strong> Each of the three reads on line 8 is a request of its own for the whole warp, so the warp asks for almost the same pieces three times. Line 17 asks for them once.',
+    A: '<strong>Not quite: it is B.</strong> The three numbers of a thread are neighbours, but each of the three reads makes requests of its own for the whole warp. So line 8 asks for its pieces three times.',
+    B: '<strong>Yes, B.</strong> Each of the three reads on line 8 makes requests of its own for the whole warp, so the warp asks for almost the same pieces three times. Line 17 asks for them once.',
     C: '<strong>Not quite: it is B.</strong> Line 17 reads each number once. Line 8 reads three numbers for each thread, and each of the three reads asks memory again.',
-    '': '<strong>The answer is B.</strong> Each of the three reads on line 8 is a request of its own for the whole warp, so the warp asks for almost the same pieces three times. Line 17 asks for them once.',
+    '': '<strong>The answer is B.</strong> Each of the three reads on line 8 makes requests of its own for the whole warp, so the warp asks for almost the same pieces three times. Line 17 asks for them once.',
   },
   counts: {
     intro: 'The pictures show the first warp. The table adds up both warps.',
@@ -94,7 +94,7 @@ change[1, 64](a, out)
 r = out.copy_to_host()
 print(r[9], r[11], r.sum())
 `, wanted: '4.0 -4.0 0.0',
-    hints: ['Output should show 4.0 -4.0 0.0. Which place of the shared array holds <code>a[i+1]</code>, when thread <code>t</code> puts <code>a[i]</code> in place <code>t + 1</code>?', 'Make the shared array as on lines 15 and 16 of the example, and put <code>a[i]</code> in <code>s[t + 1]</code>. After <code>cuda.syncthreads()</code>, the right neighbour is <code>s[t+2]</code> and the left one is <code>s[t]</code>.'],
+    hints: ['Output should show 4.0 -4.0 0.0. Which place of the shared array holds <code>a[i+1]</code>, when thread <code>t</code> puts <code>a[i]</code> in place <code>t + 1</code>?', 'Set <code>t = cuda.threadIdx.x</code>, make the shared array with <code>s = cuda.shared.array(65, np.float32)</code>, and put <code>a[i]</code> in <code>s[t + 1]</code>. After <code>cuda.syncthreads()</code>, the right neighbour is <code>s[t+2]</code> and the left one is <code>s[t]</code>.'],
     solution: [['    i = cuda.grid(1)\n    # Copy a into a shared\n    # array here: thread t\n    # puts a[i] in place\n    # t + 1. Then let the\n    # block wait.\n    if 0 < i < 63:\n        d = a[i+1] - a[i-1]', '    i = cuda.grid(1)\n    t = cuda.threadIdx.x\n    s = cuda.shared.array(\n        65, np.float32)\n    s[t + 1] = a[i]\n    cuda.syncthreads()\n    if 0 < i < 63:\n        d = s[t+2] - s[t]']],
     again: {find: /a\[10\] = 4/, put: 'a[10] = 2', wanted: '2.0 -2.0 0.0', words: 'Output shows the wanted text, but not from the numbers in <code>a</code>. The page put another number there, and Output was wrong.'},
     refuse(source) {

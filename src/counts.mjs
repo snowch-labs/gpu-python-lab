@@ -32,7 +32,8 @@ export function addUp(launches) {
   return {lines, firstWarp};
 }
 
-// 32 threads on top; below them one box for each request, under the threads whose values it brings.
+// 32 threads on top; below them one box for each request, spread evenly along the warp. The boxes
+// show how many requests there are, not which threads each one serves.
 export function strip(requests, label) {
   const step = 9.5, x0 = 8, w = 32 * step, shown = Math.max(0, Math.min(32, requests));
   let svg = `<svg class="counts-strip" viewBox="0 0 ${w + 16} 92" role="img" aria-label="${esc(label)}">`;
@@ -67,7 +68,8 @@ export function warpsStrip(counts, line, label) {
 // The inside of the box, as HTML, or '' when the run has no counts. `given` is the program that the
 // lesson's words are about: when the learner ran another one, the words and the names of the launches
 // are left out, so that no text says other numbers than the pictures.
-const same = (a, b) => a.replace(/\s+$/gm, '').trim() === b.replace(/\s+$/gm, '').trim();
+// Only spaces at the ends of lines are left out: a blank line more or less moves the line numbers.
+const same = (a, b) => a.replace(/[ \t]+$/gm, '').trim() === b.replace(/[ \t]+$/gm, '').trim();
 export function countsHtml(spec, launches, source, given = source) {
   if (!spec || !launches?.length) return '';
   const {lines, firstWarp} = addUp(launches), text = source.split('\n'), told = same(source, given);

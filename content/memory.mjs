@@ -23,7 +23,8 @@ export function memoryPicture({memory, threads = 32}, {work = false, pieces: ask
   let y = 80;
   for (const {name, rows, pieces, words} of arrays) {
     const cellW = Math.min(64, (WIDTH - 64) / pieces), cellH = Math.max(4, Math.min(14, 230 / allRows)), left = (WIDTH - cellW * pieces) / 2 + 12;
-    svg += `<text x="${x0}" y="${y}" class="s">${words ?? `${esc(name)}: ${rows} ${rows === 1 ? 'row' : 'rows'} of ${pieces} pieces, 32 bytes each`}</text>`;
+    // A label of two lines has '\n' between them.
+    (words ?? `${esc(name)}: ${rows} ${rows === 1 ? 'row' : 'rows'} of ${pieces} pieces, 32 bytes each`).split('\n').forEach((part, n) => { if (n) y += 18; svg += `<text x="${x0}" y="${y}" class="s">${part}</text>`; });
     y += 10;
     for (let row = 0; row < rows; row++) {
       for (let piece = 0; piece < pieces; piece++) {
@@ -56,8 +57,8 @@ export function warpsPicture(map, {lanes = [], steps, say = ''} = {}) {
   });
   const y = top + lanes.length * rowH + 22;
   svg += `<text x="${x0}" y="${y}" class="s memory-count">${steps === undefined ? '' : `${steps} warp ${steps === 1 ? 'step' : 'steps'}`}</text>`;
-  svg += `<text x="${x0}" y="${y + 18}" class="s">Filled: at work. Open: waits. Dashed: no thread.</text>`;
-  return `<svg class="memory-map" viewBox="0 0 ${WIDTH} ${y + 26}" role="img" aria-label="${esc(say.replace(/<[^>]+>/g, ''))}">${svg}</svg>`;
+  svg += `<text x="${x0}" y="${y + 18}" class="s">Filled: at work. Open: waits.</text><text x="${x0}" y="${y + 36}" class="s">Dashed: no thread.</text>`;
+  return `<svg class="memory-map" viewBox="0 0 ${WIDTH} ${y + 44}" role="img" aria-label="${esc(say.replace(/<[^>]+>/g, ''))}">${svg}</svg>`;
 }
 export function drawWarps(box, map) {
   return place => { box.innerHTML = warpsPicture(map, place); };

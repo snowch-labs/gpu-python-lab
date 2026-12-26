@@ -2,7 +2,7 @@
 export default {
   id: 'block-size', title: 'The size of a block',
   objective: 'Count the warp steps of two launches, and choose the size of a block.',
-  intro: `<p>A warp runs one GPU instruction for all its threads at once. That is one <strong>warp step</strong>. Line 8 needs 3 of them: read, multiply and store.</p>
+  intro: `<p>A warp runs one GPU instruction for all its threads at once. That is one <strong>warp step</strong>. Line 8 needs 3 of them: read, work out the double, and store.</p>
 <p>A warp has room for 32 threads. A block of 8 threads still takes a whole warp, and the other 24 places stay empty.</p>
 <p>Both launches double the same 40 numbers: first in one block of 64 threads, then in 5 blocks of 8.</p>`,
   program: `from numba import cuda
@@ -79,7 +79,7 @@ print(out.copy_to_host().sum())
       if (launch[2] !== '32') return 'Each block should have 32 threads, so that it fills one warp.';
       return Number(launch[1]) > 3 ? 'With 32 threads in a block, 3 blocks hold all 96 numbers. More blocks only add warps whose threads all wait.' : '';
     },
-    pass: 'Three full warps now double the 96 numbers: 9 warp steps on line 8, where the 12 small blocks took 36.',
+    pass: 'Three full warps now add 10 to the 96 numbers: 9 warp steps on line 8, where the 12 small blocks took 36.',
   },
   done: 'You can choose the size of a block so that warps are full.',
 };

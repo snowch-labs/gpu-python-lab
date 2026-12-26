@@ -57,6 +57,9 @@ the place of the part in `plan.mjs` counted from 0. `projects/blur.mjs` is the m
 - Each step has a `goal`, closed hints in `help`, an `outline`, and the checks of a task:
   `wanted`, `explain`, `again`, and where needed `race` and `refuse`. `answer` is one whole
   program that passes, and the next step's `program` is made from it. `why` is one sentence.
+- A step may have `counts`, as a lesson has: then the first run of each step shows the table of
+  counts below Output (no cards). `pictures: false` on the project leaves out the picture of the
+  wanted output, for a project whose output is one number.
 - A step uses only what the chapters of its part and the parts before it have shown. Something
   small and new, such as `range` with two numbers, is explained in the goal.
 - Break each step's answer in many small ways, and read the hint that each broken program gets.

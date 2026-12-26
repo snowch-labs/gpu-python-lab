@@ -69,7 +69,7 @@ print(out.copy_to_host())
   mapIntro: 'Watch the warp in each round of both loops.',
   map: {warps: true},
   places: [
-    ...halves.map((step, n) => ({from: 16, to: 16, lanes: [[step, 32 - step]], say: `Round ${n + 1}: <code>step</code> is ${step}. Threads 0 to ${step - 1} each add the value ${step} places further on.${step < 32 ? ` The other ${32 - step} threads wait.` : ''}`, ...(n < 4 ? {more: true} : {})})),
+    ...halves.map((step, n) => ({from: 16, to: 16, lanes: [[step, 32 - step]], say: `Round ${n + 1}: <code>step</code> is ${step}. ${step === 1 ? 'Thread 0 adds the value 1 place further on.' : `Threads 0 to ${step - 1} each add the value ${step} places further on.`}${step < 32 ? ` The other ${32 - step} threads wait.` : ''}`, ...(n < 4 ? {more: true} : {})})),
     {from: 17, to: 17, lanes: [[32, 0]], say: 'After each round the block waits, so that the next round reads only values that are added.'},
     ...[16, 1].map((step, n) => ({from: 28, to: 29, lanes: [[32, 0]], ...(n ? {} : {more: true}), say: n ? 'In the last round, <code>step</code> is 1, and still every thread takes a value and adds it. The total is in thread 0.' : 'In <code>total_warp</code> every thread takes the value <code>step</code> places further on, at once, and adds it. No thread waits, and nothing goes through shared memory.'})),
   ],

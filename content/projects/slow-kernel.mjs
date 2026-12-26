@@ -63,7 +63,7 @@ const FULL_WARPS = source => { const l = launch(source); return l && (l[1] !== '
 const BY_HOUR = source => /np\.zeros\(\(\s*64\s*,\s*8\s*\)/.test(source) ? 'The array still has one row for each sensor. Give it one row for each reading: 8 rows of 64.'
   : /t\[\s*i\s*,/.test(source) ? 'Thread <code>i</code> still reads row <code>i</code>, with a stride. Let it read row <code>h</code>.' : '';
 const NARROW_NUMBERS = source => /float64/.test(source) ? 'Some numbers still take 8 bytes. Let the array hold <code>np.float32</code>.' : '';
-const counts = columns => ({intro: 'What the simulated GPU counted for each line of the kernel. These counts show what your change saves.', columns, open: true, summary: 'Counts of each line of the kernel'});
+const counts = columns => ({intro: 'What the simulated GPU counted for each line of the kernel. Run again after a change to see what it saves.', columns, open: true, summary: 'Counts of each line of the kernel'});
 
 export default {
   id: 'slow-kernel',

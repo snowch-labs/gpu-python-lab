@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 const map = {memory: [
-  {name: 'a', rows: 1, pieces: 4, words: 'a: 32 numbers of 4 bytes, in pieces of 32 bytes'},
-  {name: 'b', rows: 1, pieces: 8, words: 'b: 32 numbers of 8 bytes, in pieces of 32 bytes'},
+  {name: 'a', rows: 1, pieces: 4, words: 'a: 32 numbers of 4 bytes,\nin pieces of 32 bytes'},
+  {name: 'b', rows: 1, pieces: 8, words: 'b: 32 numbers of 8 bytes,\nin pieces of 32 bytes'},
 ], threads: 32};
 const all = (name, count) => Array.from({length: count}, (_, p) => [name, 0, p]);
 export default {
