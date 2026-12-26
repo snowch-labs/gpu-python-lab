@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // The picture of the CPU and the GPU. Each lesson shows parts of the same picture.
 // A part has a name in data-part. A place in a lesson lists the parts to show, and the parts to mark.
-import {drawThreads} from '../content/threads.mjs';
+import {drawThreads, lineTable} from '../content/threads.mjs';
 import {drawGpus} from '../content/gpus.mjs';
 
 const cells = (x, y, w, h, count, values = []) => Array.from({length: count}, (_, i) =>
@@ -91,15 +91,17 @@ export function mountWalk(box, {program, map, places}, step) {
   say.id = 'map-say';
   say.setAttribute('aria-live', 'polite');
   // The text of every place, for paper, and for a learner who skipped the places.
-  const words = box.querySelector('.map-list'), paper = words.cloneNode(true), all = make('details', 'map-all');
-  paper.classList.add('map-paper');
-  all.append(make('summary', '', 'What each line does'), words);
+  // A lesson whose places fill a table has it whole after the list, and step by step below the words.
+  const words = box.querySelector('.map-list'), whole = box.querySelector('.line-table'), paper = make('div', 'map-paper'), all = make('details', 'map-all');
+  paper.append(...[words, whole].filter(Boolean).map(node => node.cloneNode(true)));
+  all.append(make('summary', '', 'What each line does'), words, ...whole ? [whole] : []);
+  const table = make('div', 'map-table');
   all.hidden = true;
   back.type = next.type = skip.type = 'button';
   controls.append(back, next, count);
   skipLine.append(skip);
   box.className = 'map';
-  box.replaceChildren(code, controls, picture, say, skipLine, all, paper);
+  box.replaceChildren(code, controls, picture, say, ...whole ? [table] : [], skipLine, all, paper);
   const draw = (map.gpus ? drawGpus : map.arrays ? drawThreads : drawMap)(picture, map), walk = {changed() {}, ended() {}, now: places[0], go, wait(on) { through = !on; all.hidden = on; all.open = false; show(); }};
   let at = 0, through = false;
   function show() {
@@ -110,6 +112,7 @@ export function mountWalk(box, {program, map, places}, step) {
     at = to;
     const now = walk.now = places[at];
     draw(now);
+    if (whole) table.innerHTML = lineTable(places, at);
     say.innerHTML = `<b>${now.from === now.to ? `Line ${now.from}` : `Lines ${now.from} to ${now.to}`}:</b> ${now.say}`;
     [...code.children].forEach((row, i) => row.classList.toggle('is-here', i + 1 >= now.from && i + 1 <= now.to));
     back.disabled = at === 0;
