@@ -49,7 +49,7 @@ print(p.copy_to_host().round(2))
     {from: 20, to: 20, arrays: {p: P}, say: 'Output shows <code>nan</code> where three probabilities should be. No error message says that a number was too large.'},
   ],
   after: `<h3>How does softmax keep its numbers small?</h3>
-<p>Subtract the largest score from every score first. Then the largest score becomes 0, and <code>math.exp(0)</code> is 1. Every other score becomes less than 0, and gives a result between 0 and 1. Nothing can be too large.</p>
+<p>Subtract the largest score from every score first. Then the largest scores become 0, and <code>math.exp(0)</code> is 1. Every other score becomes less than 0, and gives a result between 0 and 1. Nothing can be too large.</p>
 <p>The probabilities stay the same. To subtract the same number from every score divides every result of <code>math.exp</code> by the same number, and their total too.</p>
 <p>Here the scores would become 0, -1, 0 and -3, and Output would show <code>[0.41 0.15 0.41 0.02]</code>.</p>
 <p class="takeaway"><strong>Remember:</strong> before softmax takes <code>math.exp</code>, subtract the largest score from every score, so that no result can be too large.</p>`,
@@ -83,6 +83,8 @@ print(p.copy_to_host().round(2))
     hints: ['After line 9, <code>big[0]</code> holds the largest score. Which line should use it?', 'Take <code>math.exp</code> of the score minus the largest score.'],
     solution: [['    e = math.exp(s[i])', '    e = math.exp(s[i] - big[0])']],
     again: {find: /scores = \[120, 118, 121, 119, 121\]/, put: 'scores = [300, 302, 299, 302, 301]', wanted: '[0.05 0.39 0.02 0.39 0.14]', words: 'The probabilities are right for these scores, but not for other ones. Subtract the largest score that the kernel found, not a number of your own.'},
+    // A number from the scores that is not the largest one can pass both runs, but then a score above it stays above 0.
+    refuse: source => /math\.exp\(\s*s\[i\]\s*-(?!\s*big\[0\])/.test(source) ? 'Subtract the largest score, and that is not the same number for other scores. Subtract <code>big[0]</code>, the largest score that the kernel found.' : '',
     pass: 'Each score is now at most 0 when <code>math.exp</code> takes it, so every result is at most 1. The probabilities are the same as without the subtraction.',
   },
   done: 'You can keep softmax from numbers that are too large for their type.',

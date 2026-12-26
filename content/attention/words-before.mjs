@@ -59,7 +59,8 @@ export default {
   fix: {
     goal: `<p>The kernel is not finished. Write the two missing parts, so that:</p>
 <ul>
-<li>for each word j that is not after word w, <code>e</code> becomes <code>math.exp</code> of its score: the query of word w, <code>q[w]</code>, and the key of word j, <code>k[j]</code>, multiplied number by number and added</li>
+<li>for each word j that is not after word w, <code>e</code> becomes <code>math.exp</code> of its score</li>
+<li>the score is the query of word w, <code>q[w]</code>, and the key of word j, <code>k[j]</code>, multiplied number by number and added</li>
 <li>each thread adds its part to <code>out[w]</code>: its probability, <code>e</code> divided by the total <code>t[0]</code>, times its value <code>v[j]</code></li>
 </ul>
 <p>Output should show <code>${row(wanted)}</code>, the mixes rounded to whole numbers. The other lines are right already.</p>`,
@@ -73,6 +74,7 @@ export default {
       if (same(got, mix(VALS, {all: true}))) return 'Each word looked at all four words. A word may only look at itself and the words before it, so word j counts only when j is not larger than w.';
       if (same(got, mix(VALS, {values: false}))) return 'Each mix is 1, the total of the probabilities. Multiply each probability by the value of its word, <code>v[j]</code>.';
       if (same(got, mix(VALS, {scores: false}))) return 'Each word got the plain mean of the values that it looked at, as if every word had the same score. Does part 1 take <code>math.exp</code> of the score, made from <code>q[w]</code> and <code>k[j]</code>?';
+      if (same(got, [0, 0, 0, 1])) return 'Only one part arrived in each mix. When several threads change <code>out[w]</code> at the same time, some changes get lost: add with <code>cuda.atomic.add</code>.';
       if (same(got, VALS)) return 'Each word got only its own value. A word mixes the values of itself and all words before it, each value <code>v[j]</code> times its probability.';
       if (same(got, mix(VALS, {swap: true}))) return 'The scores use the query of word j and the key of word w. The word that looks is word w: use <code>q[w]</code> and <code>k[j]</code>.';
       return `Some mixes are not right yet. Output should show ${row(wanted)}.`;

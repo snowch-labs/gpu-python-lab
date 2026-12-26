@@ -8,7 +8,7 @@ export default {
   intro: `<p>A language model writes text one word at a time. To do that, a word looks at the words before it. It gives each of them a <strong>score</strong>: a larger score means that the word matters more. Here one word gives four words the scores 2, 1, 0 and 1.</p>
 <p>Next the scores become <strong>probabilities</strong>. A probability is a number from 0 to 1, and the probabilities of all four words add up to 1. A larger score should get a larger probability.</p>
 <ul>
-<li>Line 3: <code>math</code> holds Python’s functions for numbers. <code>math.exp(x)</code> multiplies the number e, about 2.72, by itself x times. So <code>math.exp(0)</code> is 1, <code>math.exp(1)</code> is 2.72 and <code>math.exp(2)</code> is about 7.39.</li>
+<li>Line 3: <code>math</code> holds Python’s functions for numbers. <code>math.exp(x)</code> gives the number e, about 2.72, to the power x. So <code>math.exp(0)</code> is 1, <code>math.exp(1)</code> is 2.72 and <code>math.exp(2)</code> is about 7.39. For x below 0 the result is between 0 and 1.</li>
 <li>Line 9: each thread adds its result to <code>total</code>. No other thread can change the place in between.</li>
 <li>Line 10 is a barrier: each thread of the block waits there until all threads of the block have come to this line.</li>
 <li>Line 20: <code>round(2)</code> keeps two digits after the point.</li>
@@ -61,32 +61,33 @@ print(p.copy_to_host().round(2))
 <p class="takeaway"><strong>Remember:</strong> softmax turns scores into probabilities: take <code>math.exp</code> of each score, then divide each result by the total of the results.</p>`,
   tryIt: 'Add 10 to every score: <code>[12, 11, 10, 11]</code>. Do the probabilities change?',
   fix: {
-    goal: 'Five words have the scores 1, 3, 0, 2 and 1. Output should show their probabilities, which add up to 1. But the total is wrong, so they add up to more than 1. Change one line of the kernel.',
+    goal: 'Five words have the scores 1, 3, -1, 2 and 1. This kernel keeps the result for each word in the array <code>e</code>. Output should show five probabilities, but one of them is below 0. Change one line of the kernel.',
     program: `from numba import cuda
 import numpy as np
 import math
 
 @cuda.jit
-def probs(s, total, p):
+def soft(s, e, total, p):
     i = cuda.grid(1)
-    e = math.exp(s[i])
-    total[0] += e
+    e[i] = s[i]
+    cuda.atomic.add(total, 0, e[i])
     cuda.syncthreads()
-    p[i] = e / total[0]
+    p[i] = e[i] / total[0]
 
-scores = [1, 3, 0, 2, 1]
+scores = [1, 3, -1, 2, 1]
 s = np.array(scores, np.float32)
 d = cuda.to_device(s)
+e = cuda.device_array_like(d)
 one = np.zeros(1, np.float32)
 total = cuda.to_device(one)
 p = cuda.device_array_like(d)
-probs[1, 5](d, total, p)
+soft[1, 5](d, e, total, p)
 print(p.copy_to_host().round(2))
-`, wanted: '[0.08 0.59 0.03 0.22 0.08]',
-    hints: ['All five threads add to <code>total[0]</code> at the same time. Does each of their results arrive?', 'When several threads change one place with <code>+=</code>, some changes get lost. Look in Manuals, under the calls that share a place between threads.'],
-    solution: [['    total[0] += e', '    cuda.atomic.add(total, 0, e)']],
-    again: {find: /scores = \[1, 3, 0, 2, 1\]/, put: 'scores = [2, 0, 1, 1, 3]', wanted: '[0.22 0.03 0.08 0.08 0.59]', words: 'The probabilities are right for these scores, but wrong for other ones. Let the threads work them out from the scores.'},
-    pass: 'Each thread now adds its result to the total in one step that no other thread can break. So the total is whole, and the probabilities add up to 1.',
+`, wanted: '[0.08 0.6  0.01 0.22 0.08]',
+    hints: ['A probability is never below 0. What does the kernel keep in <code>e[i]</code> for the score -1?', 'Keep <code>math.exp</code> of the score, which is above 0 for every score.'],
+    solution: [['    e[i] = s[i]', '    e[i] = math.exp(s[i])']],
+    again: {find: /scores = \[1, 3, -1, 2, 1\]/, put: 'scores = [2, 0, 1, -1, 3]', wanted: '[0.23 0.03 0.09 0.01 0.64]', words: 'The probabilities are right for these scores, but wrong for other ones. Let the threads work them out from the scores.'},
+    pass: 'Each score now gives a result above 0, so each probability is above 0, and they still add up to 1.',
   },
   done: 'You can turn scores into probabilities with softmax.',
 };
