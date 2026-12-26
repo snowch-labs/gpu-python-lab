@@ -31,6 +31,14 @@ html:not(.can-run) .needs-runtime,html.can-run .no-runtime{display:none!importan
 .map-steps{margin-block:0}
 .map-say{margin-block:0;min-height:8.3rem}
 .map-say code{white-space:nowrap}
+/* The table that fills while the learner steps: one row for each line, one column for each thread. */
+.map-table{grid-column:1/-1;overflow-x:auto}
+.line-table{border-collapse:collapse;margin:.2rem 0 .6rem;font-variant-numeric:tabular-nums}
+.line-table caption{text-align:left;font-size:var(--small);color:var(--muted);padding-bottom:.2rem}
+.line-table th,.line-table td{border:1px solid var(--soft);padding:.2rem .3rem;text-align:center;font-family:var(--mono);font-size:.84em;font-weight:400}
+.line-table thead th{font-family:inherit;font-size:var(--small);color:var(--muted)}.line-table thead td{border:0}.line-table td{min-width:2.4em}
+.line-table tbody th{text-align:left;white-space:nowrap}.line-table tbody th span{color:var(--muted)}
+.line-table .is-here td,.line-table .is-here th{background:var(--good-bg);border-color:var(--accent)}
 @container(min-width:31rem){.map{grid-template-columns:17.4rem minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:.7rem 1rem}.map-picture{grid-area:1/2/4/3;max-width:22rem;margin:.6rem auto 0;width:calc(100% - .8rem)}.map-code{font-size:13px;border-end-end-radius:var(--round-s)}.map-say{grid-column:1/-1;max-width:none;min-height:4.8rem}}
 /* Beside the steps the program is in the editor, which marks the line. */
 .is-tracing .map{display:block;padding-top:.8rem}.is-tracing .map-code{display:none}.is-tracing .map-picture{width:calc(100% - 1.6rem);margin:0 auto}.is-tracing .map-steps{margin-bottom:.6rem}.is-tracing .map-say{min-height:8.3rem;margin-top:.6rem}

@@ -4,6 +4,7 @@
 // data-step, lesson-code and lesson-run are the ones it looks for.
 // The texts of a lesson are HTML, written by the course. Programs and titles are plain text.
 import {nameOf} from './content/course.mjs';
+import {lineTable} from './content/threads.mjs';
 import {pixels} from './src/picture.mjs';
 
 const esc = text => String(text).replace(/[&<>"]/g, char => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[char]));
@@ -189,7 +190,7 @@ const pictures = figures => `<div class="pictures">${figures.map(([caption, valu
 // What each place of the picture says, for a page without scripts and for paper.
 const walk = ({places}) => `<ol class="map-list">
 ${places.map(({from, to, say}) => `<li>${from === to ? `Line ${from}` : `Lines ${from} to ${to}`}: ${say}</li>`).join('\n')}
-</ol>`;
+</ol>${lineTable(places)}`;
 
 const runCard = ({picture, task}) => `<section class="lesson-card lesson-run" aria-label="Run">
 <p class="no-runtime">Programs cannot run here yet. You can still read what the program does.</p>

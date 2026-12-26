@@ -100,3 +100,14 @@ export function matrixPicture(matrices, signs, words, label) {
   });
   return still(high + 76, label, `<rect class="chip" x="1" y="1" width="318" height="${high + 74}" rx="12"/>${parts.join('')}<text class="s" x="160" y="${high + 62}" text-anchor="middle">${words}</text>`);
 }
+// A table with one row for each line that the threads have run so far, and one column for each thread.
+// A place with `row: [what, ...cells]` adds a row, and the row of the place that shows is marked.
+// `upTo` is that place, counted from 0. The whole table stands on paper and for a page without scripts.
+export function lineTable(places, upTo = places.length - 1) {
+  const rows = places.slice(0, upTo + 1).map((place, k) => [place, k]).filter(([{row}]) => row);
+  const count = places.find(({row}) => row)?.row.length - 1;
+  if (!count) return '';
+  const head = Array.from({length: count}, (_, i) => `<th scope="col" aria-label="thread ${i}">${i}</th>`).join('');
+  return `<table class="line-table"><caption>What each thread does, line by line</caption><thead><tr><td></td><th scope="colgroup" colspan="${count}">thread</th></tr><tr><th scope="col">Line</th>${head}</tr></thead><tbody>${rows.map(([{from, row: [what, ...cells]}, k]) =>
+    `<tr${k === upTo ? ' class="is-here"' : ''}><th scope="row">${from} <span>${what}</span></th>${cells.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
