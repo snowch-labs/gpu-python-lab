@@ -84,7 +84,7 @@ print(p.copy_to_host().round(2))
     solution: [['    e = math.exp(s[i])', '    e = math.exp(s[i] - big[0])']],
     again: {find: /scores = \[120, 118, 121, 119, 121\]/, put: 'scores = [300, 302, 299, 302, 301]', wanted: '[0.05 0.39 0.02 0.39 0.14]', words: 'The probabilities are right for these scores, but not for other ones. Subtract the largest score that the kernel found, not a number of your own.'},
     // A number from the scores that is not the largest one can pass both runs, but then a score above it stays above 0.
-    refuse: source => /math\.exp\(\s*s\[i\]\s*-(?!\s*big\[0\])/.test(source) ? 'Subtract the largest score, and that is not the same number for other scores. Subtract <code>big[0]</code>, the largest score that the kernel found.' : '',
+    refuse: source => source.split('\n').some(line => /math\.exp\(.*-/.test(line) && !/big\s*\[\s*0\s*\]/.test(line)) ? 'Subtract the largest score, and that is not the same number for other scores. Subtract <code>big[0]</code>, the largest score that the kernel found.' : '',
     pass: 'Each score is now at most 0 when <code>math.exp</code> takes it, so every result is at most 1. The probabilities are the same as without the subtraction.',
   },
   done: 'You can keep softmax from numbers that are too large for their type.',

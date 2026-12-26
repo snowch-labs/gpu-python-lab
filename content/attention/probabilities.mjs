@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 import {threadsPicture} from '../threads.mjs';
 const map = {arrays: [{name: 's', values: [2, 1, 0, 1]}, {name: 'p', values: ['?', '?', '?', '?']}], threads: 4, group: 'one block'};
-const E = ['7.39', '2.72', '1', '2.72'], P = ['.53', '.2', '.07', '.2'], all = [0, 1, 2, 3];
+const E = ['7.4', '2.7', '1', '2.7'], P = ['.53', '.2', '.07', '.2'], all = [0, 1, 2, 3];
 export default {
   id: 'probabilities', title: 'Scores into probabilities',
   objective: 'Turn the scores of a few words into probabilities that add up to 1.',
@@ -44,7 +44,7 @@ print(p.copy_to_host().round(2))
     C: '<strong>Not quite: it is A.</strong> These are the results of <code>math.exp</code>. Line 11 then divides each of them by their total, 13.83.',
     '': '<strong>The answer is A.</strong> The threads get 7.39, 2.72, 1 and 2.72 from <code>math.exp</code>. These add up to 13.83, and 7.39 divided by 13.83 is 0.53.',
   },
-  mapIntro: 'Watch what each thread holds. The total is not in the picture, and a probability is written without its first 0: .53 stands for 0.53.',
+  mapIntro: 'Watch what each thread holds. The total is not in the picture. A thread’s number keeps one digit after the point, and a probability is written without its first 0: .53 stands for 0.53.',
   map,
   places: [
     {from: 7, to: 7, hold: all, say: 'Each thread gets its number <code>i</code>. Thread i works on word i.'},
@@ -84,7 +84,7 @@ p = cuda.device_array_like(d)
 soft[1, 5](d, e, total, p)
 print(p.copy_to_host().round(2))
 `, wanted: '[0.08 0.6  0.01 0.22 0.08]',
-    hints: ['A probability is never below 0. What does the kernel keep in <code>e[i]</code> for the score -1?', 'Keep <code>math.exp</code> of the score, which is above 0 for every score.'],
+    hints: ['A probability is never below 0. What does the kernel keep in <code>e[i]</code> for the score -1?', 'Keep a number that is above 0 for every score, and larger for a larger score. Look in Manuals, under the calls that write and start a kernel.'],
     solution: [['    e[i] = s[i]', '    e[i] = math.exp(s[i])']],
     again: {find: /scores = \[1, 3, -1, 2, 1\]/, put: 'scores = [2, 0, 1, -1, 3]', wanted: '[0.23 0.03 0.09 0.01 0.64]', words: 'The probabilities are right for these scores, but wrong for other ones. Let the threads work them out from the scores.'},
     pass: 'Each score now gives a result above 0, so each probability is above 0, and they still add up to 1.',

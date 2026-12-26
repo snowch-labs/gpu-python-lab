@@ -76,7 +76,7 @@ export default {
       if (same(got, mix(VALS, {scores: false}))) return 'Each word got the plain mean of the values that it looked at, as if every word had the same score. Does part 1 take <code>math.exp</code> of the score, made from <code>q[w]</code> and <code>k[j]</code>?';
       if (same(got, [0, 0, 0, 1])) return 'Only one part arrived in each mix. When several threads change <code>out[w]</code> at the same time, some changes get lost: add with <code>cuda.atomic.add</code>.';
       if (same(got, VALS)) return 'Each word got only its own value. A word mixes the values of itself and all words before it, each value <code>v[j]</code> times its probability.';
-      if (same(got, mix(VALS, {swap: true}))) return 'The scores use the query of word j and the key of word w. The word that looks is word w: use <code>q[w]</code> and <code>k[j]</code>.';
+      if (same(got, mix(VALS, {swap: true}))) return 'Each word looked at the right words, but the scores are not right. Does part 1 multiply <code>q[w, 0]</code> by <code>k[j, 0]</code>, and <code>q[w, 1]</code> by <code>k[j, 1]</code>?';
       return `Some mixes are not right yet. Output should show ${row(wanted)}.`;
     },
     solution: [['    # 1. If word j is not after\n    # word w, set e to math.exp\n    # of the score of word j for\n    # word w.\n', '    if j <= w:\n        a = q[w, 0] * k[j, 0]\n        b = q[w, 1] * k[j, 1]\n        e = math.exp(a + b)\n'],
