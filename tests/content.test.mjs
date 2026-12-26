@@ -202,11 +202,13 @@ test('the blur project refuses a block total without shared memory, or with a ba
   assert.match(step.refuse(step.answer.replace(bar, '')), /sets the shared total to 0/);
   assert.match(step.refuse(step.answer.replace(`add(b, 0, v)\n${bar}`, 'add(b, 0, v)\n')), /reads it/);
   assert.match(step.refuse(step.answer.replace('cuda.atomic.add(b, 0, v)', 'cuda.atomic.add(total, 0, v)')), /No thread adds to the shared array/);
-  assert.match(step.refuse(step.answer.replace('cuda.atomic.add(b, 0, v)', 'b[0] += v')), /b\[0\]<\/code> with <code>\+=/);
-  assert.match(step.refuse(step.answer.replace('cuda.atomic.add(\n            total, 0, b[0])', 'total[0] += b[0]')), /total\[0\]<\/code> with <code>\+=/);
+  assert.match(step.refuse(step.answer.replace('cuda.atomic.add(b, 0, v)', 'b[0] += v')), /add to <code>b\[0\]<\/code> without/);
+  assert.match(step.refuse(step.answer.replace('cuda.atomic.add(\n            total, 0, b[0])', 'total[0] += b[0]')), /add to <code>total\[0\]<\/code> without/);
+  assert.equal(step.refuse(step.answer.replace('    t = cuda', '    # total[0] += v\n    t = cuda')), '', 'a comment is no program');
+  assert.match(step.refuse(step.answer.replace('cuda.atomic.add(\n            total, 0, b[0])', 'total[0] = total[0] + b[0]')), /add to <code>total\[0\]<\/code> without/);
   const four = COURSE.projects[0].steps[3];
   assert.equal(four.refuse(four.answer), '');
-  assert.match(four.refuse(four.answer.replace('cuda.atomic.add(total, 0, v)', 'total[0] += v')), /\+=/);
+  assert.match(four.refuse(four.answer.replace('cuda.atomic.add(total, 0, v)', 'total[0] += v')), /without <code>cuda.atomic.add/);
   // A hint about a total of 0 says what the step asks for.
   const zero = [...four.wanted.slice(0, 64), 0];
   assert.match(four.explain(zero), /Each thread should add its pixel/);

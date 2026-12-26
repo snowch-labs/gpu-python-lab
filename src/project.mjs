@@ -169,8 +169,9 @@ export function mountProject(article, {canRun}) {
     if (over) return;
     if (heard) {
       heard = false;
-      const theirs = workIn(read(id));
-      if (far(theirs) > far(record)) { Object.assign(record, theirs); stored = true; enter(); return; }
+      const now = read(id), theirs = workIn(now), cleared = stored && !Object.keys(now).length;
+      // Another tab started the project again, or went further: its work counts.
+      if (cleared || far(theirs) > far(record)) { Object.assign(record, theirs); stored = !cleared; enter(); return; }
     }
     if (verdict && !now.missed) {
       // A program that is changed after its step has passed does not take the pass away.

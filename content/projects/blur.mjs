@@ -141,8 +141,8 @@ const BARRIER = {
   'before-read': 'No barrier stands between the line that adds to the shared total and the line that reads it. The simulated GPU can still give the right numbers, but on a real GPU thread 0 may read before all threads have added.',
 };
 // Many threads change one place with +=, so a real GPU could lose some of the changes.
-const plus = (source, name) => name && new RegExp(`\\b${name}\\[[^\\]\\n]*\\]\\s*\\+=`).test(source);
-const PLUS = name => `Several threads change <code>${name}[0]</code> with <code>+=</code>, so a real GPU could lose some of the changes. The simulated GPU does not always show this. Use <code>cuda.atomic.add</code>.`;
+const plus = (source, name) => name && new RegExp(`\\b${name}(\\[[^\\]\\n]*\\])\\s*(\\+=|=\\s*${name}\\1\\s*\\+)`).test(source.replace(/#.*/g, ''));
+const PLUS = name => `Several threads add to <code>${name}[0]</code> without <code>cuda.atomic.add</code>, so a real GPU could lose some of the changes. The simulated GPU does not always show this.`;
 const addTotal = source => plus(source, paramName(source, 2)) ? PLUS(paramName(source, 2)) : '';
 function shareFirst(source) {
   const shared = sharedName(source), whole = paramName(source, 2);
