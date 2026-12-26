@@ -14,7 +14,7 @@ import {readCourseFiles} from '../src/shell/course-files.mjs';
 import {defaultRuntimeText, wholeCourseText} from '../src/shell/runtime-offline.mjs';
 
 // The home page, the page that says how the course works, and for each chapter its own page and one for each unit.
-const PAGES = COURSE.chapters.reduce((sum, chapter) => sum + 1 + chapter.units.length, 2);
+const PAGES = COURSE.chapters.reduce((sum, chapter) => sum + 1 + chapter.units.length, 2 + COURSE.projects.length);
 const out = fs.mkdtempSync(path.join(os.tmpdir(), 'gpu-site-test-'));
 await build(out);
 const files = fs.readdirSync(out, {recursive: true, withFileTypes: true}).filter(item => item.isFile()).map(item => path.join(item.parentPath, item.name));
@@ -113,9 +113,15 @@ test('the home page answers the first question of a new learner with a link to i
 });
 test('the home page has every chapter of the plan in order, and only a chapter with pages is a link', () => {
   const text = fs.readFileSync(path.join(out, 'index.html'), 'utf8'), planned = COURSE.plan.flatMap(part => part.chapters);
-  const rows = [...text.slice(0, text.indexOf('</main>')).matchAll(/<li>(<a|<span class="home-planned">).*?<\/li>/g)].map(([row]) => [Number(/<\/span>(\d+)<\/span>/.exec(row)[1]), /data-chapter="([^"]+)"/.exec(row)?.[1] ?? /class="what">([^<]+)/.exec(row)[1], /Planned/.test(row)]);
+  const rows = [...text.slice(0, text.indexOf('</main>')).matchAll(/<li>(<a(?! [^>]*data-project)|<span class="home-planned">).*?<\/li>/g)].map(([row]) => [Number(/<\/span>(\d+)<\/span>/.exec(row)[1]), /data-chapter="([^"]+)"/.exec(row)?.[1] ?? /class="what">([^<]+)/.exec(row)[1], /Planned/.test(row)]);
   assert.deepEqual(rows, planned.map(({folder, title}, i) => { const live = COURSE.chapters.some(item => item.folder === folder); return [i + 1, live ? folder : title, !live]; }));
   assert.equal(text.match(/<details class="home-part"/g).length, COURSE.plan.length);
+  // A project is the last row of its part, marked Optional, without a number.
+  for (const {key, title, part} of COURSE.projects) {
+    const parts = text.split('<details class="home-part"').slice(1), row = `<li><a href="${key}/" data-project="${key}"`;
+    assert.match(parts[part], new RegExp(`${row}[^\\n]*<span class="n"></span> <span class="what">Project: ${title}</span> <span class="state" data-state>Optional</span></a></li>\\n</ol>`));
+    assert.ok(fs.existsSync(path.join(out, key, 'index.html')));
+  }
   assert.equal(text.match(/<details class="home-part" open>/g).length, 1);
   const data = JSON.parse(/<script type="application\/json" data-course>([^<]*)<\/script>/.exec(text)[1]);
   for (const {folder, lessons} of data) {

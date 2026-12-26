@@ -38,6 +38,7 @@ import edgeValues from './exchanging/edge-values.mjs';
 import tradeEdges from './exchanging/trade-edges.mjs';
 import oneTotal from './exchanging/one-total.mjs';
 import warmerThanMean from './exchanging/warmer-than-mean.mjs';
+import blurPicture from './projects/blur.mjs';
 
 const course = {
   name: 'GPU Programming in Python',
@@ -71,6 +72,8 @@ const course = {
       lead: 'Let two GPUs trade the edges of their work, and share one total.',
       lessons: [edgeValues, tradeEdges, oneTotal], task: warmerThanMean},
   ],
+  // The optional project at the end of a part, in a row of its own. `part` is the place of the part in plan.mjs, from 0.
+  projects: [blurPicture],
 };
 
 // A chapter's number is its place in the plan, and a lesson's number is its place in the chapter.
@@ -79,6 +82,11 @@ for (const chapter of course.chapters) {
   chapter.number = planned.indexOf(chapter.folder) + 1;
   chapter.units = [...chapter.lessons, chapter.task].map((unit, i) => ({...unit, chapter, folder: unit.id, key: `${chapter.folder}/${unit.id}`, isTask: unit.kind === 'task',
     number: unit.kind === 'task' ? null : `${chapter.number}.${i + 1}`}));
+}
+// A project is one program in steps. Each step is a program to write and check, as a chapter task is.
+for (const project of course.projects) {
+  Object.assign(project, {folder: project.id, key: `projects/${project.id}`, isProject: true});
+  project.steps = project.steps.map((step, i) => ({...step, number: i + 1, program: i ? project.steps[i - 1].answer : step.program}));
 }
 export const COURSE = course;
 export const nameOf = unit => unit.isTask ? `Chapter task: ${unit.title}` : `${unit.number} ${unit.title}`;

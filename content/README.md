@@ -44,6 +44,23 @@ names the group of calls in Manuals, and not the call.
 A chapter ends with a task: `kind: 'task'`, with `fix.explain`, a function that says what is
 still wrong, from the numbers that the program printed.
 
+## How to write a project
+
+A project stands at the end of a part, in a row of its own on the home page. It is optional:
+it does not count in the course's progress, and the next part is open without it. It is not a
+chapter, so `plan.mjs` does not list it. `course.mjs` lists it in `projects`, with its `part`,
+the place of the part in `plan.mjs` counted from 0. `projects/blur.mjs` is the model.
+
+- A project is one program that the learner builds in four or five steps. Each step begins with
+  the program that passed the step before, so the page shows the answer as a whole program.
+- Each step has a `goal`, closed hints in `help`, an `outline`, and the checks of a task:
+  `wanted`, `explain`, `again`, and where needed `race` and `refuse`. `answer` is one whole
+  program that passes, and the next step's `program` is made from it. `why` is one sentence.
+- A step uses only what the chapters of its part and the parts before it have shown. Something
+  small and new, such as `range` with two numbers, is explained in the goal.
+- Break each step's answer in many small ways, and read the hint that each broken program gets.
+  It must be true.
+
 Rules of this course:
 
 - One idea before the learner acts. The reason comes after they have seen it happen.

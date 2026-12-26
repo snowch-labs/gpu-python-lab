@@ -6,6 +6,7 @@
 import './header.mjs';
 import {mountHome} from './home.mjs';
 import {mountLesson} from './lesson.mjs';
+import {mountProject} from './project.mjs';
 import {available, mountRunner} from './machine.mjs';
 
 const root = new URL('../', import.meta.url), WAIT = 8000;
@@ -22,7 +23,7 @@ for (const link of document.querySelectorAll('link[rel=icon], header a, footer a
 function mount() {
   const article = document.querySelector('article[data-lesson]');
   if (article && canRun) mountRunner();
-  unmount = article ? mountLesson(article, {canRun}) : mountHome();
+  unmount = !article ? mountHome() : 'project' in article.dataset ? mountProject(article, {canRun}) : mountLesson(article, {canRun});
 }
 async function go(url, {push = true} = {}) {
   const turn = ++newest;

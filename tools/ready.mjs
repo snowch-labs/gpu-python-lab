@@ -10,7 +10,7 @@ import {solved} from '../src/answer.mjs';
 
 const {chromium} = createRequire(import.meta.url)('playwright');
 const units = COURSE.chapters.flatMap(chapter => chapter.units);
-export const programs = units.flatMap(({program, fix}) => [program, fix.program, solved(fix)]);
+export const programs = [...units.flatMap(({program, fix}) => [program, fix.program, solved(fix)]), ...COURSE.projects.flatMap(({steps}) => steps.flatMap(({program, answer}) => [program, answer]))];
 // A program to mend may stop with an error, as the learner first sees it. The others may not.
 const faulty = units.map(({fix}) => fix.program).filter(source => !units.some(({program, fix, kind}) => (kind !== 'task' && source === program) || source === solved(fix)));
 const browser = await chromium.launch(process.env.CHROMIUM ? {executablePath: process.env.CHROMIUM} : {}), page = await browser.newPage();

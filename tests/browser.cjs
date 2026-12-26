@@ -54,7 +54,7 @@ const layout = () => {
 (async () => {
   const {COURSE, nameOf} = await import('../content/course.mjs'), {solved} = await import('../src/answer.mjs');
   const units = COURSE.chapters.flatMap(chapter => chapter.units), lessons = units.filter(unit => !unit.isTask), [first, second] = lessons, task = units.find(unit => unit.isTask);
-  const pages = ['', `${COURSE.how.folder}/`, ...COURSE.chapters.map(item => `${item.folder}/`), ...units.map(unit => `${unit.key}/`)];
+  const pages = ['', `${COURSE.how.folder}/`, ...COURSE.chapters.map(item => `${item.folder}/`), ...units.map(unit => `${unit.key}/`), ...COURSE.projects.map(project => `${project.key}/`)];
   const browser = await chromium.launch({executablePath: process.env.CHROMIUM || undefined, args: ['--no-sandbox']});
   const plain = hosted ?? await serve(PORT), live = hosted ?? (release ? await serve(PORT + 1, ['--release', release]) : null);
   if (!live) console.log('skip everything that runs a program: GPU_RELEASE is not set');
@@ -430,6 +430,39 @@ const layout = () => {
       await page.getByRole('button', {name: 'Start this task again'}).click();
       assert.equal(await page.inputValue('[data-code]'), task.program);
       assert.equal(await page.locator('.answer').isVisible(), false);
+      await context.close();
+    });
+    await check('a project: each step begins with the program that passed, three wrong tries offer the answer, and the home row counts the steps', async () => {
+      const {page, context, go, errors} = await open(live), [project] = COURSE.projects, {steps} = project, ask = page.getByRole('button', {name: 'Show the answer'});
+      const hint = () => page.locator('[data-fix-feedback]').innerText(), state = async () => { await go(''); return page.locator(`[data-project="${project.key}"] [data-state]`).innerText(); };
+      assert.equal(await state(), 'Optional');
+      await go(`${project.key}/`);
+      assert.equal(await page.locator('.project-step [aria-current=step]').innerText(), `${steps[0].title}`);
+      await run(page);
+      assert.match(await hint(), /^Not right yet\.\s+Every pixel of out is 0/);
+      for (const n of [1, 2, 3]) { assert.equal(await ask.isVisible(), false); await page.fill('[data-code]', `${steps[0].program}# ${n}\n`); await run(page); }
+      await ask.click();
+      assert.match(await page.locator('[aria-label="The answer"]').innerText(), /one program that passes step 1[^]*out\[r, c\] = a\[r, c\]/);
+      await page.fill('[data-code]', steps[0].answer); await run(page);
+      assert.match(await hint(), /^Step 1 done\./);
+      assert.equal(await state(), '1 of 5 steps done');
+      await go(`${project.key}/`);
+      await page.click('[data-next-step]');
+      assert.equal(await page.inputValue('[data-code]'), steps[0].answer, 'step 2 begins with the program that passed');
+      assert.equal(await ask.isVisible(), false, 'a new step starts without wrong tries');
+      assert.equal(await page.locator('#project-step-2 [data-code]').count(), 1, 'the program stands in step 2');
+      for (const [i, {answer}] of steps.entries()) if (i) {
+        await page.fill('[data-code]', answer); await run(page);
+        if (i < steps.length - 1) await page.click('[data-next-step]');
+      }
+      assert.match(await hint(), /^Your program is right\./);
+      assert.equal(await page.locator('[data-done]').isVisible(), true);
+      assert.equal(await state(), 'Done');
+      await go(`${project.key}/`);
+      await page.getByRole('button', {name: 'Start this project again'}).click();
+      assert.equal(await page.inputValue('[data-code]'), steps[0].program);
+      assert.equal(await state(), 'Optional');
+      assert.deepEqual(errors, []);
       await context.close();
     });
     await check('errors: a word that Python does not know, and a line that it cannot read', async () => {

@@ -86,11 +86,13 @@ export function contents(plan, chapters) {
 const liveChapter = ({number, folder, title}) => `<li><a href="${folder}/" data-chapter="${folder}"><span class="n"><span class="visually-hidden">Chapter </span>${number}</span> <span class="what">${esc(title)}</span> <span class="state" data-state></span></a></li>`;
 const plannedChapter = ({number, title}) => `<li><span class="home-planned"><span class="n"><span class="visually-hidden">Chapter </span>${number}</span> <span class="what">${esc(title)}</span> <span class="state">Planned</span></span></li>`;
 // Every part has the same form, whether its chapters are ready or not, so the page shows the whole course.
-const partOf = ({title, summary, chapters}, i, open) => `<details class="home-part"${open ? ' open' : ''}>
+// The project at the end of a part. It is optional, so it does not count in the course's progress.
+const projectRow = ({key, title, steps}) => `<li><a href="${key}/" data-project="${key}" data-steps="${steps.length}"><span class="n"></span> <span class="what">Project: ${esc(title)}</span> <span class="state" data-state>Optional</span></a></li>`;
+const partOf = ({title, summary, chapters, projects}, i, open) => `<details class="home-part"${open ? ' open' : ''}>
 <summary><span><span class="home-label">Part ${i + 1}</span> <h3>${esc(title)}</h3></span></summary>
 <p class="home-small">${esc(summary)}</p>
 <ol class="home-rows">
-${chapters.map(chapter => chapter.live ? liveChapter(chapter.live) : plannedChapter(chapter)).join('\n')}
+${[...chapters.map(chapter => chapter.live ? liveChapter(chapter.live) : plannedChapter(chapter)), ...projects.map(projectRow)].join('\n')}
 </ol>
 </details>`;
 // The lessons in course order, for the card and the counts in home.mjs.
@@ -115,7 +117,7 @@ ${course.facts.map(fact => `<li>${esc(fact)}</li>`).join('\n')}
 <a class="button primary" href="${first.folder}/${start.folder}/" aria-label="Start: ${esc(nameOf(start))}" data-next-link>Start</a>
 </section>
 <h2>Contents</h2>
-${parts.map((part, i) => partOf(part, i, i === open)).join('\n')}
+${parts.map((part, i) => partOf({...part, projects: course.projects.filter(project => project.part === i)}, i, i === open)).join('\n')}
 <script type="application/json" data-course>${lessonData(course.chapters)}</script>
 <p class="small">This is an independent project. NVIDIA did not make, sponsor or endorse it. NVIDIA and CUDA are trademarks of NVIDIA Corporation.</p>
 <p class="place"><a href="/">All courses</a></p>`});
@@ -267,4 +269,53 @@ ${form}
 <p class="small sim-note">Your programs run on a simulated GPU inside this page. It shows what a program does, not how fast a real GPU is.</p>
 </article>
 <nav class="pager" aria-label="Lessons">${before ? `<a href="../${before.folder}/" rel="prev">Previous: ${esc(nameOf(before))}</a>` : '<a href="../../">Contents</a>'}<a href="${next.href}"${after ? ' rel="next"' : ''}>${esc(next.text)}</a></nav>`});
+}
+
+// What NumPy prints for whole numbers: each number as wide as the widest one, an 8 by 8 picture in rows.
+const printed = values => {
+  const width = Math.max(...values.map(n => String(n).length)), cell = n => String(n).padStart(width);
+  const rows = Array.from({length: 8}, (_, r) => `[${values.slice(8 * r, 8 * r + 8).map(cell).join(' ')}]`);
+  return `[${rows.join('\n ')}]${values.length > 64 ? `\n[${values.slice(64).join(' ')}]` : ''}`;
+};
+// A project: one program in steps. Without scripts every step is open, and the program is the one of step 1.
+// project.mjs moves the program and its run into the step that the learner is at.
+export function projectPage(course, project) {
+  const {key, steps, finished} = project, up = '../../', part = course.plan[project.part];
+  const later = course.chapters.find(chapter => chapter.number > contents(course.plan, course.chapters).parts.slice(0, project.part + 1).flatMap(({chapters}) => chapters).length);
+  const onward = later ? {href: `${up}${later.folder}/`, text: `Go on to Chapter ${later.number}: ${later.title}`} : {href: up, text: 'Back to the contents'};
+  const more = (summary, body) => `<details class="step-more"><summary>${summary}</summary>\n${body}\n</details>`;
+  const step = ({title, goal, wanted, help, outline, number}) => `<li class="step project-step">
+<h2 class="step-title" id="step-${number}"><button type="button" aria-expanded="true" aria-controls="project-step-${number}"><span class="step-name">${esc(title)}</span> <span class="step-result"></span></button></h2>
+<div class="step-body" id="project-step-${number}">
+${goal}
+${pictures([['Wanted', wanted.slice(0, 64)]])}
+<div class="wanted-output"><p>Output should show:</p><pre tabindex="0">${printed(wanted)}</pre></div>
+${help.map((text, n) => more(`Hint ${n + 1}`, `<p>${text}</p>`)).join('\n')}
+${more('Show an outline', `<p>Each line is one thing to do. Write your own Python for it.</p>\n<ul>\n${outline.map(line => `<li>${esc(line)}</li>`).join('\n')}\n</ul>`)}
+</div>
+</li>`;
+  return page(course, {title: `Project: ${project.title} · ${course.name}`, up, body: `<p class="place" id="place"><a href="${up}">Contents</a> <span>Part ${project.part + 1}: ${esc(part.title)}, optional project</span></p>
+<article data-lesson="${key}" data-project>
+<h1 aria-describedby="place">Project: ${esc(project.title)}</h1>
+<div class="intro">
+${project.intro}
+</div>
+<h2>What your finished program can do</h2>
+<p>${finished.text}</p>
+${pictures(finished.pictures)}
+<p class="notice no-runtime">Programs cannot run here yet. You can read the steps.</p>
+<ol class="steps project-steps">
+${steps.map(step).join('\n')}
+</ol>
+<div class="lesson-form" data-project-bench>
+<div class="lesson-card">
+${editor(steps[0].program)}
+</div>
+${runCard({task: true, picture: steps[0].wanted.slice(0, 64)})}
+<p class="project-next"><button type="button" class="button primary" data-next-step hidden>Go to step 2</button></p>
+<div class="lesson-done" data-done hidden><p><strong>Project done.</strong> ${steps.at(-1).pass}</p><a class="button primary" href="${onward.href}">${esc(onward.text)}</a></div>
+</div>
+<p class="small sim-note">Your programs run on a simulated GPU inside this page. It shows what a program does, not how fast a real GPU is.</p>
+</article>
+<nav class="pager" aria-label="Lessons"><a href="${up}">Contents</a><a href="${onward.href}">${esc(onward.text)}</a></nav>`});
 }
