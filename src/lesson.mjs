@@ -114,6 +114,12 @@ export function mountLesson(article, {canRun}) {
     ui.output.textContent = output ?? '';
     ui.output.classList.toggle('has-output', Boolean(output));
     ui.output.classList.toggle('is-stale', ran !== undefined && ran !== ui.code.value);
+    // The counts belong to the program that made them: the program to mend brings its own, or none.
+    if (ui.counts) {
+      const {countsHtml: html = ''} = result();
+      ui.counts.querySelector('[data-counts-body]').innerHTML = html;
+      ui.counts.hidden = !html;
+    }
     if (!busy) tell(status);
   }
 
@@ -206,7 +212,7 @@ export function mountLesson(article, {canRun}) {
     ui.output.classList.toggle('has-output', Boolean(now.output));
     // What the simulated GPU counted, below Output.
     if (ui.counts) {
-      const html = error ? '' : countsHtml(unit.counts, counts, source);
+      const html = now.countsHtml = error ? '' : countsHtml(unit.counts, counts, source, unit.program);
       ui.counts.querySelector('[data-counts-body]').innerHTML = html;
       ui.counts.hidden = !html;
     }

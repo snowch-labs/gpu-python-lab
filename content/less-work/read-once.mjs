@@ -31,7 +31,8 @@ def smooth_shared(a, out):
 
 a = np.ones(64, np.float32)
 a = cuda.to_device(a)
-out = cuda.device_array_like(a)
+out = np.zeros(64, np.float32)
+out = cuda.to_device(out)
 smooth[1, 64](a, out)
 smooth_shared[1, 64](a, out)
 print(out.copy_to_host().sum())
@@ -87,7 +88,8 @@ def change(a, out):
 a = np.zeros(64, np.float32)
 a[10] = 4
 a = cuda.to_device(a)
-out = cuda.device_array_like(a)
+out = np.zeros(64, np.float32)
+out = cuda.to_device(out)
 change[1, 64](a, out)
 r = out.copy_to_host()
 print(r[9], r[11], r.sum())

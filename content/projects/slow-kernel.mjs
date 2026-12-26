@@ -123,7 +123,7 @@ export default {
   }, {
     id: 'one-addition',
     title: 'One addition for each warp',
-    goal: '<p>Each thread of a warm sensor adds 1 to <code>out[0]</code> by itself. Let each warp count its warm sensors first: each thread holds 1 or 0 in <code>v</code>, and the warp adds up <code>v</code> with <code>cuda.shfl_down_sync</code>, as in the chapter "Less work". Then one thread of each warp adds the count of its warp to <code>out[0]</code>. Define <code>ALL = 0xffffffff</code> above the kernel.</p>',
+    goal: '<p>Each thread of a warm sensor adds 1 to <code>out[0]</code> by itself. Let each warp count its warm sensors first. Each thread holds 1 or 0 in <code>v</code>. <code>cuda.shfl_down_sync(ALL, v, step)</code> gives each thread the <code>v</code> of the thread <code>step</code> places further on in its warp, so the warp can add up <code>v</code> in rounds. Then one thread of each warp adds the count of its warp to <code>out[0]</code>. Define <code>ALL = 0xffffffff</code> above the kernel.</p>',
     help: ['Which thread holds the count of the whole warp after the 5 rounds? Only that one should add to <code>out[0]</code>.', 'After the loop over the readings: <code>v = 0</code>, then <code>v = 1</code> when the mean is above 5. Add up <code>v</code> in rounds with <code>step</code> 16, 8, 4, 2, 1. Then the thread with <code>cuda.threadIdx.x % 32 == 0</code> adds <code>v</code>.'],
     outline: ['ALL = 0xffffffff above the kernel', 'v is 1 for a warm sensor, else 0', 'a loop that adds cuda.shfl_down_sync(ALL, v, step) to v, with step 16, 8, 4, 2, 1', 'one thread of each warp adds v to out[0]'],
     wanted: WANTED,

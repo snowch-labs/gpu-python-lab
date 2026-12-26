@@ -63,7 +63,7 @@ print(out.copy_to_host())
       {line: 16, picture: 'warps', title: 'Line 16, through shared memory', say: 'Fewer threads add in each round. Most of them wait.'},
       {line: 28, picture: 'warps', launch: 1, title: 'Line 28, from thread to thread', say: 'All 32 threads work in every round.'},
     ],
-    columns: ['warpSteps', 'active', 'idle'],
+    columns: ['warpSteps'],
     shows: ['20 warp steps', '9 warp steps'],
   },
   mapIntro: 'Watch the warp in each round of both loops.',

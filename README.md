@@ -5,7 +5,7 @@ built and how to write programs for it in Python with CUDA. The GPU is simulated
 learner needs no GPU and installs nothing. It is for people who know Python functions,
 loops and lists.
 
-The course is being built. Chapters 1 to 5 of part 1 with its project, and the two chapters of part 3, "Two GPUs, two memories" and "Exchanging results", with its project, are written. When `runtime.json` names a
+The course is being built. Chapters 1 to 5 of part 1 with its project, the two chapters of part 2, "Fewer trips to memory" and "Less work", with its project, and the two chapters of part 3, "Two GPUs, two memories" and "Exchanging results", with its project, are written. When `runtime.json` names a
 release of the runtime, the course is online at
 [snowch-labs.github.io/gpu-python-lab](https://snowch-labs.github.io/gpu-python-lab/).
 
@@ -115,6 +115,8 @@ never shows a new page with old styles. `course-files.json` lists every file for
 | `src/lesson.mjs`, `src/steps.mjs` | The guess, the program, the check and the learner's work, shown as four steps |
 | `src/project.mjs` | The project at the end of a part: one program in steps, each with its check, hints and outline |
 | `src/map.mjs`, `src/picture.mjs` | The drawing of the CPU and the GPU, and pictures made of numbers |
+| `content/memory.mjs` | The pictures in step 3 of part 2: one warp and the pieces of memory it asks for, and the warps of a launch |
+| `src/counts.mjs` | What the simulated GPU counted for each line, shown below Output in part 2 |
 | `src/check.mjs`, `src/answer.mjs` | Whether a mended program is right, the answer after three wrong tries, and errors in one line |
 | `src/machine.mjs` | The link to the shared code runner and the runtime |
 | `src/shell/`, `shell.json`, `shell.mjs` | The header, Settings, the code runner and the looks from the [shared project](https://github.com/snowch-labs/course-and-lab-shared), unchanged, the revision they are from, and the command that takes them from another revision |

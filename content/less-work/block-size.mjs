@@ -37,7 +37,7 @@ print(out.copy_to_host().sum())
     ],
     launches: ['double[1, 64]', 'double[5, 8]'], line: 8,
     summary: 'Line 8 in each launch, added up over its warp steps',
-    columns: ['warpSteps', 'active', 'idle'],
+    columns: ['warpSteps'],
     shows: ['6 warp steps', '15 warp steps'],
   },
   mapIntro: 'Watch the warps of both launches on line 8.',

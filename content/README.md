@@ -25,6 +25,7 @@ A lesson is one file with these parts. Texts are HTML with only `p`, `ul`, `ol`,
 | `fix.again` | The same program with other numbers. The page runs it too, so that a program that only prints the wanted text does not pass |
 | `fix.lines` | Optional: how many of the last lines of Output count. A learner may print more above them |
 | `fix.refuse` | Optional: a function that gives the reason why a program with the right output is still wrong |
+| `counts` | Optional: the counts below Output. `cards` are pictures of chosen lines, each with `say`, true for the example only; `columns` are the columns of the table, only those the lesson explains; `shows` is the big number on each card, which the browser tests check. `src/counts.mjs` says what else it can hold |
 | `done` | What the learner can do now |
 
 A program that calls `cuda.select_device` runs with two simulated GPUs, each with a memory of its own

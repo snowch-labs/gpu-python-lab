@@ -2,7 +2,7 @@
 // The counts of step 2 come from the runtime (src/counts.mjs). The pictures there are drawn from them.
 const rows = Array.from({length: 32}, (_, r) => r);
 export default {
-  id: 'neighbours', title: 'Neighbours or a stride',
+  id: 'neighbours', title: 'Neighbours or one row apart',
   objective: 'Find out how many requests to memory one warp makes when its threads read neighbours.',
   intro: `<p>A 2D array lies in memory row after row: <code>m[0, 0]</code>, <code>m[0, 1]</code> and so on to the end of row 0, then row 1. A warp does not fetch the value of each thread alone. It asks memory for <strong>pieces</strong> of 32 bytes. Each piece is one <strong>request</strong>. A number of type <code>np.float32</code> takes 4 bytes, so one piece holds 8 of them.</p>
 <p>Here one warp of 32 threads copies one row of <code>m</code>. Then it copies one column.</p>`,
@@ -41,7 +41,7 @@ print(out.copy_to_host().sum())
     intro: 'One warp of 32 threads ran each kernel. Each orange box is one request for 32 bytes of memory.',
     cards: [
       {line: 7, say: 'Neighbours: 4 requests bring the 32 numbers.'},
-      {line: 13, say: 'A stride of one row: 32 requests, one for each thread.'},
+      {line: 13, say: 'Each thread one row further: 32 requests, one for each thread.'},
     ],
     columns: ['requests'],
     shows: ['4 requests', '32 requests'],

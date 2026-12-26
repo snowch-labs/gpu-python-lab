@@ -64,24 +64,31 @@ export function warpsStrip(counts, line, label) {
   return svg;
 }
 
-// The inside of the box, as HTML, or '' when the run has no counts.
-export function countsHtml(spec, launches, source) {
+// The inside of the box, as HTML, or '' when the run has no counts. `given` is the program that the
+// lesson's words are about: when the learner ran another one, the words and the names of the launches
+// are left out, so that no text says other numbers than the pictures.
+const same = (a, b) => a.replace(/\s+$/gm, '').trim() === b.replace(/\s+$/gm, '').trim();
+export function countsHtml(spec, launches, source, given = source) {
   if (!spec || !launches?.length) return '';
-  const {lines, firstWarp} = addUp(launches), text = source.split('\n');
+  const {lines, firstWarp} = addUp(launches), text = source.split('\n'), told = same(source, given);
+  const note = told ? '' : '<p class="small">You changed the example, so the notes under the pictures are left out. The counts are those of the program you ran.</p>';
   const kernelOf = line => {
     for (let n = line - 1; n >= 0; n--) { const def = /^def\s+(\w+)/.exec(text[n]); if (def) return def[1]; }
     return '';
   };
-  const cards = (spec.cards ?? []).map(({line, say, launch, picture, title}) => {
-    const words = say.replace(/<[^>]+>/g, '');
+  const cards = (spec.cards ?? []).map(({line, say: words, launch, picture, title}) => {
+    const say = told ? words : '';
+    if (!told) words = title ? `Launch ${(launch ?? 0) + 1}` : `Line ${line}`;
+    if (!told) title = title && `Launch ${(launch ?? 0) + 1}`;
+    words = words.replace(/<[^>]+>/g, '');
     if (picture === 'warps') {
       const counts = launches[launch ?? 0];
       return counts ? `<div class="counts-card"><p class="counts-head"><strong>${title ?? `Line ${line}`}</strong></p>
-${warpsStrip(counts, line, words)}<p class="counts-say">${say}</p></div>` : '';
+${warpsStrip(counts, line, words)}${say ? `<p class="counts-say">${say}</p>` : ''}</div>` : '';
     }
     const requests = firstWarp.get(line)?.requests ?? 0;
     return `<div class="counts-card"><p class="counts-head"><strong>Line ${line}</strong> <code>${esc(text[line - 1]?.trim() ?? '')}</code> <span class="counts-kernel">in ${esc(kernelOf(line))}</span></p>
-${strip(requests, words)}<p class="counts-say">${say}</p></div>`;
+${strip(requests, words)}${say ? `<p class="counts-say">${say}</p>` : ''}</div>`;
   }).join('\n');
   const columns = spec.columns ?? ['requests'];
   // Only lines inside a kernel: the setup on the decorator and def lines is left out.
@@ -89,14 +96,14 @@ ${strip(requests, words)}<p class="counts-say">${say}</p></div>`;
   if (spec.launches) {
     // One row for each launch of one line, named as the lesson names them.
     const byLaunch = `<table class="counts-table"><thead><tr><th>Launch</th>${columns.map(key => `<th>${COLUMNS[key]}</th>`).join('')}</tr></thead><tbody>
-${spec.launches.map((name, n) => { const row = launches[n]?.lines.find(r => r.line === spec.line); return row ? `<tr><td><code>${esc(name)}</code></td>${columns.map(key => `<td>${row[key]}</td>`).join('')}</tr>` : ''; }).join('\n')}
+${spec.launches.map((name, n) => { name = told ? name : `Launch ${n + 1}`; const row = launches[n]?.lines.find(r => r.line === spec.line); return row ? `<tr><td><code>${esc(name)}</code></td>${columns.map(key => `<td>${row[key]}</td>`).join('')}</tr>` : ''; }).join('\n')}
 </tbody></table>`;
-    return `${spec.intro ? `<p class="small">${spec.intro}</p>` : ''}${cards ? `<div class="counts-grid">${cards}</div>` : ''}
+    return `${spec.intro ? `<p class="small">${spec.intro}</p>` : ''}${note}${cards ? `<div class="counts-grid">${cards}</div>` : ''}
 <details${spec.open ? ' open' : ''}><summary>${esc(spec.summary)}</summary>${byLaunch}</details>`;
   }
   const table = `<table class="counts-table"><thead><tr><th>Line</th><th>Code</th>${columns.map(key => `<th>${COLUMNS[key]}</th>`).join('')}</tr></thead><tbody>
 ${rows.map(line => `<tr><td>${line}</td><td><code>${esc(text[line - 1]?.trim() ?? '')}</code></td>${columns.map(key => `<td>${lines.get(line)[key]}</td>`).join('')}</tr>`).join('\n')}
 </tbody></table>`;
-  return `${spec.intro ? `<p class="small">${spec.intro}</p>` : ''}${cards ? `<div class="counts-grid">${cards}</div>` : ''}
+  return `${spec.intro ? `<p class="small">${spec.intro}</p>` : ''}${note}${cards ? `<div class="counts-grid">${cards}</div>` : ''}
 <details${spec.open ? ' open' : ''}><summary>${esc(spec.summary ?? `${COLUMNS[columns[0]]} of each line of the kernels`)}</summary>${table}</details>`;
 }

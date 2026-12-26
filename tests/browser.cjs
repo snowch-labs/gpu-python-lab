@@ -346,6 +346,8 @@ const layout = () => {
           assert.deepEqual(await page.evaluate(contrast), [], unit.id);
           assert.ok((await page.evaluate(layout)).wide <= 0, unit.id);
           await step(page, 'fix');
+          // The counts of the example do not stand under the program to mend.
+          if (unit.counts) assert.equal(await page.locator('[data-counts]').isVisible(), false, unit.id);
         }
         assert.deepEqual(await main(page), ['Run and check'], unit.id);
         await run(page);
@@ -419,6 +421,8 @@ const layout = () => {
         await page.fill('[data-code]', lesson.program.replace(...tries[lesson.id])); await run(page);
         const got = (await text(page, 'output')).trim(), [, , want] = tries[lesson.id];
         if (want instanceof RegExp) { console.log(`     ${got}`); assert.match(got, want); } else assert.equal(got, want, lesson.id);
+        // The notes under the pictures are about the example: after a change they are left out.
+        if (lesson.counts) assert.deepEqual([await page.locator('[data-counts] .counts-say').count(), await page.locator('[data-counts]').isVisible()], [0, true], lesson.id);
       }
       await context.close();
     });

@@ -42,7 +42,7 @@ export default {
     explain(got) {
       if (got.length !== 1) return 'The page looks for one whole number on the last line of Output. Leave that line as it is.';
       if (got[0] === 0) return 'Output shows 0, so nothing was added to <code>out[0]</code>. Is the kernel started, and does one thread of each warp add the total of its warp to <code>out[0]</code>?';
-      if (got[0] < 512) return `Output shows ${got[0]}, and the sum is 512. Do enough threads start for 256 numbers? And does thread 0 of each warp hold the whole total of its warp after the 5 rounds?`;
+      if (got[0] < 512) return `Output shows ${got[0]}, and the sum is 512. Do all 8 warps add their total? One thread of each warp should add: the one with <code>cuda.threadIdx.x % 32 == 0</code>. <code>cuda.threadIdx.x == 0</code> is only the first thread of each block. And does that thread hold the whole total of its warp after the 5 rounds?`;
       return `Output shows ${got[0]}, and the sum is 512. Only one thread of each warp should add to <code>out[0]</code>: the one with <code>cuda.threadIdx.x % 32 == 0</code>.`;
     },
     refuse(source) {

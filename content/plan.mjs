@@ -17,7 +17,6 @@ export const PLAN = [
     {folder: 'memory-requests', title: 'Fewer trips to memory', summary: 'Arrange the data so that a warp reads it with fewer requests to memory.'},
     {folder: 'less-work', title: 'Less work', summary: 'Read a value once, fill the warps, and let the threads of a warp pass values.'},
     {folder: 'comparing', title: 'Comparing two programs fairly', summary: 'Find out what holds a kernel back, and compare two versions.'},
-    {folder: 'slow-kernel', title: 'Project: a slow kernel', summary: 'Make a slow kernel do less, and show that it does.'},
   ]},
   {title: 'Two GPUs', summary: 'Split one job over two GPUs, and put the results together.', chapters: [
     {folder: 'two-gpus', title: 'Two GPUs, two memories', summary: 'Split the work, join the results, and copy from one GPU to the other.'},
