@@ -35,12 +35,12 @@ print(seen.copy_to_host())
   question: 'Each thread runs only one of lines 8 and 10. What will Output show?',
   choices: {A: '[12 12 12 12]', B: '[ 2  2 12 12]', C: '[ 1  2  7 12]'}, right: 'A',
   why: {
-    A: '<strong>Yes, A.</strong> A thread that skips a line waits there for the others. So no thread comes to line 11 before all four have added. Then each of them finds 12.',
-    B: '<strong>Not quite: it is A.</strong> Threads 0 and 1 do not run ahead to line 11. They skip line 10, so they wait there while threads 2 and 3 add 5.',
+    A: '<strong>Yes, A.</strong> A thread that skips a line waits for the others. So no thread comes to line 11 before all four have added. Then each of them finds 12.',
+    B: '<strong>Not quite: it is A.</strong> Threads 0 and 1 do not run ahead to line 11. They skip line 10, so they wait at line 8 while threads 2 and 3 add 5.',
     C: '<strong>Not quite: it is A.</strong> No thread goes on to line 11 alone. The warp runs line 11 when both sides are done, so every thread finds 12.',
-    '': '<strong>The answer is A.</strong> A thread that skips a line waits there for the others. So no thread comes to line 11 before all four have added. Then each of them finds 12.',
+    '': '<strong>The answer is A.</strong> A thread that skips a line waits for the others. So no thread comes to line 11 before all four have added. Then each of them finds 12.',
   },
-  mapIntro: 'Each thread has a lane beside the code, and its dot stands at the line it runs. A dashed dot waits at the next line it will run. Watch the threads that skip a line.',
+  mapIntro: 'Watch the threads that skip a line.',
   map,
   places: [
     {from: 6, to: 6, hold: all, say: 'The four threads of the warp get their numbers together.'},

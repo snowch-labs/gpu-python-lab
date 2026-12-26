@@ -6,6 +6,9 @@
 //   hold    what each thread holds, or '' for nothing
 //   waits   the numbers of the threads that wait here
 //   reads, stores   the arrows: [thread, name of the array, place]
+// With `lanes: true` on the map, the threads stand in lanes beside the code, and the picture shows only
+// the GPU's memory. Then `hold` only says that the threads are at the place's first line, `at` gives the
+// line of each thread where they differ, and the threads in `waits` stand there dashed.
 // With `shared`, as {name, values}, each block has that array in its own shared memory. `blocks` says how many
 // blocks the threads are in. Then a place can also hold:
 //   shared  the values of all shared places, block after block

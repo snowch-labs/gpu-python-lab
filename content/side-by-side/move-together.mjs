@@ -37,7 +37,7 @@ print(out.copy_to_host())
     C: '<strong>Not quite: it is A.</strong> Line 8 reads <code>a[i + 1]</code>, the place of the next thread. Thread 0 finds the 20 of thread 1, not its own 10.',
     '': '<strong>The answer is A.</strong> The four threads run line 7 at the same time. So all four numbers are stored before any thread reads on line 8. Place 4 has no thread, and still holds 0.',
   },
-  mapIntro: 'Each thread has a lane beside the code, and its dot stands at the line it runs. Watch when the numbers come into <code>a</code>.',
+  mapIntro: 'Watch when the numbers come into <code>a</code>.',
   map,
   places: [
     {from: 6, to: 6, hold: all, say: 'The four dots stand on the same line. The four threads of the warp get their numbers together.'},

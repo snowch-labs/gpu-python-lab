@@ -334,7 +334,10 @@ const layout = () => {
           for (const place of [...unit.places.slice(1), unit.places[0]]) {
             await page.click('.map-steps button:last-of-type');
             assert.equal((await page.locator('.map-say').innerText()).replace(/\s+/g, ' ').replace(/^Lines? [\d to]+: /, ''), place.say.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<'), unit.id);
-            assert.equal(await page.locator(width < 768 ? '.map-code .is-here' : '.marker.is-next').count() > 0, true, `${unit.id}: the line is marked`);
+            assert.equal(await page.locator(width < 768 || unit.map.lanes ? '.map-code .is-here' : '.marker.is-next').count() > 0, true, `${unit.id}: the line is marked`);
+            // In a lesson with lanes, each thread's dot stands at its line, dashed where it waits.
+            if (unit.map.lanes) assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.map-code .lane-dot')].map(dot => [Number(dot.dataset.t), [...dot.closest('.map-code').children].indexOf(dot.closest('.map-code > div')) + 1, dot.classList.contains('is-waiting')])),
+              place.hold || place.at ? [...place.hold ?? place.at].map((_, t) => [t, place.at?.[t] ?? place.from, Boolean(place.waits?.includes(t))]).sort((x, y) => x[1] - y[1] || x[0] - y[0]) : [], `${unit.id}: the dots`);
             assert.deepEqual(await shown(), Array(3).fill(place === unit.places.at(-1) || place === unit.places[0]), unit.id);
           }
           assert.deepEqual(await main(page), ['Next: fix a program'], unit.id);

@@ -76,8 +76,8 @@ ${reads ? `<g data-part="read">${each(i => `<path class="move is-on" d="M${over(
 export function mountWalk(box, {program, map, places}, step) {
   const make = (tag, className, text = '') => Object.assign(document.createElement(tag), {className, textContent: text});
   // The code is as large as its longest line allows: 3 more characters for the number, each .6 em wide.
-  // A lesson about one warp gives each thread a lane before the line numbers: 7 more characters.
-  const widest = Math.max(...program.split('\n').map(line => line.length)) + (map.lanes ? 7 : 0);
+  // A lesson about one warp gives each thread a lane before the line numbers: 9.5 more characters.
+  const widest = Math.max(...program.split('\n').map(line => line.length)) + (map.lanes ? 9.5 : 0);
   box.style.setProperty('--map-code', Math.max(20.4, (widest + 3) * .605).toFixed(2));
   const code = make('div', 'map-code'), picture = make('div', 'map-picture'), say = make('p', 'map-say'), controls = make('div', 'controls map-steps');
   const back = make('button', '', 'Back'), next = make('button', 'map-next', 'Next line'), count = make('span', 'small map-count');
@@ -86,7 +86,7 @@ export function mountWalk(box, {program, map, places}, step) {
   code.setAttribute('aria-label', 'The program');
   const lanes = [], key = map.lanes ? make('p', 'lane-key') : null;
   program.trimEnd().split('\n').forEach((text, i) => {
-    const row = make('div'), cells = map.lanes ? Array.from({length: map.threads}, () => make('i')) : [];
+    const row = make('div'), cells = map.lanes ? Array.from({length: map.threads}, (_, t) => { const cell = make('i'); cell.dataset.t = t; return cell; }) : [];
     if (map.lanes) {
       const gutter = make('span', 'lanes');
       gutter.setAttribute('aria-hidden', 'true');
@@ -99,7 +99,8 @@ export function mountWalk(box, {program, map, places}, step) {
   });
   if (key) {
     key.setAttribute('aria-hidden', 'true');
-    key.innerHTML = Array.from({length: map.threads}, (_, t) => `<span><i class="lane-dot t${t}"></i>thread ${t}</span>`).join('') + '<span><i class="lane-dot t0 is-waiting"></i>waits</span>';
+    // The key says what a dot means. Only a lesson in which some thread waits shows a dashed one.
+    key.innerHTML = `<span><i class="lane-dot" data-t="2"></i>Thread 2 runs this line.</span>${places.some(place => place.waits?.length) ? '<span><i class="lane-dot is-waiting" data-t="2"></i>Thread 2 waits here.</span>' : ''}`;
   }
   say.id = 'map-say';
   say.setAttribute('aria-live', 'polite');
@@ -126,7 +127,7 @@ export function mountWalk(box, {program, map, places}, step) {
     // Each thread's dot stands at the line it runs, or dashed at the line where it waits.
     if (map.lanes) lanes.forEach((row, n) => row.forEach((cell, t) => {
       const line = now.at?.[t] ?? (now.hold ? now.from : 0);
-      cell.className = line === n + 1 ? `lane-dot t${t}${now.waits?.includes(t) ? ' is-waiting' : ''}` : '';
+      cell.className = line === n + 1 ? `lane-dot${now.waits?.includes(t) ? ' is-waiting' : ''}` : '';
     }));
     say.innerHTML = `<b>${now.from === now.to ? `Line ${now.from}` : `Lines ${now.from} to ${now.to}`}:</b> ${now.say}`;
     [...code.children].forEach((row, i) => row.classList.toggle('is-here', i + 1 >= now.from && i + 1 <= now.to));
