@@ -5,9 +5,9 @@ const BASKET = [2, 0, 2, 1], map = {arrays: [{name: 'kinds', values: BASKET}, {n
 export default {
   id: 'count-by-kind', title: 'Count without a loss',
   objective: 'Let several threads add to the same place, one after the other.',
-  intro: `<p>When several threads add to the same place, counts can get lost. This program counts without a loss. Four pieces of fruit lie in a basket. The array <code>kinds</code> has a number for each piece: 0 is an apple, 1 is a pear and 2 is a plum. The array <code>counts</code> has one place for each kind, in the same order.</p>
+  intro: `<p>When several threads add to the same place, counts can get lost. This program counts without a loss. Four pieces of fruit lie in a basket. The array <code>kinds</code> has a number for each piece: 0 is an apple, 1 is a pear and 2 is a plum. The array <code>counts</code> has one place for each kind, in the same order. The four threads are one block. It runs on one SM, short for streaming multiprocessor, a part of the GPU with many cores.</p>
 <figure class="intro-picture">${threadsPicture(map, {}, 'Two arrays in the GPU’s memory. The array kinds holds 2, 0, 2 and 1. The array counts has three places that hold 0. Below stand four threads.')}
-<figcaption>Each thread looks at one piece of fruit. The four threads are one block. It runs on one SM, short for streaming multiprocessor, a part of the GPU with many cores.</figcaption></figure>
+<figcaption>Each thread looks at one piece of fruit.</figcaption></figure>
 <ul>
 <li>Line 8 adds 1 to place <code>k</code> of the array <code>counts</code>. The call <code>cuda.atomic.add</code> takes the array, the place, and the number to add. No other thread can change that place until the new number is stored.</li>
 </ul>`,

@@ -1,16 +1,19 @@
 // SPDX-License-Identifier: MIT
+import {threadsPicture} from '../threads.mjs';
 import {barrierFault, paramName} from '../barriers.mjs';
 const map = {arrays: [{name: 'a', values: [5, 1, 4, 2]}, {name: 'total', values: [0]}, {name: 'out', values: [0]}], threads: 5, names: [0, 1, 2, 3, 63], group: 'one block'};
 export default {
   id: 'skipped-barrier', title: 'A barrier inside an if',
   objective: 'Find the right place for a barrier in a program with an if.',
-  // No picture before the guess: it would show which threads wait.
-  intro: `<p>A barrier is a line where the threads of a block wait for each other: <code>cuda.syncthreads()</code>. In this program it stands inside an <code>if</code>, so not every thread comes to it.</p>
+  // The picture shows who has a number to add. Who waits is the question.
+  intro: `<p>A barrier is a line where the threads of a block wait for each other: <code>cuda.syncthreads()</code>. In this program it stands inside an <code>if</code>, so not every thread comes to it. The block runs on one SM, short for streaming multiprocessor, which is a group of cores.</p>
 <ul>
 <li>Line 7: only threads 0 to 3 have a number to add. The other 60 threads skip lines 8 to 10.</li>
 <li>Lines 8 and 9: <code>cuda.atomic.add</code> adds the number to the total, and no other thread can change the total in between.</li>
 <li>Lines 11 and 12: thread 63, the last one, stores the total as the result.</li>
-</ul>`,
+</ul>
+<figure class="intro-picture">${threadsPicture(map, {}, 'The GPU’s memory holds the array a with 5, 1, 4 and 2, and the arrays total and out with one place each. Below it stand threads 0, 1, 2, 3 and 63 of one block.')}
+<figcaption>The block has 64 threads, and the picture shows five of them. The array <code>a</code> has numbers for threads 0 to 3.</figcaption></figure>`,
   program: `from numba import cuda
 import numpy as np
 

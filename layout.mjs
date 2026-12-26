@@ -193,7 +193,7 @@ const runCard = ({picture, task}) => `<section class="lesson-card lesson-run" ar
 <p class="no-runtime">Programs cannot run here yet. You can still read what the program does.</p>
 <div class="needs-runtime">
 <div class="controls"><button type="button" class="primary" data-run>Run</button><button type="button" data-stop hidden>Stop</button><a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
-<p class="run-status" data-status role="status"></p>
+<p class="run-status" data-status role="status">Not run yet.</p>
 <progress class="load-bar" data-bar max="100" aria-label="Getting ready" hidden></progress>
 ${picture ? `<div data-compare hidden>${pictures([['Your picture', [], 'yours'], ['Wanted', picture]])}</div>
 ` : ''}${task ? '<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>\n' : ''}<h3 id="output-title">Output</h3>

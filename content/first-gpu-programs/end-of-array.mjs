@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import {blockPicture} from '../threads.mjs';
 const stored = [0, 10, 20, 30], all = ['values', 'python', 'out', 'gpu-code'];
 export default {
   id: 'end-of-array', title: 'Stop at the end of the array',
@@ -7,7 +8,9 @@ export default {
 <ul>
 <li>Line 12 starts six threads as one group, which is called a <strong>block</strong>. Their numbers are 0 to 5.</li>
 <li>Line 7 lets a thread go on to line 8 only if its number is less than <code>out.size</code>, the number of places in the array.</li>
-</ul>`,
+</ul>
+<figure class="intro-picture">${blockPicture({name: 'out', places: 4, numbers: [0, 1, 2, 3, 4, 5]}, 'The GPU’s memory holds the array out with four places, and each holds 0. Below it is one block with six threads, 0 to 5.')}
+<figcaption>Each circle is a thread, with its number.</figcaption></figure>`,
   program: `from numba import cuda
 import numpy as np
 

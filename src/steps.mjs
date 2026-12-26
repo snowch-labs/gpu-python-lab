@@ -148,10 +148,10 @@ export function mountSteps(lesson, {bring, moved}) {
   source.tabIndex = 0;
   source.setAttribute('aria-label', 'The example');
   example.append(source);
+  // Below the program, Run and Output: the result comes last, where the learner looks after a run.
   const how = form.section.querySelector('.step-how'), end = make('div');
   end.append(form.fixFeedback, form.helped, form.redo.parentNode, form.donebar);
-  how.after(end);
-  row('fix').body.append(example, slots.fix.code, slots.fix.run);
+  row('fix').body.append(example, slots.fix.code, slots.fix.run, end);
   const notice = make('p', 'small step-notice'), wait = make('p', 'small step-wait');
   // The fix that passed. While it is in the editor, the next lesson is the main button.
   let passed = null;
@@ -400,10 +400,11 @@ export function mountSteps(lesson, {bring, moved}) {
     reserve(by);
     glide(by);
   }
-  // The check's result stands above the code that its hint is about.
+  // The check's result stands last, below Output.
   function showResult() {
     const box = form.fixFeedback.getBoundingClientRect();
-    const part = form.donebar.hidden ? wide.matches ? form.fixFeedback : code : form.donebar;
+    // With what comes after it: the finished message, or the answer when that is offered.
+    const part = [form.donebar, form.helped].find(node => node && visible(node)) ?? form.fixFeedback;
     const over = part.getBoundingClientRect().bottom - height() + 8;
     const by = box.top < 8 ? box.top - 8 : over > 0 ? Math.min(over, box.top - 8) : 0;
     reserve(by);

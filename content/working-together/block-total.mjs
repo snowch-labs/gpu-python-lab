@@ -1,17 +1,20 @@
 // SPDX-License-Identifier: MIT
+import {threadsPicture} from '../threads.mjs';
 import {barrierFault, sharedName} from '../barriers.mjs';
 const map = {arrays: [{name: 'a', values: [1, 2, 3, 4]}, {name: 'out', values: [0, 0]}], threads: 4, blocks: 2, shared: {name: 's', values: ['?']}}, all = [0, 1, 2, 3];
 export default {
   id: 'block-total', title: 'One total for each block',
   objective: 'Add up the numbers of each block in shared memory.',
-  // No picture before the guess: the totals in the two shared memories would give the answer.
-  intro: `<p>Often a program needs one total for each group of numbers, such as one for each day. In this program the threads add their numbers to <code>s</code>. This place is in shared memory, the small memory that the threads of one block share.</p>
+  // The picture leaves the two totals open, because they are the question.
+  intro: `<p>Often a program needs one total for each group of numbers, such as one for each day. In this program the threads add their numbers to <code>s</code>. This place is in shared memory, the small memory that the threads of one block share. An SM, short for streaming multiprocessor, is a group of cores that runs a block.</p>
 <ul>
 <li>Lines 10 and 11: one thread of each block sets the total to 0.</li>
 <li>Line 13: each thread adds its number. No other thread can change the place in between.</li>
 <li>Lines 15 and 16: one thread of each block stores the total. The call <code>cuda.blockIdx.x</code> gives the number of the block.</li>
 <li>Lines 12 and 14 are barriers: the block waits until all its threads are there.</li>
-</ul>`,
+</ul>
+<figure class="intro-picture">${threadsPicture(map, {}, 'The GPU’s memory holds the array a with 1, 2, 3 and 4, and the array out with two places. Below it are two SMs. Each runs one block with two threads, and has a place called s in its shared memory.')}
+<figcaption>Two blocks with two threads each. The totals are not known yet.</figcaption></figure>`,
   program: `from numba import cuda
 import numpy as np
 
