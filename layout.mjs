@@ -331,7 +331,7 @@ ${project.intro}
 </div>
 <h2>What your finished program can do</h2>
 <p>${finished.text}</p>
-${pictures(finished.pictures)}
+${finished.pictures ? pictures(finished.pictures) : ''}
 <p class="notice no-runtime">Programs cannot run here yet. You can read the steps.</p>
 <ol class="steps" data-project-steps>
 ${steps.map(step).join('\n')}
@@ -340,7 +340,7 @@ ${steps.map(step).join('\n')}
 <div class="lesson-card">
 ${editor(steps[0].program)}
 </div>
-${runCard({task: true, picture: steps[0].wanted.slice(0, 64)})}
+${runCard({task: true, picture: project.pictures === false ? null : steps[0].wanted.slice(0, 64), counts: steps.some(step => step.counts)})}
 <p class="project-next"><button type="button" class="button primary" data-next-step hidden>Go to step 2</button></p>
 <div class="lesson-done" data-done hidden><p><strong>Project done.</strong> ${steps.at(-1).pass}</p><a class="button primary" href="${onward.href}">${esc(onward.text)}</a></div>
 </div>

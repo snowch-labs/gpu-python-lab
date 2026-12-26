@@ -54,6 +54,7 @@ import lookAtOthers from './attention/look-at-others.mjs';
 import wordsBefore from './attention/words-before.mjs';
 import blurPicture from './projects/blur.mjs';
 import blurOnTwo from './projects/blur-on-two.mjs';
+import slowKernel from './projects/slow-kernel.mjs';
 
 const course = {
   name: 'GPU Programming in Python',
@@ -99,7 +100,7 @@ const course = {
       lessons: [probabilities, noOverflow, lookAtOthers], task: wordsBefore},
   ],
   // The optional project at the end of a part, in a row of its own. `part` is the place of the part in plan.mjs, from 0.
-  projects: [blurPicture, blurOnTwo],
+  projects: [blurPicture, slowKernel, blurOnTwo],
 };
 
 // A chapter's number is its place in the plan, and a lesson's number is its place in the chapter.

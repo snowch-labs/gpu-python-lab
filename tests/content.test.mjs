@@ -183,13 +183,14 @@ test('chapter 3 refuses a barrier in the wrong place, and takes right programs i
 });
 
 test('a project: four or five steps, each begins with the answer of the step before, and its lines are short', () => {
-  for (const {key, steps, part} of COURSE.projects) {
+  for (const {key, steps, part, pictures} of COURSE.projects) {
     assert.ok(steps.length >= 4 && steps.length <= 5, key);
     assert.ok(COURSE.plan[part], key);
     for (const [i, {program, answer, help, outline, wanted, again, explain}] of steps.entries()) {
       if (i) assert.equal(program, steps[i - 1].answer, `${key} step ${i + 1}`);
       for (const line of answer.split('\n')) assert.ok(line.length <= 35, `${key} step ${i + 1}: ${line}`);
-      assert.ok(help.length && outline.length && wanted.length >= 64, key);
+      // A project without pictures checks a few numbers.
+      assert.ok(help.length && outline.length && wanted.length >= (pictures === false ? 1 : 64), key);
       assert.match(answer, again.find, `${key} step ${i + 1}: the second run changes the picture`);
       assert.equal(typeof explain(wanted.slice(0, -1)), 'string');
     }

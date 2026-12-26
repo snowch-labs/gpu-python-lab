@@ -113,7 +113,7 @@ print(out.copy_to_host())
     solution: [['    s = cuda.shared.array(\n        32, np.float32)\n    s[t] = a[t]\n    cuda.syncthreads()\n    step = 16\n    while step > 0:\n        if t < step:\n            w = s[t + step]\n            s[t] = max(s[t], w)\n        cuda.syncthreads()\n        step //= 2\n    if t == 0:\n        out[0] = s[0]', '    v = a[t]\n    step = 16\n    while step > 0:\n        w = cuda.shfl_down_sync(\n            ALL, v, step)\n        v = max(v, w)\n        step //= 2\n    if t == 0:\n        out[0] = v\n\n\n\n']],
     again: {find: /a\[13\] = 9/, put: 'a[20] = 4', wanted: '[4.]', words: 'Output shows the wanted text, but not from the numbers in <code>a</code>. The page put another number there, and Output was wrong.'},
     refuse(source) {
-      if (!/cuda\.shfl_down_sync/.test(source)) return 'The threads still pass their values through shared memory. Use <code>cuda.shfl_down_sync</code>.';
+      if (!/cuda\.shfl_down_sync/.test(source)) return 'The kernel does not call <code>cuda.shfl_down_sync</code> yet. Let the threads pass their values with it.';
       if (/cuda\.shared\.array|cuda\.syncthreads/.test(source)) return 'The threads of one warp pass values straight to each other. Take out the shared array and the barriers.';
       return '';
     },

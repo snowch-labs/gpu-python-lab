@@ -470,6 +470,23 @@ const layout = () => {
       assert.deepEqual(errors, []);
       await context.close();
     });
+    await check('the slow kernel: the given program is refused, every answer passes, and the counts below Output show each step', async () => {
+      const {page, context, go, errors} = await open(live), project = COURSE.projects.find(({id}) => id === 'slow-kernel'), {steps} = project;
+      const hint = () => page.locator('[data-fix-feedback]').innerText();
+      await go(`${project.key}/`);
+      await run(page);
+      assert.match(await hint(), /^Not right yet\.\s+Start 2 blocks of 32 threads/);
+      for (const [i, {answer}] of steps.entries()) {
+        await page.fill('[data-code]', answer); await run(page);
+        assert.match(await hint(), i < steps.length - 1 ? new RegExp(`^Step ${i + 1} done\\.`) : /^Your program is right\./);
+        // What the simulated GPU counted, for each line of the kernel, with the columns of this step.
+        assert.equal(await page.locator('[data-counts]').isVisible(), true, `step ${i + 1}`);
+        assert.ok(await page.locator('[data-counts] .counts-table tbody tr').count() >= 4, `step ${i + 1}`);
+        if (i < steps.length - 1) await page.click('[data-next-step]');
+      }
+      assert.deepEqual(errors, []);
+      await context.close();
+    });
     await check('the project on two GPUs: the given program asks for GPU 1, every answer passes, and the home row says Done', async () => {
       const {page, context, go, errors} = await open(live), project = COURSE.projects.find(({id}) => id === 'blur-on-two-gpus'), {steps} = project;
       const hint = () => page.locator('[data-fix-feedback]').innerText();

@@ -96,7 +96,7 @@ print(r[9], r[11], r.sum())
     solution: [['    i = cuda.grid(1)\n    # Copy a into a shared\n    # array here: thread t\n    # puts a[i] in place\n    # t + 1. Then let the\n    # block wait.\n    if 0 < i < 63:\n        d = a[i+1] - a[i-1]', '    i = cuda.grid(1)\n    t = cuda.threadIdx.x\n    s = cuda.shared.array(\n        65, np.float32)\n    s[t + 1] = a[i]\n    cuda.syncthreads()\n    if 0 < i < 63:\n        d = s[t+2] - s[t]']],
     again: {find: /a\[10\] = 4/, put: 'a[10] = 2', wanted: '2.0 -2.0 0.0', words: 'Output shows the wanted text, but not from the numbers in <code>a</code>. The page put another number there, and Output was wrong.'},
     refuse(source) {
-      if (!/cuda\.shared\.array/.test(source)) return 'The kernel still reads both neighbours from <code>a</code>. Copy <code>a</code> into a shared array first.';
+      if (!/cuda\.shared\.array/.test(source)) return 'The kernel has no shared array yet. Make one with <code>cuda.shared.array</code>, and copy <code>a</code> into it first.';
       if (!/cuda\.syncthreads\(\)/.test(source)) return 'A thread reads numbers that its neighbours put in shared memory. Let the block wait with <code>cuda.syncthreads()</code> before that.';
       if (/a\[\s*i\s*[+-]/.test(source)) return 'A line still reads a neighbour from <code>a</code>. Read the neighbours from the shared array.';
       return '';

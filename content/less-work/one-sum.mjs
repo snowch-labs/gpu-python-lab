@@ -36,10 +36,12 @@ export default {
 <li>one thread of each warp adds the total of its warp to <code>out[0]</code>, so that only 8 additions go there</li>
 </ul>`,
     program, wanted: [512], shows: '[512.]',
-    again: {find: /np\.full\(256, 2,/, put: 'np.full(256, 3,', wanted: [768], words: 'The sum is right, but the program is wrong for other numbers. Let the kernel add up the numbers in <code>a</code>.'},
+    // Not all numbers alike, so that a thread that is not the first of its warp cannot hold the right total by chance.
+    again: {find: /a = cuda\.to_device\(a\)/, put: 'a[32] = 9\na[48] = 5\na = cuda.to_device(a)', wanted: [522], words: 'The sum is right, but the program is wrong when some numbers are different. The page put 9 in <code>a[32]</code> and 5 in <code>a[48]</code>, and the sum was wrong. Let thread 0 of each warp add the whole total of its warp.'},
     // Says what is still wrong, from the numbers that the program printed.
     explain(got) {
       if (got.length !== 1) return 'The page looks for one whole number on the last line of Output. Leave that line as it is.';
+      if (got[0] === 0) return 'Output shows 0, so nothing was added to <code>out[0]</code>. Is the kernel started, and does one thread of each warp add the total of its warp to <code>out[0]</code>?';
       if (got[0] < 512) return `Output shows ${got[0]}, and the sum is 512. Do enough threads start for 256 numbers? And does thread 0 of each warp hold the whole total of its warp after the 5 rounds?`;
       return `Output shows ${got[0]}, and the sum is 512. Only one thread of each warp should add to <code>out[0]</code>: the one with <code>cuda.threadIdx.x % 32 == 0</code>.`;
     },
