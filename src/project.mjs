@@ -39,7 +39,9 @@ export function mountProject(article, {canRun}) {
     return work;
   }
   const record = workIn(read(id)), client = {};
-  let stored = Object.keys(read(id)).length > 0, busy = false, over = false, result = {};
+  let stored = Object.keys(read(id)).length > 0, busy = false, over = false, result = {}, heard = false;
+  // How far a record is: another tab may have gone further while a program ran here.
+  const far = ({done, stage, passed}) => 100 * done + 2 * stage + (passed !== null);
   const step = () => steps[record.stage];
   const worthKeeping = () => record.stage > 0 || record.done || record.misses > 0 || record.passed !== null || !same(ui.code.value, given);
 
@@ -165,6 +167,11 @@ export function mountProject(article, {canRun}) {
     }
     busy = false;
     if (over) return;
+    if (heard) {
+      heard = false;
+      const theirs = workIn(read(id));
+      if (far(theirs) > far(record)) { Object.assign(record, theirs); stored = true; enter(); return; }
+    }
     if (verdict && !now.missed) {
       // A program that is changed after its step has passed does not take the pass away.
       const head = verdict.pass ? (record.stage === last ? 'Your program is right.' : `Step ${record.stage + 1} done.`)
@@ -232,7 +239,8 @@ export function mountProject(article, {canRun}) {
   });
   // Another tab has gone on with this project. A program that runs here ends first.
   listen(window, 'storage', event => {
-    if (event.key !== key(id) && event.key !== null || busy) return;
+    if (event.key !== key(id) && event.key !== null) return;
+    if (busy) { heard = true; return; }
     Object.assign(record, workIn(read(id)));
     stored = Object.keys(read(id)).length > 0;
     enter();

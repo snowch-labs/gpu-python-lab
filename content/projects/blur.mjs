@@ -116,7 +116,7 @@ const compare = (got, want) => {
   return `Row ${wrong >> 3}, column ${wrong % 8} of your picture is ${got[wrong]}, and it should be ${want[wrong]}.`;
 };
 const again = (wanted, words) => ({find: ROW, put: AGAIN, wanted, words});
-const RACE = 'Output is right, but with all 64 threads in one block the total is different. A thread may add only when the value that it adds is ready, and the total is read only after all additions.';
+const RACE = 'Output is right, but the program does not give the same Output with all 64 threads in one block. A thread may add only when the value that it adds is ready, and the total is read only after all additions.';
 
 // The total of the threads of one block: block 0 has rows 0 to 3, and block 1 rows 4 to 7.
 const half = (p, k) => blur(p).slice(32 * k, 32 * k + 32).reduce((a, b) => a + b, 0);
@@ -125,10 +125,11 @@ function totalHints(got, {blocks}) {
   if (got.length === 64 && same(got, want)) return 'The picture is right. Now print the total after it, with <code>print(total.copy_to_host())</code>.';
   if (got.length !== 65) return 'The page looks for 65 numbers in Output: the 64 numbers of the picture, and then the total.';
   if (!same(picture, want)) return `The picture should stay as it was after step 3. ${compare(picture, want)}`;
-  if (sum === 0) return 'The picture is right, but the total is 0. Each thread should add its pixel to place 0 of <code>total</code>, with <code>cuda.atomic.add</code>.';
+  if (sum === 0) return blocks ? 'The picture is right, but the total is 0. After the block has waited, thread 0 of each block should add the block total to place 0 of <code>total</code>.'
+    : 'The picture is right, but the total is 0. Each thread should add its pixel to place 0 of <code>total</code>, with <code>cuda.atomic.add</code>.';
   if (blocks && (sum === half(PICTURE, 0) || sum === half(PICTURE, 1))) return `The picture is right, but the total is ${sum}. That is the total of one block only. Both blocks should add their totals to <code>total</code>.`;
   return `The picture is right, but the total is ${sum}, and it should be ${total(PICTURE)}. ${blocks
-    ? 'Check that thread 0 of each block sets the shared total to 0 before any thread adds, and that only thread 0 adds the block total to <code>total</code>.'
+    ? 'Check that thread 0 of each block sets the shared total to 0, that each thread adds its own pixel to the shared total, and that only thread 0 adds the block total to <code>total</code>.'
     : 'Each of the 64 threads should add its own pixel to place 0 of <code>total</code> once, with <code>cuda.atomic.add</code>.'}`;
 }
 
@@ -139,8 +140,14 @@ const BARRIER = {
   'before-add': 'No barrier stands between the line that sets the shared total to 0 and the line that adds. The simulated GPU can still give the right numbers, but on a real GPU a thread may add before the 0 is there.',
   'before-read': 'No barrier stands between the line that adds to the shared total and the line that reads it. The simulated GPU can still give the right numbers, but on a real GPU thread 0 may read before all threads have added.',
 };
+// Many threads change one place with +=, so a real GPU could lose some of the changes.
+const plus = (source, name) => name && new RegExp(`\\b${name}\\[[^\\]\\n]*\\]\\s*\\+=`).test(source);
+const PLUS = name => `Several threads change <code>${name}[0]</code> with <code>+=</code>, so a real GPU could lose some of the changes. The simulated GPU does not always show this. Use <code>cuda.atomic.add</code>.`;
+const addTotal = source => plus(source, paramName(source, 2)) ? PLUS(paramName(source, 2)) : '';
 function shareFirst(source) {
   const shared = sharedName(source), whole = paramName(source, 2);
+  if (plus(source, shared)) return PLUS(shared);
+  if (plus(source, whole)) return PLUS(whole);
   if (!shared) return 'In this step the threads of a block add up in shared memory first. The program needs a shared array, made with <code>cuda.shared.array</code>.';
   if (!orderOf(source, shared).includes('A')) return `No thread adds to the shared array <code>${shared}</code>. Each thread should add its pixel to place 0 of <code>${shared}</code>.`;
   if (whole && new RegExp(`^ {4}cuda\\.atomic\\.add\\(\\s*${whole}\\b`, 'm').test(source)) return `Every thread adds to <code>${whole}</code> in the GPU’s memory. In this step only thread 0 of each block adds to <code>${whole}</code>, and it adds the block total.`;
@@ -194,7 +201,7 @@ export default {
       if (got.length !== 64) return COUNT;
       if (same(got, PICTURE)) return 'Output shows the picture as it was, without a blur. Each pixel of <code>out</code> should be the mean of the pixels before and after it in the row, and of the pixel itself.';
       if (same(got, square(PICTURE, false, s => s))) return 'Output shows sums: row 1, column 2 is 540, and it should be 180. Divide each sum by the number of pixels that you added.';
-      if (same(got, square(PICTURE, false, s => Math.floor(s / 3)))) return 'The pixels in columns 1 to 6 are right, but those in the first and the last column are not. These pixels have only two pixels in the row to add, so divide by 2 there.';
+      if (same(got, square(PICTURE, false, s => Math.floor(s / 3)))) return 'Columns 1 to 6 are right. In the first and the last column, a pixel has only two pixels in its row to add, so divide by 2 there.';
       if (same(got, turned(rowBlur(turned(PICTURE))))) return 'This picture is blurred up and down, along the columns. In this step, blur along the rows: add the pixels before and after a pixel in the same row.';
       return `${compare(got, want)} Row 1 should begin with 90, 120 and 180: 90 is (0 + 180) // 2, and 120 is (0 + 180 + 180) // 3.`;
     },
@@ -216,7 +223,7 @@ export default {
       if (got.length !== 64) return COUNT;
       if (same(got, rowBlur(PICTURE))) return 'Output shows the blur along the rows from step 2. Now add the pixels in the rows above and below too.';
       if (same(got, square(PICTURE, true, s => s))) return 'Output shows sums: the first pixel is 180, and it should be 45. Divide each sum by the number of pixels that you added.';
-      if (same(got, square(PICTURE, true, s => Math.floor(s / 9)))) return 'The pixels inside the picture are right, but those at its edge are not. Divide each sum by the number of pixels that you added: 4 at a corner, and 6 at another pixel of the edge.';
+      if (same(got, square(PICTURE, true, s => Math.floor(s / 9)))) return 'The pixels away from the edge of the picture are right. At the edge, a square has fewer pixels: 4 at a corner, and 6 at another pixel of the edge. Divide each sum by the number of pixels that you added.';
       return `${compare(got, want)} The first pixel should be 45: the corner has four pixels, 0 + 0 + 0 + 180, and 180 // 4 is 45.`;
     },
     again: again(blur(OTHER), 'Your picture is right, but the program is wrong for another picture. Let each thread work out its pixel from the pixels of <code>a</code>.'),
@@ -233,6 +240,7 @@ export default {
     outline: ['in the kernel: a third parameter, total', 'keep s // n in v, store v in out[r, c], and add v to place 0 of total', 'on the CPU: total with one place, 0, on the GPU', 'start the kernel with total, and print total after the picture'],
     wanted: [...blur(PICTURE), total(PICTURE)],
     explain: got => totalHints(got, {blocks: false}),
+    refuse: addTotal,
     race: RACE,
     again: again([...blur(OTHER), total(OTHER)], 'Your Output is right, but the program is wrong for another picture. Let each thread add the pixel that it stores.'),
     answer: FOUR,

@@ -37,7 +37,7 @@ function showCourse(chapters) {
   }
   // A project is optional: it counts for itself, and not towards the course.
   for (const row of document.querySelectorAll('[data-project]')) {
-    const {done: finished, stage = 0, passed} = read(row.dataset.project), count = stage + (typeof passed === 'string' ? 1 : 0);
+    const {done: finished, stage, passed} = read(row.dataset.project), count = (Number.isSafeInteger(stage) && stage > 0 ? Math.min(stage, steps(row) - 1) : 0) + (typeof passed === 'string' ? 1 : 0);
     row.classList.toggle('is-done', finished === true);
     row.querySelector('[data-state]').textContent = finished === true ? 'Done' : count ? `${count} of ${steps(row)} steps done` : 'Optional';
   }
