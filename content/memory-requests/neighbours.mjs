@@ -44,6 +44,7 @@ print(out.copy_to_host().sum())
       {line: 13, say: 'A stride of one row: 32 requests, one for each thread.'},
     ],
     columns: ['requests'],
+    shows: ['4 requests', '32 requests'],
   },
   mapIntro: 'Watch which pieces of memory the warp asks for on each line.',
   map: {memory: {name: 'm', rows: 32, pieces: 4}, threads: 32},

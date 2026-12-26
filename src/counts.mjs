@@ -22,7 +22,7 @@ export function addUp(launches) {
       for (const key of SIX) sum[key] += row[key];
       lines.set(row.line, sum);
     }
-    // For the pictures: the first warp that ran each line, one step of it.
+    // For the pictures: what the first warp that ran each line counted there.
     for (const warp of counts.warps) {
       for (const [line, six] of Object.entries(warp.lines)) {
         if (!firstWarp.has(Number(line))) firstWarp.set(Number(line), Object.fromEntries(SIX.map((key, n) => [key, six[n]])));
@@ -46,6 +46,24 @@ export function strip(requests, label) {
   return svg;
 }
 
+// Each warp that ran a line, as 32 lanes: threads at work, threads waiting, and lanes without a thread.
+export function warpsStrip(counts, line, label) {
+  const warps = counts.warps.filter(warp => warp.lines[line]).map(warp => {
+    const [steps, active, idle] = warp.lines[line];
+    return {warp: warp.warp, steps, active: Math.round(active / steps), idle: Math.round(idle / steps)};
+  });
+  const cell = 9.5, x0 = 8, rowH = 18, top = 6, total = warps.reduce((sum, w) => sum + w.steps, 0);
+  let svg = `<svg class="counts-strip" viewBox="0 0 ${32 * cell + 16} ${top + warps.length * rowH + 30}" role="img" aria-label="${esc(label)}">`;
+  warps.forEach((w, r) => {
+    for (let lane = 0; lane < 32; lane++) {
+      const kind = lane < w.active ? 'counts-request' : lane < w.active + w.idle ? 'counts-thread' : 'counts-empty';
+      svg += `<rect x="${x0 + lane * cell + 1}" y="${top + r * rowH}" width="${cell - 2}" height="12" rx="2" class="${kind}"/>`;
+    }
+  });
+  svg += `<text x="${x0}" y="${top + warps.length * rowH + 20}" class="counts-big">${total} warp ${total === 1 ? 'step' : 'steps'}</text></svg>`;
+  return svg;
+}
+
 // The inside of the box, as HTML, or '' when the run has no counts.
 export function countsHtml(spec, launches, source) {
   if (!spec || !launches?.length) return '';
@@ -54,14 +72,28 @@ export function countsHtml(spec, launches, source) {
     for (let n = line - 1; n >= 0; n--) { const def = /^def\s+(\w+)/.exec(text[n]); if (def) return def[1]; }
     return '';
   };
-  const cards = (spec.cards ?? []).map(({line, say}) => {
-    const one = firstWarp.get(line), requests = one && one.warpSteps ? Math.round(one.requests / one.warpSteps) : 0;
+  const cards = (spec.cards ?? []).map(({line, say, launch, picture, title}) => {
+    const words = say.replace(/<[^>]+>/g, '');
+    if (picture === 'warps') {
+      const counts = launches[launch ?? 0];
+      return counts ? `<div class="counts-card"><p class="counts-head"><strong>${title ?? `Line ${line}`}</strong></p>
+${warpsStrip(counts, line, words)}<p class="counts-say">${say}</p></div>` : '';
+    }
+    const requests = firstWarp.get(line)?.requests ?? 0;
     return `<div class="counts-card"><p class="counts-head"><strong>Line ${line}</strong> <code>${esc(text[line - 1]?.trim() ?? '')}</code> <span class="counts-kernel">in ${esc(kernelOf(line))}</span></p>
-${strip(requests, say.replace(/<[^>]+>/g, ''))}<p class="counts-say">${say}</p></div>`;
+${strip(requests, words)}<p class="counts-say">${say}</p></div>`;
   }).join('\n');
   const columns = spec.columns ?? ['requests'];
   // Only lines inside a kernel: the setup on the decorator and def lines is left out.
   const rows = [...lines.keys()].sort((a, b) => a - b).filter(line => !/^\s*(@|def\s)/.test(text[line - 1] ?? ''));
+  if (spec.launches) {
+    // One row for each launch of one line, named as the lesson names them.
+    const byLaunch = `<table class="counts-table"><thead><tr><th>Launch</th>${columns.map(key => `<th>${COLUMNS[key]}</th>`).join('')}</tr></thead><tbody>
+${spec.launches.map((name, n) => { const row = launches[n]?.lines.find(r => r.line === spec.line); return row ? `<tr><td><code>${esc(name)}</code></td>${columns.map(key => `<td>${row[key]}</td>`).join('')}</tr>` : ''; }).join('\n')}
+</tbody></table>`;
+    return `${spec.intro ? `<p class="small">${spec.intro}</p>` : ''}${cards ? `<div class="counts-grid">${cards}</div>` : ''}
+<details${spec.open ? ' open' : ''}><summary>${esc(spec.summary)}</summary>${byLaunch}</details>`;
+  }
   const table = `<table class="counts-table"><thead><tr><th>Line</th><th>Code</th>${columns.map(key => `<th>${COLUMNS[key]}</th>`).join('')}</tr></thead><tbody>
 ${rows.map(line => `<tr><td>${line}</td><td><code>${esc(text[line - 1]?.trim() ?? '')}</code></td>${columns.map(key => `<td>${lines.get(line)[key]}</td>`).join('')}</tr>`).join('\n')}
 </tbody></table>`;

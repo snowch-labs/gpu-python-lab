@@ -318,7 +318,9 @@ const layout = () => {
           await page.check(`input[value=${unit.right}]`); await step(page, 'run');
           assert.deepEqual(await main(page), ['Run'], unit.id);
           await run(page);
-          assert.equal((await text(page, 'output')).trim(), unit.choices[unit.right], unit.id);
+          // A guess about counts is answered below Output, in the pictures of what the simulated GPU counted.
+          if (unit.counts) assert.deepEqual(await page.locator('[data-counts] .counts-big').allTextContents(), unit.counts.shows, unit.id);
+          else assert.equal((await text(page, 'output')).trim(), unit.choices[unit.right], unit.id);
           assert.deepEqual(await main(page), ['Next: what happened'], unit.id);
           assert.match(await text(page, 'guess-feedback'), new RegExp(`^Yes, ${unit.right}\\.`));
           assert.equal(await page.locator('[data-guess-feedback]').isVisible(), true, 'the result stands below Output');

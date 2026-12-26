@@ -56,6 +56,7 @@ print(r[5, 0], s[5, 0])
       {line: 19, say: 'Turned in shared memory, then stored along a row: 4 requests.'},
     ],
     columns: ['requests'],
+    shows: ['32 requests', '4 requests'],
   },
   mapIntro: 'Watch the first warp in main memory. Shared memory is not in the picture, because it needs no requests.',
   map,
@@ -93,7 +94,7 @@ turned[1, (32, 32)](p, out)
 r = out.copy_to_host()
 print(r[7, 2], r.sum())
 `, wanted: '6.0 1029.0',
-    hints: ['Which line stores with a stride? Its first number in the brackets is <code>x</code>, which is different for each thread of a warp.', 'Make a shared array as on lines 15 and 16 of the example. Put <code>p[y, x] + 1</code> in <code>t[y, x]</code>, call <code>cuda.syncthreads()</code>, and store <code>t[x, y]</code> in <code>out[y, x]</code>.'],
+    hints: ['Output should show 6.0 1029.0. Follow the pixel <code>p[2, 7]</code>: in which place of <code>t</code> does it go, and in which place of <code>out</code> does it end?', 'Put <code>p[y, x] + 1</code> in <code>t[y, x]</code>. After the barrier, store <code>t[x, y]</code> in <code>out[y, x]</code>. The shared array is made as on lines 15 and 16 of the example.'],
     solution: [['    v = p[y, x] + 1\n    # Turn the values in\n    # shared memory first,\n    # then store a row.\n    out[x, y] = v', '    t = cuda.shared.array(\n        (32, 32), np.float32)\n    t[y, x] = p[y, x] + 1\n    cuda.syncthreads()\n    out[y, x] = t[x, y]']],
     again: {find: /a\[2, 7\] = 5/, put: 'a[3, 9] = 2', wanted: '1.0 1026.0', words: 'Output shows the wanted text, but not from the picture. The page put another pixel in the picture, and Output was wrong.'},
     refuse(source) {

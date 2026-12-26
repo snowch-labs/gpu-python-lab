@@ -45,6 +45,7 @@ print(out.copy_to_host().sum())
       {line: 15, say: '<code>m[x, y]</code>: each thread reads in its own row. 32 requests.'},
     ],
     columns: ['requests'],
+    shows: ['4 requests', '32 requests'],
   },
   mapIntro: 'Watch the first warp, with y = 0, on each line.',
   map: {memory: {name: 'm', rows: 32, pieces: 4}, threads: 32},
@@ -76,7 +77,7 @@ out = cuda.device_array_like(p)
 brighter[1, (32, 32)](p, out)
 print(out.copy_to_host().sum())
 `, wanted: '11264.0',
-    hints: ['Which of the two numbers is the same for all threads of a warp? Where in the brackets does the row go?', 'Both the read and the store on line 8 have <code>[x, y]</code>. Swap the two numbers in both.'],
+    hints: ['Output should show 11264.0: 1024 pixels, each 1 + 10. Does line 8 still add 10, and does it store in the same place that it reads?', 'Line 8 should read <code>p[y, x]</code>, add 10, and store the result in <code>out[y, x]</code>.'],
     solution: [['    out[x, y] = p[x, y] + 10', '    out[y, x] = p[y, x] + 10']],
     again: {find: /np\.ones\(\(32, 32\), np\.float32\)/, put: 'np.ones((32, 32), np.float32) * 3', wanted: '13312.0', words: 'Output shows the wanted text, but not from the picture. The page put 3 in every pixel, and Output was wrong.'},
     refuse(source) {
