@@ -254,3 +254,15 @@ test('the project on two GPUs asks for both GPUs, joins on GPU 0 from step 3, an
   const near = twice(PICTURE).with(27, 1);
   assert.match(four.explain(near), /^Row 3, column 3 of your picture is 1/);
 });
+
+test('the notes under the count pictures go when the example changes, even by one blank line', async () => {
+  const {countsHtml} = await import('../src/counts.mjs');
+  const neighbours = units.find(unit => unit.id === 'neighbours'), {program} = neighbours;
+  // A stand-in for one launch: one warp that ran each line once, with 4 requests.
+  const lines = program.split('\n').map((_, n) => n + 1), six = [1, 32, 0, 0, 4, 4];
+  const launch = {version: 1, lines: lines.map(line => ({line, warpSteps: 1, active: 32, idle: 0, off: 0, requests: 4, cacheLines: 4})), warps: [{warp: 0, lines: Object.fromEntries(lines.map(line => [line, six]))}]};
+  const notes = source => (countsHtml(neighbours.counts, [launch], source, program).match(/counts-say/g) ?? []).length;
+  assert.ok(notes(program) > 0, 'the example has its notes');
+  assert.equal(notes(`${program}   \n\n`), notes(program), 'spaces and blank lines at the end change nothing');
+  for (const changed of [`\n${program}`, program.replace('\n\n', '\n'), program.replace('m[0, i]', 'm[i, 0]')]) assert.equal(notes(changed), 0, JSON.stringify(changed.slice(0, 40)));
+});

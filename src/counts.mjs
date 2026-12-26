@@ -68,8 +68,9 @@ export function warpsStrip(counts, line, label) {
 // The inside of the box, as HTML, or '' when the run has no counts. `given` is the program that the
 // lesson's words are about: when the learner ran another one, the words and the names of the launches
 // are left out, so that no text says other numbers than the pictures.
-// Only spaces at the ends of lines are left out: a blank line more or less moves the line numbers.
-const same = (a, b) => a.replace(/[ \t]+$/gm, '').trim() === b.replace(/[ \t]+$/gm, '').trim();
+// Only spaces at the ends of lines, and blank lines at the end, are left out: a blank line more or
+// less anywhere above moves the line numbers.
+const same = (a, b) => a.replace(/[ \t]+$/gm, '').trimEnd() === b.replace(/[ \t]+$/gm, '').trimEnd();
 export function countsHtml(spec, launches, source, given = source) {
   if (!spec || !launches?.length) return '';
   const {lines, firstWarp} = addUp(launches), text = source.split('\n'), told = same(source, given);
@@ -80,8 +81,8 @@ export function countsHtml(spec, launches, source, given = source) {
   };
   const cards = (spec.cards ?? []).map(({line, say: words, launch, picture, title}) => {
     const say = told ? words : '';
-    if (!told) words = title ? `Launch ${(launch ?? 0) + 1}` : `Line ${line}`;
-    if (!told) title = title && `Launch ${(launch ?? 0) + 1}`;
+    // After a change, a card is named by its launch where the lesson compares launches, else by its line.
+    if (!told) words = title = spec.launches ? `Launch ${(launch ?? 0) + 1}` : `Line ${line}`;
     words = words.replace(/<[^>]+>/g, '');
     if (picture === 'warps') {
       const counts = launches[launch ?? 0];
