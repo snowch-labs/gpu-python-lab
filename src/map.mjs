@@ -76,8 +76,8 @@ ${reads ? `<g data-part="read">${each(i => `<path class="move is-on" d="M${over(
 export function mountWalk(box, {program, map, places}, step) {
   const make = (tag, className, text = '') => Object.assign(document.createElement(tag), {className, textContent: text});
   // The code is as large as its longest line allows: 3 more characters for the number, each .6 em wide.
-  // A lesson about one warp gives each thread a lane before the line numbers: 9.5 more characters.
-  const widest = Math.max(...program.split('\n').map(line => line.length)) + (map.lanes ? 9.5 : 0);
+  // A lesson about one warp gives each thread a lane before the line numbers: 11 more characters.
+  const widest = Math.max(...program.split('\n').map(line => line.length)) + (map.lanes ? 11 : 0);
   box.style.setProperty('--map-code', Math.max(20.4, (widest + 3) * .605).toFixed(2));
   const code = make('div', 'map-code'), picture = make('div', 'map-picture'), say = make('p', 'map-say'), controls = make('div', 'controls map-steps');
   const back = make('button', '', 'Back'), next = make('button', 'map-next', 'Next line'), count = make('span', 'small map-count');
