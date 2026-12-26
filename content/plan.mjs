@@ -14,8 +14,8 @@ export const PLAN = [
     {folder: 'inside-the-gpu', title: 'Inside the GPU', summary: 'Follow one program through every part of the GPU.'},
   ]},
   {title: 'Faster programs', summary: 'Get the same result with less work for the GPU.', chapters: [
-    {folder: 'memory-requests', title: 'Fewer trips to memory', summary: 'Arrange the data so that the GPU reads it in fewer steps.'},
-    {folder: 'less-work', title: 'Less work', summary: 'Use a value twice, and choose the size of a block.'},
+    {folder: 'memory-requests', title: 'Fewer trips to memory', summary: 'Arrange the data so that a warp reads it with fewer requests to memory.'},
+    {folder: 'less-work', title: 'Less work', summary: 'Read a value once, fill the warps, and let the threads of a warp pass values.'},
     {folder: 'comparing', title: 'Comparing two programs fairly', summary: 'Find out what holds a kernel back, and compare two versions.'},
     {folder: 'slow-kernel', title: 'Project: a slow kernel', summary: 'Make a slow kernel do less, and show that it does.'},
   ]},
