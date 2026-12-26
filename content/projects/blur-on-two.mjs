@@ -145,31 +145,35 @@ const BOTH = 'In this step both GPUs work. Select GPU 1 with <code>cuda.select_d
 // threads other than 32. A start with names in place of numbers is not counted as wide.
 function launches(source) {
   const starts = [0, 0];
-  let now = 0, wide = false;
+  let now = 0, wide = false, loop = false;
   for (const line of code(source).split('\n')) {
+    // A start inside a loop outside the kernel counts as two starts.
+    if (/^\S/.test(line)) loop = /^(for|while)\b/.test(line);
     const picked = /^\s*cuda\.select_device\(\s*(\d+)\s*\)/.exec(line);
     if (picked) now = Number(picked[1]);
     else if (/\bblur\s*\[/.test(line)) {
-      starts[now] = (starts[now] ?? 0) + 1;
+      starts[now] = (starts[now] ?? 0) + (loop && /^\s/.test(line) ? 2 : 1);
       const size = /\bblur\s*\[\s*(\d+)\s*,\s*(\d+)\s*\]/.exec(line);
       if (size && size[1] * size[2] !== 32) wide = true;
     }
   }
   return {on: new Set(starts.flatMap((n, gpu) => n ? [gpu] : [])), starts, wide};
 }
-// A loop outside the kernel can start blur more often than its lines show.
-const loops = source => /^(for|while)\b/m.test(code(source));
-function twoGpus(source) {
+const times = n => n === 1 ? 'once' : `${n} times`;
+// `most` is how often each GPU may start blur: once in steps 1 to 3, twice in step 4.
+function twoGpus(source, most = 1) {
   if (!/\bcuda\.select_device\(\s*1\s*\)/.test(code(source))) return BOTH;
   if (/\bto_device\(\s*p\s*(\[\s*0?\s*:\s*8?\s*\])?\s*\)/.test(code(source))) return 'Your program copies the whole picture <code>p</code> to a GPU. Each GPU needs only its own rows of <code>p</code>, such as <code>p[:4]</code>. For an empty array of 8 rows, use <code>cuda.device_array_like(p)</code>.';
-  const {on, wide} = launches(source);
+  const {on, wide, starts} = launches(source);
   if (wide) return 'Each GPU blurs only its own 4 rows, 32 pixels, so start <code>blur</code> with 32 threads, for example <code>[1, 32]</code>.';
   if (!on.has(0) || !on.has(1)) return `Your program starts <code>blur</code> only on GPU ${on.has(1) ? 1 : 0}. Each GPU should blur its own half, so start <code>blur</code> once with GPU 0 selected and once with GPU 1 selected.`;
+  const over = starts.findIndex(n => n > most);
+  if (over >= 0) return `Your program starts <code>blur</code> ${times(starts[over])} with GPU ${over} selected. In this step each GPU blurs its own half ${times(most)}.`;
   return '';
 }
 // From step 3 on, the halves are joined on GPU 0, so only the whole picture goes to the CPU.
-function oneCopy(source) {
-  const both = twoGpus(source);
+function oneCopy(source, most = 1) {
+  const both = twoGpus(source, most);
   if (both) return both;
   const copies = code(source).match(/\.copy_to_host\(/g)?.length ?? 0;
   return copies === 1 ? '' : copies > 1
@@ -178,10 +182,9 @@ function oneCopy(source) {
 }
 
 // In step 4 each GPU blurs its own rows twice: two starts of blur with each GPU selected.
-const times = n => n === 1 ? 'once' : `${n} times`;
 function blurTwice(source) {
-  const first = oneCopy(source);
-  if (first || loops(source)) return first;
+  const first = oneCopy(source, 2);
+  if (first) return first;
   const {starts} = launches(source);
   return starts[0] >= 2 && starts[1] >= 2 ? '' : `Your program starts <code>blur</code> ${times(starts[0])} with GPU 0 selected, and ${times(starts[1])} with GPU 1 selected. In this step each GPU blurs its own rows twice, with the trade of the edge rows between the two blurs.`;
 }
@@ -267,7 +270,7 @@ export default {
   }, {
     id: 'blur-twice',
     title: 'Blur twice, and trade the edge rows',
-    goal: `<p>A softer picture comes from a second blur of the blurred picture. Each GPU blurs its result again. The halos must hold the blurred edge rows now, and those rows are only on the other GPU.</p>
+    goal: `<p>A softer picture comes from a second blur of the blurred picture. Each GPU blurs its result again. The halos must hold the blurred edge rows now. The CPU has only the rows from before the blur.</p>
 <p>So the GPUs trade edge rows between the two blurs. Row 3 of <code>oa</code> goes into the halo of <code>ob</code>, row 0. Row 1 of <code>ob</code> goes into the halo of <code>oa</code>, row 4. Then blur <code>oa</code> into <code>a</code>, and <code>ob</code> into <code>b</code>, and join those.</p>`,
     help: ['Each GPU needs peer access to the other one before it gets a copy. Call <code>g1.enable_peer_access(g0.handle)</code> with GPU 1 selected, and <code>g0.enable_peer_access(g1.handle)</code> with GPU 0 selected.',
       'With GPU 1 selected, <code>ob[:1].copy_to_device(oa[3:4])</code> fills the halo of <code>ob</code>. Start the second blur on GPU 1 after this copy, while GPU 1 is still selected.'],

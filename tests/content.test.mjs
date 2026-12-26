@@ -236,6 +236,9 @@ test('the project on two GPUs asks for both GPUs, joins on GPU 0 from step 3, an
   assert.match(four.refuse(three.answer.replace('print(w.copy_to_host())', 'w2 = cuda.device_array_like(w)\nblur[2, 32](w, w2, 8, 0)\nprint(w2.copy_to_host())')), /\[1, 32\]/);
   assert.match(four.refuse(three.answer.replace('print(w.copy_to_host())', 'w2 = cuda.device_array_like(w)\nblur[1, 32](w, w2, 8, 0)\nprint(w2.copy_to_host())')), /2 times with GPU 0 selected, and once with GPU 1/);
   assert.match(two.refuse(two.answer.replace('p[:5]', 'p[:]')), /whole picture/);
+  // A start inside a loop counts twice, and a GPU that blurs the other half again is refused.
+  assert.match(four.refuse(three.answer.replace('print(w.copy_to_host())', 'w2 = cuda.device_array_like(w)\nfor f in (0, 4):\n    blur[1, 32](w, w2, 8, f)\nprint(w2.copy_to_host())')), /3 times with GPU 0/);
+  assert.match(three.refuse(three.answer.replace('w = cuda.device_array_like(p)', 'c = cuda.to_device(p[3:])\noc = cuda.device_array_like(c)\nblur[1, 32](c, oc, 5, 1)\nw = cuda.device_array_like(p)').replace('w[4:].copy_to_device(ob[1:])', 'w[4:].copy_to_device(oc[1:])')), /2 times with GPU 0 selected. In this step each GPU blurs its own half once/);
   // 32 threads in another shape are right. So is a start with names.
   for (const step of project.steps) assert.equal(step.refuse(step.answer.replaceAll('blur[1, 32]', 'blur[2, 16]')), '', step.id);
   assert.equal(one.refuse(one.answer.replace('blur[1, 32](a', 'blur[k, 32](a')), '');
