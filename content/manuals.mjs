@@ -46,6 +46,10 @@ export const CALLS = [
     manual: 'NumPy', docs: NUMPY + 'arrays.scalars.html#numpy.int32', words: 'integer dtype', trial: START + 'values = np.zeros(4, np.int32)\nprint(values.dtype)', shows: 'int32'},
   {id: 'np-int64', group: ARRAY, name: 'np.int64', find: /np\.int64/, what: 'The type of a whole number that is stored in 64 bits. Whole numbers in a list become this type.', example: 'sums = np.zeros(2, np.int64)',
     manual: 'NumPy', docs: NUMPY + 'arrays.scalars.html#numpy.int64', words: 'integer dtype', trial: START + 'sums = np.zeros(2, np.int64)\nprint(sums.dtype)', shows: 'int64'},
+  {id: 'atomic-max', group: SHARE, name: 'cuda.atomic.max(array, place, number)', find: /cuda\.atomic\.max\(/, what: 'Keeps the larger of a number and one place of an array in that place. No other thread can change that place in between.', example: 'cuda.atomic.max(big, 0, s[i])', note: 'Use it when several threads look for the largest number.',
+    manual: 'Numba', docs: NUMBA + 'kernel.html#numba.cuda.atomic.max', words: 'largest maximum biggest together', trial: START + '@cuda.jit\ndef top(s, big):\n    i = cuda.grid(1)\n    cuda.atomic.max(big, 0, s[i])\n\ns = np.array([3, 9, 4, 7])\nbig = cuda.to_device(np.zeros(1, np.int64))\ntop[1, 4](cuda.to_device(s), big)\nprint(big.copy_to_host())', shows: '[9]'},
+  {id: 'math-exp', group: KERNEL, name: 'math.exp(x)', find: /math\.exp\(/, what: 'Gives the number e, about 2.72, to the power x. The result is above 0 for every x, and grows fast when x grows.', example: 'e = math.exp(2)', note: 'Write import math at the top of the program. A kernel can use it too.',
+    manual: 'Python', docs: 'https://docs.python.org/3.12/library/math.html#math.exp', words: 'exponential softmax power e', trial: 'import math\ne = math.exp(2)\nprint(round(e, 2))', shows: '7.39'},
   {id: 'np-float32', group: ARRAY, name: 'np.float32', find: /np\.float32/, what: 'The type of a number with a decimal point that is stored in 32 bits. It keeps about 7 digits.', example: 'total = np.float32(0)',
     manual: 'NumPy', docs: NUMPY + 'arrays.scalars.html#numpy.float32', words: 'decimal single precision dtype', trial: START + 'total = np.float32(0)\nprint(total + np.float32(0.5))', shows: '0.5'},
   {id: 'np-float64', group: ARRAY, name: 'np.float64', find: /np\.float64/, what: 'The type of a number with a decimal point that is stored in 64 bits. It keeps about 16 digits.', example: 'sums = np.zeros(2, np.float64)', note: 'It takes twice as much memory as np.float32.',
@@ -83,6 +87,7 @@ export const REFERENCE = {
   manuals: [
     {name: 'Numba', version: '0.68.1', docs: 'https://numba.readthedocs.io/en/0.68.1/cuda/index.html'},
     {name: 'NumPy', version: '2.0.2', docs: 'https://numpy.org/doc/2.0/'},
+    {name: 'Python', version: '3.12', docs: 'https://docs.python.org/3.12/'},
   ],
   limits: {title: 'Calls that do not work here', items: ['The Numba manual also describes calls that this simulated GPU does not have. The course does not use them.', 'Examples are cuda.mapped_array and cuda.managed_array.']},
   // A project lists the calls of all its steps: its goals name them.
