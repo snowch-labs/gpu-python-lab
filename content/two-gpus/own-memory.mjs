@@ -48,7 +48,7 @@ print(a.copy_to_host())
   after: `<h3>Why did <code>a</code> keep its values?</h3>
 <p>The two GPUs do not share a memory. A copy goes into the memory of the GPU that is selected at that line, and it stays there. So <code>a</code> and <code>b</code> are two arrays in two memories, with the same values at first.</p>
 <p>A kernel also runs on the selected GPU. When the kernel doubled <code>b</code> on GPU 1, it did not reach <code>a</code> on GPU 0. Here a kernel can only use arrays in the memory of the selected GPU, and Output says so when it gets an array of the other GPU.</p>
-<p>A copy back to the CPU with <code>copy_to_host</code> works whichever GPU is selected, because Numba knows the GPU of each array. The programs here often select it first anyway, so that each line is easy to follow.</p>
+<p>A copy back to the CPU with <code>copy_to_host</code> works whichever GPU is selected, because the address of each GPU array tells which GPU holds it. The programs here often select the GPU of the array first anyway, so that each line is easy to follow.</p>
 <p>A real computer has a number for each GPU too, and the first one is GPU 0.</p>
 <p class="takeaway"><strong>Remember:</strong> select a GPU before you copy to it or start a kernel on it. An array stays in the memory of the GPU that it was copied to.</p>`,
   tryIt: 'Change <code>double[1, 4](b)</code> to <code>double[1, 4](a)</code>. GPU 1 is still selected. What does Output say?',
