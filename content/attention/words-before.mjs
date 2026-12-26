@@ -69,7 +69,7 @@ export default {
     // Says what is still wrong, from the numbers that the program printed. A hint about one mistake
     // shows only when the whole output fits that mistake.
     explain(got) {
-      if (got.length !== 4) return 'The page finds fewer than four mixes in Output. Where Output shows <code>nan</code>, the total of that word was 0, so the word looked at no word at all. Each word looks at itself too.';
+      if (got.length !== 4) return 'The page finds fewer than four mixes in Output. Where Output shows <code>nan</code>, a total was 0 or was read from the wrong place. Does each word look at itself, and does part 2 divide by <code>t[0]</code>?';
       if (got.every(n => n === 0)) return 'Every mix is 0. Does part 2 add each thread’s part to <code>out[w]</code>?';
       if (same(got, mix(VALS, {all: true}))) return 'Each word looked at all four words. A word may only look at itself and the words before it, so word j counts only when j is not larger than w.';
       if (same(got, mix(VALS, {values: false}))) return 'Each mix is 1, the total of the probabilities. Multiply each probability by the value of its word, <code>v[j]</code>.';

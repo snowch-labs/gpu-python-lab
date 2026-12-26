@@ -2,7 +2,7 @@
 import {threadsPicture} from '../threads.mjs';
 const map = {arrays: [{name: 'v', values: [10, 20, 30, 40]}, {name: 'out', values: [0]}], threads: 4, group: 'one block'};
 const E = ['3', '7', '20', '1'], M = ['1', '5', '19', '1'], all = [0, 1, 2, 3];
-const program = (values, three, slip) => `from numba import cuda
+const program = (three, slip) => `from numba import cuda
 import numpy as np
 import math
 
@@ -45,7 +45,7 @@ export default {
 </ul>
 <figure class="intro-picture">${threadsPicture(map, {}, 'The GPU’s memory holds the values v of four words, 10, 20, 30 and 40, and a place out. Below them are four threads of one block.')}
 <figcaption>Thread j works for word j. The query is [1, 2], and the keys are [1, 0], [0, 1], [1, 1] and [0, 0].</figcaption></figure>`,
-  program: program(false, false) + data('[1, 2]', ['[1, 0]', '[0, 1]', '[1, 1]', '[0, 0]'], '[10, 20, 30, 40]'),
+  program: program(false) + data('[1, 2]', ['[1, 0]', '[0, 1]', '[1, 1]', '[0, 0]'], '[10, 20, 30, 40]'),
   look: [[8, 14]],
   question: 'The word gets one number in <code>out</code>. What will Output show?',
   choices: {A: '[26.2]', B: '[25.]', C: '[30.]'}, right: 'A',
@@ -74,11 +74,11 @@ export default {
   tryIt: 'Make the query <code>[0, 0]</code>. What does the word get now?',
   fix: {
     goal: 'Here queries and keys have three numbers each. A word looks at four words. Output should show <code>[19.8]</code>, the mix of their values, but it shows <code>[17.2]</code>. Change one line of the kernel.',
-    program: program(false, true, true) + data('[1, 0, 1]', ['[1, 0, 0]', '[0, 1, 1]', '[1, 0, 1]', '[0, 0, 0]'], '[5, 15, 25, 35]'),
+    program: program(true, true) + data('[1, 0, 1]', ['[1, 0, 0]', '[0, 1, 1]', '[1, 0, 1]', '[0, 0, 0]'], '[5, 15, 25, 35]'),
     wanted: '[19.8]',
     hints: ['The score multiplies the query and the key number by number. Which number of the key meets the third number of the query?', 'The third number of the query, <code>q[2]</code>, belongs with the third number of the key of word j.'],
     solution: [['    c = q[2] * k[j, 1]', '    c = q[2] * k[j, 2]']],
-    again: {find: /vals = \[5, 15, 25, 35\]/, put: 'vals = [8, 4, 16, 2]', wanted: '[11.1]', words: 'The mix is right for these values, but not for other ones. Let the score of each word use the numbers of its own key.'},
+    again: {find: /query = \[1, 0, 1\]/, put: 'query = [1, 0, 2]', wanted: '[21.2]', words: 'The mix is right for this query, but not for other ones. Each number of the query should meet the same number of the key.'},
     pass: 'Each number of the query now meets the same number of the key, so each score says how well the key fits the query.',
   },
   done: 'You can let one word look at the others, as attention does.',
