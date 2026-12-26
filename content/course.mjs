@@ -34,6 +34,10 @@ import ownMemory from './two-gpus/own-memory.mjs';
 import splitWork from './two-gpus/split-work.mjs';
 import gpuToGpu from './two-gpus/gpu-to-gpu.mjs';
 import joinOnOne from './two-gpus/join-on-one.mjs';
+import edgeValues from './exchanging/edge-values.mjs';
+import tradeEdges from './exchanging/trade-edges.mjs';
+import oneTotal from './exchanging/one-total.mjs';
+import warmerThanMean from './exchanging/warmer-than-mean.mjs';
 
 const course = {
   name: 'GPU Programming in Python',
@@ -63,6 +67,9 @@ const course = {
     {folder: 'two-gpus', title: 'Two GPUs, two memories',
       lead: 'Split the work, join the results, and copy from one GPU to the other.',
       lessons: [ownMemory, splitWork, gpuToGpu], task: joinOnOne},
+    {folder: 'exchanging', title: 'Exchanging results',
+      lead: 'Let two GPUs trade the edges of their work, and share one total.',
+      lessons: [edgeValues, tradeEdges, oneTotal], task: warmerThanMean},
   ],
 };
 
