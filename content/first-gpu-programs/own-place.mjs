@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import {blockPicture} from '../threads.mjs';
 const stored = [0, 10, 20, 30], all = ['values', 'python', 'out', 'gpu-code'];
 export default {
   id: 'own-place', title: 'Give each thread its own place',
@@ -7,7 +8,9 @@ export default {
 <ul>
 <li>Line 11: <code>[1, 4]</code> starts four threads as one group. Such a group is called a <strong>block</strong>.</li>
 <li>Line 6: <code>cuda.grid(1)</code> gives each thread its own number. The thread calls its number <code>i</code>.</li>
-</ul>`,
+</ul>
+<figure class="intro-picture">${blockPicture({name: 'out', places: 4, numbers: ['', '', '', '']}, 'The GPU’s memory holds the array out with four places, and each holds 0. Below it is one block with four threads. The number i of each thread is not shown yet.')}
+<figcaption>Each circle is a thread. Which number does each one get?</figcaption></figure>`,
   program: `from numba import cuda
 import numpy as np
 

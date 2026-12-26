@@ -5,9 +5,9 @@ const map = {arrays: [{name: 'total', values: [0]}], threads: 4, group: 'one blo
 export default {
   id: 'lost-counts', title: 'Four threads, one place',
   objective: 'See what happens when several threads change the same number.',
-  intro: `<p>Every thread can have a place of its own in an array. In this program all threads change the same place.</p>
+  intro: `<p>Every thread can have a place of its own in an array. In this program all threads change the same place. The four threads are one block: a group of threads that runs on one SM, short for streaming multiprocessor, a part of the GPU with many cores.</p>
 <figure class="intro-picture">${threadsPicture(map, {}, 'One place in the GPU’s memory, called total. It holds 0. Below it stand four threads.')}
-<figcaption>Four threads share one place. They are one block: a group of threads that runs on one SM, short for streaming multiprocessor, a part of the GPU with many cores.</figcaption></figure>
+<figcaption>Four threads share one place.</figcaption></figure>
 <ul>
 <li>Line 10 starts one block with four threads.</li>
 <li>Line 6 adds 1 to <code>total[0]</code>. Each thread runs this line once.</li>

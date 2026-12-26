@@ -1,14 +1,17 @@
 // SPDX-License-Identifier: MIT
+import {warpPicture} from '../threads.mjs';
 const JOBS = [1, 5, 2, 0], map = {arrays: [{name: 'rounds', values: JOBS}, {name: 'busy', values: [0, 0, 0, 0, 0]}], threads: 4, group: 'one warp'};
 export default {
   id: 'longest-loop', title: 'Wait for the longest loop',
   objective: 'See why threads with little work wait for the thread with the most work.',
-  // No picture before the guess: a picture of the threads in each round would give the answer.
+  // The picture shows the rounds of each thread. How many threads work in each round is the question.
   intro: `<p>The four threads of this program are one warp, a group of threads that run the same line at the same time. Each thread runs a loop, but they do not all have the same number of rounds. The array <code>rounds</code> says how many: 1 for thread 0, 5 for thread 1, 2 for thread 2, and none for thread 3.</p>
 <ul>
 <li>Line 7: in the first round <code>n</code> is 0, in the second round it is 1, and so on.</li>
 <li>Line 8: each thread that is still in its loop adds 1 to place <code>n</code> of <code>busy</code>. So <code>busy</code> shows how many threads worked in each round.</li>
-</ul>`,
+</ul>
+<figure class="intro-picture">${warpPicture([['1 round'], ['5 rounds'], ['2 rounds'], ['none']], 'One SM with many cores. On it runs one warp with four threads. Thread 0 has 1 round, thread 1 has 5, thread 2 has 2 and thread 3 has none.')}
+<figcaption>Each circle is a thread, with the rounds that its loop has.</figcaption></figure>`,
   program: `from numba import cuda
 import numpy as np
 

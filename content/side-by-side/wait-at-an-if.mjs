@@ -1,14 +1,17 @@
 // SPDX-License-Identifier: MIT
+import {warpPicture} from '../threads.mjs';
 const map = {arrays: [{name: 'done', values: [0]}, {name: 'seen', values: [0, 0, 0, 0]}], threads: 4, group: 'one warp'}, all = [0, 1, 2, 3];
 export default {
   id: 'wait-at-an-if', title: 'When threads take different ways',
   objective: 'Find out what a thread does while others run the lines of an if.',
-  // No picture before the guess: the program is short, and a picture of the waiting threads would give the answer.
+  // The picture shows who runs line 8 and who skips it. It says nothing about waiting, because that is the question.
   intro: `<p>An SM, short for streaming multiprocessor, is a part of the GPU with many cores. It takes threads in groups of up to 32. Such a group is called a <strong>warp</strong>. Its threads run the same line at the same time. Here four threads are one warp, but only threads 0 and 1 have a reason to run line 8.</p>
 <ul>
 <li>Line 8 adds 1 to <code>done[0]</code>, one thread after the other.</li>
 <li>Line 9 stores what the thread finds in <code>done[0]</code> at that moment.</li>
-</ul>`,
+</ul>
+<figure class="intro-picture">${warpPicture([['runs', 'line 8'], ['runs', 'line 8'], ['skips', 'line 8'], ['skips', 'line 8']], 'One SM with many cores. On it runs one warp with four threads. Threads 0 and 1 run line 8. Threads 2 and 3 skip line 8. All four run line 9.')}
+<figcaption>Each circle is a thread. Each small bar is a core. All four threads run line 9.</figcaption></figure>`,
   program: `from numba import cuda
 import numpy as np
 
