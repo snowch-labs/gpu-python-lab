@@ -406,3 +406,13 @@ test('chapter 13: a launch not in whole numbers is refused, and an old line kept
   assert.equal(bits.refuse(bits.program.replace('s = 0.01', '# s = 0.01\ns = 0.02')), '');
   assert.doesNotMatch(bits.refuse(bits.program.replace('print(', 'print(1, ')), /np\.int8/);
 });
+
+test('chapter 13: a spaced launch, a typo, a comment with if, and a launch that does not begin at n', () => {
+  const lessons = COURSE.chapters.find(({folder}) => folder === 'keep-and-reuse').lessons, by = id => lessons.find(unit => unit.id === id).fix;
+  const prompt = by('prompt-first'), keys = by('same-keys'), swap = (fix, line) => fix.program.replace(/^keep\[1, 1\]\(x, k, 0\)$/m, line);
+  for (const line of ['keep[1, 7] (x, k, 0)', 'keep [1, 7](x, k, 0)']) assert.match(prompt.refuse(swap(prompt, line)), /larger launch/, line);
+  for (const line of ['keep[1, 5(x, k, 0)', 'keep[1, 5](x, k, 0', 'keep[1,5](x, k, 0)', 'keep[5, 1](x, k, 0)']) assert.equal(prompt.refuse(swap(prompt, line)), '', line);
+  const loop = line => keys.program.replace('    keys[1, n + 1](x, k, 0, made)', line);
+  assert.equal(keys.refuse(loop('    # start one thread if the word is new\n    keys[1, 1](x, k, n, made)')), '');
+  assert.match(keys.refuse(loop('    keys[1, 1](x, k, 3 - n, made)')), /third number/);
+});

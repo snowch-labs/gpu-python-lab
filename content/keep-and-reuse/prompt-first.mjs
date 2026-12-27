@@ -26,7 +26,7 @@ const keysOf = n => K.map((key, j) => j < n ? key : 0), one = key => [String(key
 export default {
   id: 'prompt-first', title: 'The prompt at once, then word by word',
   objective: 'Make the keys of the prompt side by side, then the key of each new word in its own launch.',
-  intro: `<p>The text that a person gives a language model is called the <strong>prompt</strong>. Here the prompt is four words, 3, 1, 4 and 1. Then the model adds three new words, 5, 9 and 2. In this program the new words are given, because no model chooses them here.</p>
+  intro: `<p>Each word needs a <strong>key</strong>, a number that says what the word offers to the words that look at it. The text that a person gives a language model is called the <strong>prompt</strong>. Here the prompt is four words, 3, 1, 4 and 1. Then the model adds three new words, 5, 9 and 2. In this program the new words are given, because no model chooses them here.</p>
 <ul>
 <li>Line 13: the array <code>k</code> has room for the keys of all seven words. It starts with 0 in each place.</li>
 <li>Line 14: one launch with four threads makes the keys of the prompt. Thread i makes the key of word <code>first</code> + i. In the kernel, <code>j</code> is that word.</li>
@@ -83,9 +83,11 @@ print(k.copy_to_host())
     solution: [['keep[1, 1](x, k, 0)', 'keep[1, 5](x, k, 0)']],
     refuse: source => {
       if (!others(source)) return 'Change only the launch for the prompt, and leave the other lines as they were. Words 5 and 6 are new, so they still come one at a time.';
-      const line = /^keep\[.*$/m.exec(source)?.[0] ?? '', launch = /^keep\[\s*(\d+)\s*,\s*(\d+)\s*\]\(\s*x\s*,\s*k\s*,\s*0\s*\)/.exec(line);
-      if (line && !/^keep\[\s*\d+\s*,\s*\d+\s*\]/.test(line)) return 'Write the launch for the prompt with two whole numbers, as in the given line.';
-      return launch && launch[1] * launch[2] > 5 ? 'The prompt has five words, so its launch makes five keys. A larger launch makes the keys of the new words too, and the loop makes them again.' : '';
+      const inside = /^keep\s*\[([^\]\n]*)\]/m.exec(source);
+      if (!inside) return '';
+      const two = /^\s*(\d+)\s*,\s*(\d+)\s*$/.exec(inside[1]);
+      if (!two) return 'Write the launch for the prompt with two whole numbers, as in the given line.';
+      return two[1] * two[2] > 5 ? 'The prompt has five words, so its launch makes five keys. A larger launch makes the keys of the new words too, and the loop makes them again.' : '';
     },
     again: {find: /text = \[2, 7, 1, 8, 2, 8, 1\]/, put: 'text = [4, 0, 6, 1, 3, 5, 9]', wanted: '[ 5.  1.  7.  2.  4.  6. 10.]', words: 'The keys are right for this text, but not for other ones. Let the kernel make the keys from the words.'},
     pass: 'One launch now makes the five keys of the prompt side by side. Then each new word adds its own key.',

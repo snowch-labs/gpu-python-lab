@@ -22,6 +22,12 @@ got = k.copy_to_host()
 print(got, made.copy_to_host())
 `;
 const others = keptLines(mend, ['    keys[1, n + 1](x, k, 0, made)']);
+// A changed launch in the loop should begin at the new word: its third number is n.
+const NEW_WORD = source => {
+  const launch = /^ {4}keys\s*\[[^\]\n]*\]\s*\(([^)\n]*)\)/m.exec(source);
+  if (!launch || launch[0] === '    keys[1, n + 1](x, k, 0, made)') return '';
+  return /^\s*x\s*,\s*k\s*,\s*n\s*,/.test(launch[1]) ? '' : 'At step <code>n</code> the new word is word <code>n</code>. Let the launch begin there: its third number is <code>n</code>.';
+};
 const map = {arrays: [{name: 'x', values: [3, 1, 4, 1, 5]}, {name: 'k', values: ['?', '?', '?', '?', '?']}, {name: 'made', values: [0]}], threads: 5, group: 'one block'};
 const K = [6, 2, 8, 2, 10], keysOf = n => K.map((key, j) => j < n ? String(key) : '?');
 const run = n => K.map((key, j) => j < n ? String(key) : '');
@@ -80,7 +86,7 @@ print(made.copy_to_host())
   fix: {
     goal: 'This program should make the key of each word once, when the word comes. Output shows the right keys, but <code>made</code> is 10 and not 4. Here thread i makes the key of word <code>first</code> + i. In the kernel, <code>j</code> is that word. Change one line, so that each step makes only the key of the new word <code>n</code>.',
     program: mend, wanted: '[ 4. 14.  2. 16.] [4]',
-    refuse: source => !others(source) ? 'Change only the line that starts <code>keys</code> in the loop, and leave the other lines as they were.' : /\bif\b/.test(source) ? 'Make the key of the new word at every step, without an <code>if</code>.' : '',
+    refuse: source => !others(source) ? 'Change only the line that starts <code>keys</code> in the loop, and leave the other lines as they were.' : /\bif\b/.test(source.replace(/#.*$/gm, '')) ? 'Make the key of the new word at every step, without an <code>if</code>.' : NEW_WORD(source),
     hints: ['At step <code>n</code>, which word is new? How many threads does it need?', 'Thread i makes the key of word <code>first</code> + i. Start one thread, and let it begin at word <code>n</code>.'],
     solution: [['    keys[1, n + 1](x, k, 0, made)', '    keys[1, 1](x, k, n, made)']],
     again: {find: /words = \[2, 7, 1, 8\]/, put: 'words = [5, 0, 3, 6]', wanted: '[10.  0.  6. 12.] [4]', words: 'The output is right for these words, but not for other ones. Let the kernel make the keys from the words.'},
