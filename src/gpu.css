@@ -112,15 +112,12 @@ html:not(.can-run) .needs-runtime,html.can-run .no-runtime{display:none!importan
 .counts-empty{fill:none;stroke:var(--line);stroke-dasharray:2 2}
 .warp-empty{fill:none;stroke:var(--line);stroke-dasharray:2 2}
 /* Cycles of the model GPU (content/cycles.mjs). A cycle in which a warp starts an instruction is tall and in the
-   accent colour. Each kind of wait has a colour of its own, checked for people who see colours differently. */
-.cycles-map,.cycles-key{--c-memory:#257de0;--c-result:#b08405}
-@media(prefers-color-scheme:dark){:root:not([data-theme]) :is(.cycles-map,.cycles-key){--c-memory:#338ced;--c-result:#a89400}}
-:root[data-theme=dark] :is(.cycles-map,.cycles-key){--c-memory:#338ced;--c-result:#a89400}
+   accent colour. The kinds of waiting are tones from dark to light, so that nobody needs to tell hues apart. */
 .cycles-map{width:100%;max-width:22rem;height:auto;display:block;font-family:system-ui,sans-serif}
 .map-picture .cycles-map{margin-inline:auto}
 .cycles-map .s{font-size:16px;fill:var(--muted)}.cycles-map .t{font-size:16px;font-weight:650;fill:var(--ink)}
-.cycles-I{fill:var(--accent)}.cycles-V{fill:var(--c-result)}.cycles-M{fill:var(--c-memory)}.cycles-B{fill:var(--ink)}
-.cycles-T,.cycles-U,.cycles-F{fill:var(--paper);stroke:var(--muted);stroke-width:1}.cycles-E{fill:var(--line)}
+.cycles-I{fill:var(--accent)}.cycles-V{fill:var(--line)}.cycles-M{fill:var(--ink)}.cycles-B{fill:var(--done)}
+.cycles-T,.cycles-U,.cycles-F{fill:var(--paper);stroke:var(--muted);stroke-width:1}.cycles-E{fill:var(--soft)}
 .cycles-open{fill:none;stroke:var(--soft);stroke-dasharray:2 2}
 .cycles-map .is-pale{opacity:.25}.cycles-here{fill:none;stroke:var(--ink);stroke-width:1.5}
 .cycles-block{fill:var(--accent)}.cycles-name{font-size:14px;font-weight:650;fill:var(--on-accent)}
@@ -130,6 +127,6 @@ html:not(.can-run) .needs-runtime,html.can-run .no-runtime{display:none!importan
 .cycles-key{list-style:none;margin:.3rem 0 0;padding:0;font-size:var(--small)}
 .cycles-key li{display:flex;align-items:baseline;gap:.5rem;padding:.1rem 0;margin:0}.cycles-key b{margin-left:auto;font-variant-numeric:tabular-nums}
 .cycles-swatch{flex:none;width:.7rem;height:.6rem;align-self:center;border-radius:2px}.cycles-swatch.is-I{height:1rem;background:var(--accent)}
-.cycles-swatch.is-V{background:var(--c-result)}.cycles-swatch.is-M{background:var(--c-memory)}.cycles-swatch.is-B{background:var(--ink)}
-.cycles-swatch:is(.is-T,.is-U,.is-F){border:1px solid var(--muted)}.cycles-swatch.is-E{background:var(--line)}
+.cycles-swatch.is-V{background:var(--line)}.cycles-swatch.is-M{background:var(--ink)}.cycles-swatch.is-B{background:var(--done)}
+.cycles-swatch:is(.is-T,.is-U,.is-F){border:1px solid var(--muted)}.cycles-swatch.is-E{background:var(--soft)}
 .cache-map .cell .is-empty{fill:none;stroke-dasharray:3 3}

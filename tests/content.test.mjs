@@ -315,6 +315,8 @@ test('chapter 6 refuses a fast launch without its barrier, or with a shared arra
     assert.equal(fix.cycles.refuse(sized(`8192 // ${8192 / threads}`)), '', `${id}: a division`);
     assert.equal(fix.cycles.refuse(sized('PLACES')), '', `${id}: a name`);
     assert.equal(fix.cycles.refuse(sized(`(${threads},)`)), '', `${id}: a tuple`);
+    assert.equal(fix.cycles.refuse(sized('(4 + 4) * 8')), '', `${id}: brackets inside`);
+    assert.match(fix.cycles.refuse(sized('(4 + 4) * 8').replace('    cuda.syncthreads()\n', '')), /must wait/, `${id}: brackets inside, no barrier`);
     for (const small of ['(8,)', '8 + 8', '( 4 * 2, )']) assert.match(fix.cycles.refuse(sized(small)), /has only (8|16) places/, `${id}: ${small}`);
     assert.equal(fix.cycles.refuse(good.replace(/^ {4}/gm, '  ')), '', `${id}: two spaces`);
     assert.match(fix.cycles.refuse(good.replace('    cuda.syncthreads()', '    if t == 0:\n        cuda.syncthreads()')), /must wait/, id);

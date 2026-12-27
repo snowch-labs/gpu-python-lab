@@ -17,7 +17,7 @@ export function sizeOf(text) {
   return Number.isFinite(size) ? size : null;
 }
 export function sharedFault(source, threads) {
-  const code = source.replace(/#.*$/gm, ''), array = /^([ \t]*)(\w+)\s*=\s*cuda\.shared\.array\(\s*(\([^()]*\)|[^,()]+)\s*,/m.exec(code);
+  const code = source.replace(/#.*$/gm, ''), array = /^([ \t]*)(\w+)\s*=\s*cuda\.shared\.array\(\s*((?:\([^()]*\)|[^,()])+)\s*,/m.exec(code);
   // A program can also do without shared memory.
   if (!array) return '';
   const [, indent, name, places] = array, size = sizeOf(places);
