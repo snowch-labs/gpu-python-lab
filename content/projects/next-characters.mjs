@@ -50,7 +50,7 @@ const PAIRS_GIVEN = `@cuda.jit
 def pairs(x, c):
     i = cuda.grid(1)
     # Add 1 to the count of the
-    # pair of characters i and i + 1.
+    # characters i and i + 1.
 
 `;
 const PAIRS = `@cuda.jit
@@ -180,7 +180,7 @@ const random = {find: /rs = \[0\.76, 0\.17, 0\.27, 0\.5, 0\.91,/, put: `rs = [${
 const quote = ks => `“${textOf(ks)}”`;
 // The hints of steps 3 to 5. `none` says what to look at when every character after the t is a space,
 // and `look` what to look at for any other text.
-const RUNNING = 'Does the running total add the probabilities of row <code>k</code> in order? And does <code>m</code> become <code>j + 1</code> each time the running total is at most <code>r</code>?';
+const RUNNING = 'For each <code>r</code>, do the running total and <code>m</code> start again from 0? Does the running total add the probabilities of row <code>k</code> in order? And does <code>m</code> become <code>j + 1</code> each time the running total is at most <code>r</code>?';
 const chosen = (none, look = RUNNING) => got => {
   if (got.length !== KS.length) return `The last line of Output should be the list of ${KS.length} numbers: the t where the text begins, and the 13 characters chosen.`;
   if (same(got, KS)) return '';
@@ -262,7 +262,7 @@ export default {
       if (same(got, percents(P))) return '';
       if (got.every(n => n === 0)) return 'Every probability is 0. Does each of the 9 threads store into <code>p</code> the counts of its row, each divided by the total of the row?';
       if (same(got, C.map(n => n * 100))) return 'Output shows each count times 100. Divide each count by the total of its row.';
-      if (got.every(v => v === 0 || v === 100)) return 'Every probability is 0% or 100%, so each division gave a whole number. Is <code>p</code> made from <code>np.zeros(81)</code>, which holds decimal numbers, and does the kernel divide with <code>/</code>?';
+      if (got.every(v => v === 0 || v === 100)) return 'Every probability is 0% or 100%, so <code>p</code> kept only whole numbers. Is <code>p</code> made from <code>np.zeros(81)</code>, which holds decimal numbers, and does the kernel divide with <code>/</code>?';
       const r = Array.from({length: 9}, (_, r) => r).find(r => Math.abs(sum(got.slice(9 * r, 9 * r + 9)) - 100) > 2);
       if (r !== undefined) return `Row ${r} adds up to ${sum(got.slice(9 * r, 9 * r + 9))}%, and each row should add up to 100%. Does thread r add up the 9 counts of row r into <code>t</code>, and divide each of them by <code>t</code>?`;
       return 'Each row adds up to 100%, but some numbers differ. Does thread r divide each count of row r by the total of row r, and store it into the same place of <code>p</code>?';
@@ -292,7 +292,7 @@ export default {
     title: 'Choose on the GPU',
     goal: '<p>In a large model the probabilities are made on the GPU. Copying them to the CPU for every character takes time. Let a kernel <code>pick(p, r, n, ks)</code> choose the character, with one thread. Keep the characters in an array <code>ks</code> of 14 numbers on the GPU, with the t in place 0. Launch <code>pick</code> once for each new character n, from 0 to 12. It reads the character before from <code>ks[n]</code>, and stores its choice in <code>ks[n + 1]</code>. Each launch needs the choice of the launch before, so the launches come one after another. Copy <code>ks</code> to the CPU once, after the loop, and print the text and that copy.</p>',
     help: ['The kernel does for one r what the loop over j did in step 3. Which character does it start from, and where does its choice go?', 'In <code>pick</code>: <code>k = ks[n]</code>, then the running total over row k of <code>p</code>, then <code>ks[n + 1] = m</code>. On the CPU: <code>g = np.zeros(14, np.int64)</code>, <code>g[0]</code> is the place of t, and <code>ks = cuda.to_device(g)</code>.'],
-    outline: ['a kernel pick(p, r, n, ks) with the running total of step 3', 'it starts from k = ks[n] and stores m in ks[n + 1]', 'ks: 14 numbers on the GPU, with the place of t in place 0', 'launch pick[1, 1] for n from 0 to 12, with r = rs[n]', 'after the loop, copy ks once, and print the text and ks'],
+    outline: ['a kernel pick(p, r, n, ks) with the running total of step 3', 'it starts from k = ks[n] and stores m in ks[n + 1]', 'ks: 14 numbers on the GPU, with the place of t in place 0', 'launch pick[1, 1] for n from 0 to 12, with r = rs[n]', 'after the loop, copy ks once, and print the text and that copy'],
     lines: 1,
     wanted: KS,
     shows: `${textOf(KS)}\n[${KS.join(' ')}]`,

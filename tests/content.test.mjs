@@ -450,3 +450,8 @@ test('the next characters: probabilities of whole numbers get a hint about the t
   const two = COURSE.projects.find(({id}) => id === 'next-characters').steps[1];
   assert.match(two.explain(Array.from({length: 81}, (_, i) => i % 9 === 0 ? 100 : 0)), /np\.zeros\(81\)/);
 });
+
+test('the next characters: every line of every program of the project fits 35 characters', () => {
+  for (const {id, program, answer} of COURSE.projects.find(({id}) => id === 'next-characters').steps)
+    for (const line of `${program}\n${answer}`.split('\n')) assert.ok(line.length <= 35, `${id}: ${line}`);
+});
