@@ -397,3 +397,12 @@ test('chapter 13: the program to mend and its solution are not refused, and an a
   const keys = by('same-keys');
   assert.match(keys.refuse(keys.program.replace('    keys[1, n + 1]', '    if n == 3: keys[1, n + 1]')), /without an/);
 });
+
+test('chapter 13: a launch not in whole numbers is refused, and an old line kept as a comment is not', () => {
+  const lessons = COURSE.chapters.find(({folder}) => folder === 'keep-and-reuse').lessons, by = id => lessons.find(unit => unit.id === id).fix;
+  const prompt = by('prompt-first'), keys = by('same-keys'), bits = by('eight-bits');
+  assert.match(prompt.refuse(prompt.program.replace('keep[1, 1](x, k, 0)', 'keep[1, len(text)](x, k, 0)')), /two whole numbers/);
+  assert.equal(keys.refuse(keys.program.replace('    keys[1, n + 1](x, k, 0, made)', '    # keys[1, n + 1](x, k, 0, made)\n    keys[1, 1](x, k, n, made)')), '');
+  assert.equal(bits.refuse(bits.program.replace('s = 0.01', '# s = 0.01\ns = 0.02')), '');
+  assert.doesNotMatch(bits.refuse(bits.program.replace('print(', 'print(1, ')), /np\.int8/);
+});

@@ -73,7 +73,7 @@ print(k.copy_to_host())
   after: `<h3>Why the prompt at once?</h3>
 <p>All words of the prompt are known at the start. So many threads can make their keys side by side, in one launch.</p>
 <p>A new word is not known until the step before it has ended, because the model chooses it from the words so far. So the new words come one at a time, each in a launch of its own.</p>
-<p>A model keeps a second number for each word too, its <strong>value</strong>: the number that the word passes on when a word looks at it, the word itself too. Kept keys and values are often called the <strong>KV cache</strong>. The array has room for the longest text, and fills up from the left.</p>
+<p>A model keeps a second number for each word too, its <strong>value</strong>: the number that it passes on to each word that looks at it. A word looks at itself too. Kept keys and values are often called the <strong>KV cache</strong>. The array has room for the longest text, and fills up from the left.</p>
 <p class="takeaway"><strong>Remember:</strong> make the keys of the whole prompt in one launch. Then each new word adds its key to the kept array, in a launch of its own.</p>`,
   tryIt: 'Give the prompt only three words: change line 14 to <code>keep[1, 3](x, k, 0)</code>. What happens to the key of word 3?',
   fix: {
@@ -83,7 +83,8 @@ print(k.copy_to_host())
     solution: [['keep[1, 1](x, k, 0)', 'keep[1, 5](x, k, 0)']],
     refuse: source => {
       if (!others(source)) return 'Change only the launch for the prompt, and leave the other lines as they were. Words 5 and 6 are new, so they still come one at a time.';
-      const launch = /^keep\[\s*(\d+)\s*,\s*(\d+)\s*\]\(\s*x\s*,\s*k\s*,\s*0\s*\)/m.exec(source);
+      const line = /^keep\[.*$/m.exec(source)?.[0] ?? '', launch = /^keep\[\s*(\d+)\s*,\s*(\d+)\s*\]\(\s*x\s*,\s*k\s*,\s*0\s*\)/.exec(line);
+      if (line && !/^keep\[\s*\d+\s*,\s*\d+\s*\]/.test(line)) return 'Write the launch for the prompt with two whole numbers, as in the given line.';
       return launch && launch[1] * launch[2] > 5 ? 'The prompt has five words, so its launch makes five keys. A larger launch makes the keys of the new words too, and the loop makes them again.' : '';
     },
     again: {find: /text = \[2, 7, 1, 8, 2, 8, 1\]/, put: 'text = [4, 0, 6, 1, 3, 5, 9]', wanted: '[ 5.  1.  7.  2.  4.  6. 10.]', words: 'The keys are right for this text, but not for other ones. Let the kernel make the keys from the words.'},

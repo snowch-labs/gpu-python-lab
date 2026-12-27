@@ -85,8 +85,8 @@ print(back.copy_to_host().round(1))
   fix: {
     goal: 'These keys go into one byte each and come back. The key 2.54 comes back as -0.02. Change one line: choose the scale so that the key farthest from 0, 2.54, becomes 127.',
     program: mend, wanted: '[ 0.4  -0.9   2.54 -1.1 ]',
-    hints: ['What is 2.54 divided by the scale <code>s</code>? Is the result between -128 and 127?', 'A number above 127 does not fit into one byte, so it comes back wrong. Which scale turns 2.54, the key farthest from 0, into 127?'],
-    refuse: source => others(source) ? '' : 'The keys should still go into one byte each, <code>np.int8</code>. Change only the line of the scale, and leave the other lines as they were.',
+    hints: ['What is 2.54 divided by your scale <code>s</code>? The goal wants exactly 127.', 'Divided by the scale, 2.54 should become 127, the largest number that fits into one byte. Which scale gives that?'],
+    refuse: source => others(source) ? '' : `Change only the line of the scale, and leave the other lines as they were.${/^e = np\.zeros\(4, np\.int8\)/m.test(source) ? '' : ' The keys should still go into one byte each, <code>np.int8</code>.'}`,
     solution: [['s = 0.01', 's = 0.02']],
     again: {find: /keys = \[0\.4, -0\.9, 2\.54, -1\.1\]/, put: 'keys = [-2.54, 1.2, 0.06, 2.0]', wanted: '[-2.54  1.2   0.06  2.  ]', words: 'The keys are right for these numbers, but not for other ones. Let the kernels keep and give back the keys.'},
     pass: 'With the scale 0.02, the key 2.54 becomes 127, the largest number that fits into one byte. Every other key is nearer to 0, so it fits too.',
