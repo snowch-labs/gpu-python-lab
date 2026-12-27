@@ -250,7 +250,7 @@ export default {
   }, {
     id: 'probabilities',
     title: 'Probabilities',
-    goal: `<p>The counts say which character often comes next. Turn each row into probabilities: divide each count by the total of its row, so that the row adds up to 1. Write a second kernel, <code>probs(c, p)</code>, with one thread for each of the 9 rows, and start it with 9 threads. <code>p</code> is an array of 81 numbers on the GPU, made from <code>np.zeros(81)</code>. To print the probabilities in percent, end the program with these three lines:</p>
+    goal: `<p>The counts say which character often comes next. Turn each row into probabilities: divide each count by the total of its row, so that the row adds up to 1. Write a second kernel, <code>probs(c, p)</code>, with one thread for each of the 9 rows, and start it with 9 threads. <code>p</code> is an array of 81 numbers on the GPU, made from <code>np.zeros(81)</code>. Without a type, <code>np.zeros</code> holds decimal numbers of 8 bytes each. To print the probabilities in percent, end the program with these three lines:</p>
 <ul>${SHOW_P.trimEnd().split('\n').map(line => `<li><code>${line}</code></li>`).join('')}</ul>`,
     help: ['Thread r works on row r. Its counts stand in places r * 9 to r * 9 + 8 of <code>c</code>.', 'First add up the 9 counts of row r into <code>t</code>. Then, in a second loop, store each count divided by <code>t</code> into the same place of <code>p</code>.'],
     outline: ['a kernel probs(c, p): thread r adds up the counts of row r into t', 'it stores each count of row r divided by t into p', 'p is an array of 81 zeros on the GPU', 'start probs with 9 threads, then print p in percent'],
@@ -262,6 +262,7 @@ export default {
       if (same(got, percents(P))) return '';
       if (got.every(n => n === 0)) return 'Every probability is 0. Does each of the 9 threads store into <code>p</code> the counts of its row, each divided by the total of the row?';
       if (same(got, C.map(n => n * 100))) return 'Output shows each count times 100. Divide each count by the total of its row.';
+      if (got.every(v => v === 0 || v === 100)) return 'Every probability is 0% or 100%, so each division gave a whole number. Is <code>p</code> made from <code>np.zeros(81)</code>, which holds decimal numbers, and does the kernel divide with <code>/</code>?';
       const r = Array.from({length: 9}, (_, r) => r).find(r => Math.abs(sum(got.slice(9 * r, 9 * r + 9)) - 100) > 2);
       if (r !== undefined) return `Row ${r} adds up to ${sum(got.slice(9 * r, 9 * r + 9))}%, and each row should add up to 100%. Does thread r add up the 9 counts of row r into <code>t</code>, and divide each of them by <code>t</code>?`;
       return 'Each row adds up to 100%, but some numbers differ. Does thread r divide each count of row r by the total of row r, and store it into the same place of <code>p</code>?';
@@ -289,7 +290,7 @@ export default {
   }, {
     id: 'choose-on-gpu',
     title: 'Choose on the GPU',
-    goal: '<p>In a large model the probabilities are made on the GPU. Copying them to the CPU for every character takes time. Let a kernel <code>pick(p, r, n, ks)</code> choose the character, with one thread. Keep the characters in an array <code>ks</code> of 14 numbers on the GPU, with the t in place 0. Launch <code>pick</code> once for each new character n, from 0 to 12. It reads the character before from <code>ks[n]</code>, and stores its choice in <code>ks[n + 1]</code>. Each launch needs the choice of the launch before, so the launches come one after another. Copy <code>ks</code> to the CPU once, after the loop, and print the text and <code>ks</code>.</p>',
+    goal: '<p>In a large model the probabilities are made on the GPU. Copying them to the CPU for every character takes time. Let a kernel <code>pick(p, r, n, ks)</code> choose the character, with one thread. Keep the characters in an array <code>ks</code> of 14 numbers on the GPU, with the t in place 0. Launch <code>pick</code> once for each new character n, from 0 to 12. It reads the character before from <code>ks[n]</code>, and stores its choice in <code>ks[n + 1]</code>. Each launch needs the choice of the launch before, so the launches come one after another. Copy <code>ks</code> to the CPU once, after the loop, and print the text and that copy.</p>',
     help: ['The kernel does for one r what the loop over j did in step 3. Which character does it start from, and where does its choice go?', 'In <code>pick</code>: <code>k = ks[n]</code>, then the running total over row k of <code>p</code>, then <code>ks[n + 1] = m</code>. On the CPU: <code>g = np.zeros(14, np.int64)</code>, <code>g[0]</code> is the place of t, and <code>ks = cuda.to_device(g)</code>.'],
     outline: ['a kernel pick(p, r, n, ks) with the running total of step 3', 'it starts from k = ks[n] and stores m in ks[n + 1]', 'ks: 14 numbers on the GPU, with the place of t in place 0', 'launch pick[1, 1] for n from 0 to 12, with r = rs[n]', 'after the loop, copy ks once, and print the text and ks'],
     lines: 1,
@@ -300,7 +301,7 @@ export default {
     again: random,
     answer: ON_THE_GPU,
     why: 'Each launch chooses one character from the probabilities on the GPU, and keeps it in <code>ks</code> for the next launch.',
-    pass: 'The same text, from 13 launches and one copy at the end. The probabilities stayed on the GPU.',
+    pass: 'The same text, from 13 launches and one copy at the end. <code>pick</code> read the probabilities on the GPU.',
   }, {
     id: 'one-byte',
     title: 'The model in one byte each',

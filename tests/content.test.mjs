@@ -445,3 +445,8 @@ test('the next characters: a one-line copy into bytes, ks set twice, and an argu
   assert.equal(four.refuse(kept), '');
   assert.equal(five.refuse(five.answer.replace('pick[1, 1](c8, rs[n], n, ks)', 'pick[1, 1](cuda.to_device(b), rs[n], n, ks)')), '');
 });
+
+test('the next characters: probabilities of whole numbers get a hint about the type of p and the division', () => {
+  const two = COURSE.projects.find(({id}) => id === 'next-characters').steps[1];
+  assert.match(two.explain(Array.from({length: 81}, (_, i) => i % 9 === 0 ? 100 : 0)), /np\.zeros\(81\)/);
+});
