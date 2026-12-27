@@ -332,6 +332,10 @@ test('a comparison is fair only with the same threads, a fresh copy for the seco
   assert.match(judge(pair({cycles: 5300, misses: 1152}, {cycles: 5300, misses: 1152})), /more to gain/);
   assert.match(judge(pair({cycles: 5300, misses: 1152}, {cycles: 4200, misses: 1152, warps: 1})), /same blocks and threads/);
   assert.match(judge([]), /^The program has 0 launches/);
+  // Several blocks leave less to gain, and one more store is found in the program.
+  assert.equal(judge(pair({cycles: 5300, misses: 1152}, {cycles: 4720, misses: 1152})), '');
+  assert.match(judge(pair({cycles: 5300, misses: 1152}, {cycles: 4720, misses: 1152}), good.replace('    out[i] = s', '    out[i] += s')), /still adds to/);
+  assert.equal(judge(pair({cycles: 5300, misses: 1152}, {cycles: 4200, misses: 1152}), good.replace('before[1, n](a, old)\na = cuda.to_device(v)\nafter[1, n](a, new)', 'for f, o in ((before, old), (after, new)):\n    a = cuda.to_device(v)\n    f[1, n](a, o)')), '');
   // The two launches in the other order, and a kernel before that was changed.
   const swapped = good.replace('before[1, n](a, old)', 'X').replace('after[1, n](a, new)', 'before[1, n](a, old)').replace('X', 'after[1, n](a, new)');
   assert.equal(judge(pair({cycles: 4200, misses: 1152}, {cycles: 5300, misses: 1152}), swapped), '');
@@ -359,6 +363,9 @@ test('the names of launches: one after the other, in one loop, and none when the
   const {program, cycles} = units.find(({id}) => id === 'the-size-of-the-job');
   assert.deepEqual(kernelsOf(program, 4), ['rows', 'cols', 'rows', 'cols']);
   assert.deepEqual(kernelsOf(program, 3), []);
+  assert.deepEqual(kernelsOf(program.replace('    rows[1, n](a, out)\n    cols', '    rows[1, n](a, out); cols'), 4), []);
+  assert.deepEqual(kernelsOf(program.replace('rows[1, n]', 'f[1, n]'), 4), []);
+  assert.deepEqual(kernelsOf(program.replace('rows[1, n]', 'rows[\n        1, n]'), 4), []);
   assert.deepEqual(kernelsOf(program.replace('    rows[1, n]', '    if n > 32:\n        rows[1, n]'), 4), []);
   const swapped = program.replace('rows[1, n](a, out)', 'X').replace('cols[1, n](b, out)', 'rows[1, n](a, out)').replace('X', 'cols[1, n](b, out)');
   assert.deepEqual(kernelsOf(swapped, 4), ['cols', 'rows', 'cols', 'rows']);

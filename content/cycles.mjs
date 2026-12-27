@@ -108,6 +108,9 @@ export function kernelsOf(source, count) {
   const code = source.replace(/#.*$/gm, '').replace(/^def .*(?:\n(?:[ \t].*|[ \t]*(?=\n)))*/gm, '');
   if (/^\s*(if|elif|else|while|def)\b/m.test(code)) return [];
   const found = [...code.matchAll(/^([ \t]*)(\w+)\[[^\]\n]*,[^\]\n]*\]\s*\(/gm)], names = found.map(([, , name]) => name);
+  // Every start of a kernel must be one that was read here, and nothing else may look like one.
+  const known = [...source.matchAll(/^def (\w+)/gm)].map(([, name]) => name), starts = [...code.matchAll(/\b(\w+)\s*\[/g)].filter(([, name]) => known.includes(name)).length;
+  if (starts !== names.length || !names.every(name => known.includes(name))) return [];
   if (names.length === count) return names;
   const loop = found.length && found.every(([, indent]) => indent && indent === found[0][1]) && (code.match(/^\s*for\b/gm) ?? []).length === 1;
   return loop && count % names.length === 0 ? Array.from({length: count}, (_, i) => names[i % names.length]) : [];

@@ -59,7 +59,9 @@ export default {
         if (old.blockCount !== now.blockCount || old.warps.length !== now.warps.length) return 'The two launches do not have the same blocks and threads. A fair comparison starts both kernels in the same way.';
         // The readings are 1,024 pieces of 32 bytes. A launch that finds them in the cache misses far fewer.
         if (launches[1].caches.l2.misses < 900) return 'The second launch finds its readings in a cache, a small store near the cores, because the first launch has read them. Copy <code>v</code> to the GPU again before the second launch.';
-        if (now.cycles > old.cycles * .85) return `The comparison is fair now. But <code>after</code> takes ${number(now.cycles)} cycles and <code>before</code> takes ${number(old.cycles)}, so there is more to gain. Let the thread keep its sum in a variable, and store it in <code>out[i]</code> only once, after the loop.`;
+        // The cycles hardly show one more store, but the program does.
+        if (/\bout\s*\[[^\]]*\]\s*\+=/.test(kernel(source, 'after') ?? '')) return 'The kernel <code>after</code> still adds to <code>out[i]</code>. Let the thread keep its sum in a variable, and store it once, after the loop, with a plain <code>=</code>.';
+        if (now.cycles > old.cycles * .93) return `The comparison is fair now. But <code>after</code> takes ${number(now.cycles)} cycles and <code>before</code> takes ${number(old.cycles)}, so there is more to gain. Let the thread keep its sum in a variable, and store it in <code>out[i]</code> only once, after the loop.`;
         return '';
       },
     },
