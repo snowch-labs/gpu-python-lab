@@ -13,7 +13,7 @@ export default {
   intro: `<p>To make a kernel faster, first find out what it waits for. The model GPU on this page counts that in <strong>cycles</strong>, the ticks of the GPU’s clock. The threads run in <strong>warps</strong>, groups of 32 that run each instruction together. In most cycles a warp waits, for one of two things:</p>
 <ul>
 <li><strong>for memory:</strong> numbers that come from the GPU’s memory take long to arrive</li>
-<li><strong>for a result:</strong> an instruction needs what the one before works out</li>
+<li><strong>for a result:</strong> an instruction, one small step of the kernel, needs what the one before works out</li>
 </ul>
 <p>The kernel lets savings grow by 1% each year. Line 9 multiplies once for each year. The loop in line 14 starts the kernel twice: first for 1 year, then for 100 years.</p>`,
   program: `from numba import cuda
