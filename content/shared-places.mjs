@@ -3,15 +3,21 @@
 // GPU runs the threads so evenly that a missing barrier, or an array that is too small, may not show
 // in Output. `threads` is the number of threads in a block, each with a place of its own.
 
-// The value of a size such as 64, 2 * 32 or 8192 // 128. Any other form, such as a name, gives null.
+// The value of a size such as 64, 2 * 32, 16 + 16, (64,) or 8192 // 128. Any other form, such as a name, gives null.
 export function sizeOf(text) {
-  const parts = text.trim().replace(/^\((.*)\)$/, '$1').split(/(\*|\/\/)/).map(part => part.trim());
-  if (!parts.every((part, i) => i % 2 ? part === '*' || part === '//' : /^\d[\d_]*$/.test(part))) return null;
-  const numbers = parts.map(part => Number(part.replaceAll('_', '')));
-  return parts.reduce((value, sign, i) => i % 2 ? sign === '*' ? value * numbers[i + 1] : Math.floor(value / numbers[i + 1]) : value, numbers[0]);
+  const plain = text.trim().replace(/^\(([^()]*?),?\s*\)$/, '$1');
+  if (!/^[\d_\s*/+]+$/.test(plain)) return null;
+  const product = part => {
+    const parts = part.split(/(\*|\/\/)/).map(word => word.trim());
+    if (!parts.every((word, i) => i % 2 || /^\d[\d_]*$/.test(word))) return NaN;
+    const numbers = parts.map(word => Number(word.replaceAll('_', '')));
+    return parts.reduce((value, sign, i) => i % 2 ? sign === '*' ? value * numbers[i + 1] : Math.floor(value / numbers[i + 1]) : value, numbers[0]);
+  };
+  const size = plain.split('+').reduce((sum, part) => sum + product(part), 0);
+  return Number.isFinite(size) ? size : null;
 }
 export function sharedFault(source, threads) {
-  const code = source.replace(/#.*$/gm, ''), array = /^([ \t]*)(\w+)\s*=\s*cuda\.shared\.array\(([^,]+),/m.exec(code);
+  const code = source.replace(/#.*$/gm, ''), array = /^([ \t]*)(\w+)\s*=\s*cuda\.shared\.array\(\s*(\([^()]*\)|[^,()]+)\s*,/m.exec(code);
   // A program can also do without shared memory.
   if (!array) return '';
   const [, indent, name, places] = array, size = sizeOf(places);

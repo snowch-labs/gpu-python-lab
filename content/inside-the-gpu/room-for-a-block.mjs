@@ -54,14 +54,14 @@ print(a.copy_to_host().sum())
 <ul>
 <li>places for its threads</li>
 <li><strong>registers</strong>, the small and fast places where each thread keeps the numbers it works with</li>
-<li>shared memory, if the kernel asks for it</li>
+<li><strong>shared memory</strong>, the small memory that the threads of one block share, if the kernel asks for it</li>
 </ul>
 <p>When one of these is used up, the next block waits. A real GPU works like this too, but it has more SMs and other sizes.</p>
 <p>So the order of the blocks is not yours to choose. A block may start only after another one has ended. That is why a kernel must not let one block wait for another.</p>
 <p class="takeaway"><strong>Remember:</strong> a block starts only when an SM has room for it, and it keeps that room until it ends.</p>`,
   tryIt: 'Change line 11 to <code>double[5, 1024](a)</code>. How long does the last block wait before it starts?',
   fix: {
-    goal: 'This program turns around each group of 64 numbers, with one block for each group. Output is right, but each block asks for 8,192 places of shared memory and uses only 64. An SM of the model GPU has room for 5 such blocks, so 6 of the 16 blocks wait. Change line 7, so that a block asks for just as many as it uses. The launch should take fewer than 1,300 cycles.',
+    goal: 'This program turns around each group of 64 numbers, with one block for each group. Output is right, but each block asks for 8,192 places of shared memory and uses only 64. That is the small memory that the threads of one block share. An SM of the model GPU has room for 5 such blocks, so 6 of the 16 blocks wait. Change line 7, so that a block asks for just as many as it uses. The launch should take fewer than 1,300 cycles.',
     program: `from numba import cuda
 import numpy as np
 

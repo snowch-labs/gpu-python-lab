@@ -42,8 +42,8 @@ print(a.copy_to_host().sum())
   map: {cycles: ({here, say}) => linePicture(steps, {here, label: say})},
   places: [
     {from: 11, to: 11, here: [0, 10], say: 'The block goes to an SM, and its 32 threads are one warp. The warp gets its first instructions. They read where the array <code>a</code> is.'},
-    {from: 6, to: 6, here: [10, 47], say: 'The warp works out <code>i</code>, and then the place of <code>a[i]</code> in memory. An instruction often needs the result of the one before. Then the warp waits up to 8 cycles for it.'},
-    {from: 7, to: 7, here: [47, 519], more: true, say: 'One instruction asks the GPU’s memory for the 32 numbers. They take about 470 cycles to come. The next instruction needs them, so the warp waits.'},
+    {from: 6, to: 6, here: [10, 46], say: 'The warp works out <code>i</code>, and then the place of <code>a[i]</code> in memory. An instruction often needs the result of the one before. Then the warp waits up to 8 cycles for it.'},
+    {from: 7, to: 7, here: [46, 519], more: true, say: 'One instruction asks the GPU’s memory for the 32 numbers. They take about 470 cycles to come. The next instruction needs them, so the warp waits.'},
     {from: 7, to: 7, here: [519, 529], say: 'The numbers are there. One instruction doubles them, one stores them, and one ends the warp.'},
     {from: 11, to: 11, here: [529, 776], say: 'The warp has ended, but its 32 results are still on the way to memory. The launch ends when they are there.'},
   ],
@@ -73,7 +73,7 @@ print(r[:3], r[-3:])
     hints: ['Output should show the numbers from the last one down: first 31 30 29, and at the end 2 1 0. Thread 0 needs the number at place 31, and thread 1 needs the one at place 30.', 'The place goes down by 1 when <code>i</code> goes up by 1, and it starts at 31.'],
     cycles: {
       most: 1000,
-      cards: [{picture: 'share', title: 'The warp of the launch'}],
+      cards: [{picture: 'share', title: 'The first warp'}],
       hints: ['Does line 7 still read a place from <code>at</code>? Line 10 shows how the places were made.', 'The place goes down by 1 when <code>i</code> goes up by 1, and it starts at 31.'],
     },
     solution: [['    out[i] = a[at[i]]', '    out[i] = a[31 - i]']],
