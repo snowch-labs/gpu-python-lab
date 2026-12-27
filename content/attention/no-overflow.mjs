@@ -5,7 +5,7 @@ const E = ['inf', 'inf', 'inf', '10³⁷'], P = ['nan', 'nan', 'nan', '0'], all 
 export default {
   id: 'no-overflow', title: 'A softmax that does not overflow',
   objective: 'See when softmax gives numbers that are too large, and keep them small.',
-  topics: ['overflow', 'NaN'],
+  topics: ['overflow'],
   intro: `<p>Softmax turns scores into probabilities. Each thread takes <code>math.exp</code> of the score of its word, and divides the result by the total of all results. Here the four scores are near 90.</p>
 ${softmaxSteps}
 <ul>
