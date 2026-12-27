@@ -1,5 +1,27 @@
 // SPDX-License-Identifier: MIT
 import {threadsPicture} from '../threads.mjs';
+import {keptLines} from '../keep-and-reuse/kept-lines.mjs';
+const mend = `from numba import cuda
+import numpy as np
+
+@cuda.jit
+def tally(e, n):
+    i = cuda.grid(1)
+    cuda.atomic.add(n, e[i], 1)
+
+experts = [2, 2, 0, 1, 2, 0, 3]
+a = np.array(experts, np.int32)
+e = cuda.to_device(a)
+zero = np.zeros(4, np.int32)
+d = cuda.to_device(zero)
+tally[1, 7](e, d)
+m = d.copy_to_host()
+pos = np.zeros(4, np.int32)
+for x in range(1, 4):
+    pos[x] = pos[x - 1] + m[x]
+print(m, pos)
+`;
+const others = keptLines(mend, ['    pos[x] = pos[x - 1] + m[x]']);
 const E = [1, 0, 1, 2, 0, 1], all = [0, 1, 2, 3, 4, 5];
 const map = {arrays: [{name: 'e', values: E}, {name: 'c', values: [0, 0, 0]}], threads: 6, group: 'one block'};
 export default {
@@ -55,27 +77,9 @@ print(n, at)
   tryIt: 'Send every word to expert 0: <code>experts = [0, 0, 0, 0, 0, 0]</code>. Where do the groups begin now?',
   fix: {
     goal: 'Here seven words go to four experts. Output should show <code>m</code>, the count of each expert, and <code>pos</code>, the place where its group begins: <code>[2 1 3 1] [0 2 3 6]</code>. The places are wrong. Change one line.',
-    program: `from numba import cuda
-import numpy as np
-
-@cuda.jit
-def tally(e, n):
-    i = cuda.grid(1)
-    cuda.atomic.add(n, e[i], 1)
-
-experts = [2, 2, 0, 1, 2, 0, 3]
-a = np.array(experts, np.int32)
-e = cuda.to_device(a)
-zero = np.zeros(4, np.int32)
-d = cuda.to_device(zero)
-tally[1, 7](e, d)
-m = d.copy_to_host()
-pos = np.zeros(4, np.int32)
-for x in range(1, 4):
-    pos[x] = pos[x - 1] + m[x]
-print(m, pos)
-`, wanted: '[2 1 3 1] [0 2 3 6]',
+    program: mend, wanted: '[2 1 3 1] [0 2 3 6]',
     hints: ['The group of expert 1 comes right after the group of expert 0. How many places does the group of expert 0 fill?', 'Each group begins where the group before it ends: add the count of the expert before, <code>x - 1</code>.'],
+    refuse: source => others(source) ? '' : 'Change only the line that works out <code>pos[x]</code>, and leave the other lines as they were.',
     solution: [['    pos[x] = pos[x - 1] + m[x]', '    pos[x] = pos[x - 1] + m[x - 1]']],
     again: {find: /experts = \[2, 2, 0, 1, 2, 0, 3\]/, put: 'experts = [0, 3, 3, 1, 0, 2, 3]', wanted: '[2 1 1 3] [0 2 3 4]', words: 'The output is right for these experts, but not for other ones. Let the program count the words and work out the places.'},
     pass: 'Each group now begins after the words of all experts before it, so no two groups share a place.',

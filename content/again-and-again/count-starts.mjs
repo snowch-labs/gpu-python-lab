@@ -1,5 +1,31 @@
 // SPDX-License-Identifier: MIT
 import {threadsPicture} from '../threads.mjs';
+import {keptLines} from '../keep-and-reuse/kept-lines.mjs';
+const mend = `from numba import cuda
+import numpy as np
+
+@cuda.jit
+def keep(x, k, n):
+    k[n] = x[n] * 3
+
+@cuda.jit
+def score(x, k, n, s):
+    j = cuda.grid(1)
+    s[j] = x[n] * k[j]
+
+text = [1, 2, 0, 3]
+t = np.array(text, np.float32)
+x = cuda.to_device(t)
+k = cuda.device_array_like(x)
+z = np.zeros(4, np.float32)
+s = cuda.to_device(z)
+for n in range(4):
+    keep[1, 1](x, k, n)
+    for j in range(n + 1):
+        score[1, 1](x, k, n, s)
+print(s.copy_to_host())
+`;
+const others = keptLines(mend, ['    for j in range(n + 1):', '        score[1, 1](x, k, n, s)']);
 const map = {arrays: [{name: 'x', values: [2, 1, 3, 2]}, {name: 'k', values: ['?', '?', '?', '?']}, {name: 's', values: ['?', '?', '?', '?']}], threads: 1, group: 'one block'};
 const K = [1, 0, 2, 1], keysOf = n => K.map((key, j) => j <= n ? key : '?');
 // The scores of word n for each kept word, and what s holds after its step.
@@ -64,31 +90,9 @@ print(starts)
   tryIt: 'Let only three words come: make line 18 <code>for n in range(3):</code>. How many starts are there now?',
   fix: {
     goal: 'Here <code>score</code> is written for one thread for each kept word, but the loop starts it once for each kept word, with one thread. Output should show the scores of word 3, <code>[ 9. 18.  0. 27.]</code>, with 8 starts in all. Change the loop of <code>score</code> into one launch.',
-    program: `from numba import cuda
-import numpy as np
-
-@cuda.jit
-def keep(x, k, n):
-    k[n] = x[n] * 3
-
-@cuda.jit
-def score(x, k, n, s):
-    j = cuda.grid(1)
-    s[j] = x[n] * k[j]
-
-text = [1, 2, 0, 3]
-t = np.array(text, np.float32)
-x = cuda.to_device(t)
-k = cuda.device_array_like(x)
-z = np.zeros(4, np.float32)
-s = cuda.to_device(z)
-for n in range(4):
-    keep[1, 1](x, k, n)
-    for j in range(n + 1):
-        score[1, 1](x, k, n, s)
-print(s.copy_to_host())
-`, wanted: '[ 9. 18.  0. 27.]',
+    program: mend, wanted: '[ 9. 18.  0. 27.]',
     hints: ['Thread j of <code>score</code> works on kept word j. How many threads does one launch need for word <code>n</code>?', 'One launch with one thread for each of the words 0 to n does the work of the whole loop.'],
+    refuse: source => others(source) ? '' : 'Change only the loop that starts <code>score</code>, and leave the other lines as they were.',
     solution: [['    for j in range(n + 1):\n        score[1, 1](x, k, n, s)\n', '    m = n + 1\n    score[1, m](x, k, n, s)\n']],
     cycles: {
       cards: [],

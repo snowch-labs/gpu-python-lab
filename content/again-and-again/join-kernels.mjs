@@ -1,5 +1,30 @@
 // SPDX-License-Identifier: MIT
 import {threadsPicture} from '../threads.mjs';
+import {keptLines} from '../keep-and-reuse/kept-lines.mjs';
+const mend = `from numba import cuda
+import numpy as np
+
+@cuda.jit
+def val(x, v, n):
+    v[n] = x[n] * 5
+
+@cuda.jit
+def both(x, k, v, n):
+    k[n] = x[n] + 2
+    # The work of val goes here.
+
+text = [2, 0, 3]
+t = np.array(text, np.float32)
+x = cuda.to_device(t)
+z = np.zeros(3, np.float32)
+k = cuda.to_device(z)
+v = cuda.to_device(z)
+for n in range(3):
+    both[1, 1](x, k, v, n)
+print(k.copy_to_host())
+print(v.copy_to_host())
+`;
+const others = keptLines(mend, ['    # The work of val goes here.']);
 const map = {arrays: [{name: 'x', values: [3, 1, 4]}, {name: 'k', values: [0, 0, 0]}, {name: 'v', values: [0, 0, 0]}], threads: 1, group: 'one block'};
 const program = `from numba import cuda
 import numpy as np
@@ -65,30 +90,9 @@ export default {
   tryIt: 'Give <code>both</code> no fresh copy: put <code>#</code> before line 25. How many cycles does <code>both</code> take now?',
   fix: {
     goal: 'This program should keep the key and the value of each word with one start for each word. The kernel <code>both</code> does not do the work of <code>val</code> yet, so every value is 0. Change one line of <code>both</code>.',
-    program: `from numba import cuda
-import numpy as np
-
-@cuda.jit
-def val(x, v, n):
-    v[n] = x[n] * 5
-
-@cuda.jit
-def both(x, k, v, n):
-    k[n] = x[n] + 2
-    # The work of val goes here.
-
-text = [2, 0, 3]
-t = np.array(text, np.float32)
-x = cuda.to_device(t)
-z = np.zeros(3, np.float32)
-k = cuda.to_device(z)
-v = cuda.to_device(z)
-for n in range(3):
-    both[1, 1](x, k, v, n)
-print(k.copy_to_host())
-print(v.copy_to_host())
-`, wanted: '[4. 2. 5.]\n[10.  0. 15.]',
+    program: mend, wanted: '[4. 2. 5.]\n[10.  0. 15.]',
     hints: ['Which line stores the value of a word? Which kernel holds it now?', 'Put the line of <code>val</code> in the place of the comment in <code>both</code>.'],
+    refuse: source => others(source) ? '' : 'Change only the comment in <code>both</code>, and leave the other lines as they were.',
     solution: [['    # The work of val goes here.\n', '    v[n] = x[n] * 5\n']],
     cycles: {
       cards: [],
