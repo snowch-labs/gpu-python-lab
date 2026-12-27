@@ -11,7 +11,7 @@ const all = Math.max(short.length, long.length);
 export default {
   id: 'what-holds-it-back', title: 'What holds a kernel back',
   objective: 'See from the cycles whether a launch waits most for memory or for its own results.',
-  intro: `<p>To make a kernel faster, first find out what it waits for. The model GPU on this page counts that in <strong>cycles</strong>, the ticks of the GPU’s clock. The threads run in <strong>warps</strong>, groups of 32 that run each instruction together. In most cycles a warp waits. Two kinds of waiting depend on what the kernel does:</p>
+  intro: `<p>To make a kernel faster, first find out what it waits for. The model GPU on this page counts that in <strong>cycles</strong>, the ticks of the GPU’s clock. The threads run on an SM, a group of cores, in <strong>warps</strong>. A warp is 32 threads that run each instruction together. In most cycles a warp waits. Two kinds of waiting depend on what the kernel does:</p>
 <ul>
 <li><strong>for memory:</strong> numbers that come from the GPU’s memory take long to arrive</li>
 <li><strong>for a result:</strong> an instruction, one small step of the kernel, needs what the one before works out</li>
