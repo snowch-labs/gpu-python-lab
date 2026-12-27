@@ -1,0 +1,33 @@
+// SPDX-License-Identifier: MIT
+// The picture of one block cut into warps of 32 threads, for the lesson that names the warp. `map` has
+// `sm`, the number of threads in the block, and `rows`, the names of the arrays whose values the
+// picture writes as a line of text. A place in the lesson can hold:
+//   warp    the number of the warp that the SM gives the line to. Its threads run the line
+//   values  the text of each array, by name, from this place on
+// `carry` in content/gpus.mjs is not needed: each place names the values that it shows.
+const n = x => Math.round(x * 10) / 10, SLOT = 7.2, LEFT = 62, TOP = 150, GAP = 54;
+const tip = id => `<defs><marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M0 0L10 5L0 10z"/></marker></defs>`;
+
+export function blockPicture({sm: threads, rows: memory}, {from, warp = null, values = {}} = {}, label = '') {
+  const count = Math.ceil(threads / 32), foot = TOP + GAP * count + 2, id = label ? 'warps-still-tip' : 'warps-tip';
+  const rows = Array.from({length: count}, (_, k) => {
+    const y = TOP + GAP * k, first = 32 * k, last = Math.min(threads, first + 32) - 1, empty = 32 - (last - first + 1);
+    const slots = Array.from({length: 32}, (_, s) => first + s <= last
+      ? `<g class="cell${warp === k ? ' is-new' : ''}"><rect x="${n(LEFT + s * SLOT)}" y="${y}" width="${n(SLOT - 1)}" height="16"/></g>`
+      : `<rect class="core" x="${n(LEFT + s * SLOT)}" y="${y}" width="${n(SLOT - 1)}" height="16"/>`).join('');
+    return `<g${warp === k ? ' class="is-hot"' : ''}><text class="t" x="11" y="${y + 13}">warp ${k}</text>${slots}
+<text class="s" x="${LEFT}" y="${y + 34}">threads ${first} to ${last}${warp !== null && warp !== k ? ', waiting for its line' : empty ? `, ${empty} places empty` : ''}</text></g>`;
+  }).join('');
+  const give = warp === null ? '' : `<rect class="unit" x="60" y="100" width="200" height="26" rx="13"/><text class="t" x="160" y="118" text-anchor="middle">SM gives line ${from} to warp ${warp}</text>
+<path class="move is-on" d="M262 113H303V${TOP + GAP * warp - 3}" marker-end="url(#${id})"/>`;
+  const lines = memory.map((name, r) => `<text class="c" x="11" y="${44 + 22 * r}">${name}</text><text class="c" x="${LEFT}" y="${44 + 22 * r}">${values[name] ?? ''}</text>`).join('');
+  const high = 34 + 22 * memory.length;
+  return `<svg class="gpu-map" viewBox="0 0 320 ${foot + 4}" role="img" ${label ? `aria-label="${label}"` : 'aria-labelledby="map-title map-say"'}>${label ? '' : '<title id="map-title">The GPU’s memory above, and below it one SM with a block cut into warps of 32 threads</title>'}${tip(id)}
+<rect class="chip" x="1" y="1" width="318" height="${high}" rx="12"/><text class="s" x="11" y="20">GPU memory</text>${lines}
+<rect class="chip" x="1" y="${high + 10}" width="318" height="${foot - high - 8}" rx="12"/><text class="h" x="11" y="${high + 32}">SM</text><text class="s" x="308" y="${high + 32}" text-anchor="end">one block of ${threads} threads</text>
+${give}${rows}</svg>`;
+}
+
+export function drawBlock(box, map) {
+  return place => { box.innerHTML = blockPicture(map, place); };
+}
