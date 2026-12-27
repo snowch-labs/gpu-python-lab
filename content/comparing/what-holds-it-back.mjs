@@ -10,11 +10,12 @@ const all = Math.max(short.length, long.length);
 export default {
   id: 'what-holds-it-back', title: 'What holds a kernel back',
   objective: 'See from the cycles whether a launch waits most for memory or for its own results.',
-  intro: `<p>To make a kernel faster, first find out what it waits for. The model GPU on this page counts that in <strong>cycles</strong>, the ticks of the GPU’s clock. The threads run in <strong>warps</strong>, groups of 32 that run each instruction together. In most cycles a warp waits, for one of two things:</p>
+  intro: `<p>To make a kernel faster, first find out what it waits for. The model GPU on this page counts that in <strong>cycles</strong>, the ticks of the GPU’s clock. The threads run in <strong>warps</strong>, groups of 32 that run each instruction together. In most cycles a warp waits. Two kinds of waiting depend on what the kernel does:</p>
 <ul>
 <li><strong>for memory:</strong> numbers that come from the GPU’s memory take long to arrive</li>
 <li><strong>for a result:</strong> an instruction, one small step of the kernel, needs what the one before works out</li>
 </ul>
+<p>At the end of a launch, a warp also waits until its last stores have arrived. That takes about the same for both launches here.</p>
 <p>The kernel lets savings grow by 1% each year. Line 9 multiplies once for each year. The loop in line 14 starts the kernel twice: first for 1 year, then for 100 years.</p>`,
   program: `from numba import cuda
 import numpy as np
@@ -34,12 +35,12 @@ for years in (1, 100):
     grow[1, 256](m, rate, years)
     print(m.copy_to_host()[0])
 `, look: [[7, 10], [14, 14]],
-  question: 'What does a warp of each launch wait for most?',
-  choices: {A: 'both times for memory', B: 'first for memory, then for results', C: 'both times for results'}, right: 'B',
+  question: 'What does a warp wait for most, first for 1 year and then for 100 years?',
+  choices: {A: 'memory, memory', B: 'memory, results', C: 'results, results'}, right: 'B',
   why: {
     A: '<strong>Not quite: it is B.</strong> The launch for 100 years reads memory once too. But it multiplies 100 times, one after the other, and each time the warp waits for the result.',
     B: '<strong>Yes, B.</strong> Both launches read memory once. The launch for 100 years also multiplies 100 times, one after the other, and each time the warp waits for the result.',
-    C: '<strong>Not quite: it is B.</strong> The launch for 1 year multiplies only once. Nearly all its waiting is for the number that it reads from memory.',
+    C: '<strong>Not quite: it is B.</strong> The launch for 1 year multiplies only once. It waits most for the number that it reads from memory.',
     '': '<strong>The answer is B.</strong> Both launches read memory once. The launch for 100 years also multiplies 100 times, one after the other, and each time the warp waits for the result.',
   },
   cycles: {
@@ -90,7 +91,13 @@ print(round(float(r[0]), 1))
     cycles: {
       most: 1000,
       cards: [{picture: 'share', title: 'The first warp'}],
-      hints: ['The warp still waits most for results. How many times does the loop go round?', 'Line 12 should hold the growth of all 100 years. Then the loop needs to go round only once.'],
+      hints([{blockCount, warps}, ...more], tries) {
+        if (more.length) return `The program has ${more.length + 1} launches. One launch with one multiplication for each thread is enough.`;
+        if (blockCount > 16) return `The launch has ${blockCount} small blocks, and each block takes a warp of its own. Keep one block of 256 threads.`;
+        if (tries) return 'Line 12 should hold the growth of all 100 years. Then the loop needs to go round only once.';
+        const [{value, memory}] = warps;
+        return value > memory ? 'The warp still waits most for results. How many times does the loop go round?' : 'The warp still waits longer for results than it has to. How many times does the loop go round?';
+      },
     },
     solution: [['rate = np.float32(1.01)', 'rate = np.float32(1.01 ** 100)'], ['grow[1, 256](m, rate, 100)', 'grow[1, 256](m, rate, 1)']],
     again: {find: /np\.full\(256, 100, np\.float32\)/, put: 'np.full(256, 200, np.float32)', wanted: '541.0', words: 'Output shows the wanted text, but not from the numbers in <code>m</code>. The page put 200 in every place, and Output was wrong.'},

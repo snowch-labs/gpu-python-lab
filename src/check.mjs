@@ -27,7 +27,7 @@ export async function check({fix, isTask}, source, ask, tries = 0) {
   }
   if (!same(got, fix.wanted)) return no(isTask ? fix.explain(got) : fix.hints[Math.min(tries, fix.hints.length - 1)]);
   // A comparison: the launches say whether it is a fair one.
-  const unfair = fix.cycles?.judge?.(reply.cycles ?? []);
+  const unfair = fix.cycles?.judge?.(reply.cycles ?? [], source);
   if (unfair) return no(unfair);
   // Output is right, but the launches may take too many cycles. Then the hints say where to look.
   if (fix.cycles?.most) {

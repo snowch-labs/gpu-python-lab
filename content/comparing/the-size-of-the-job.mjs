@@ -43,7 +43,7 @@ for n in (32, 1024):
     print(out.copy_to_host().sum())
 `, look: [[9, 9], [17, 17], [20, 20]],
   question: 'Which kernel takes fewer cycles with 1,024 sensors?',
-  choices: {A: 'rows, by about as much', B: 'rows, by a little', C: 'cols'}, right: 'C',
+  choices: {A: 'rows, by far', B: 'rows, by a little', C: 'cols'}, right: 'C',
   why: {
     A: '<strong>Not quite: it is C.</strong> <code>rows</code> makes 8 times as many requests for its numbers. With 32 threads that does not matter much. With 1,024 threads the requests queue up, and <code>cols</code> takes half the cycles.',
     B: '<strong>Not quite: it is C.</strong> <code>rows</code> makes 8 times as many requests for its numbers. With 32 threads that does not matter much. With 1,024 threads the requests queue up, and <code>cols</code> takes half the cycles.',
@@ -52,8 +52,8 @@ for n in (32, 1024):
   },
   cycles: {
     cards: [
-      {picture: 'bars', launches: [0, 1], names: ['rows', 'cols'], title: '32 sensors', say: '<code>rows</code> is ahead.'},
-      {picture: 'bars', launches: [2, 3], names: ['rows', 'cols'], title: '1,024 sensors', say: 'The same two kernels, and <code>cols</code> is ahead.'},
+      {picture: 'bars', launches: [0, 1], title: '32 sensors', say: '<code>rows</code> is ahead.'},
+      {picture: 'bars', launches: [2, 3], title: '1,024 sensors', say: 'The same two kernels, and <code>cols</code> is ahead.'},
     ],
     shows: [],
   },
@@ -71,7 +71,7 @@ for n in (32, 1024):
 <p class="takeaway"><strong>Remember:</strong> compare two versions at the size of the real job. Another size can have another winner.</p>`,
   tryIt: 'Change 1024 in line 20 to 256. Which kernel is ahead with 256 sensors?',
   fix: {
-    goal: 'This job has only 64 sensors. A test with 1,024 sensors had chosen <code>cols</code>, but that is not the size of this job. Change line 24 so that the program uses the kernel that is better for 64 sensors. The launch should take fewer than 2,000 cycles.',
+    goal: 'This job has only 64 sensors. A test with 1,024 sensors had chosen <code>cols</code>, but that is not the size of this job. Change line 26 so that the program uses the kernel that is better for 64 sensors. The launch should take fewer than 2,000 cycles.',
     program: `from numba import cuda
 import numpy as np
 

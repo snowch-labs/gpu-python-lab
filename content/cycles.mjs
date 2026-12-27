@@ -101,6 +101,18 @@ export function blocksPicture({blocks, sms = 2, cycles}, {at, label = ''} = {}) 
   return svg(y + 16, label, `${body}<text x="${LEFT}" y="${y + 11}" class="s">cycle 0</text><text x="${WIDTH - LEFT}" y="${y + 11}" text-anchor="end" class="s">${number(cycles)}</text>`);
 }
 
+// The kernel of each launch, read from the program: when it starts them one after the other, or all in one
+// loop. For any other program the list is empty.
+export function kernelsOf(source, count) {
+  // Without comments and without the kernels themselves.
+  const code = source.replace(/#.*$/gm, '').replace(/^def .*(?:\n(?:[ \t].*|[ \t]*(?=\n)))*/gm, '');
+  if (/^\s*(if|elif|else|while|def)\b/m.test(code)) return [];
+  const found = [...code.matchAll(/^([ \t]*)(\w+)\[[^\]\n]*,[^\]\n]*\]\s*\(/gm)], names = found.map(([, , name]) => name);
+  if (names.length === count) return names;
+  const loop = found.length && found.every(([, indent]) => indent && indent === found[0][1]) && (code.match(/^\s*for\b/gm) ?? []).length === 1;
+  return loop && count % names.length === 0 ? Array.from({length: count}, (_, i) => names[i % names.length]) : [];
+}
+
 // A few numbers side by side: `items` is a list of [name, value]. The shortest bar is the best one.
 export function barsPicture(items, {unit = 'cycles', whole, label = ''} = {}) {
   const most = whole ?? Math.max(...items.map(([, value]) => value)), high = 44;

@@ -9,7 +9,7 @@ export default {
 <li><code>once</code> multiplies one time, by the growth of a whole year.</li>
 <li><code>monthly</code> multiplies 12 times, one after the other, by the growth of a month.</li>
 </ul>
-<p>Lines 22 and 23 start both kernels on the same numbers, one after the other. The blocks run on SMs, the groups of cores of the GPU. The model GPU on this page counts the <strong>cycles</strong> of each launch, the ticks of the GPU’s clock.</p>`,
+<p>Lines 22 and 23 start both kernels on the same numbers, one after the other. The blocks run on SMs, the groups of cores of the GPU. The model GPU on this page counts the <strong>cycles</strong> of each launch, the ticks of the GPU’s clock. The pictures show the first <strong>warp</strong> of each launch, 32 threads that run each instruction together.</p>`,
   program: `from numba import cuda
 import numpy as np
 
@@ -36,7 +36,7 @@ monthly[1, 256](m, month, out)
 print(out.copy_to_host()[0])
 `, look: [[7, 7], [13, 15], [22, 23]],
   question: 'Which launch takes fewer cycles in this program?',
-  choices: {A: 'the one of once', B: 'the one of monthly', C: 'both take the same'}, right: 'B',
+  choices: {A: 'once', B: 'monthly', C: 'both the same'}, right: 'B',
   why: {
     A: '<strong>Not quite: it is B.</strong> <code>once</code> has less to do. But it runs first, and its numbers come all the way from memory. They stay in a cache, near the SMs, and <code>monthly</code> finds them there.',
     B: '<strong>Yes, B.</strong> But the comparison is not fair. <code>once</code> runs first, and its numbers come all the way from memory. They stay in a cache, near the SMs, and <code>monthly</code> finds them there.',
@@ -64,7 +64,7 @@ print(out.copy_to_host()[0])
 <p class="takeaway"><strong>Remember:</strong> give both versions the same start. The one that runs second may find its numbers in a cache.</p>`,
   tryIt: 'Put line 23 before line 22, so that <code>monthly</code> runs first. Which launch takes fewer cycles now?',
   fix: {
-    goal: 'Two kernels work out three times a number. This program compares them, but <code>add</code> runs second and finds the numbers in a cache. Give <code>add</code> a fresh start: replace line 19 by a line that copies the numbers in <code>v</code> to the GPU again.',
+    goal: 'Two kernels work out three times a number. This program compares them, but <code>add</code> runs second and finds the numbers in a cache. Give <code>add</code> a fresh start: replace line 20 by a line that copies the numbers in <code>v</code> to the GPU again.',
     program: `from numba import cuda
 import numpy as np
 
@@ -88,7 +88,7 @@ print(out.copy_to_host()[:5])
 add[1, 256](a, out)
 print(out.copy_to_host()[:5])
 `, wanted: '[ 0  3  6  9 12]\n[ 0  3  6  9 12]',
-    hints: ['Output should show the same five numbers twice, once for each kernel. The launches and the print lines can stay as they are.', 'Line 14 copies the numbers for the first launch. The second launch needs a line like it.'],
+    hints: ['Output should show the same five numbers twice, once for each kernel. The launches and the print lines can stay as they are.', 'Line 15 copies the numbers for the first launch. The second launch needs a line like it.'],
     cycles: {
       cards: [{picture: 'share', launch: 0, kernel: true}, {picture: 'share', launch: 1, kernel: true}],
       judge(launches) {

@@ -326,12 +326,20 @@ test('chapter 6 refuses a fast launch without its barrier, or with a shared arra
 });
 test('a comparison is fair only with the same threads, a fresh copy for the second launch, and the right size', async () => {
   const pair = (first, second) => [first, second].map(({cycles, misses, warps = 32}) => ({cycles, blockCount: 1, warps: Array(warps), caches: {l2: {misses, accesses: 1152}}}));
-  const {fix} = units.find(({id}) => id === 'before-and-after'), {judge} = fix.cycles, {explain} = fix;
+  const {fix} = units.find(({id}) => id === 'before-and-after'), good = solved(fix), judge = (launches, source = good) => fix.cycles.judge(launches, source), {explain} = fix;
   assert.equal(judge(pair({cycles: 5300, misses: 1152}, {cycles: 4200, misses: 1152})), '');
   assert.match(judge(pair({cycles: 5300, misses: 1152}, {cycles: 2600, misses: 128})), /finds its readings in a cache/);
-  assert.match(judge(pair({cycles: 5300, misses: 1152}, {cycles: 5300, misses: 1152})), /not better yet/);
+  assert.match(judge(pair({cycles: 5300, misses: 1152}, {cycles: 5300, misses: 1152})), /more to gain/);
   assert.match(judge(pair({cycles: 5300, misses: 1152}, {cycles: 4200, misses: 1152, warps: 1})), /same blocks and threads/);
   assert.match(judge([]), /^The program has 0 launches/);
+  // The two launches in the other order, and a kernel before that was changed.
+  const swapped = good.replace('before[1, n](a, old)', 'X').replace('after[1, n](a, new)', 'before[1, n](a, old)').replace('X', 'after[1, n](a, new)');
+  assert.equal(judge(pair({cycles: 4200, misses: 1152}, {cycles: 5300, misses: 1152}), swapped), '');
+  assert.match(judge(pair({cycles: 5300, misses: 1152}, {cycles: 5300, misses: 1152}), swapped), /more to gain/);
+  const change = good.replace('def before(a, out):\n', 'def before(a, out):\n    out[i] = 1\n');
+  assert.notEqual(change, good);
+  assert.match(judge(pair({cycles: 5300, misses: 1152}, {cycles: 4200, misses: 1152}), change), /not the given one/);
+  assert.equal(judge(pair({cycles: 5300, misses: 1152}, {cycles: 4200, misses: 1152}), good.replace('def before(a, out):', 'def before(a, out):  # old')), '');
   assert.match(explain([256, 256]), /still compares with 32 sensors/);
   assert.match(explain([8192, 1024]), /do not give the same/);
   const same = units.find(({id}) => id === 'the-same-start').fix.cycles.judge, launch = memory => ({warps: [{memory}, {memory}]});
@@ -345,4 +353,26 @@ test('a comparison names each launch after its kernel, also when the learner cha
   assert.deepEqual(names(solved(fix)), ['before', 'after']);
   const swapped = solved(fix).replace('before[1, n](a, old)', 'X').replace('after[1, n](a, new)', 'before[1, n](a, old)').replace('X', 'after[1, n](a, new)');
   assert.deepEqual(names(swapped), ['after', 'before']);
+});
+test('the names of launches: one after the other, in one loop, and none when the program is not that plain', async () => {
+  const {kernelsOf} = await import('../content/cycles.mjs'), {cyclesHtml} = await import('../src/cycles.mjs');
+  const {program, cycles} = units.find(({id}) => id === 'the-size-of-the-job');
+  assert.deepEqual(kernelsOf(program, 4), ['rows', 'cols', 'rows', 'cols']);
+  assert.deepEqual(kernelsOf(program, 3), []);
+  assert.deepEqual(kernelsOf(program.replace('    rows[1, n]', '    if n > 32:\n        rows[1, n]'), 4), []);
+  const swapped = program.replace('rows[1, n](a, out)', 'X').replace('cols[1, n](b, out)', 'rows[1, n](a, out)').replace('X', 'cols[1, n](b, out)');
+  assert.deepEqual(kernelsOf(swapped, 4), ['cols', 'rows', 'cols', 'rows']);
+  const four = [1, 2, 3, 4].map(n => launchOf(n * 100));
+  assert.match(cyclesHtml(cycles, four, program), /1,024 sensors/);
+  const changed = cyclesHtml(cycles, four, program.replace('1024', '256'), program);
+  assert.doesNotMatch(changed, /1,024 sensors/);
+  assert.match(changed, /Launches 3 and 4/);
+});
+test('a goal or a hint that names a line means a line with code, and a goal names a line that the answer changes', () => {
+  for (const {key, fix} of units) {
+    const lines = fix.program.split('\n'), changed = answerTo(fix).flatMap(([first, , last]) => Array.from({length: last - first + 1}, (_, i) => first + i));
+    const said = [fix.goal, ...fix.hints ?? [], ...Array.isArray(fix.cycles?.hints) ? fix.cycles.hints : []].join(' ').replace(/<[^>]+>/g, '');
+    for (const [, from, to] of said.matchAll(/\b[Ll]ines? (\d+)(?:(?: to | and )(\d+))?/g)) for (const n of [from, to].filter(Boolean)) assert.ok(lines[n - 1]?.trim(), `${key}: line ${n} is empty`);
+    for (const [, from] of fix.goal.matchAll(/\b(?:[Cc]hange|[Rr]eplace) lines? (\d+)/g)) assert.ok(changed.includes(Number(from)), `${key}: the answer does not change line ${from}`);
+  }
 });
