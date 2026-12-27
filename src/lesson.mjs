@@ -239,7 +239,8 @@ export function mountLesson(article, {canRun}) {
     ui.hint.classList.toggle('is-wrong', !pass);
     ui.hint.hidden = false;
     redo.parentNode.hidden = !pass;
-    if (ui.compare) {
+    // A program that was not run has no picture.
+    if (ui.compare && output !== undefined) {
       ui.compare.hidden = Boolean(error);
       $('yours').querySelector('svg').outerHTML = pixels(numbersIn(output));
     }
@@ -365,7 +366,7 @@ export function mountLesson(article, {canRun}) {
       get shown() { return result().ran; },
       get failed() { return Boolean(result().error); },
       get refused() { return Boolean(result().refused); },
-      get missed() { return ['example', 'fix'].filter(mode => results[mode].missed).map(mode => ({mode}))[0]; },
+      get missed() { return ['example', 'fix'].filter(mode => results[mode].missed && !results[mode].refused).map(mode => ({mode}))[0]; },
     }, {bring, moved: () => save()});
     ends.push(() => steps.remove());
     walk.changed = drawEditor;

@@ -265,7 +265,8 @@ export function mountProject(article, {canRun}) {
   ui.reset.textContent = 'Undo this step';
   ui.run.textContent = 'Run and check';
   enter();
-  warmUp(record.source);
+  // The program is made ready ahead of its first run, but not one that the page would not run.
+  warmUp(early(record.source) ? given : record.source);
   article.dataset.ready = '';
   return () => {
     save();

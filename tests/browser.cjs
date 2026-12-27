@@ -458,12 +458,26 @@ const layout = () => {
       const note = page.locator('#main').getByText('The question is about the program as given.');
       assert.match((await note.allInnerTexts()).join(' '), /Your changed program was not run\./);
       assert.doesNotMatch(await page.locator('#main').innerText(), /The last run was of your changed program/);
+      // Back to the program as given: no step says that a run did not finish.
+      await page.locator('[data-reset]').click(); await page.click('[data-step=why] .step-title button');
+      const told = await page.locator('#main').innerText();
+      assert.match(told, /Run the program first\. Then the explanation is here\./);
+      assert.doesNotMatch(told, /did not finish/i);
+      // A task with a picture says it too, shows no picture, and Run stays ready.
+      await go(`${task.key}/`); await page.fill('[data-code]', wide); await run(page);
+      assert.match(await text(page, 'fix-feedback'), /^Not yet\.\s+A block has 512 threads/);
+      assert.deepEqual([await page.locator('[data-compare]').isVisible(), await page.locator('[data-run]').isEnabled()], [false, true]);
       // A project says it in a hint, and its step is not done.
       const [project] = COURSE.projects;
       await go(`${project.key}/`);
       await page.fill('[data-code]', wide); await run(page);
       assert.match(await text(page, 'fix-feedback'), /^Not right yet\.\s+A block has 512 threads, and \w+ has \d+ places\./);
       assert.deepEqual([await text(page, 'status'), await text(page, 'output'), await page.locator('[data-next-step]').isVisible()], ['The program was not run.', '', false]);
+      // The refused program is kept. A new page does not make it ready for a run, and the simulated GPU works at once.
+      await page.reload(); await page.waitForSelector('html[data-ready]');
+      assert.equal(await page.inputValue('[data-code]'), wide);
+      await page.fill('[data-code]', project.steps[0].answer); await run(page);
+      assert.match(await text(page, 'fix-feedback'), /^Step 1 done\./);
       await go(`${unit.key}/`);
       // The simulated GPU still works, and the right answer passes.
       await page.fill('[data-code]', solved(unit.fix)); await run(page);
