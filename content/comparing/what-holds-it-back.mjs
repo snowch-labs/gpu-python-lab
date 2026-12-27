@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import {twoWaits} from '../openings.mjs';
 import {linePicture, row} from '../cycles.mjs';
 
 // The first warp of each launch, as the model GPU ran it. A run can take a few cycles more or fewer.
@@ -15,6 +16,7 @@ export default {
 <li><strong>for memory:</strong> numbers that come from the GPU’s memory take long to arrive</li>
 <li><strong>for a result:</strong> an instruction, one small step of the kernel, needs what the one before works out</li>
 </ul>
+${twoWaits}
 <p>At the end of a launch, a warp also waits until its last stores have arrived. That takes about the same for both launches here.</p>
 <p>The kernel lets savings grow by 1% each year. Line 9 multiplies once for each year. The loop in line 14 starts the kernel twice: first for 1 year, then for 100 years.</p>`,
   program: `from numba import cuda

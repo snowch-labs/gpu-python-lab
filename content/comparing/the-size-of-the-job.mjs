@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import {rowsAndColumns} from '../openings.mjs';
 import {barsPicture} from '../cycles.mjs';
 
 const kernels = `@cuda.jit
@@ -25,6 +26,7 @@ export default {
 <li><code>rows</code> reads the array <code>a</code>, with one row for each sensor.</li>
 <li><code>cols</code> reads the array <code>b</code>, with one column for each sensor.</li>
 </ul>
+${rowsAndColumns}
 <p>The page runs both with 32 sensors and with 1,024, one thread for each sensor. The threads run in warps, groups of 32 that run each instruction together. The page counts the <strong>cycles</strong> of the model GPU, the ticks of its clock.</p>
 <p>With 32 sensors, <code>rows</code> takes about 1,300 cycles, and <code>cols</code> takes about 3,800.</p>`,
   program: `from numba import cuda

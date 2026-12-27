@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import {blocksAndRoom} from '../openings.mjs';
 import {blocksPicture} from '../cycles.mjs';
 import {sharedFault} from '../shared-places.mjs';
 
@@ -14,6 +15,7 @@ export default {
 <li>The model GPU has 2 SMs, and each has room for 2,048 threads.</li>
 <li>Line 11 starts 8 blocks of 1,024 threads.</li>
 </ul>
+${blocksAndRoom}
 <p>The model counts <strong>cycles</strong>, the ticks of the GPU’s clock.</p>`,
   program: `from numba import cuda
 import numpy as np

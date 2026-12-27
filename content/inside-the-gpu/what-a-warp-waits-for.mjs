@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import {warpAndMemory} from '../openings.mjs';
 import {linePicture, row} from '../cycles.mjs';
 
 // One warp, as the model GPU ran it. A run can take a few cycles more or fewer.
@@ -8,6 +9,7 @@ export default {
   objective: 'Follow one warp from its first cycle to its last, and see what takes the time.',
   intro: `<p>A GPU has a clock, and all its parts work in time with it. One tick of the clock is a <strong>cycle</strong>.</p>
 <p>The compiler turns each line of a kernel into small steps, called <strong>instructions</strong>: read a number, double it, store it. A <strong>warp</strong> is a group of 32 threads that run each instruction together. It starts at most one instruction in a cycle.</p>
+${warpAndMemory}
 <p>Here the page runs the kernel in a model of a small GPU, and counts its cycles.</p>
 <ul>
 <li>Line 11 starts one block of 32 threads. That is one warp. It runs on an SM, a group of the GPU’s cores.</li>
