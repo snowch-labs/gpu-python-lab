@@ -77,6 +77,7 @@ for n in range(4):
 got = k.copy_to_host()
 print(got, made.copy_to_host())
 `, wanted: '[ 4. 14.  2. 16.] [4]',
+    refuse: source => /^    k\[j\] = x\[j\] \* 2\n    cuda\.atomic\.add\(made, 0, 1\)$/m.test(source) ? '' : 'Each thread that makes a key should still add 1 to <code>made</code>, right after it. Leave the kernel as it was, and change how the loop starts it.',
     hints: ['At step <code>n</code>, which word is new? How many threads does it need?', 'Thread j makes the key of word <code>first</code> + j. Start one thread, and let it begin at word <code>n</code>.'],
     solution: [['    keys[1, n + 1](x, k, 0, made)', '    keys[1, 1](x, k, n, made)']],
     again: {find: /words = \[2, 7, 1, 8\]/, put: 'words = [5, 0, 3, 6]', wanted: '[10.  0.  6. 12.] [4]', words: 'The output is right for these words, but not for other ones. Let the kernel make the keys from the words.'},

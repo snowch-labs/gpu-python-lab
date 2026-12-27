@@ -17,7 +17,9 @@ const mix = (text, {keep = 'own', times = 10, into = 'n'} = {}) => {
   });
   return out.map(even);
 };
-const wanted = mix(TEXT), row = numbers => `[${numbers.map(n => `${n}.`).join(' ')}]`, same = (a, b) => String(a) === String(b);
+// As NumPy prints whole floats: each number padded to the width of the widest.
+const row = numbers => { const parts = numbers.map(n => `${n}.`), wide = Math.max(...parts.map(p => p.length)); return `[${parts.map(p => p.padStart(wide)).join(' ')}]`; };
+const wanted = mix(TEXT), same = (a, b) => String(a) === String(b);
 const program = `from numba import cuda
 import numpy as np
 import math
@@ -52,12 +54,12 @@ print(out.copy_to_host().round(0))
 export default {
   id: 'kept-words', kind: 'task', title: 'Each new word reads the kept keys',
   objective: 'Keep the key and the value of each new word, and let the word mix the values of all words so far.',
-  intro: '<p>A text of four words comes one word at a time. At step <code>n</code> the kernel gets only the new word <code>w</code>, and one thread for each word so far. The keys and values of the earlier words are not made again: they wait in the kept array <code>kv</code>: row 0 holds the keys, and row 1 the values. Each step adds up its total in shared memory, <code>t</code>. The scores are small, so <code>math.exp</code> cannot give a number that is too large.</p>',
+  intro: '<p>A text of four words comes one word at a time. At step <code>n</code> the kernel gets only the new word <code>w</code>, and one thread for each word so far. The keys and values of the earlier words are not made again. They wait in the kept array <code>kv</code>. Row 0 holds the keys, and row 1 the values. Each step adds the numbers <code>e</code> of all its threads into one total, <code>t[0]</code>, in shared memory. The scores are small, so <code>math.exp</code> cannot give a number that is too large.</p>',
   program,
   fix: {
     goal: `<p>The kernel is not finished. Write the two missing parts, so that:</p>
 <ul>
-<li>thread <code>n</code> keeps the new word: its key <code>kv[0, n]</code> is <code>w</code>, and its value <code>kv[1, n]</code> is 10 × <code>w</code>. No other thread changes <code>kv</code></li>
+<li>one thread, such as thread <code>n</code>, keeps the new word in place <code>n</code>: its key <code>kv[0, n]</code> is <code>w</code>, and its value <code>kv[1, n]</code> is 10 × <code>w</code>. The kept words stay as they are</li>
 <li>each thread adds the part of its word to <code>out[n]</code>: its probability, <code>e</code> divided by the total <code>t[0]</code>, times its value <code>kv[1, j]</code></li>
 </ul>
 <p>The score of word j is the new word times the key of word j. That part is written already. Output should show <code>${row(wanted)}</code>, the mixes rounded to whole numbers.</p>`,
@@ -68,7 +70,7 @@ export default {
     explain(got) {
       if (got.length !== 4) return 'The page finds fewer than four mixes in Output. Where Output shows <code>nan</code>, a total was 0 or was read from the wrong place. Does part 2 divide by <code>t[0]</code>?';
       if (got.every(n => n === 0)) return 'Every mix is 0. Does thread <code>n</code> keep the value of the new word in <code>kv[1, n]</code>, and does part 2 add each part to <code>out[n]</code>?';
-      if (same(got, mix(TEXT, {keep: 'all'}))) return 'Each word got only its own value, 10 times the word. Does part 2 multiply by the value of word j, <code>kv[1, j]</code>? And does only thread <code>n</code> change <code>kv</code>, and only in place <code>n</code>?';
+      if (same(got, mix(TEXT, {keep: 'all'}))) return 'Each word got only its own value, 10 times the word. Does part 2 multiply by the value of word j, <code>kv[1, j]</code>? And does only place <code>n</code> of <code>kv</code> change in each step?';
       if (same(got, mix(TEXT, {times: 1}))) return 'Each mix is about a tenth of what it should be. The value of a word is 10 times the word, and it stands in row 1. Does thread <code>n</code> keep <code>10 * w</code> in <code>kv[1, n]</code>, and does part 2 multiply by <code>kv[1, j]</code>?';
       if (got.every(n => n === 1)) return 'Each mix is 1, the total of the probabilities. Multiply each probability by the value of its word, <code>kv[1, j]</code>.';
       if (same(got, mix(TEXT, {into: '0'}))) return 'All four mixes went into <code>out[0]</code>. Add the part of each thread to the mix of the new word, <code>out[n]</code>.';

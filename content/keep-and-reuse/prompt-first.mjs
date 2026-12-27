@@ -6,7 +6,7 @@ const keysOf = n => K.map((key, j) => j < n ? key : 0), one = key => [String(key
 export default {
   id: 'prompt-first', title: 'The prompt at once, then word by word',
   objective: 'Make the keys of the prompt side by side, then the key of each new word in its own launch.',
-  intro: `<p>The text that a person gives a language model is called the <strong>prompt</strong>. Here the prompt is four words, 3, 1, 4 and 1. Then the model adds three new words, 5, 9 and 2. In this program the new words are given, so that the numbers stay small.</p>
+  intro: `<p>The text that a person gives a language model is called the <strong>prompt</strong>. Here the prompt is four words, 3, 1, 4 and 1. Then the model adds three new words, 5, 9 and 2. In this program the new words are given, because no model chooses them here.</p>
 <ul>
 <li>Line 13: the array <code>k</code> has room for the keys of all seven words. It starts with 0 in each place.</li>
 <li>Line 14: one launch with four threads makes the keys of the prompt. Thread j makes the key of word <code>first</code> + j.</li>
@@ -53,7 +53,7 @@ print(k.copy_to_host())
   after: `<h3>Why the prompt at once?</h3>
 <p>All words of the prompt are known at the start. So many threads can make their keys side by side, in one launch.</p>
 <p>A new word is not known before the step before it is done, because the model chooses it from the words so far. So the new words come one at a time, each in a launch of its own.</p>
-<p>The kept keys, and the values that go with them, are often called the <strong>KV cache</strong>. The array has room for the longest text, and fills up from the left.</p>
+<p>Attention also needs a <strong>value</strong> for each word, a number that the word passes on to the words after it. Kept keys and values are often called the <strong>KV cache</strong>. The array has room for the longest text, and fills up from the left.</p>
 <p class="takeaway"><strong>Remember:</strong> make the keys of the whole prompt in one launch. Then each new word adds its key to the kept array, in a launch of its own.</p>`,
   tryIt: 'Give the prompt only three words: change line 14 to <code>keep[1, 3](x, k, 0)</code>. What happens to the key of word 3?',
   fix: {
@@ -78,7 +78,7 @@ print(k.copy_to_host())
 `, wanted: '[3. 8. 2. 9. 3. 9. 2.]',
     hints: ['Which keys are 0? Which launch should have made them?', 'The prompt has five words, so its launch needs five threads.'],
     solution: [['keep[1, 1](x, k, 0)', 'keep[1, 5](x, k, 0)']],
-    refuse: source => /^for n in range\(5, 7\):/m.test(source) ? '' : 'Words 5 and 6 are new, so they still come one at a time. Leave the loop as it was, and make the keys of the prompt in its one launch.',
+    refuse: source => !/^for n in range\(5, 7\):/m.test(source) ? 'Words 5 and 6 are new, so they still come one at a time. Leave the loop as it was, and make the keys of the prompt in its one launch.' : !/^keep\[(1, 5|5, 1)\]\(x, k, 0\)/m.test(source) ? 'The prompt has five words, so its launch makes five keys. A larger launch makes the keys of the new words too, and the loop makes them again.' : '',
     again: {find: /text = \[2, 7, 1, 8, 2, 8, 1\]/, put: 'text = [4, 0, 6, 1, 3, 5, 9]', wanted: '[ 5.  1.  7.  2.  4.  6. 10.]', words: 'The keys are right for this text, but not for other ones. Let the kernel make the keys from the words.'},
     pass: 'One launch now makes the five keys of the prompt side by side. Then each new word adds its own key.',
   },

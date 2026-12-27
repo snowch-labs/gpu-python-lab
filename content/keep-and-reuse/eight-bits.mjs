@@ -53,11 +53,11 @@ print(back.copy_to_host().round(1))
   ],
   after: `<h3>What does a byte cost?</h3>
 <p>Each key now takes one byte and not four, so the same memory holds four times as many keys. The price is a small error: a key comes back as a whole number of scales. So it can move by up to half a scale, here 0.15.</p>
-<p>A smaller scale gives smaller errors. But the largest key must still fit: divided by the scale, it may not be above 127. So the best scale is the largest key divided by 127.</p>
-<p class="takeaway"><strong>Remember:</strong> keep a key in one byte as a whole number of scales. Choose the scale so that the largest key becomes 127.</p>`,
+<p>A smaller scale gives smaller errors. But every key must still fit: divided by the scale, it must stay between -128 and 127. So the best scale is the size of the key farthest from 0, divided by 127.</p>
+<p class="takeaway"><strong>Remember:</strong> keep a key in one byte as a whole number of scales. Choose the scale so that the key farthest from 0 becomes 127 or -127.</p>`,
   tryIt: 'Make the scale smaller: <code>s = 0.01</code>. How close do the keys come back now?',
   fix: {
-    goal: 'These keys go into one byte each and come back. The key 2.54 comes back as -0.02. Change one line: choose the scale so that the largest key, 2.54, becomes 127.',
+    goal: 'These keys go into one byte each and come back. The key 2.54 comes back as -0.02. Change one line: choose the scale so that the key farthest from 0, 2.54, becomes 127.',
     program: `from numba import cuda
 import numpy as np
 
@@ -82,10 +82,10 @@ pack[1, 4](k, s, q)
 unpack[1, 4](q, s, back)
 print(back.copy_to_host().round(2))
 `, wanted: '[ 0.4  -0.9   2.54 -1.1 ]',
-    hints: ['What is 2.54 divided by 0.01? Does that fit into <code>np.int8</code>?', 'A number above 127 does not fit into one byte, so it comes back wrong. Which scale turns 2.54 into 127?'],
+    hints: ['What is 2.54 divided by the scale <code>s</code>? Does that fit into <code>np.int8</code>?', 'A number above 127 does not fit into one byte, so it comes back wrong. Which scale turns 2.54, the key farthest from 0, into 127?'],
     solution: [['s = 0.01', 's = 0.02']],
     again: {find: /keys = \[0\.4, -0\.9, 2\.54, -1\.1\]/, put: 'keys = [-2.54, 1.2, 0.06, 2.0]', wanted: '[-2.54  1.2   0.06  2.  ]', words: 'The keys are right for these numbers, but not for other ones. Let the kernels keep and give back the keys.'},
-    pass: 'With the scale 0.02, the key 2.54 becomes 127, the largest number that fits into one byte. Every other key is smaller, so it fits too.',
+    pass: 'With the scale 0.02, the key 2.54 becomes 127, the largest number that fits into one byte. Every other key is nearer to 0, so it fits too.',
   },
   done: 'You can keep keys in one byte each, and choose a scale that fits the largest key.',
 };
