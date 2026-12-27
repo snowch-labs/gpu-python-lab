@@ -5,6 +5,7 @@
 import {friendly} from './answer.mjs';
 import {numbersIn} from './picture.mjs';
 import {number, totalOf} from './cycles.mjs';
+import {outsideShared} from '../content/shared-places.mjs';
 
 const RIGHT = 'Yes, that is it.', WRONG = 'Not yet.';
 // The program with the threads of its launch in one block. A block has room for 1024 threads,
@@ -12,6 +13,11 @@ const RIGHT = 'Yes, that is it.', WRONG = 'Not yet.';
 const PART = '((?:[^,()\\[\\]\\n]|\\([^,()\\n]*\\))+)';
 export const inOneBlock = source => source.replace(new RegExp(`^(\\w+)\\[${PART},${PART}\\](?= *\\()`, 'm'),
   (all, name, blocks, threads) => blocks.trim() === '1' ? all : `${name}[1, min(1024, (${blocks.trim()}) * (${threads.trim()}))]`);
+// What is wrong with a program that the page does not run, as a verdict of `check`, or null.
+export function early(source) {
+  const text = outsideShared(source);
+  return text ? {pass: false, head: WRONG, text} : null;
+}
 export async function check({fix, isTask}, source, ask, tries = 0) {
   // With `lines` only the last lines of Output count, so a learner can print more above them to look at.
   const shown = output => fix.lines ? output.trim().split('\n').slice(-fix.lines).join('\n') : output;

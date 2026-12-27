@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: MIT
+import {oneAfterTheOther} from '../openings.mjs';
 const BIG = '10⁸', map = {arrays: [{name: 'a', values: [BIG, 2, 2, 2, 2]}, {name: 'out', values: [0]}], threads: 1, group: 'one block'};
 export default {
   id: 'small-numbers', title: 'Small numbers beside a large one',
   objective: 'See when a total loses the small numbers, and keep them.',
   intro: `<p>Rounding is most often too small to matter. But in a long sum it can swallow whole numbers. This kernel adds up one very large number and four small ones.</p>
+${oneAfterTheOther}
 <ul>
 <li>Line 6: the total has the type <code>np.float32</code>. This type keeps about 7 digits.</li>
 <li>Line 11: the number 100000000 has 9 digits. The type can store this number exactly, but not every number near it.</li>

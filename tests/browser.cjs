@@ -443,6 +443,18 @@ const layout = () => {
       }
       await context.close();
     });
+    await check('a block with more threads than its shared array has places is explained, and nothing runs', async () => {
+      const {page, context, errors, go} = await open(live), unit = units.find(({id}) => id === 'turn-each-row');
+      await go(`${unit.key}/`);
+      await page.fill('[data-code]', solved(unit.fix).replace('turn[16, 32]', 'turn[1, 512]')); await run(page);
+      assert.match(await text(page, 'fix-feedback'), /^Not yet\.\s+A block has 512 threads, and s has 32 places\./);
+      assert.deepEqual([await text(page, 'status'), await text(page, 'output'), await page.locator('[data-counts]').isVisible()], ['The program was not run.', '', false]);
+      // The simulated GPU still works, and the right answer passes.
+      await page.fill('[data-code]', solved(unit.fix)); await run(page);
+      assert.match(await text(page, 'fix-feedback'), /^Yes, that is it\./);
+      assert.deepEqual(errors, []);
+      await context.close();
+    });
     await check('three wrong tries offer the answer, it changes no program, and Start again clears the lesson', async () => {
       const {page, context, go} = await open(live);
       await go(`${task.key}/`);

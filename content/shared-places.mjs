@@ -30,3 +30,21 @@ export function sharedFault(source, threads) {
   if (size > threads) return `But each block asks for ${size} places of <code>${name}</code> and uses ${threads}. Let it ask for just as many as it uses.`;
   return '';
 }
+
+// A block with more threads than the shared array has places, when each thread stores in the place of its
+// own number: such a store can stop the simulated GPU, so the page says so and does not run the program.
+// It speaks only when the program shows this without doubt: '' or the reason.
+export function outsideShared(source) {
+  const code = source.replace(/#.*$/gm, '');
+  for (const [, called, body] of code.matchAll(/^def (\w+)\(.*((?:\n(?:[ \t].*|[ \t]*(?=\n)))*)/gm)) {
+    const array = /^([ \t]*)(\w+)\s*=\s*cuda\.shared\.array\(\s*((?:\([^()]*\)|[^,()])+)\s*,/m.exec(body), own = /^[ \t]*(\w+)\s*=\s*cuda\.threadIdx\.x[ \t]*$/m.exec(body);
+    if (!array || !own || /\breturn\b/.test(body)) continue;
+    const [, indent, name, places] = array, size = sizeOf(places);
+    if (size === null || !new RegExp(`^${indent}${name}\\s*\\[\\s*${own[1]}\\s*\\]\\s*=[^=]`, 'm').test(body)) continue;
+    for (const [, threads] of code.matchAll(new RegExp(`^[ \\t]*${called}\\[[^,\\]\\n]+,([^\\]\\n]+)\\]\\s*\\(`, 'gm'))) {
+      const count = sizeOf(threads);
+      if (count > size) return `A block has ${count} threads, and <code>${name}</code> has ${size} ${size === 1 ? 'place' : 'places'}. Each thread stores in the place of its own number, so the threads from ${size} on store outside of the array. That can change other data or stop the GPU, so the page did not run the program. Start smaller blocks, or give <code>${name}</code> a place for each thread of a block.`;
+    }
+  }
+  return '';
+}

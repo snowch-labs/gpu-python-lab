@@ -119,3 +119,24 @@ export const firstRound = figure(140, 'A smaller example with eight threads in a
   `${defs('open-83')}${[0, 1, 2, 3].map(i => `<path class="move is-on" d="M${180 + i * 40} 78C${170 + i * 40} ${28 + i * 5} ${30 + i * 40} ${28 + i * 5} ${21 + i * 40} 76" marker-end="url(#open-83)"/>`).join('')}
 ${Array.from({length: 8}, (_, i) => `<circle cx="${20 + i * 40}" cy="94" r="14"/><text class="number" x="${20 + i * 40}" y="99">${i}</text>`).join('')}${text(160, 132, 'threads', 's', 'middle')}${text(2, 16, 'step = 4', 'c')}`,
   'A smaller example: 8 threads would start with <code>step</code> = 4. Thread 0 adds the value of thread 4, and so on.');
+
+// 4.3: the same division, worked out in two ways.
+export const twoWays = figure(206, 'The numbers in a go two ways. On the left the GPU divides them with about 7 digits, which gives got. On the right the CPU divides them with about 16 digits, which gives want. Then got and want are compared.',
+  `${defs('open-43')}${cell(120, 2, 80, 28, 'a')}${arrow('M140 34L84 56', 'open-43')}${arrow('M180 34L236 56', 'open-43')}
+${[['the GPU divides', 'about 7 digits', 'got', 2], ['the CPU divides', 'about 16 digits', 'want', 166]].map(([who, digits, name, x]) => `${box('chip', x, 60, 152, 50)}${text(x + 76, 80, who, 't', 'middle')}${text(x + 76, 99, digits, 's', 'middle')}${arrow(`M${x + 76} 114V138`, 'open-43')}${cell(x + 36, 142, 80, 28, name)}`).join('')}
+${text(160, 161, 'equal?', 's', 'middle')}${text(160, 198, 'compared pair by pair', 's', 'middle')}`,
+  'Two ways to divide the same four numbers.');
+
+// 4.4: the order in which one thread adds.
+export const oneAfterTheOther = figure(168, 'Five numbers in a row: 100000000 and four times 2. One thread adds them from left to right to a total of the type float32.',
+  `${defs('open-44')}${cell(2, 4, 118, 32, '100000000')}${[0, 1, 2, 3].map(i => cell(128 + i * 48, 4, 40, 32, 2)).join('')}${arrow('M20 54H300', 'open-44')}
+${text(160, 76, 'one thread adds them in this order', 's', 'middle')}${arrow('M160 86V110', 'open-44')}${cell(90, 116, 140, 30, 'total')}${text(160, 164, 'np.float32: about 7 digits', 's', 'middle')}`,
+  'The large number comes first, and then the four small ones.');
+
+// 12.2: the steps of softmax. No result is drawn.
+export const softmaxSteps = figure(252, 'The four scores 90, 89, 90 and 87. Each goes through math.exp. The four results are added up to one total. Then each result is divided by the total, which gives the four probabilities p. The results are left open.',
+  `${defs('open-122')}${text(2, 23, 's', 'c')}${text(2, 97, 'e', 'c')}${text(2, 237, 'p', 'c')}${[90, 89, 90, 87].map((score, i) => {
+    const x = 24 + i * 62, m = x + 26;
+    return `${cell(x, 4, 52, 28, score)}${arrow(`M${m} 36V74`, 'open-122')}${cell(x, 78, 52, 28, '?')}${arrow(`M${m} 110V136`, 'open-122')}${arrow(`M${m} 176V214`, 'open-122')}${cell(x, 218, 52, 28, '?')}`;
+  }).join('')}${cell(24, 140, 238, 32, 'total = ?')}${text(268, 52, 'exp')}${text(268, 129, 'add')}${text(268, 200, 'divide')}`,
+  'The steps from the scores <code>s</code> to the probabilities <code>p</code>.');

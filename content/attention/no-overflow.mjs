@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: MIT
+import {softmaxSteps} from '../openings.mjs';
 const map = {arrays: [{name: 's', values: [90, 89, 90, 87]}, {name: 'p', values: ['?', '?', '?', '?']}], threads: 4, group: 'one block'};
 const E = ['inf', 'inf', 'inf', '10³⁷'], P = ['nan', 'nan', 'nan', '0'], all = [0, 1, 2, 3];
 export default {
   id: 'no-overflow', title: 'A softmax that does not overflow',
   objective: 'See when softmax gives numbers that are too large, and keep them small.',
   intro: `<p>Softmax turns scores into probabilities. Each thread takes <code>math.exp</code> of the score of its word, and divides the result by the total of all results. Here the four scores are near 90.</p>
+${softmaxSteps}
 <ul>
 <li>Line 8: <code>math.exp(90)</code> is about 1.2·10³⁹, a number with 40 digits.</li>
 <li>Line 14: the scores have the type <code>np.float32</code>. The largest number of this type is about 3.4·10³⁸, a number with 39 digits.</li>

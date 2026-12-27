@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import {twoWays} from '../openings.mjs';
 const TENTHS = ['.1', '.2', '.5', '1'], all = [0, 1, 2, 3];
 const map = {arrays: [{name: 'a', values: [1, 2, 5, 10]}, {name: 'out', values: [0, 0, 0, 0]}], threads: 4, group: 'one block'};
 export default {
@@ -9,7 +10,8 @@ export default {
 <li>Line 10: <code>np.float32</code> is a type for numbers with a decimal point. It keeps about 7 digits. Many GPU programs use this type.</li>
 <li>Line 14: NumPy works out <code>want</code> with a larger type. It keeps about 16 digits.</li>
 <li>Line 15 compares each pair of numbers, and prints True where both are equal.</li>
-</ul>`,
+</ul>
+${twoWays}`,
   program: `from numba import cuda
 import numpy as np
 

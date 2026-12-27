@@ -7,7 +7,7 @@
 // window (app.mjs).
 import {unitOf} from '../content/course.mjs';
 import {TRIES, answerTo, friendly, missed} from './answer.mjs';
-import {check} from './check.mjs';
+import {check, early} from './check.mjs';
 import {countsHtml} from './counts.mjs';
 import {cyclesHtml} from './cycles.mjs';
 import {mountChapterEnd} from './shell/chapter-end.mjs';
@@ -172,8 +172,9 @@ export function mountLesson(article, {canRun}) {
     if (ui.counts) ui.counts.hidden = true;
     draw();
     steps?.changed();
-    let verdict = null;
-    try {
+    let verdict = mending ? early(source) : null;
+    if (verdict) now.status = 'The program was not run.';
+    else try {
       await onGPU(client, async ask => {
         let reply;
         // The first reply is shown at once. The check may run the program again with other numbers.
