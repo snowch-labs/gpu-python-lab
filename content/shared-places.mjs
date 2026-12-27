@@ -47,7 +47,7 @@ export function outsideShared(source) {
     if (size === null || !new RegExp(`^${indent}${name}\\s*\\[\\s*${own[1]}\\s*\\]\\s*=[^=]`, 'm').test(body)) continue;
     for (const [, threads] of code.matchAll(new RegExp(`^[ \\t]*${called}\\[[^,\\]\\n]+,([^\\]\\n]+)\\]\\s*\\(`, 'gm'))) {
       const count = sizeOf(threads);
-      if (count > size) return `A block has ${count} threads, and <code>${name}</code> has ${size} ${size === 1 ? 'place' : 'places'}. Each thread stores in the place of its own number, so the threads from ${size} on store outside of the array. That can change other data or stop the GPU, so the page did not run the program. A block needs a place in <code>${name}</code> for each of its threads.`;
+      if (count > size) return `A block has ${count} threads, and <code>${name}</code> has ${size} ${size === 1 ? 'place' : 'places'}. Each thread stores in the place of its own number, so the threads from ${size} on store outside of the array. That can change other data or stop the GPU, so the page did not run the program. To store like this, a block needs a place in <code>${name}</code> for each of its threads.`;
     }
   }
   return '';
