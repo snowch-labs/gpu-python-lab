@@ -86,6 +86,9 @@ html:not(.can-run) .needs-runtime,html.can-run .no-runtime{display:none!importan
 .rules a{font-size:var(--small)}.rules-n{font-variant-numeric:tabular-nums}.rules-list{margin-block-end:var(--gap)}
 .rules-chapter h2{margin-bottom:0}.rules-ahead,.rules-none{color:var(--muted)}
 .rules-link{margin:var(--gap) 0}
+/* The usual names of what a chapter teaches, under its title, and the page that lists them from A to Z. */
+.home-topics{flex:1 0 100%;box-sizing:border-box;margin:-.3rem 0 .2rem;padding-left:2.4rem;color:var(--muted);font-size:var(--small);font-weight:400}
+.topic-lesson{flex:2 1 12rem;font-weight:400}
 .has-js [data-rules-list]:not(.is-ready){visibility:hidden}
 /* What the simulated GPU counted, below Output: two equal pictures, then a table (src/counts.mjs). */
 .counts{margin-top:1rem;border-top:1px solid var(--line);padding-top:.8rem}

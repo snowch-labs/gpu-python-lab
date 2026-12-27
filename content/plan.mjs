@@ -15,16 +15,16 @@ export const PLAN = [
   ]},
   {title: 'Faster programs', summary: 'Get the same result with less work for the GPU.', chapters: [
     {folder: 'memory-requests', title: 'Fewer trips to memory', summary: 'Arrange the data so that a warp reads it with fewer requests to memory.'},
-    {folder: 'less-work', title: 'Less work', summary: 'Read a value once, fill the warps, and let the threads of a warp pass values.'},
+    {folder: 'less-work', title: 'Read once and fill the warps', summary: 'Read a value once, fill the warps, and let the threads of a warp pass values.'},
     {folder: 'comparing', title: 'Comparing two programs fairly', summary: 'Find out what holds a kernel back, and compare two versions.'},
   ]},
   {title: 'Two GPUs', summary: 'Split one job over two GPUs, and put the results together.', chapters: [
     {folder: 'two-gpus', title: 'Two GPUs, two memories', summary: 'Split the work, join the results, and copy from one GPU to the other.'},
-    {folder: 'exchanging', title: 'Exchanging results', summary: 'Let two GPUs trade the edges of their work, and share one total.'},
+    {folder: 'exchanging', title: 'Exchanging results between GPUs', summary: 'Let two GPUs trade the edges of their work, and share one total.'},
   ]},
   {title: 'Language models', summary: 'Write the steps of a small language model as GPU programs.', chapters: [
     {folder: 'attention', title: 'Attention', summary: 'Let each word look at the other words, and turn scores into probabilities.'},
-    {folder: 'keep-and-reuse', title: 'Keep and reuse', summary: 'Save results that the next word needs again.'},
-    {folder: 'again-and-again', title: 'The same work for every word', summary: 'Start the same kernels for each word, and count the starts.'},
+    {folder: 'keep-and-reuse', title: 'The KV cache', summary: 'Save results that the next word needs again.'},
+    {folder: 'again-and-again', title: 'Fewer kernel launches', summary: 'Start the same kernels for each word, and count the starts.'},
   ]},
 ];

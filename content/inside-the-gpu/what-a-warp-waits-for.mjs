@@ -7,6 +7,7 @@ const steps = row('. F I M2 I4 V5 I V7 I V5 I2 V8 I V7 I M472 I V7 I2 E247');
 export default {
   id: 'what-a-warp-waits-for', title: 'What a warp waits for',
   objective: 'Follow one warp from its first cycle to its last, and see what takes the time.',
+  topics: ['cycle'],
   intro: `<p>A GPU has a clock, and all its parts work in time with it. One tick of the clock is a <strong>cycle</strong>.</p>
 <p>The compiler turns each line of a kernel into small steps, called <strong>instructions</strong>: read a number, double it, store it. A <strong>warp</strong> is a group of 32 threads that run each instruction together. It starts at most one instruction in a cycle.</p>
 <p>Here the page runs the kernel in a model of a small GPU, and counts its cycles.</p>

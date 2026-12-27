@@ -58,6 +58,7 @@ print(v.copy_to_host())
 export default {
   id: 'join-kernels', title: 'One kernel in place of two',
   objective: 'Join two small kernels of each step into one, and compare their cycles.',
+  topics: ['kernel fusion'],
   intro: `<p>Each new word of a language model needs a key and a <strong>value</strong>, two numbers made from the word. Here the key is the word times 2, and the value is the word + 1. Word 0 gets them from two kernels, <code>key</code> and <code>val</code>. Word 1 gets them from one kernel, <code>both</code>, which does the work of the two.</p>
 <p>The model GPU on this page counts the <strong>cycles</strong> of each launch, the ticks of the GPU’s clock. Line 25 copies the words to the GPU again, for <code>both</code>. So <code>both</code> starts from words that no launch has read yet, as <code>key</code> did.</p>
 <figure class="intro-picture">${threadsPicture(map, {}, 'The GPU’s memory holds three words x, 3, 1 and 4, and three places each for keys k and values v, all 0. Below them is one thread of one block.')}
@@ -86,6 +87,7 @@ export default {
   after: `<h3>Why does one launch cost less?</h3>
 <p>In this model GPU most cycles of a small launch go to waiting: for the numbers from memory, and for the stores to end. Two launches wait twice. One launch that does both jobs waits once, and it reads the word only once.</p>
 <p>So when the step of each word starts several small kernels one after the other, joining them saves cycles and starts. Real GPUs differ, so this page only counts the cycles of its model GPU.</p>
+<p>Joining kernels like this is called <strong>kernel fusion</strong>.</p>
 <p class="takeaway"><strong>Remember:</strong> when two small kernels work on the same word one after the other, join them into one kernel. It reads once, waits once and starts once.</p>`,
   tryIt: 'Give <code>both</code> no fresh copy: put <code>#</code> before line 25. How many cycles does <code>both</code> take now?',
   fix: {

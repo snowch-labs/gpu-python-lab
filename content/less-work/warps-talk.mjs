@@ -4,6 +4,7 @@ const halves = [16, 8, 4, 2, 1];
 export default {
   id: 'warps-talk', title: 'Threads of a warp pass values',
   objective: 'Add up the numbers of a warp by passing values between its threads, with no shared memory and no waiting.',
+  topics: ['shuffle'],
   intro: `<p>Both kernels add up 32 numbers in one warp, in 5 rounds. In each round, a thread adds the value of the thread <code>step</code> places further on, and <code>step</code> halves: 16, 8, 4, 2, 1.</p>
 ${firstRound}
 <ul>
@@ -77,6 +78,7 @@ print(out.copy_to_host())
   ],
   after: `<p>The threads of one warp run together, so they can pass values to each other directly. <code>cuda.shfl_down_sync</code> needs no shared memory and no <code>cuda.syncthreads()</code>.</p>
 <p>The threads above <code>step</code> add values that nobody needs. That costs nothing, because their warp takes the step anyway.</p>
+<p>Passing values inside a warp like this is called a <strong>shuffle</strong>. The letters <code>shfl</code> are short for it.</p>
 <p class="takeaway"><strong>Remember:</strong> inside one warp, pass values with <code>cuda.shfl_down_sync</code>.</p>`,
   tryIt: 'Change line 26 to <code>step = 8</code>. Which numbers does thread 0 add up now, and what does Output show?',
   fix: {

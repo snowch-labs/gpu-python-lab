@@ -5,6 +5,7 @@ const E = ['7.4', '2.7', '1', '2.7'], P = ['.53', '.2', '.07', '.2'], all = [0, 
 export default {
   id: 'probabilities', title: 'Scores into probabilities',
   objective: 'Turn the scores of a few words into probabilities that add up to 1.',
+  topics: ['softmax'],
   intro: `<p>A language model writes text one word at a time. To do that, a word looks at the words before it. It gives each of them a <strong>score</strong>: a larger score means that the word matters more. Here one word gives four words the scores 2, 1, 0 and 1.</p>
 <p>Next the scores become <strong>probabilities</strong>. A probability is a number from 0 to 1, and the probabilities of all four words add up to 1. A larger score should get a larger probability.</p>
 <ul>

@@ -4,6 +4,7 @@ const stored = [0, 10, 20, 30], all = ['values', 'python', 'out', 'gpu-code'];
 export default {
   id: 'end-of-array', title: 'Stop at the end of the array',
   objective: 'Start more threads than the array has places, safely.',
+  topics: ['launch'],
   intro: `<p>The function <code>store</code> runs on the GPU, so it is called a <strong>kernel</strong>. One run of a kernel is a <strong>thread</strong>. This program starts six threads, but its array has only four places.</p>
 <ul>
 <li>Line 12 starts six threads as one group, which is called a <strong>block</strong>. Their numbers are 0 to 5.</li>

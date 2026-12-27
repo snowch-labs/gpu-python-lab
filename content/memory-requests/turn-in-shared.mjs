@@ -9,6 +9,7 @@ const row0 = name => [0, 1, 2, 3].map(p => [name, 0, p]);
 export default {
   id: 'turn-in-shared', title: 'Turn an array through shared memory',
   objective: 'Turn rows into columns with few requests, by going through shared memory.',
+  topics: ['transpose'],
   intro: `<p>To <strong>turn</strong> an array, row <code>y</code> becomes column <code>y</code>. The kernel <code>turn</code> reads along a row, which is good. But then it stores down a column, with a stride.</p>
 ${turned}
 <p>The kernel <code>turn_shared</code> first copies the numbers into shared memory, the small memory of its block. Requests are only for the GPU's main memory, where <code>m</code> and <code>out</code> are. Reading shared memory needs none.</p>
@@ -71,6 +72,7 @@ print(r[5, 0], s[5, 0])
   ],
   after: `<p>Both kernels give the same Output. The first warp of <code>turn</code> makes 4 + 32 requests. The first warp of <code>turn_shared</code> makes 4 + 4. The stride is still there, but in shared memory, where it needs no requests.</p>
 <p>The barrier <code>cuda.syncthreads()</code> is needed, because a thread reads a value of <code>t</code> that another warp stored.</p>
+<p>Turning rows into columns is called a <strong>transpose</strong>.</p>
 <p class="takeaway"><strong>Remember:</strong> when a stride cannot be avoided, take it in shared memory.</p>`,
   tryIt: 'Change line 19 to <code>out[x, y] = t[y, x]</code>. Output stays the same. How many requests does line 19 make for each warp now?',
   fix: {

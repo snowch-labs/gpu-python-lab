@@ -10,7 +10,7 @@ import {offlinePage} from './layout.mjs';
 import {fileURLToPath} from 'node:url';
 import {COURSE} from './content/course.mjs';
 import {LIST, listCourseFiles} from './src/shell/course-files.mjs';
-import {chapterPage, contents, homePage, howPage, lessonPage, projectPage, rulesPage} from './layout.mjs';
+import {chapterPage, contents, homePage, howPage, lessonPage, projectPage, rulesPage, topicsPage} from './layout.mjs';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 
@@ -52,6 +52,7 @@ export async function build(out, {pin, block} = pinned()) {
   write('index.html', homePage(course));
   write(`${course.how.folder}/index.html`, howPage(course));
   write(`${course.rules}/index.html`, rulesPage(course));
+  write(`${course.topics}/index.html`, topicsPage(course));
   // The home page of all courses shows this number.
   const ready = course.chapters.length;
   write('course.json', JSON.stringify({chapters: {ready, planned: contents(course.plan, course.chapters).total - ready}}) + '\n');

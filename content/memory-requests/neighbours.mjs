@@ -5,6 +5,7 @@ const rows = Array.from({length: 32}, (_, r) => r);
 export default {
   id: 'neighbours', title: 'Neighbours or one row apart',
   objective: 'Find out how many requests to memory one warp makes when its threads read neighbours.',
+  topics: ['coalesced reads', 'stride'],
   intro: `<p>A 2D array lies in memory row after row: <code>m[0, 0]</code>, <code>m[0, 1]</code> and so on to the end of row 0, then row 1. A warp does not fetch the value of each thread alone. It asks memory for <strong>pieces</strong> of 32 bytes. Each piece is one <strong>request</strong>. A number of type <code>np.float32</code> takes 4 bytes, so one piece holds 8 of them.</p>
 ${rowAfterRow}
 <p>Here one warp of 32 threads copies one row of <code>m</code>. Then it copies one column.</p>`,
@@ -59,6 +60,7 @@ print(out.copy_to_host().sum())
   ],
   after: `<p>The same 32 numbers cost 4 requests or 32. When the threads of a warp read neighbours, they share the pieces. When each thread reads one row further, the distance is called a <strong>stride</strong>, and each thread needs a piece of its own.</p>
 <p>Each request takes time on a real GPU too, so programs try to let neighbouring threads read neighbouring values. Step 2 shows counts in this model GPU, not times.</p>
+<p>Reads that share requests like this are called <strong>coalesced reads</strong>.</p>
 <p class="takeaway"><strong>Remember:</strong> threads that read neighbours share their requests to memory.</p>`,
   tryIt: 'Change line 13 to <code>x = m[0, i]</code> too. Run it, and look at the requests of line 13.',
   fix: {

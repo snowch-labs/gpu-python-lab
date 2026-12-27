@@ -5,6 +5,7 @@ import {cachePicture} from '../cycles.mjs';
 export default {
   id: 'numbers-kept-near', title: 'Numbers kept near',
   objective: 'Start the same kernel twice, and see where its numbers come from each time.',
+  topics: ['cache'],
   intro: `<p>Numbers from the GPU’s memory take long to come to a thread. So a GPU has <strong>caches</strong>: small, fast stores on the way that keep a copy of what went past.</p>
 <ul>
 <li>Each SM, a group of cores, has a small one. It is called the L1 cache.</li>

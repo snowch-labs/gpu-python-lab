@@ -4,6 +4,7 @@ const BIG = '10⁸', map = {arrays: [{name: 'a', values: [BIG, 2, 2, 2, 2]}, {na
 export default {
   id: 'small-numbers', title: 'Small numbers beside a large one',
   objective: 'See when a total loses the small numbers, and keep them.',
+  topics: ['precision', 'float64'],
   intro: `<p>Rounding is most often too small to matter. But in a long sum it can swallow whole numbers. This kernel adds up one very large number and four small ones.</p>
 ${oneAfterTheOther}
 <ul>
@@ -49,6 +50,7 @@ print(int(out.copy_to_host()[0]))
   after: `<h3>How do you keep the small numbers?</h3>
 <p>Use a type that keeps more digits. <code>np.float64</code> keeps about 16 digits, and takes twice as much memory for each number. Only the total needs this type. The numbers in <code>a</code> can stay as they are.</p>
 <p>The order matters too. If the small numbers come first, their total has become large enough when the large number comes.</p>
+<p>How many digits a type keeps is called its <strong>precision</strong>.</p>
 <p class="takeaway"><strong>Remember:</strong> give a long sum a total with more digits than its numbers have.</p>`,
   tryIt: 'Put the large number last: <code>[2, 2, 2, 2, 100000000]</code>. What is the total now?',
   fix: {

@@ -14,8 +14,8 @@ import {readCourseFiles} from '../src/shell/course-files.mjs';
 import {defaultRuntimeText, wholeCourseText} from '../src/shell/runtime-offline.mjs';
 
 // The home page, the page that says how the course works, and for each chapter its own page and one for each unit.
-// The home page, the page of the first question, the page of rules, and the projects.
-const PAGES = COURSE.chapters.reduce((sum, chapter) => sum + 1 + chapter.units.length, 3 + COURSE.projects.length);
+// The home page, the page of the first question, the page of rules, the page of topics, and the projects.
+const PAGES = COURSE.chapters.reduce((sum, chapter) => sum + 1 + chapter.units.length, 4 + COURSE.projects.length);
 const out = fs.mkdtempSync(path.join(os.tmpdir(), 'gpu-site-test-'));
 await build(out);
 const files = fs.readdirSync(out, {recursive: true, withFileTypes: true}).filter(item => item.isFile()).map(item => path.join(item.parentPath, item.name));

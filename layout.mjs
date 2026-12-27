@@ -15,7 +15,7 @@ const INDEPENDENT = '<p>This is an independent project. NVIDIA did not make, spo
 const SHELL = ['app-status.css', 'code-runner.css', 'manuals.css', 'runtime-recovery.css', 'course-parts.css'];
 const REPORT = 'https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern';
 
-function page(course, {title, up, body, main}) {
+function page(course, {title, about, up, body, main}) {
   return `<!doctype html>
 <html lang="en">
 <meta charset="utf-8">
@@ -23,7 +23,7 @@ function page(course, {title, up, body, main}) {
 <meta name="color-scheme" content="light dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>${esc(title)}</title>
-<link rel="icon" href="${up}app/icon.svg" type="image/svg+xml">
+${about ? `<meta name="description" content="${esc(about)}">\n` : ''}<link rel="icon" href="${up}app/icon.svg" type="image/svg+xml">
 ${SHELL.map(file => `<link rel="stylesheet" href="${up}app/shell/${file}">`).join('\n')}
 <link rel="stylesheet" href="${up}app/gpu.css">
 <script src="${up}app/theme.js"></script>
@@ -82,8 +82,13 @@ export function contents(plan, chapters) {
   for (const {folder} of chapters) if (!seen.has(folder)) throw Error(`The chapter ${folder} is not in plan.mjs.`);
   return {parts, total: number, open: parts.findIndex(part => part.chapters.some(({live}) => live))};
 }
+// The usual names of what the lessons teach, so that a learner who looks for one of them finds it.
+const topicsOf = units => units.flatMap(({topics = []}) => topics);
+const about = (text, units) => [text, topicsOf(units).join(', ')].filter(Boolean).join(' Topics: ') + (topicsOf(units).length ? '.' : '');
+// Under the title of a chapter, without a name that the title holds already.
+const named = (title, units) => `<span class="home-topics">${esc(topicsOf(units).filter(topic => !title.toLowerCase().includes(topic.toLowerCase())).join(', '))}</span>`;
 // One row for each chapter. Its lessons are on the chapter's page.
-const liveChapter = ({number, folder, title}) => `<li><a href="${folder}/" data-chapter="${folder}"><span class="n"><span class="visually-hidden">Chapter </span>${number}</span> <span class="what">${esc(title)}</span> <span class="state" data-state></span></a></li>`;
+const liveChapter = ({number, folder, title, units}) => `<li><a href="${folder}/" data-chapter="${folder}"><span class="n"><span class="visually-hidden">Chapter </span>${number}</span> <span class="what">${esc(title)}</span> <span class="state" data-state></span> ${named(title, units)}</a></li>`;
 const plannedChapter = ({number, title}) => `<li><span class="home-planned"><span class="n"><span class="visually-hidden">Chapter </span>${number}</span> <span class="what">${esc(title)}</span> <span class="state">Planned</span></span></li>`;
 // Every part has the same form, whether its chapters are ready or not, so the page shows the whole course.
 // The project at the end of a part. It is optional, so it does not count in the course's progress.
@@ -103,7 +108,7 @@ export function homePage(course) {
   const {parts, total, open} = contents(course.plan, course.chapters), ready = course.chapters.length;
   const next = ready < total ? ` data-planned="Chapter ${ready + 1}"` : '';
   const first = course.chapters[0], start = first.units[0];
-  return page(course, {title: `${course.heading} · ${course.name}`, up: '', main: 'home-main', body: `<h1>${esc(course.heading)}</h1>
+  return page(course, {title: `${course.heading} · ${course.name}`, about: course.lead, up: '', main: 'home-main', body: `<h1>${esc(course.heading)}</h1>
 <p class="lead">${esc(course.lead)}</p>
 <p class="how-link"><a href="${course.how.folder}/">${esc(course.how.question)}</a></p>
 <ul class="home-facts">
@@ -117,6 +122,7 @@ ${course.facts.map(fact => `<li>${esc(fact)}</li>`).join('\n')}
 <a class="button primary" href="${first.folder}/${start.folder}/" aria-label="Start: ${esc(nameOf(start))}" data-next-link>Start</a>
 </section>
 <h2>Contents</h2>
+<p class="rules-link"><a href="${course.topics}/">Find a topic</a>: ${course.examples.map(esc).join(', ')} and more, from A to Z</p>
 ${parts.map((part, i) => partOf({...part, projects: course.projects.filter(project => project.part === i)}, i, i === open)).join('\n')}
 <p class="rules-link"><a href="${course.rules}/">Rules so far</a>: the rule of each lesson, in one place</p>
 <script type="application/json" data-course>${lessonData(course.chapters)}</script>
@@ -192,7 +198,17 @@ ${units.map(unit => `<li data-rule="${unit.key}"><p>${ruleOf(unit)}</p><a href="
 <p><a class="button primary" href="../">Go to the lessons</a></p>`});
 }
 
-export const chapterPage = (course, chapter) => page(course, {title: `Chapter ${chapter.number}: ${chapter.title} · ${course.name}`, up: '../', body: `<p class="place"><a href="../">Contents</a></p>
+// Every topic from A to Z, with the lesson that teaches it. A topic stands in one lesson only.
+export const topicsPage = course => page(course, {title: `Find a topic · ${course.name}`, about: `The topics of the course from A to Z, each with its lesson: ${course.examples.join(', ')} and more.`, up: '../', body: `<p class="place"><a href="../">Contents</a></p>
+<h1>Find a topic</h1>
+<p class="lead">The usual names of what this course teaches, from A to Z. Each one leads to its lesson.</p>
+<p class="notice no-runtime">Programs cannot run here yet. You can read the lessons.</p>
+<ul class="home-rows">
+${course.chapters.flatMap(chapter => chapter.units.flatMap(unit => (unit.topics ?? []).map(topic => ({topic, unit})))).sort((a, b) => a.topic.localeCompare(b.topic, 'en', {sensitivity: 'base'}))
+    .map(({topic, unit}) => `<li><a href="../${unit.key}/"><span class="what">${esc(topic)}</span> <span class="topic-lesson">${esc(unit.isTask ? `Task of chapter ${unit.chapter.number}: ${unit.title}` : nameOf(unit))}</span></a></li>`).join('\n')}
+</ul>`});
+
+export const chapterPage = (course, chapter) => page(course, {title: `Chapter ${chapter.number}: ${chapter.title} · ${course.name}`, about: about(chapter.lead, chapter.units), up: '../', body: `<p class="place"><a href="../">Contents</a></p>
 <h1>Chapter ${chapter.number}: ${esc(chapter.title)}</h1>
 <p class="lead">${esc(chapter.lead)}</p>
 <p class="notice no-runtime">Programs cannot run here yet. You can read the lessons.</p>
@@ -288,7 +304,7 @@ ${editor(fix.program)}
 ${runCard({task: true, picture: fix.given && fix.wanted, cycles: Boolean(fix.cycles)})}
 ${done}
 </div>`;
-  return page(course, {title: `${nameOf(unit)} · ${course.name}`, up: '../../', body: `<p class="place" id="place"><a href="../">Chapter ${chapter.number}: ${esc(chapter.title)}</a> <span>${lesson ? `Lesson ${at + 1} of ${chapter.lessons.length}` : 'Chapter task'}</span></p>
+  return page(course, {title: `${nameOf(unit)} · ${course.name}`, about: about(unit.objective, [unit]), up: '../../', body: `<p class="place" id="place"><a href="../">Chapter ${chapter.number}: ${esc(chapter.title)}</a> <span>${lesson ? `Lesson ${at + 1} of ${chapter.lessons.length}` : 'Chapter task'}</span></p>
 <article data-lesson="${unit.key}"${lesson ? '' : ` data-parts="${units.map(part => part.key).join(' ')}"`}>
 <h1 aria-describedby="place">${esc(nameOf(unit))}</h1>
 <div class="intro">

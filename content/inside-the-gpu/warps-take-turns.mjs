@@ -6,6 +6,7 @@ const one = row('I V7 I V7 I V7 I V7'), other = row('V4 I V7 I V7 I V7 I V3');
 export default {
   id: 'warps-take-turns', title: 'Warps take turns',
   objective: 'Run one warp and then eight on the same SM, and compare their cycles.',
+  topics: ['scheduler'],
   intro: `<p>An SM is a group of cores that runs the threads of a block. The threads run in groups of 32, called warps, and the threads of a warp run each instruction together. An instruction is one small step of the kernel, such as one multiplication.</p>
 <p>A <strong>cycle</strong> is one tick of the GPU’s clock. The model GPU on this page counts the cycles of each launch.</p>
 <p>The kernel works out how much money is saved after 20 years, when it grows by 5% each year. So each thread multiplies 20 times, one after the other.</p>

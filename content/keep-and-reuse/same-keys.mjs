@@ -37,6 +37,7 @@ const stores = n => Array.from({length: n}, (_, j) => [j, 'k', j]);
 export default {
   id: 'same-keys', title: 'The same keys again',
   objective: 'Count how often a model that writes word by word makes the same key again.',
+  topics: ['KV cache'],
   intro: `<p>A language model writes a text one word at a time. At each step the newest word looks at all the words so far. For that, each word needs a <strong>key</strong>, a number that says what the word offers. Here a word is one number, and its key is that number times 2.</p>
 <ul>
 <li>Line 16: <code>range(1, 6)</code> counts from 1 up to 5. At step <code>n</code> the text has <code>n</code> words.</li>
@@ -83,6 +84,7 @@ print(made.copy_to_host())
   after: `<h3>Why make a key again?</h3>
 <p>The key of a word does not change when later words come. Word 0 has the key 6 at every step. So the program did the same work again and again.</p>
 <p>A model can <strong>keep</strong> the keys in the GPU’s memory, and make only the key of the new word at each step. Then a text of five words needs five keys. A text of 1,000 words needs 1,000 keys and not 500,500.</p>
+<p>Keys that a model keeps are one half of its <strong>KV cache</strong>. K is short for key. V is short for value, a second number that the model keeps for each word.</p>
 <p class="takeaway"><strong>Remember:</strong> a result that the next word needs again can stay in the GPU’s memory. Make it once, and keep it.</p>`,
   tryIt: 'Add a last line, <code>print(k.copy_to_host())</code>. Which keys does the program keep at the end?',
   fix: {

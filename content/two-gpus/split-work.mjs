@@ -5,6 +5,7 @@ const map = {gpus: 2, cpu: [{name: 'x', length: 8}], gpu: [[{name: 'a', length: 
 export default {
   id: 'split-work', title: 'Split the work over two GPUs',
   objective: 'Give each GPU half of an array, and join the two halves of the result.',
+  topics: ['multi-GPU'],
   intro: `<p>Two GPUs can share one job: each GPU works on half of the values. In Python, <code>x[:4]</code> is the part of <code>x</code> before place 4, and <code>x[4:]</code> is the part from place 4 to the end.</p>
 <p>This program copies the first half of <code>x</code> to GPU 0 and the second half to GPU 1. On each GPU, four threads square the values. Thread 0 squares place 0 of its array. Line 20 joins the two halves into one array with <code>np.concatenate</code>.</p>
 <figure class="intro-picture">${gpusPicture(map, {values: {x: X}}, 'The CPU’s memory holds x with the numbers 1 to 8. Below are GPU 0 and GPU 1, each with an empty memory of its own.')}
@@ -52,6 +53,7 @@ print(np.concatenate((y, z)))
 <p>Each GPU got an array of its own, with four values. In <code>b</code> the value 5 is at place 0, so thread 0 on GPU 1 squares 5. The kernel needs no change: it squares the places of whatever array it gets.</p>
 <p>Line 20 joins the two halves. <code>np.concatenate((y, z))</code> makes one NumPy array: first the values of <code>y</code>, then those of <code>z</code>.</p>
 <p>On a real computer the two GPUs work at the same time, so the job can take about half as long. The simulated GPUs run one after the other, so this page cannot show that time. It can show that each GPU did half of the work.</p>
+<p>A program that uses more than one GPU is called a <strong>multi-GPU</strong> program.</p>
 <p class="takeaway"><strong>Remember:</strong> to split the work, copy one part of the values to each GPU. Afterwards copy each part back and join the parts.</p>`,
   tryIt: 'Change <code>np.arange(1, 9)</code> to <code>np.arange(11, 19)</code>. Which value does thread 0 on GPU 1 square now?',
   fix: {
