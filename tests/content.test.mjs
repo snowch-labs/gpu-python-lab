@@ -383,3 +383,17 @@ test('a goal or a hint that names a line means a line with code, and a goal name
     for (const [, from] of fix.goal.matchAll(/\b(?:[Cc]hange|[Rr]eplace) lines? (\d+)/g)) assert.ok(changed.includes(Number(from)), `${key}: the answer does not change line ${from}`);
   }
 });
+
+test('chapter 13: the program to mend and its solution are not refused, and an added line or an if is', () => {
+  const lessons = COURSE.chapters.find(({folder}) => folder === 'keep-and-reuse').lessons, by = id => lessons.find(unit => unit.id === id).fix;
+  for (const {id, fix} of lessons) {
+    assert.equal(fix.refuse(fix.program), '', id);
+    assert.equal(fix.refuse(solved(fix)), '', id);
+  }
+  const prompt = by('prompt-first');
+  for (const n of [2, 3, 4]) assert.equal(prompt.refuse(prompt.program.replace('keep[1, 1](x, k, 0)', `keep[1, ${n}](x, k, 0)`)), '', n);
+  assert.match(prompt.refuse(prompt.program.replace('keep[1, 1](x, k, 0)', 'keep[1, 7](x, k, 0)')), /larger launch/);
+  assert.match(prompt.refuse(prompt.program.replace('keep[1, 1](x, k, 0)\n', 'keep[1, 1](x, k, 0)\nkeep[1, 5](x, k, 0)\n')), /Change only/);
+  const keys = by('same-keys');
+  assert.match(keys.refuse(keys.program.replace('    keys[1, n + 1]', '    if n == 3: keys[1, n + 1]')), /without an/);
+});

@@ -78,10 +78,10 @@ print(made.copy_to_host())
 <p class="takeaway"><strong>Remember:</strong> a result that the next word needs again can stay in the GPU’s memory. Make it once, and keep it.</p>`,
   tryIt: 'Add a last line, <code>print(k.copy_to_host())</code>. Which keys does the program keep at the end?',
   fix: {
-    goal: 'This program should make the key of each word once, when the word comes. Output shows the right keys, but <code>made</code> is 10 and not 4. Here thread j makes the key of word <code>first</code> + j. Change one line, so that each step makes only the key of the new word <code>n</code>.',
+    goal: 'This program should make the key of each word once, when the word comes. Output shows the right keys, but <code>made</code> is 10 and not 4. Here thread i makes the key of word <code>first</code> + i. In the kernel, <code>j</code> is that word. Change one line, so that each step makes only the key of the new word <code>n</code>.',
     program: mend, wanted: '[ 4. 14.  2. 16.] [4]',
-    refuse: source => others(source) ? '' : 'Change only the line that starts <code>keys</code> in the loop, and leave the other lines as they were.',
-    hints: ['At step <code>n</code>, which word is new? How many threads does it need?', 'Thread j makes the key of word <code>first</code> + j. Start one thread, and let it begin at word <code>n</code>.'],
+    refuse: source => !others(source) ? 'Change only the line that starts <code>keys</code> in the loop, and leave the other lines as they were.' : /\bif\b/.test(source) ? 'Make the key of the new word at every step, without an <code>if</code>.' : '',
+    hints: ['At step <code>n</code>, which word is new? How many threads does it need?', 'Thread i makes the key of word <code>first</code> + i. Start one thread, and let it begin at word <code>n</code>.'],
     solution: [['    keys[1, n + 1](x, k, 0, made)', '    keys[1, 1](x, k, n, made)']],
     again: {find: /words = \[2, 7, 1, 8\]/, put: 'words = [5, 0, 3, 6]', wanted: '[10.  0.  6. 12.] [4]', words: 'The output is right for these words, but not for other ones. Let the kernel make the keys from the words.'},
     pass: 'Each step now makes one key, the key of the new word, and keeps it in its place. The other keys stay from the steps before.',
