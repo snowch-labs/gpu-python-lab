@@ -190,15 +190,24 @@ const chosen = (none, look = RUNNING) => got => {
   if (same(got, choose(P, RS, {fixed: true}))) return `The numbers give the text ${quote(got)}: every character was chosen from the row of t. After each choice, the next one should come from the row of the character just chosen.`;
   return `The numbers give the text ${quote(got)}, and they should give ${quote(KS)}. ${look}`;
 };
-// The launch in the loop: its kernel and its arguments, and how the program made an array of that name.
+// The launch in the loop: its arguments, and every way the program sets a name. A name may be set
+// more than once, for example ks in step 3 and again in step 4, so any of them counts.
 const launchIn = source => /^ {4}\w+\s*\[[^\]\n]*\]\s*\(([^)\n]*)\)/m.exec(source)?.[1].split(',').map(arg => arg.trim()) ?? [];
-const madeAs = (source, name) => new RegExp(`^${name}\\s*=\\s*(.*)$`, 'm').exec(source)?.[1] ?? '';
-// The table and ks that the kernel reads should be arrays on the GPU.
+const setsOf = (source, name) => /^\w+$/.test(name) ? [...source.matchAll(new RegExp(`^${name}\\s*=\\s*(.*)$`, 'gm'))].map(([, value]) => value) : null;
+const onDevice = (source, name) => { const sets = setsOf(source, name); return !sets || sets.some(value => /^cuda\.(to_device|device_array)/.test(value)); };
+// The table and ks that the kernel reads should be arrays on the GPU. An argument that is not a plain name is not looked at.
 const ON_DEVICE = source => {
   const [table, , , ks] = launchIn(source);
-  if (table && !/^cuda\.(to_device|device_array)/.test(madeAs(source, table))) return `The kernel reads <code>${table}</code>, which is not on the GPU. Let it read the table on the GPU, made with <code>cuda.to_device</code>.`;
-  if (ks && !/^cuda\.(to_device|device_array)/.test(madeAs(source, ks))) return 'Keep <code>ks</code> on the GPU: make it with <code>cuda.to_device</code>, and copy it back once, after the loop.';
+  if (table && !onDevice(source, table)) return `The kernel reads <code>${table}</code>, which is not on the GPU. Let it read the table on the GPU, made with <code>cuda.to_device</code>.`;
+  if (ks && !onDevice(source, ks)) return 'Keep <code>ks</code> on the GPU: make it with <code>cuda.to_device</code>, and copy it back once, after the loop.';
   return '';
+};
+// In step 5 the table on the GPU is made from bytes: np.int8 in the line itself, or in a line of the array that it copies.
+const BYTE = /np\.u?int8\b/;
+const inBytes = (source, name) => {
+  const sets = setsOf(source, name);
+  if (!sets) return true;
+  return sets.some(value => BYTE.test(value) || (/^cuda\.to_device\(\s*(\w+)\s*\)/.exec(value) && (setsOf(source, /^cuda\.to_device\(\s*(\w+)/.exec(value)[1]) ?? []).some(host => BYTE.test(host))));
 };
 const LAUNCH_IN_LOOP = source => /^ {4}\w+\[[^\]\n]+\]\(/m.test(source) ? '' : 'Let a kernel choose each character: launch it once in each step of the loop.';
 const COPY_ONCE = source => /^ +.*copy_to_host/m.test(source) ? 'Copy the characters to the CPU once, after the loop, and not in each step.' : '';
@@ -305,8 +314,8 @@ export default {
     refuse(source) {
       const earlier = LAUNCH_IN_LOOP(source) || COPY_ONCE(source) || ON_DEVICE(source);
       if (earlier) return earlier;
-      const [table] = launchIn(source), host = /^cuda\.to_device\(\s*(\w+)\s*\)/.exec(madeAs(source, table))?.[1];
-      if (!host || !/np\.u?int8\b/.test(madeAs(source, host))) return 'Keep the counts in one byte each: make an array of <code>np.int8</code> from them, copy it to the GPU, and launch <code>pick</code> with it.';
+      const [table = ''] = launchIn(source);
+      if (!inBytes(source, table)) return 'Keep the counts in one byte each: make an array of <code>np.int8</code> from them, copy it to the GPU, and launch <code>pick</code> with it.';
       if (/^\s*probs\[/m.test(source)) return 'The probabilities need not be kept now. Leave out the launch of <code>probs</code>, and let <code>pick</code> work out the probabilities of its row from the counts.';
       return '';
     },

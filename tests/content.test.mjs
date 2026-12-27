@@ -435,3 +435,13 @@ test('the next characters: each answer passes its refusal, and the arrays that p
   assert.equal(five.refuse(five.answer.replace('np.array(h, np.int8)', 'np.array(h, np.uint8)')), '');
   assert.equal(four.explain([7, ...Array(13).fill(7)]).startsWith('Every character is t.'), true);
 });
+
+test('the next characters: a one-line copy into bytes, ks set twice, and an argument that is not a name are not refused', () => {
+  const {steps} = COURSE.projects.find(({id}) => id === 'next-characters'), [, , three, four, five] = steps;
+  assert.equal(five.refuse(five.answer.replace('b = np.array(h, np.int8)\nc8 = cuda.to_device(b)', 'c8 = cuda.to_device(np.array(h, np.int8))')), '');
+  assert.equal(five.refuse(five.answer.replace('b = np.array(h, np.int8)\nc8 = cuda.to_device(b)', 'h = np.array(h, np.int8)\nc8 = cuda.to_device(h)')), '');
+  const kept = four.answer.replace('g = np.zeros(14, np.int64)', `q = p.copy_to_host()\n${three.answer.slice(three.answer.indexOf('k = chars.index'), three.answer.indexOf('out = ""'))}g = np.zeros(14, np.int64)`);
+  assert.match(kept, /ks = \[k\][^]*ks = cuda\.to_device/);
+  assert.equal(four.refuse(kept), '');
+  assert.equal(five.refuse(five.answer.replace('pick[1, 1](c8, rs[n], n, ks)', 'pick[1, 1](cuda.to_device(b), rs[n], n, ks)')), '');
+});
