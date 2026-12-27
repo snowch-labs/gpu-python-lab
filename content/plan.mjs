@@ -26,6 +26,5 @@ export const PLAN = [
     {folder: 'attention', title: 'Attention', summary: 'Let each word look at the other words, and turn scores into probabilities.'},
     {folder: 'keep-and-reuse', title: 'Keep and reuse', summary: 'Save results that the next word needs again.'},
     {folder: 'again-and-again', title: 'The same work for every word', summary: 'Start the same kernels for each word, and count the starts.'},
-    {folder: 'next-characters', title: 'Project: the next characters', summary: 'Let a tiny model choose how a text goes on.'},
   ]},
 ];
