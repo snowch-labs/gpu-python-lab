@@ -30,3 +30,25 @@ export function sharedFault(source, threads) {
   if (size > threads) return `But each block asks for ${size} places of <code>${name}</code> and uses ${threads}. Let it ask for just as many as it uses.`;
   return '';
 }
+
+// A block with more threads than the shared array has places, when each thread stores in the place of its
+// own number: such a store can stop the simulated GPU, so the page says so and does not run the program.
+// It speaks only when the program shows this without doubt: '' or the reason.
+export function outsideShared(source) {
+  // Text between triple quotes is no program, and neither is a comment.
+  const code = source.replace(/("""|''')[^]*?\1/g, '').replace(/#.*$/gm, '');
+  for (const [, called, body] of code.matchAll(/^def (\w+)\(.*((?:\n(?:[ \t].*|[ \t]*(?=\n)))*)/gm)) {
+    const array = /^([ \t]*)(\w+)\s*=\s*cuda\.shared\.array\(\s*((?:\([^()]*\)|[^,()])+)\s*,/m.exec(body), own = /^[ \t]*(\w+)\s*=\s*cuda\.threadIdx\.x[ \t]*$/m.exec(body);
+    if (!array || !own || /\breturn\b/.test(body)) continue;
+    const [, indent, name, places] = array, size = sizeOf(places);
+    // The number of the thread, or the array, gets another value: then the place is not known.
+    const set = word => [...body.matchAll(new RegExp(`(?<![\\w.\\]])${word}\\s*(?:,[^=\\n]*|(?:\\*\\*|\\/\\/|<<|>>|[-+*\\/%&|^]))?=(?!=)|\\bfor\\s[^\\n]*\\b${word}\\b[^\\n]*\\sin\\s|,\\s*${word}\\s*(?:,[^=\\n]*)?=(?!=)`, 'g'))].length;
+    if (set(own[1]) > 1 || set(name) > 1) continue;
+    if (size === null || !new RegExp(`^${indent}${name}\\s*\\[\\s*${own[1]}\\s*\\]\\s*=[^=]`, 'm').test(body)) continue;
+    for (const [, threads] of code.matchAll(new RegExp(`^[ \\t]*${called}\\[[^,\\]\\n]+,([^\\]\\n]+)\\]\\s*\\(`, 'gm'))) {
+      const count = sizeOf(threads);
+      if (count > size) return `A block has ${count} threads, and <code>${name}</code> has ${size} ${size === 1 ? 'place' : 'places'}. Each thread stores in the place of its own number, so the threads from ${size} on store outside of the array. That can change other data or stop the GPU, so the page did not run the program. To store like this, a block needs a place in <code>${name}</code> for each of its threads.`;
+    }
+  }
+  return '';
+}

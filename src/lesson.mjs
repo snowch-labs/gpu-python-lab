@@ -7,7 +7,7 @@
 // window (app.mjs).
 import {unitOf} from '../content/course.mjs';
 import {TRIES, answerTo, friendly, missed} from './answer.mjs';
-import {check} from './check.mjs';
+import {check, early} from './check.mjs';
 import {countsHtml} from './counts.mjs';
 import {cyclesHtml} from './cycles.mjs';
 import {mountChapterEnd} from './shell/chapter-end.mjs';
@@ -172,8 +172,12 @@ export function mountLesson(article, {canRun}) {
     if (ui.counts) ui.counts.hidden = true;
     draw();
     steps?.changed();
-    let verdict = null;
-    try {
+    // One mistake can stop the simulated GPU. The page says so and does not run the program: in a hint, or
+    // beside the example, which has no hints.
+    const stopped = early(source);
+    let verdict = mending ? stopped : null;
+    if (stopped) Object.assign(now, mending ? {status: 'The program was not run.'} : {status: `The program was not run. ${stopped.text.replace(/<[^>]+>/g, '')}`, missed: true});
+    else try {
       await onGPU(client, async ask => {
         let reply;
         // The first reply is shown at once. The check may run the program again with other numbers.
