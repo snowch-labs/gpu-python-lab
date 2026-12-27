@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: MIT
+import {blockOfRows} from '../openings.mjs';
 const rows = Array.from({length: 32}, (_, r) => r);
 export default {
   id: 'along-the-row', title: 'Which way x goes',
   objective: 'Find out which threads of a block make one warp, and let them read along a row.',
   intro: `<p>A block can have two numbers for its size. With <code>[1, (32, 32)]</code> one block has 32 × 32 threads. Each thread gets two numbers: <code>cuda.threadIdx.x</code> and <code>cuda.threadIdx.y</code>, each from 0 to 31.</p>
 <p>The GPU numbers the threads of a block <code>x</code> first, then <code>y</code>, and each 32 in turn make one warp. This block is 32 wide, so the first warp holds the threads with <code>y</code> = 0 and <code>x</code> from 0 to 31.</p>
+${blockOfRows}
 <p>Both kernels copy the same 32 × 32 numbers. They only use <code>x</code> and <code>y</code> the other way round.</p>`,
   program: `from numba import cuda
 import numpy as np

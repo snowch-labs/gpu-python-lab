@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: MIT
+import {threeEach} from '../openings.mjs';
 const map = {memory: {name: 'a', rows: 1, pieces: 8, words: 'a: 64 numbers of 4 bytes,\nin 8 pieces of 32 bytes'}, threads: 32};
 const first = count => Array.from({length: count}, (_, p) => [0, p]);
 export default {
   id: 'read-once', title: 'Read a value once',
   objective: 'Find out what it costs when neighbouring threads read the same values, and read each value only once.',
   intro: `<p>To smooth a row of numbers, each thread takes the mean of its number and its two neighbours. So each number of <code>a</code> is read by three threads.</p>
+${threeEach}
 <p>The kernel <code>smooth</code> reads all three from <code>a</code>. The kernel <code>smooth_shared</code> first copies <code>a</code> into shared memory, one number for each thread, and then reads the neighbours there. Shared memory needs no requests.</p>
 <p>Both kernels run with one block of 64 threads, which is 2 warps.</p>`,
   program: `from numba import cuda
