@@ -62,7 +62,7 @@ for n in (32, 256):
 <p class="takeaway"><strong>Remember:</strong> while one warp waits, another can work. So many warps take hardly longer than one.</p>`,
   tryIt: 'Change 256 in line 13 to 1024. That is 32 times the work of the first launch. How many times the cycles does it take?',
   fix: {
-    goal: 'This program doubles 512 numbers with 32 threads, and each thread doubles 16 numbers, one after the other. Output is right, but one warp has to do everything. Change line 15 so that each thread doubles one number. The launch should take fewer than 900 cycles.',
+    goal: 'This program doubles 512 numbers with 32 threads, and each thread doubles 16 numbers, one after the other. Output is right, but one warp has to do everything. Change line 15 so that each thread doubles one number. The launch should take fewer than 1,100 cycles.',
     program: `from numba import cuda
 import numpy as np
 
@@ -82,7 +82,7 @@ print(out.copy_to_host().sum())
 `, wanted: '1024.0',
     hints: ['Output should show 1024.0: 512 numbers, each 1 × 2. The number of threads times <code>each</code> must be 512.', 'With 1 for <code>each</code>, the launch needs a thread for each of the 512 numbers.'],
     cycles: {
-      most: 900,
+      most: 1100,
       cards: [{picture: 'share', title: 'The first warp'}],
       hints: ['More warps can work while others wait. How many threads does the launch need when each doubles one number?', 'With 1 for <code>each</code>, the launch needs a thread for each of the 512 numbers.'],
     },
