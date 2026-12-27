@@ -48,7 +48,7 @@ export default {
   },
   cycles: {
     cards: [{picture: 'bars', launches: [0, 1, 2], title: 'Three launches', say: 'Word 0 takes the first two, word 1 the third.'}],
-    shows: [/^[\d,]+ cycles$/],
+    shows: [],
   },
   mapIntro: 'Watch what each launch does with the word that it works on.',
   map,
