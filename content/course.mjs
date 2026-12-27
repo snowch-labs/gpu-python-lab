@@ -8,7 +8,7 @@ import firstValue from './first-gpu-programs/first-value.mjs';
 import ownPlace from './first-gpu-programs/own-place.mjs';
 import endOfArray from './first-gpu-programs/end-of-array.mjs';
 import shareWork from './first-gpu-programs/share-work.mjs';
-import cutIntoWarps from './first-gpu-programs/cut-into-warps.mjs';
+import cutIntoWarps from './side-by-side/cut-into-warps.mjs';
 import readAndWrite from './first-gpu-programs/read-and-write.mjs';
 import brighten from './first-gpu-programs/brighten.mjs';
 import lostCounts from './side-by-side/lost-counts.mjs';
@@ -94,10 +94,10 @@ const course = {
   chapters: [
     {folder: 'first-gpu-programs', title: 'Your first GPU programs',
       lead: 'Run code on a GPU, give each thread its own work, and copy the results back.',
-      lessons: [firstValue, ownPlace, endOfArray, shareWork, cutIntoWarps, readAndWrite], task: brighten},
+      lessons: [firstValue, ownPlace, endOfArray, shareWork, readAndWrite], task: brighten},
     {folder: 'side-by-side', title: 'Threads side by side',
       lead: 'Let many threads count together, and see what happens when they take different ways.',
-      lessons: [lostCounts, countByKind, moveTogether, waitAtAnIf, longestLoop], task: warmHours},
+      lessons: [lostCounts, countByKind, cutIntoWarps, moveTogether, waitAtAnIf, longestLoop], task: warmHours},
     {folder: 'working-together', title: 'Threads that work together',
       lead: 'Make threads wait for each other, and give each block a small memory of its own.',
       lessons: [anotherResult, blockMemory, blockTotal, skippedBarrier], task: warmerThanAverage},

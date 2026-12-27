@@ -6,7 +6,7 @@ export default {
   id: 'move-together', title: 'A warp moves together',
   objective: 'Find out how the threads of one warp go through the lines of a kernel.',
   // The picture says what each thread does, and nothing about when. When is the question.
-  intro: `<p>An SM, short for streaming multiprocessor, is a part of the GPU with many cores. It takes threads in groups of up to 32. Such a group is called a <strong>warp</strong>. Its threads run the same line at the same time. Threads start in blocks, and a warp never mixes the threads of two blocks. A block of up to 32 threads is one warp. Here the four threads are one warp.</p>
+  intro: `<p>An SM cuts a block into warps of up to 32 threads, so a block of up to 32 threads is one warp. Here the four threads are one warp. This lesson asks how the threads of a warp go through the lines of a kernel.</p>
 <ul>
 <li>Line 7: each thread stores a number in its own place of <code>a</code>.</li>
 <li>Line 8: each thread reads the place of the next thread, its neighbour on the right.</li>
@@ -49,6 +49,9 @@ print(out.copy_to_host())
 <p>Picture a wait after every line of the kernel. The threads of a warp wait there, until all of them have finished the line. Then the warp goes on to the next line together.</p>
 <p>So the order of the lines decides what a thread finds. A number stored on one line is there for every thread of the warp on the next line.</p>
 <p>The wait is inside one warp only. Other warps go on by themselves.</p>
+<h3>Why warps?</h3>
+<p>The threads of a warp run the same line, each with its own numbers. So the SM needs to read and start each line only once for 32 threads.</p>
+<p>How many cores an SM has depends on the GPU, often 64 or 128. An SM can hold more threads than it has cores, because its warps take turns.</p>
 <p>This is how to picture it. Some real GPUs let the threads of a warp go on by themselves. When a result depends on the wait, the program needs a real one, and chapter 3 shows it.</p>
 <p class="takeaway"><strong>Remember:</strong> picture a wait after every line, until all threads of the warp have finished it.</p>`,
   tryIt: 'Swap lines 7 and 8, so that each thread reads before it stores. What does each thread find now?',
