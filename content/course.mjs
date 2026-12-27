@@ -75,8 +75,8 @@ const course = {
   mark: 'GPU',
   repository: 'https://github.com/snowch-labs/gpu-python-lab',
   heading: 'Learn GPU programming in Python',
-  lead: 'A GPU, short for graphics processing unit, runs thousands of small jobs at the same time. Here you write GPU programs in Python with CUDA, watch what each part of the GPU does, and learn to write, check and mend programs of your own.',
-  facts: ['For people who know Python functions, loops and lists', 'Nothing to install', 'No sign-up'],
+  lead: 'A GPU, short for graphics processing unit, runs thousands of small jobs at the same time. Here you write CUDA programs in plain Python with Numba, watch what each part of the GPU does, and learn to write, check and mend programs of your own.',
+  facts: ['Built on Numba, no C++ needed', 'For people who know Python functions, loops and lists', 'Nothing to install', 'No sign-up'],
   how: HOW,
   // The folder of the page that holds every lesson's rule.
   rules: 'rules',
