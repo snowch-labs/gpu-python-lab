@@ -114,8 +114,8 @@ html:not(.can-run) .needs-runtime,html.can-run .no-runtime{display:none!importan
 /* Cycles of the model GPU (content/cycles.mjs). A cycle in which a warp starts an instruction is tall and in the
    accent colour. Each kind of wait has a colour of its own, checked for people who see colours differently. */
 .cycles-map,.cycles-key{--c-memory:#257de0;--c-result:#b08405}
-@media(prefers-color-scheme:dark){:root:not([data-theme]) :is(.cycles-map,.cycles-key){--c-memory:#338ced;--c-result:#0aac23}}
-:root[data-theme=dark] :is(.cycles-map,.cycles-key){--c-memory:#338ced;--c-result:#0aac23}
+@media(prefers-color-scheme:dark){:root:not([data-theme]) :is(.cycles-map,.cycles-key){--c-memory:#338ced;--c-result:#a89400}}
+:root[data-theme=dark] :is(.cycles-map,.cycles-key){--c-memory:#338ced;--c-result:#a89400}
 .cycles-map{width:100%;max-width:22rem;height:auto;display:block;font-family:system-ui,sans-serif}
 .map-picture .cycles-map{margin-inline:auto}
 .cycles-map .s{font-size:16px;fill:var(--muted)}.cycles-map .t{font-size:16px;font-weight:650;fill:var(--ink)}
