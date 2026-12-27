@@ -424,3 +424,23 @@ test('chapter 14: the program to mend and its solution are not refused', () => {
     assert.equal(fix.refuse(solved(fix)), '', id);
   }
 });
+test('a store outside of shared memory is found before the program runs, and only when it is sure', async () => {
+  const {early} = await import('../src/check.mjs');
+  // No program of the course is stopped.
+  for (const {key, program = '', fix} of units) for (const source of [program, fix.program, solved(fix)]) assert.equal(early(source), null, key);
+  for (const {key, steps} of COURSE.projects) for (const {program, answer} of steps) for (const source of [program, answer]) assert.equal(early(source), null, key);
+  const good = id => solved(units.find(unit => unit.id === id).fix), room = good('room-for-a-block'), row = good('turn-each-row');
+  const wide = early(room.replace('turn[16, 64]', 'turn[1, 1024]'));
+  assert.equal(wide.pass, false);
+  assert.match(wide.text, /^A block has 1024 threads, and <code>s<\/code> has 64 places\./);
+  assert.match(early(row.replace('turn[16, 32]', 'turn[1, 512]')).text, /has 512 threads, and <code>s<\/code> has 32 places/);
+  assert.match(early(row.replace('turn[16, 32]', 'turn[1, 16 * 32]')).text, /has 512 threads/);
+  // Not sure: a size or a number of threads with a name, a store behind an if, or another place than the thread's own.
+  for (const source of [row.replace('turn[16, 32]', 'turn[1, n]'), row.replace('32, np.int64', 'SIZE, np.int64'), row.replace('turn[16, 32]', 'turn[1, 512]').replace('    s[t] = a[i]', '    if t < 32:\n        s[t] = a[i]'),
+    row.replace('turn[16, 32]', 'turn[1, 512]').replace('s[t] = a[i]', 's[t % 32] = a[i]'), row.replace('turn[16, 32]', '# turn[1, 512]'),
+    // The number of the thread changes before the store, and an old launch stands between triple quotes.
+    ...['t = t % 32', 't %= 32', 't //= 16', 't, q = i % 32, 0', 'q, t = 0, i % 32'].map(line => row.replace('turn[16, 32]', 'turn[1, 512]').replace('    s[t] = a[i]', `    ${line}\n    s[t] = a[i]`)),
+    row.replace('turn[16, 32](a, at, out)', "'''\nturn[1, 512](a, at, out)\n'''\nturn[16, 32](a, at, out)")]) assert.equal(early(source), null, source);
+  // Reading the number, or comparing it, is no new value.
+  assert.ok(early(row.replace('turn[16, 32]', 'turn[1, 512]').replace('    s[t] = a[i]', '    if t == 0:\n        out[0] = t\n    s[t] = a[i]')));
+});
