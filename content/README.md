@@ -36,7 +36,7 @@ A program that calls `cuda.select_device` runs with two simulated GPUs, each wit
 simulated GPUs run one after the other, and a copy between them has no real time. Such a lesson says so,
 and counts copies and values in place of time.
 
-Before the page runs a program of a lesson or a chapter task, it looks for one mistake that can stop the simulated GPU: each thread stores in the place
+Before the page runs a program of a lesson, a chapter task or a project, it looks for one mistake that can stop the simulated GPU: each thread stores in the place
 of its own number in a shared array, and a block has more threads than places (`outsideShared` in `content/shared-places.mjs`).
 Then it says so and runs nothing. It stays silent when the program does not show this without doubt.
 

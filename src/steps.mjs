@@ -284,7 +284,8 @@ export function mountSteps(lesson, {bring, moved}) {
   // the code opens beside its messages, with its own Reset.
   function offerReset() {
     again.hidden = lesson.marked || lesson.busy || lesson.mode !== 'example' || !edited() || failed();
-    again.firstChild.textContent = (changedRun() ? 'The last run was of your changed program.' : 'You have changed the program.') + ' The question is about the program as given.';
+    // GPU: the page does not run a program with a mistake that can stop the simulated GPU.
+    again.firstChild.textContent = (lesson.refused ? 'Your changed program was not run.' : changedRun() ? 'The last run was of your changed program.' : 'You have changed the program.') + ' The question is about the program as given.';
   }
 
   // The steps before the fix are about the example, and the fix has its own
