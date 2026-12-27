@@ -5,9 +5,9 @@ const mend = `from numba import cuda
 import numpy as np
 
 @cuda.jit
-def tally(e, n):
+def tally(e, c):
     i = cuda.grid(1)
-    cuda.atomic.add(n, e[i], 1)
+    cuda.atomic.add(c, e[i], 1)
 
 experts = [2, 2, 0, 1, 2, 0, 3]
 a = np.array(experts, np.int32)
@@ -78,7 +78,7 @@ print(n, at)
   fix: {
     goal: 'Here seven words go to four experts. Output should show <code>m</code>, the count of each expert, and <code>pos</code>, the place where its group begins: <code>[2 1 3 1] [0 2 3 6]</code>. The places are wrong. Change one line.',
     program: mend, wanted: '[2 1 3 1] [0 2 3 6]',
-    hints: ['The group of expert 1 comes right after the group of expert 0. How many places does the group of expert 0 fill?', 'Each group begins where the group before it ends: add the count of the expert before, <code>x - 1</code>.'],
+    hints: ['The group of expert 1 comes right after the group of expert 0. How many places does the group of expert 0 fill?', 'Each group begins where the group before it ends: add the count of the expert before it, <code>m[g - 1]</code>.'],
     refuse: source => others(source) ? '' : 'Change only the line that works out <code>pos[g]</code>, and leave the other lines as they were.',
     solution: [['    pos[g] = pos[g - 1] + m[g]', '    pos[g] = pos[g - 1] + m[g - 1]']],
     again: {find: /experts = \[2, 2, 0, 1, 2, 0, 3\]/, put: 'experts = [0, 3, 3, 1, 0, 2, 3]', wanted: '[2 1 1 3] [0 2 3 4]', words: 'The output is right for these experts, but not for other ones. Let the program count the words and work out the places.'},

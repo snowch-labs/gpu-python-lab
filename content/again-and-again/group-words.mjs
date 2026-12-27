@@ -32,8 +32,8 @@ c = cuda.to_device(zero)
 count[1, 6](e, c)
 n = c.copy_to_host()
 at = np.zeros(3, np.int32)
-for y in range(1, 3):
-    at[y] = at[y - 1] + n[y - 1]
+for g in range(1, 3):
+    at[g] = at[g - 1] + n[g - 1]
 f = cuda.to_device(at)
 z = np.zeros(6, np.int32)
 out = cuda.to_device(z)
@@ -63,7 +63,7 @@ export default {
       if (same(got, wanted.slice().reverse())) return 'The groups stand in the wrong order. Expert 0 comes first, and the group of expert g begins at <code>first[g]</code>.';
       // No word is 0, so a 0 in out is a place that no word reached.
       const empty = got.indexOf(0);
-      if (empty >= 0) return `Place ${empty} of <code>out</code> is still 0, so some words share a place, or are not stored. Does each word go to <code>first[e[i]] + r</code>: the place where its group begins, plus <code>r</code>?`;
+      if (empty >= 0 && got.every(v => v === 0 || WORDS.includes(v))) return `Place ${empty} of <code>out</code> is still 0, so some words share a place, or are not stored. Does each word go to <code>first[e[i]] + r</code>: the place where its group begins, plus <code>r</code>? And does <code>r</code> count only the words before word i that go to its expert?`;
       if (!same([...got].sort((m, n) => m - n), [...WORDS].sort((m, n) => m - n))) return 'Some words are missing from Output, or stand twice. Does each thread store its own word, <code>x[i]</code>? And does it count in <code>r</code> only the words before it that go to its own expert?';
       return `Each word is there once, but not in its place yet. Output should show ${row(wanted)}: the group of expert 0, then 1, then 2, each in the order of the text.`;
     },
