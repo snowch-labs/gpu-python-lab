@@ -66,6 +66,10 @@ import sameKeys from './keep-and-reuse/same-keys.mjs';
 import promptFirst from './keep-and-reuse/prompt-first.mjs';
 import eightBits from './keep-and-reuse/eight-bits.mjs';
 import keptWords from './keep-and-reuse/kept-words.mjs';
+import countStarts from './again-and-again/count-starts.mjs';
+import joinKernels from './again-and-again/join-kernels.mjs';
+import experts from './again-and-again/experts.mjs';
+import groupWords from './again-and-again/group-words.mjs';
 import blurPicture from './projects/blur.mjs';
 import blurOnTwo from './projects/blur-on-two.mjs';
 import slowKernel from './projects/slow-kernel.mjs';
@@ -121,6 +125,9 @@ const course = {
     {folder: 'keep-and-reuse', title: 'Keep and reuse',
       lead: 'Keep the keys that the next word needs again, fill them from the prompt, and keep them in one byte each.',
       lessons: [sameKeys, promptFirst, eightBits], task: keptWords},
+    {folder: 'again-and-again', title: 'The same work for every word',
+      lead: 'Count the starts of each step, join small kernels, and group the words of each expert so that it starts once.',
+      lessons: [countStarts, joinKernels, experts], task: groupWords},
   ],
   // The optional project at the end of a part, in a row of its own. `part` is the place of the part in plan.mjs, from 0.
   projects: [blurPicture, slowKernel, blurOnTwo],
