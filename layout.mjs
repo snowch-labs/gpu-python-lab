@@ -315,12 +315,12 @@ export function projectPage(course, project) {
   const more = (summary, body) => `<details class="step-more"><summary>${summary}</summary>\n${body}\n</details>`;
   // A project without pictures shows Output as it should look: `shows`, or the numbers in a list.
   const looks = ({wanted, shows}) => project.pictures === false ? esc(shows ?? `[${wanted.join(' ')}]`) : printed(wanted);
-  const step = ({title, goal, wanted, shows, help, outline, number}) => `<li class="step">
+  const step = ({title, goal, wanted, shows, lines, help, outline, number}) => `<li class="step">
 <h2 class="step-title" id="step-${number}"><button type="button" aria-expanded="true" aria-controls="project-step-${number}"><span class="step-name">${esc(title)}</span> <span class="step-result"></span></button></h2>
 <div class="step-body" id="project-step-${number}">
 ${goal}
 ${project.pictures === false ? '' : pictures([['Wanted', wanted.slice(0, 64)]])}
-<div class="wanted-output"><p>Output should show:</p><pre class="project-wanted" tabindex="0">${looks({wanted, shows})}</pre></div>
+<div class="wanted-output"><p>Output should ${lines ? 'end with' : 'show'}:</p><pre class="project-wanted" tabindex="0">${looks({wanted, shows})}</pre></div>
 ${help.map((text, n) => more(`Hint ${n + 1}`, `<p>${text}</p>`)).join('\n')}
 ${more('Show an outline', `<p>Each line is one thing to do. Write your own Python for it.</p>\n<ul>\n${outline.map(line => `<li>${esc(line)}</li>`).join('\n')}\n</ul>`)}
 </div>

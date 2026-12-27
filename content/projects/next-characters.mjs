@@ -186,8 +186,19 @@ const chosen = (none, look = RUNNING) => got => {
   if (same(got, KS)) return '';
   if (got[0] !== KS[0]) return `The list begins with ${got[0]}. It should begin with ${KS[0]}, the place of t in <code>chars</code>, where the text begins. Does the t stay in place 0, and does each choice go into the place after the character before it?`;
   if (got.slice(1).every(k => k === 0)) return `After the t every character is 0, a space. ${none}`;
+  if (got.every(k => k === KS[0])) return 'Every character is t. Does each step start from the character chosen in the step before, and does that choice go into <code>ks</code>?';
   if (same(got, choose(P, RS, {fixed: true}))) return `The numbers give the text ${quote(got)}: every character was chosen from the row of t. After each choice, the next one should come from the row of the character just chosen.`;
   return `The numbers give the text ${quote(got)}, and they should give ${quote(KS)}. ${look}`;
+};
+// The launch in the loop: its kernel and its arguments, and how the program made an array of that name.
+const launchIn = source => /^ {4}\w+\s*\[[^\]\n]*\]\s*\(([^)\n]*)\)/m.exec(source)?.[1].split(',').map(arg => arg.trim()) ?? [];
+const madeAs = (source, name) => new RegExp(`^${name}\\s*=\\s*(.*)$`, 'm').exec(source)?.[1] ?? '';
+// The table and ks that the kernel reads should be arrays on the GPU.
+const ON_DEVICE = source => {
+  const [table, , , ks] = launchIn(source);
+  if (table && !/^cuda\.(to_device|device_array)/.test(madeAs(source, table))) return `The kernel reads <code>${table}</code>, which is not on the GPU. Let it read the table on the GPU, made with <code>cuda.to_device</code>.`;
+  if (ks && !/^cuda\.(to_device|device_array)/.test(madeAs(source, ks))) return 'Keep <code>ks</code> on the GPU: make it with <code>cuda.to_device</code>, and copy it back once, after the loop.';
+  return '';
 };
 const LAUNCH_IN_LOOP = source => /^ {4}\w+\[[^\]\n]+\]\(/m.test(source) ? '' : 'Let a kernel choose each character: launch it once in each step of the loop.';
 const COPY_ONCE = source => /^ +.*copy_to_host/m.test(source) ? 'Copy the characters to the CPU once, after the loop, and not in each step.' : '';
@@ -238,7 +249,7 @@ export default {
     wanted: percents(P),
     shows: SHOWS_P,
     explain(got) {
-      if (got.length !== 81) return 'The last 9 lines of Output should show the probabilities in percent, 9 rows of 9.';
+      if (got.length !== 81) return 'The last 9 lines of Output should show 81 probabilities in percent, 9 rows of 9. If a row shows <code>nan</code>, a count was divided by 0: does thread r add up all 9 counts of its row first, and divide in a second loop?';
       if (same(got, percents(P))) return '';
       if (got.every(n => n === 0)) return 'Every probability is 0. Does each of the 9 threads store into <code>p</code> the counts of its row, each divided by the total of the row?';
       if (same(got, C.map(n => n * 100))) return 'Output shows each count times 100. Divide each count by the total of its row.';
@@ -246,7 +257,7 @@ export default {
       if (r !== undefined) return `Row ${r} adds up to ${sum(got.slice(9 * r, 9 * r + 9))}%, and each row should add up to 100%. Does thread r add up the 9 counts of row r into <code>t</code>, and divide each of them by <code>t</code>?`;
       return 'Each row adds up to 100%, but some numbers differ. Does thread r divide each count of row r by the total of row r, and store it into the same place of <code>p</code>?';
     },
-    refuse: source => /^probs\[\s*1\s*,\s*9\s*\]/m.test(source) ? '' : 'Start the kernel <code>probs</code> with 9 threads, one for each row: <code>probs[1, 9](c, p)</code>.',
+    refuse: source => /^probs\[\s*(1\s*,\s*9|9\s*,\s*1)\s*\]/m.test(source) ? '' : 'Start the kernel <code>probs</code> with 9 threads, one for each row: <code>probs[1, 9](c, p)</code>.',
     again: {...sentence, wanted: percents(probabilities(counts(OTHER_TEXT))), words: 'The probabilities are right for this sentence, but not for others. Let the kernel work them out from the counts in <code>c</code>.'},
     answer: PROBABLE,
     why: 'Each of the 9 threads adds up its row once, then divides its 9 counts by that total.',
@@ -276,7 +287,7 @@ export default {
     wanted: KS,
     shows: `${textOf(KS)}\n[${KS.join(' ')}]`,
     explain: chosen('Does <code>pick</code> store its choice in <code>ks[n + 1]</code>, and does <code>m</code> become <code>j + 1</code> each time the running total is at most r?'),
-    refuse: source => LAUNCH_IN_LOOP(source) || COPY_ONCE(source),
+    refuse: source => LAUNCH_IN_LOOP(source) || COPY_ONCE(source) || ON_DEVICE(source),
     again: random,
     answer: ON_THE_GPU,
     why: 'Each launch chooses one character from the probabilities on the GPU, and keeps it in <code>ks</code> for the next launch.',
@@ -292,15 +303,16 @@ export default {
     shows: `${textOf(KS)}\n[${KS.join(' ')}]`,
     explain: chosen('Does <code>pick</code> store its choice in <code>ks[n + 1]</code>, and does it divide each count by the total of its row?', 'Does the running total add each count of row <code>k</code> divided by <code>t</code>, the total of row <code>k</code>? And does <code>m</code> become <code>j + 1</code> each time the running total is at most <code>r</code>?'),
     refuse(source) {
-      const earlier = LAUNCH_IN_LOOP(source) || COPY_ONCE(source);
+      const earlier = LAUNCH_IN_LOOP(source) || COPY_ONCE(source) || ON_DEVICE(source);
       if (earlier) return earlier;
-      if (!/np\.int8/.test(source)) return 'Keep the counts in one byte each: make an array of <code>np.int8</code> from them, and copy it to the GPU.';
+      const [table] = launchIn(source), host = /^cuda\.to_device\(\s*(\w+)\s*\)/.exec(madeAs(source, table))?.[1];
+      if (!host || !/np\.u?int8\b/.test(madeAs(source, host))) return 'Keep the counts in one byte each: make an array of <code>np.int8</code> from them, copy it to the GPU, and launch <code>pick</code> with it.';
       if (/^\s*probs\[/m.test(source)) return 'The probabilities need not be kept now. Leave out the launch of <code>probs</code>, and let <code>pick</code> work out the probabilities of its row from the counts.';
       return '';
     },
     again: random,
     answer: IN_BYTES,
     why: 'The table on the GPU is now 81 counts of one byte. <code>pick</code> turns one row into probabilities as it chooses.',
-    pass: `Your model writes ${quote(KS)} from 81 bytes on the GPU. Only the 14 numbers of the text come back to the CPU.`,
+    pass: `Your model writes ${quote(KS)} from 81 bytes on the GPU. While it writes, nothing comes back to the CPU until the 14 numbers of the text.`,
   }],
 };

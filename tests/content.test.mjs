@@ -424,3 +424,14 @@ test('chapter 14: the program to mend and its solution are not refused', () => {
     assert.equal(fix.refuse(solved(fix)), '', id);
   }
 });
+
+test('the next characters: each answer passes its refusal, and the arrays that pick reads are on the GPU, in one byte in step 5', () => {
+  const {steps} = COURSE.projects.find(({id}) => id === 'next-characters'), [, two, , four, five] = steps;
+  for (const step of steps) assert.equal(step.refuse?.(step.answer) ?? '', '', step.id);
+  assert.equal(two.refuse(two.answer.replace('probs[1, 9]', 'probs[9, 1]')), '');
+  assert.match(four.refuse(four.answer.replace('pick[1, 1](p, rs[n], n, ks)', 'pick[1, 1](q, rs[n], n, ks)')), /not on the GPU/);
+  assert.match(four.refuse(four.answer.replace('ks = cuda.to_device(g)', 'ks = g')), /Keep <code>ks<\/code> on the GPU/);
+  assert.match(five.refuse(five.answer.replace('pick[1, 1](c8, rs[n], n, ks)', 'pick[1, 1](c, rs[n], n, ks)')), /one byte/);
+  assert.equal(five.refuse(five.answer.replace('np.array(h, np.int8)', 'np.array(h, np.uint8)')), '');
+  assert.equal(four.explain([7, ...Array(13).fill(7)]).startsWith('Every character is t.'), true);
+});
