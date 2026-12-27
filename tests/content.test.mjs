@@ -415,4 +415,5 @@ test('chapter 13: a spaced launch, a typo, a comment with if, and a launch that 
   const loop = line => keys.program.replace('    keys[1, n + 1](x, k, 0, made)', line);
   assert.equal(keys.refuse(loop('    # start one thread if the word is new\n    keys[1, 1](x, k, n, made)')), '');
   assert.match(keys.refuse(loop('    keys[1, 1](x, k, 3 - n, made)')), /third number/);
+  assert.equal(keys.refuse(loop('    keys[1, 1](x, k, 0, made)')), '');
 });

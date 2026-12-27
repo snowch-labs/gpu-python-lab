@@ -22,11 +22,13 @@ got = k.copy_to_host()
 print(got, made.copy_to_host())
 `;
 const others = keptLines(mend, ['    keys[1, n + 1](x, k, 0, made)']);
-// A changed launch in the loop should begin at the new word: its third number is n.
+// A launch in the loop whose third number is worked out from n should be just n. A launch that begins
+// at 0 goes on to the hints.
 const NEW_WORD = source => {
   const launch = /^ {4}keys\s*\[[^\]\n]*\]\s*\(([^)\n]*)\)/m.exec(source);
   if (!launch || launch[0] === '    keys[1, n + 1](x, k, 0, made)') return '';
-  return /^\s*x\s*,\s*k\s*,\s*n\s*,/.test(launch[1]) ? '' : 'At step <code>n</code> the new word is word <code>n</code>. Let the launch begin there: its third number is <code>n</code>.';
+  const third = launch[1].split(',')[2] ?? '';
+  return !/\bn\b/.test(third) || /^\s*n\s*$/.test(third) ? '' : 'At step <code>n</code> the new word is word <code>n</code>. Let the launch begin there: its third number is <code>n</code>.';
 };
 const map = {arrays: [{name: 'x', values: [3, 1, 4, 1, 5]}, {name: 'k', values: ['?', '?', '?', '?', '?']}, {name: 'made', values: [0]}], threads: 5, group: 'one block'};
 const K = [6, 2, 8, 2, 10], keysOf = n => K.map((key, j) => j < n ? String(key) : '?');
