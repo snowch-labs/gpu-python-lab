@@ -424,6 +424,38 @@ test('chapter 14: the program to mend and its solution are not refused', () => {
     assert.equal(fix.refuse(solved(fix)), '', id);
   }
 });
+
+test('the next characters: each answer passes its refusal, and the arrays that pick reads are on the GPU, in one byte in step 5', () => {
+  const {steps} = COURSE.projects.find(({id}) => id === 'next-characters'), [, two, , four, five] = steps;
+  for (const step of steps) assert.equal(step.refuse?.(step.answer) ?? '', '', step.id);
+  assert.equal(two.refuse(two.answer.replace('probs[1, 9]', 'probs[9, 1]')), '');
+  assert.match(four.refuse(four.answer.replace('pick[1, 1](p, rs[n], n, ks)', 'pick[1, 1](q, rs[n], n, ks)')), /not on the GPU/);
+  assert.match(four.refuse(four.answer.replace('ks = cuda.to_device(g)', 'ks = g')), /Keep <code>ks<\/code> on the GPU/);
+  assert.match(five.refuse(five.answer.replace('pick[1, 1](c8, rs[n], n, ks)', 'pick[1, 1](c, rs[n], n, ks)')), /one byte/);
+  assert.equal(five.refuse(five.answer.replace('np.array(h, np.int8)', 'np.array(h, np.uint8)')), '');
+  assert.equal(four.explain([7, ...Array(13).fill(7)]).startsWith('Every character is t.'), true);
+});
+
+test('the next characters: a one-line copy into bytes, ks set twice, and an argument that is not a name are not refused', () => {
+  const {steps} = COURSE.projects.find(({id}) => id === 'next-characters'), [, , three, four, five] = steps;
+  assert.equal(five.refuse(five.answer.replace('b = np.array(h, np.int8)\nc8 = cuda.to_device(b)', 'c8 = cuda.to_device(np.array(h, np.int8))')), '');
+  assert.equal(five.refuse(five.answer.replace('b = np.array(h, np.int8)\nc8 = cuda.to_device(b)', 'h = np.array(h, np.int8)\nc8 = cuda.to_device(h)')), '');
+  const kept = four.answer.replace('g = np.zeros(14, np.int64)', `q = p.copy_to_host()\n${three.answer.slice(three.answer.indexOf('k = chars.index'), three.answer.indexOf('out = ""'))}g = np.zeros(14, np.int64)`);
+  assert.match(kept, /ks = \[k\][^]*ks = cuda\.to_device/);
+  assert.equal(four.refuse(kept), '');
+  assert.equal(five.refuse(five.answer.replace('pick[1, 1](c8, rs[n], n, ks)', 'pick[1, 1](cuda.to_device(b), rs[n], n, ks)')), '');
+});
+
+test('the next characters: probabilities of whole numbers get a hint about the type of p and the division', () => {
+  const two = COURSE.projects.find(({id}) => id === 'next-characters').steps[1];
+  assert.match(two.explain(Array.from({length: 81}, (_, i) => i % 9 === 0 ? 100 : 0)), /np\.zeros\(81\)/);
+});
+
+test('the next characters: every line of every program of the project fits 35 characters', () => {
+  for (const {id, program, answer} of COURSE.projects.find(({id}) => id === 'next-characters').steps)
+    for (const line of `${program}\n${answer}`.split('\n')) assert.ok(line.length <= 35, `${id}: ${line}`);
+});
+
 test('a store outside of shared memory is found before the program runs, and only when it is sure', async () => {
   const {early} = await import('../src/check.mjs');
   // No program of the course is stopped.
