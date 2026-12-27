@@ -120,11 +120,11 @@ export const firstRound = figure(140, 'A smaller example with eight threads in a
 ${Array.from({length: 8}, (_, i) => `<circle cx="${20 + i * 40}" cy="94" r="14"/><text class="number" x="${20 + i * 40}" y="99">${i}</text>`).join('')}${text(160, 132, 'threads', 's', 'middle')}${text(2, 16, 'step = 4', 'c')}`,
   'A smaller example: 8 threads would start with <code>step</code> = 4. Thread 0 adds the value of thread 4, and so on.');
 
-// 4.3: the same division, worked out in two ways.
-export const twoWays = figure(206, 'The numbers in a go two ways. On the left the GPU divides them with about 7 digits, which gives got. On the right the CPU divides them with about 16 digits, which gives want. Then got and want are compared.',
+// 4.3: the same division, worked out in two ways. The digits are lost where the result is kept.
+export const twoWays = figure(206, 'The numbers in a go two ways. On the left the GPU divides them, and got keeps about 7 digits of each result. On the right the CPU divides them, and want keeps about 16 digits. Then got and want are compared.',
   `${defs('open-43')}${cell(120, 2, 80, 28, 'a')}${arrow('M140 34L84 56', 'open-43')}${arrow('M180 34L236 56', 'open-43')}
-${[['the GPU divides', 'about 7 digits', 'got', 2], ['the CPU divides', 'about 16 digits', 'want', 166]].map(([who, digits, name, x]) => `${box('chip', x, 60, 152, 50)}${text(x + 76, 80, who, 't', 'middle')}${text(x + 76, 99, digits, 's', 'middle')}${arrow(`M${x + 76} 114V138`, 'open-43')}${cell(x + 36, 142, 80, 28, name)}`).join('')}
-${text(160, 161, 'equal?', 's', 'middle')}${text(160, 198, 'compared pair by pair', 's', 'middle')}`,
+${[['the GPU divides', 'about 7 digits', 'got', 2], ['the CPU divides', 'about 16 digits', 'want', 166]].map(([who, digits, name, x]) => `${box('chip', x, 60, 152, 36)}${text(x + 76, 83, who, 't', 'middle')}${arrow(`M${x + 76} 100V126`, 'open-43')}${cell(x + 36, 130, 80, 28, name)}${text(x + 76, 176, digits, 's', 'middle')}`).join('')}
+${text(160, 149, 'equal?', 's', 'middle')}${text(160, 200, 'compared pair by pair', 's', 'middle')}`,
   'Two ways to divide the same four numbers.');
 
 // 4.4: the order in which one thread adds.

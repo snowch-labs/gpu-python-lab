@@ -449,6 +449,13 @@ const layout = () => {
       await page.fill('[data-code]', solved(unit.fix).replace('turn[16, 32]', 'turn[1, 512]')); await run(page);
       assert.match(await text(page, 'fix-feedback'), /^Not yet\.\s+A block has 512 threads, and s has 32 places\./);
       assert.deepEqual([await text(page, 'status'), await text(page, 'output'), await page.locator('[data-counts]').isVisible()], ['The program was not run.', '', false]);
+      // The same mistake in an example, which has no hints: the words stand beside Run, and it is no answer to the guess.
+      const lesson = units.find(({id}) => id === 'block-memory'), wide = lesson.program.replace(/^(\w+)\[(\d+), (\d+)\]/m, '$1[1, 512]');
+      assert.notEqual(wide, lesson.program);
+      await go(`${lesson.key}/`); await step(page, 'run'); await page.fill('[data-code]', wide); await run(page);
+      assert.match(await text(page, 'status'), /^The program was not run\. A block has 512 threads, and \w+ has \d+ places\./);
+      assert.equal(await page.locator('[data-guess-feedback]').isVisible(), false);
+      await go(`${unit.key}/`);
       // The simulated GPU still works, and the right answer passes.
       await page.fill('[data-code]', solved(unit.fix)); await run(page);
       assert.match(await text(page, 'fix-feedback'), /^Yes, that is it\./);

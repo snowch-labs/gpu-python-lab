@@ -172,8 +172,11 @@ export function mountLesson(article, {canRun}) {
     if (ui.counts) ui.counts.hidden = true;
     draw();
     steps?.changed();
-    let verdict = mending ? early(source) : null;
-    if (verdict) now.status = 'The program was not run.';
+    // One mistake can stop the simulated GPU. The page says so and does not run the program: in a hint, or
+    // beside the example, which has no hints.
+    const stopped = early(source);
+    let verdict = mending ? stopped : null;
+    if (stopped) Object.assign(now, mending ? {status: 'The program was not run.'} : {status: `The program was not run. ${stopped.text.replace(/<[^>]+>/g, '')}`, missed: true});
     else try {
       await onGPU(client, async ask => {
         let reply;

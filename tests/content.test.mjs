@@ -437,5 +437,10 @@ test('a store outside of shared memory is found before the program runs, and onl
   assert.match(early(row.replace('turn[16, 32]', 'turn[1, 16 * 32]')).text, /has 512 threads/);
   // Not sure: a size or a number of threads with a name, a store behind an if, or another place than the thread's own.
   for (const source of [row.replace('turn[16, 32]', 'turn[1, n]'), row.replace('32, np.int64', 'SIZE, np.int64'), row.replace('turn[16, 32]', 'turn[1, 512]').replace('    s[t] = a[i]', '    if t < 32:\n        s[t] = a[i]'),
-    row.replace('turn[16, 32]', 'turn[1, 512]').replace('s[t] = a[i]', 's[t % 32] = a[i]'), row.replace('turn[16, 32]', '# turn[1, 512]')]) assert.equal(early(source), null, source);
+    row.replace('turn[16, 32]', 'turn[1, 512]').replace('s[t] = a[i]', 's[t % 32] = a[i]'), row.replace('turn[16, 32]', '# turn[1, 512]'),
+    // The number of the thread changes before the store, and an old launch stands between triple quotes.
+    ...['t = t % 32', 't %= 32', 't //= 16', 't, q = i % 32, 0', 'q, t = 0, i % 32'].map(line => row.replace('turn[16, 32]', 'turn[1, 512]').replace('    s[t] = a[i]', `    ${line}\n    s[t] = a[i]`)),
+    row.replace('turn[16, 32](a, at, out)', "'''\nturn[1, 512](a, at, out)\n'''\nturn[16, 32](a, at, out)")]) assert.equal(early(source), null, source);
+  // Reading the number, or comparing it, is no new value.
+  assert.ok(early(row.replace('turn[16, 32]', 'turn[1, 512]').replace('    s[t] = a[i]', '    if t == 0:\n        out[0] = t\n    s[t] = a[i]')));
 });
