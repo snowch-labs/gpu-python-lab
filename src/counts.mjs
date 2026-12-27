@@ -70,7 +70,7 @@ export function warpsStrip(counts, line, label) {
 // are left out, so that no text says other numbers than the pictures.
 // Only spaces at the ends of lines, and blank lines at the end, are left out: a blank line more or
 // less anywhere above moves the line numbers.
-const same = (a, b) => a.replace(/[ \t]+$/gm, '').trimEnd() === b.replace(/[ \t]+$/gm, '').trimEnd();
+export const same = (a, b) => a.replace(/[ \t]+$/gm, '').trimEnd() === b.replace(/[ \t]+$/gm, '').trimEnd();
 export function countsHtml(spec, launches, source, given = source) {
   if (!spec || !launches?.length) return '';
   const {lines, firstWarp} = addUp(launches), text = source.split('\n'), told = same(source, given);

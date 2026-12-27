@@ -4,6 +4,7 @@
 // It gives {pass, head, text, reply}. No page code, so tests can use it.
 import {friendly} from './answer.mjs';
 import {numbersIn} from './picture.mjs';
+import {number, totalOf} from './cycles.mjs';
 
 const RIGHT = 'Yes, that is it.', WRONG = 'Not yet.';
 // The program with the threads of its launch in one block. A block has room for 1024 threads,
@@ -25,6 +26,18 @@ export async function check({fix, isTask}, source, ask, tries = 0) {
     return no(`Python stopped with an error${line ? ` at line ${line}` : ''}. The error message is in Output.`);
   }
   if (!same(got, fix.wanted)) return no(isTask ? fix.explain(got) : fix.hints[Math.min(tries, fix.hints.length - 1)]);
+  // Output is right, but the launches may take too many cycles. Then the hints say where to look.
+  if (fix.cycles?.most) {
+    const took = totalOf(reply.cycles ?? []), {most} = fix.cycles;
+    if (!took) return no('No launch was counted. The kernel should do the work.');
+    if (took >= most) {
+      // A list of hints, or a function that says from the launches what holds this program back.
+      const {hints} = fix.cycles, hint = typeof hints === 'function' ? hints(reply.cycles, tries) : hints[Math.min(tries, hints.length - 1)];
+      return no(`Output is right, but the program takes ${number(took)} cycles in this model GPU. The goal is fewer than ${number(most)}. ${hint}`);
+    }
+    const fault = fix.cycles.refuse?.(source);
+    if (fault) return no(`The launch is fast enough now. ${fault}`);
+  }
   // The simulated GPU runs blocks one after another, so a race between blocks does not show.
   // With all threads in one block it does.
   const together = inOneBlock(source);

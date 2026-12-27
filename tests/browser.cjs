@@ -320,7 +320,13 @@ const layout = () => {
           await run(page);
           // A guess about counts is answered below Output, in the pictures of what the simulated GPU counted.
           if (unit.counts) assert.deepEqual(await page.locator('[data-counts] .counts-big').allTextContents(), unit.counts.shows, unit.id);
-          else assert.equal((await text(page, 'output')).trim(), unit.choices[unit.right], unit.id);
+          // A guess about cycles too. The model GPU can take a few cycles more or fewer from run to run.
+          else if (unit.cycles) {
+            const totals = await page.locator('[data-counts] .cycles-total').allTextContents();
+            assert.equal(totals.length, unit.cycles.shows.length, unit.id);
+            totals.forEach((total, n) => assert.match(total, unit.cycles.shows[n], unit.id));
+            assert.equal(await page.locator('[data-counts] .counts-say').count(), unit.cycles.cards.filter(({say}) => say).length, unit.id);
+          } else assert.equal((await text(page, 'output')).trim(), unit.choices[unit.right], unit.id);
           assert.deepEqual(await main(page), ['Next: what happened'], unit.id);
           assert.match(await text(page, 'guess-feedback'), new RegExp(`^Yes, ${unit.right}\\.`));
           assert.equal(await page.locator('[data-guess-feedback]').isVisible(), true, 'the result stands below Output');
@@ -347,11 +353,16 @@ const layout = () => {
           assert.ok((await page.evaluate(layout)).wide <= 0, unit.id);
           await step(page, 'fix');
           // The counts of the example do not stand under the program to mend.
-          if (unit.counts) assert.equal(await page.locator('[data-counts]').isVisible(), false, unit.id);
+          if (unit.counts || unit.cycles) assert.equal(await page.locator('[data-counts]').isVisible(), false, unit.id);
         }
         assert.deepEqual(await main(page), ['Run and check'], unit.id);
         await run(page);
         assert.match(await text(page, 'fix-feedback'), /^Not yet\./, unit.id);
+        // A program with a goal in cycles has the right output from the start, and shows its own cycles.
+        if (fix.cycles) {
+          assert.match(await text(page, 'fix-feedback'), /^Not yet\.\s+Output is right, but the program takes [\d,]+ cycles in this model GPU\./, unit.id);
+          assert.equal(await page.locator('[data-counts] .cycles-total').count(), fix.cycles.cards.length, unit.id);
+        }
         // Printing the answer is not enough.
         if (!isTask) { await page.fill('[data-code]', `${fix.program}\nprint('${wanted}')\n`.replace(/^print\((?!').*\n/mg, '')); await run(page); assert.match(await text(page, 'fix-feedback'), /^Not yet\./, `${unit.id}: only printed`); }
         // One thread in each block hides a race on the simulated GPU, and the check still finds it.
@@ -410,6 +421,8 @@ const layout = () => {
         'cut-into-warps': ['[1, 40]', '[2, 20]', '[ 8  9 10 11 12 13 14 15 16 17 18 19]'], 'lost-counts': ['[1, 4]', '[4, 4]', '[4]'], 'probabilities': ['[2, 1, 0, 1]', '[12, 11, 10, 11]', '[0.53 0.2  0.07 0.2 ]'], 'no-overflow': ['s = np.array(scores, np.float32)\nd = cuda.to_device(s)\none = np.zeros(1, np.float32)', 's = np.array(scores, np.float64)\nd = cuda.to_device(s)\none = np.zeros(1, np.float64)', '[0.41 0.15 0.41 0.02]'], 'look-at-others': ['query = [1, 2]', 'query = [0, 0]', '[25.]'], 'count-by-kind': ['cuda.atomic.add(counts, k, 1)', 'counts[k] += 1', '[1 1 1]'], 'move-together': ['    a[i] = 10 * (i + 1)\n    out[i] = a[i + 1]', '    out[i] = a[i + 1]\n    a[i] = 10 * (i + 1)', '[0 0 0 0]'], 'wait-at-an-if': ['i < 2', 'i < 4', '[4 4 4 4]'], 'longest-loop': ['[1, 5, 2, 0]', '[2, 2, 2, 2]', '[4 4 0 0 0]'],
         'neighbours': ['x = m[i, 0]', 'x = m[0, i]', '32.0'], 'wider-numbers': ['np.float64', 'np.int8', '32'], 'along-the-row': ['out[x, y] = v', 'out[y, x] = v', '1024.0'],
         'turn-in-shared': ['out[y, x] = t[x, y]', 'out[x, y] = t[y, x]', '1.0 1.0'], 'read-once': ['a[i-1] + ', '', '62.0'], 'block-size': ['double[5, 8](a, out)', 'double[2, 20](a, out)', '80.0'],
+        'what-a-warp-waits-for': ['a[i] * 2', 'i * 2', '992.0'], 'warps-take-turns': ['(32, 256)', '(32, 1024)', '265.32953\n265.32953'], 'room-for-a-block': ['double[8, 1024]', 'double[5, 1024]', '13312.0'],
+        'numbers-kept-near': ['double[1, 32](a, out)\nprint', 'double[1, 32](a, out)\ndouble[1, 32](a, out)\nprint', '64.0'],
         'warps-talk': ['v = a[t]\n    step = 16', 'v = a[t]\n    step = 8', '[16.]'],
         'another-result': ['total\n    if', 'total\n    cuda.syncthreads()\n    if', '[64]'], 'block-memory': ['1 - t', 't', '[10 20 30 40]'], 'block-total': ['s[0] = 0', 's[0] = 100', '[103 107]'], 'skipped-barrier': ['        cuda.syncthreads()', '    cuda.syncthreads()', '[12]'],
         'missing-values': ['np.full(6, -1)', 'np.zeros(6, np.int64)', '[ 6  0 10  4  0  0]'], 'outside-store': ['out[i + 1]', 'out[i]', '[-1  6  2 10  4 -1]'], 'rounding': ['got == want', 'np.isclose(got, want)', '[ True  True  True  True]'], 'small-numbers': ['[100000000, 2, 2, 2, 2]', '[2, 2, 2, 2, 100000000]', '100000008'],
@@ -422,7 +435,7 @@ const layout = () => {
         const got = (await text(page, 'output')).trim(), [, , want] = tries[lesson.id];
         if (want instanceof RegExp) { console.log(`     ${got}`); assert.match(got, want); } else assert.equal(got, want, lesson.id);
         // The notes under the pictures are about the example: after a change they are left out.
-        if (lesson.counts) assert.deepEqual([await page.locator('[data-counts] .counts-say').count(), await page.locator('[data-counts]').isVisible()], [0, true], lesson.id);
+        if (lesson.counts || lesson.cycles) assert.deepEqual([await page.locator('[data-counts] .counts-say').count(), await page.locator('[data-counts]').isVisible()], [0, true], lesson.id);
       }
       await context.close();
     });

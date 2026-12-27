@@ -9,6 +9,7 @@ import {unitOf} from '../content/course.mjs';
 import {TRIES, answerTo, friendly, missed} from './answer.mjs';
 import {check} from './check.mjs';
 import {countsHtml} from './counts.mjs';
+import {cyclesHtml} from './cycles.mjs';
 import {mountChapterEnd} from './shell/chapter-end.mjs';
 import {FILE, leave, warmUp, work as onGPU} from './machine.mjs';
 import {mountWalk} from './map.mjs';
@@ -177,8 +178,13 @@ export function mountLesson(article, {canRun}) {
         let reply;
         // The first reply is shown at once. The check may run the program again with other numbers.
         const shown = async text => {
-          const answer = await ask(text, {counts: Boolean(unit.counts) && !mending});
-          if (!reply) { reply = answer; present(now, answer, text); }
+          // The timing model is slow, and it stops for a store outside of an array. The usual run says first what is wrong.
+          if (mending ? unit.fix.cycles : unit.cycles) {
+            const first = await ask(text);
+            if (first.problem || first.late || first.error) { if (!reply) { reply = first; present(now, first, text, mending); } return first; }
+          }
+          const answer = await ask(text, mending ? {cycles: Boolean(unit.fix.cycles)} : {counts: Boolean(unit.counts), cycles: Boolean(unit.cycles)});
+          if (!reply) { reply = answer; present(now, answer, text, mending); }
           return answer;
         };
         if (mending) verdict = await check(unit, source, shown, record.misses);
@@ -199,7 +205,7 @@ export function mountLesson(article, {canRun}) {
     steps?.changed();
   }
   // What a program printed, and what stopped it.
-  function present(now, {output, error, late, problem, counts}, source) {
+  function present(now, {output, error, late, problem, counts, cycles}, source, mending) {
     const {line, text} = error ? friendly(error, FILE) : {};
     now.line = line;
     now.error = Boolean(error);
@@ -212,7 +218,7 @@ export function mountLesson(article, {canRun}) {
     ui.output.classList.toggle('has-output', Boolean(now.output));
     // What the simulated GPU counted, below Output.
     if (ui.counts) {
-      const html = now.countsHtml = error ? '' : countsHtml(unit.counts, counts, source, unit.program);
+      const html = now.countsHtml = error ? '' : countsHtml(unit.counts, counts, source, unit.program) || (mending ? cyclesHtml(unit.fix.cycles, cycles, source) : cyclesHtml(unit.cycles, cycles, source, unit.program));
       ui.counts.querySelector('[data-counts-body]').innerHTML = html;
       ui.counts.hidden = !html;
     }
