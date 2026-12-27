@@ -1,5 +1,27 @@
 // SPDX-License-Identifier: MIT
 import {threadsPicture} from '../threads.mjs';
+import {keptLines} from './kept-lines.mjs';
+const mend = `from numba import cuda
+import numpy as np
+
+@cuda.jit
+def keys(x, k, first, made):
+    j = first + cuda.grid(1)
+    k[j] = x[j] * 2
+    cuda.atomic.add(made, 0, 1)
+
+words = [2, 7, 1, 8]
+w = np.array(words, np.float32)
+x = cuda.to_device(w)
+k = cuda.device_array_like(x)
+zero = np.zeros(1, np.int32)
+made = cuda.to_device(zero)
+for n in range(4):
+    keys[1, n + 1](x, k, 0, made)
+got = k.copy_to_host()
+print(got, made.copy_to_host())
+`;
+const others = keptLines(mend, ['    keys[1, n + 1](x, k, 0, made)']);
 const map = {arrays: [{name: 'x', values: [3, 1, 4, 1, 5]}, {name: 'k', values: ['?', '?', '?', '?', '?']}, {name: 'made', values: [0]}], threads: 5, group: 'one block'};
 const K = [6, 2, 8, 2, 10], keysOf = n => K.map((key, j) => j < n ? String(key) : '?');
 const run = n => K.map((key, j) => j < n ? String(key) : '');
@@ -56,28 +78,9 @@ print(made.copy_to_host())
 <p class="takeaway"><strong>Remember:</strong> a result that the next word needs again can stay in the GPU’s memory. Make it once, and keep it.</p>`,
   tryIt: 'Add a last line, <code>print(k.copy_to_host())</code>. Which keys does the program keep at the end?',
   fix: {
-    goal: 'This program should make the key of each word once, when the word comes. Output shows the right keys, but <code>made</code> is 10 and not 4. Change one line, so that each step makes only the key of the new word <code>n</code>.',
-    program: `from numba import cuda
-import numpy as np
-
-@cuda.jit
-def keys(x, k, first, made):
-    j = first + cuda.grid(1)
-    k[j] = x[j] * 2
-    cuda.atomic.add(made, 0, 1)
-
-words = [2, 7, 1, 8]
-w = np.array(words, np.float32)
-x = cuda.to_device(w)
-k = cuda.device_array_like(x)
-zero = np.zeros(1, np.int32)
-made = cuda.to_device(zero)
-for n in range(4):
-    keys[1, n + 1](x, k, 0, made)
-got = k.copy_to_host()
-print(got, made.copy_to_host())
-`, wanted: '[ 4. 14.  2. 16.] [4]',
-    refuse: source => /^    k\[j\] = x\[j\] \* 2\n    cuda\.atomic\.add\(made, 0, 1\)$/m.test(source) ? '' : 'Each thread that makes a key should still add 1 to <code>made</code>, right after it. Leave the kernel as it was, and change how the loop starts it.',
+    goal: 'This program should make the key of each word once, when the word comes. Output shows the right keys, but <code>made</code> is 10 and not 4. Here thread j makes the key of word <code>first</code> + j. Change one line, so that each step makes only the key of the new word <code>n</code>.',
+    program: mend, wanted: '[ 4. 14.  2. 16.] [4]',
+    refuse: source => others(source) ? '' : 'Change only the line that starts <code>keys</code> in the loop, and leave the other lines as they were.',
     hints: ['At step <code>n</code>, which word is new? How many threads does it need?', 'Thread j makes the key of word <code>first</code> + j. Start one thread, and let it begin at word <code>n</code>.'],
     solution: [['    keys[1, n + 1](x, k, 0, made)', '    keys[1, 1](x, k, n, made)']],
     again: {find: /words = \[2, 7, 1, 8\]/, put: 'words = [5, 0, 3, 6]', wanted: '[10.  0.  6. 12.] [4]', words: 'The output is right for these words, but not for other ones. Let the kernel make the keys from the words.'},

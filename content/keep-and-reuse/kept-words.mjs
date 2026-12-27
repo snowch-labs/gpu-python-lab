@@ -64,6 +64,8 @@ export default {
 </ul>
 <p>The score of word j is the new word times the key of word j. That part is written already. Output should show <code>${row(wanted)}</code>, the mixes rounded to whole numbers.</p>`,
     program, wanted, lines: 1, shows: row(wanted),
+    // A store into kv that every thread makes does the work again in each thread.
+    refuse: source => /^ {4}kv\s*\[/m.test(source.replace(/#.*$/gm, '')) ? 'Every thread stores the new word into <code>kv</code>, so the same work is done in each thread. Let one thread keep it, inside an <code>if</code>.' : '',
     again: {find: new RegExp(`text = \\[${TEXT.join(', ')}\\]`), put: `text = [${OTHER.join(', ')}]`, wanted: mix(OTHER), words: 'The mixes are right, but the program is wrong for another text. Let the kernel keep each new word, <code>w</code>, and mix the kept values.'},
     // Says what is still wrong, from the numbers that the program printed. A hint about one mistake
     // shows only when the whole output fits that mistake.

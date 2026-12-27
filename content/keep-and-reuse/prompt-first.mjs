@@ -1,5 +1,25 @@
 // SPDX-License-Identifier: MIT
 import {threadsPicture} from '../threads.mjs';
+import {keptLines} from './kept-lines.mjs';
+const mend = `from numba import cuda
+import numpy as np
+
+@cuda.jit
+def keep(x, k, first):
+    j = first + cuda.grid(1)
+    k[j] = x[j] + 1
+
+text = [2, 7, 1, 8, 2, 8, 1]
+t = np.array(text, np.float32)
+x = cuda.to_device(t)
+z = np.zeros(7, np.float32)
+k = cuda.to_device(z)
+keep[1, 1](x, k, 0)
+for n in range(5, 7):
+    keep[1, 1](x, k, n)
+print(k.copy_to_host())
+`;
+const others = keptLines(mend, ['keep[1, 1](x, k, 0)']);
 const X = [3, 1, 4, 1, 5, 9, 2], K = X.map(x => x * 2);
 const map = {arrays: [{name: 'x', values: X}, {name: 'k', values: X.map(() => 0)}], threads: 4, group: 'one block'};
 const keysOf = n => K.map((key, j) => j < n ? key : 0), one = key => [String(key), '', '', ''];
@@ -33,8 +53,8 @@ for n in range(4, 7):
     keep[1, 1](x, k, n)
 print(k.copy_to_host())
 `, look: [[13, 15]],
-  question: 'Line 15 prints the keys after the prompt. What does it show?',
-  choices: {A: '[6. 2. 8. 2. 0. 0. 0.]', B: '[ 6.  2.  8.  2. 10. 18.  4.]', C: '[6. 0. 0. 0. 0. 0. 0.]'}, right: 'A',
+  question: 'Line 15 prints the keys after the prompt, and line 18 after the new words. What will Output show?',
+  choices: {A: '[6. 2. 8. 2. 0. 0. 0.]\n[ 6.  2.  8.  2. 10. 18.  4.]', B: '[ 6.  2.  8.  2. 10. 18.  4.]\n[ 6.  2.  8.  2. 10. 18.  4.]', C: '[6. 0. 0. 0. 0. 0. 0.]\n[ 6.  0.  0.  0. 10. 18.  4.]'}, right: 'A',
   why: {
     A: '<strong>Yes, A.</strong> One launch with four threads made the four keys of the prompt at once. The places of the new words are still 0.',
     B: '<strong>Not quite: it is A.</strong> At line 15 the new words have not come yet. Only the keys of the prompt are there, and the other places are still 0.',
@@ -52,33 +72,16 @@ print(k.copy_to_host())
   ],
   after: `<h3>Why the prompt at once?</h3>
 <p>All words of the prompt are known at the start. So many threads can make their keys side by side, in one launch.</p>
-<p>A new word is not known before the step before it is done, because the model chooses it from the words so far. So the new words come one at a time, each in a launch of its own.</p>
-<p>Attention also needs a <strong>value</strong> for each word, a number that the word passes on to the words after it. Kept keys and values are often called the <strong>KV cache</strong>. The array has room for the longest text, and fills up from the left.</p>
+<p>A new word is not known until the step before it has ended, because the model chooses it from the words so far. So the new words come one at a time, each in a launch of its own.</p>
+<p>A model keeps a second number for each word too, its <strong>value</strong>: the number that the word passes on when another word looks at it. Kept keys and values are often called the <strong>KV cache</strong>. The array has room for the longest text, and fills up from the left.</p>
 <p class="takeaway"><strong>Remember:</strong> make the keys of the whole prompt in one launch. Then each new word adds its key to the kept array, in a launch of its own.</p>`,
   tryIt: 'Give the prompt only three words: change line 14 to <code>keep[1, 3](x, k, 0)</code>. What happens to the key of word 3?',
   fix: {
     goal: 'Here the prompt is the first five words, and words 5 and 6 are new. The key of a word is its number + 1. Output should show the keys of all seven words, but four of them are 0. Change one line.',
-    program: `from numba import cuda
-import numpy as np
-
-@cuda.jit
-def keep(x, k, first):
-    j = first + cuda.grid(1)
-    k[j] = x[j] + 1
-
-text = [2, 7, 1, 8, 2, 8, 1]
-t = np.array(text, np.float32)
-x = cuda.to_device(t)
-z = np.zeros(7, np.float32)
-k = cuda.to_device(z)
-keep[1, 1](x, k, 0)
-for n in range(5, 7):
-    keep[1, 1](x, k, n)
-print(k.copy_to_host())
-`, wanted: '[3. 8. 2. 9. 3. 9. 2.]',
+    program: mend, wanted: '[3. 8. 2. 9. 3. 9. 2.]',
     hints: ['Which keys are 0? Which launch should have made them?', 'The prompt has five words, so its launch needs five threads.'],
     solution: [['keep[1, 1](x, k, 0)', 'keep[1, 5](x, k, 0)']],
-    refuse: source => !/^for n in range\(5, 7\):/m.test(source) ? 'Words 5 and 6 are new, so they still come one at a time. Leave the loop as it was, and make the keys of the prompt in its one launch.' : !/^keep\[(1, 5|5, 1)\]\(x, k, 0\)/m.test(source) ? 'The prompt has five words, so its launch makes five keys. A larger launch makes the keys of the new words too, and the loop makes them again.' : '',
+    refuse: source => !others(source) ? 'Change only the launch for the prompt, and leave the other lines as they were. Words 5 and 6 are new, so they still come one at a time.' : !/^keep\[\s*(1,\s*5|5,\s*1)\s*\]\(\s*x,\s*k,\s*0\s*\)/m.test(source) ? 'The prompt has five words, so its launch makes five keys. A larger launch makes the keys of the new words too, and the loop makes them again.' : '',
     again: {find: /text = \[2, 7, 1, 8, 2, 8, 1\]/, put: 'text = [4, 0, 6, 1, 3, 5, 9]', wanted: '[ 5.  1.  7.  2.  4.  6. 10.]', words: 'The keys are right for this text, but not for other ones. Let the kernel make the keys from the words.'},
     pass: 'One launch now makes the five keys of the prompt side by side. Then each new word adds its own key.',
   },

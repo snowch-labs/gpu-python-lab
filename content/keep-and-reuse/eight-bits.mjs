@@ -1,5 +1,31 @@
 // SPDX-License-Identifier: MIT
 import {threadsPicture} from '../threads.mjs';
+import {keptLines} from './kept-lines.mjs';
+const mend = `from numba import cuda
+import numpy as np
+
+@cuda.jit
+def pack(k, s, q):
+    i = cuda.grid(1)
+    q[i] = round(k[i] / s)
+
+@cuda.jit
+def unpack(q, s, back):
+    i = cuda.grid(1)
+    back[i] = q[i] * s
+
+keys = [0.4, -0.9, 2.54, -1.1]
+a = np.array(keys, np.float32)
+k = cuda.to_device(a)
+e = np.zeros(4, np.int8)
+q = cuda.to_device(e)
+back = cuda.device_array_like(k)
+s = 0.01
+pack[1, 4](k, s, q)
+unpack[1, 4](q, s, back)
+print(back.copy_to_host().round(2))
+`;
+const others = keptLines(mend, ['s = 0.01']);
 const map = {arrays: [{name: 'k', values: ['.5', '-.7', '.9', '-.3']}, {name: 'q', values: ['?', '?', '?', '?']}], threads: 4, group: 'one block'};
 const Q = ['2', '-2', '3', '-1'], B = ['.6', '-.6', '.9', '-.3'], all = [0, 1, 2, 3];
 export default {
@@ -53,39 +79,17 @@ print(back.copy_to_host().round(1))
   ],
   after: `<h3>What does a byte cost?</h3>
 <p>Each key now takes one byte and not four, so the same memory holds four times as many keys. The price is a small error: a key comes back as a whole number of scales. So it can move by up to half a scale, here 0.15.</p>
-<p>A smaller scale gives smaller errors. But every key must still fit: divided by the scale, it must stay between -128 and 127. So the best scale is the size of the key farthest from 0, divided by 127.</p>
+<p>A smaller scale gives smaller errors. But every key must still fit: divided by the scale, it must stay between -128 and 127. So the best scale is the key farthest from 0, without its minus sign, divided by 127.</p>
 <p class="takeaway"><strong>Remember:</strong> keep a key in one byte as a whole number of scales. Choose the scale so that the key farthest from 0 becomes 127 or -127.</p>`,
   tryIt: 'Make the scale smaller: <code>s = 0.01</code>. How close do the keys come back now?',
   fix: {
     goal: 'These keys go into one byte each and come back. The key 2.54 comes back as -0.02. Change one line: choose the scale so that the key farthest from 0, 2.54, becomes 127.',
-    program: `from numba import cuda
-import numpy as np
-
-@cuda.jit
-def pack(k, s, q):
-    i = cuda.grid(1)
-    q[i] = round(k[i] / s)
-
-@cuda.jit
-def unpack(q, s, back):
-    i = cuda.grid(1)
-    back[i] = q[i] * s
-
-keys = [0.4, -0.9, 2.54, -1.1]
-a = np.array(keys, np.float32)
-k = cuda.to_device(a)
-e = np.zeros(4, np.int8)
-q = cuda.to_device(e)
-back = cuda.device_array_like(k)
-s = 0.01
-pack[1, 4](k, s, q)
-unpack[1, 4](q, s, back)
-print(back.copy_to_host().round(2))
-`, wanted: '[ 0.4  -0.9   2.54 -1.1 ]',
-    hints: ['What is 2.54 divided by the scale <code>s</code>? Does that fit into <code>np.int8</code>?', 'A number above 127 does not fit into one byte, so it comes back wrong. Which scale turns 2.54, the key farthest from 0, into 127?'],
+    program: mend, wanted: '[ 0.4  -0.9   2.54 -1.1 ]',
+    hints: ['What is 2.54 divided by the scale <code>s</code>? Is the result between -128 and 127?', 'A number above 127 does not fit into one byte, so it comes back wrong. Which scale turns 2.54, the key farthest from 0, into 127?'],
+    refuse: source => others(source) ? '' : 'The keys should still go into one byte each, <code>np.int8</code>. Change only the line of the scale, and leave the other lines as they were.',
     solution: [['s = 0.01', 's = 0.02']],
     again: {find: /keys = \[0\.4, -0\.9, 2\.54, -1\.1\]/, put: 'keys = [-2.54, 1.2, 0.06, 2.0]', wanted: '[-2.54  1.2   0.06  2.  ]', words: 'The keys are right for these numbers, but not for other ones. Let the kernels keep and give back the keys.'},
     pass: 'With the scale 0.02, the key 2.54 becomes 127, the largest number that fits into one byte. Every other key is nearer to 0, so it fits too.',
   },
-  done: 'You can keep keys in one byte each, and choose a scale that fits the largest key.',
+  done: 'You can keep keys in one byte each, and choose a scale that fits the key farthest from 0.',
 };
