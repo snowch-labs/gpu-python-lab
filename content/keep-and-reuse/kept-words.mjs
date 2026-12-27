@@ -82,5 +82,5 @@ export default {
       ['    # 2. Add the part of word j to\n    # the mix of word n.\n', '    m = e / t[0] * kv[1, j]\n    cuda.atomic.add(out, n, m)\n']],
     pass: 'Each step kept one new key and one new value. The earlier words came from the kept array, so no key was made twice.',
   },
-  done: 'This was the last page of this chapter. You can keep results that the next word needs again, fill the kept array from a prompt, and keep keys in one byte.',
+  done: 'This was the last page of this chapter. You can keep results that the next word needs again, fill the kept array from a prompt, and keep keys in one byte. You can also work out how many words fit in memory.',
 };
