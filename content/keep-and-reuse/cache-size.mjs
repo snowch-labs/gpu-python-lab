@@ -36,7 +36,7 @@ export default {
 <p>Here a small model has two layers, and a text of three words comes one word at a time. A key is one number, and so is a value.</p>
 <ul>
 <li>Line 11 makes room for 2 layers. Each layer has room for 3 words, with 2 numbers for each word. A number of the type <code>np.float32</code> takes 4 bytes.</li>
-<li>Line 16 starts one block for each layer. In each block, thread 0 keeps the key of word <code>n</code>, and thread 1 keeps the value. In a real model layer 1 waits for layer 0. Only the room matters here, so one launch fills both, and line 8 stores a 1 for each number.</li>
+<li>Line 16 starts one block for each layer. In each block, thread 0 keeps the key of word <code>n</code>, and thread 1 keeps the value. In a real model layer 1 waits for layer 0. Only the room matters here, so one launch stores in both layers, and line 8 stores a 1 for each number.</li>
 <li>Line 9: each thread adds the 4 bytes of its number to <code>used</code>.</li>
 </ul>
 <figure class="intro-picture">${layersPicture(map, {}, 'The GPU’s memory holds a table for layer 0 and a table for layer 1. Each has a row for each of the three words, with a place for the key and a place for the value. All places hold 0. The count used is 0 bytes. Below are two blocks with two threads each.')}
