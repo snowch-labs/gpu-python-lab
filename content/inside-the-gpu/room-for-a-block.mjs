@@ -9,6 +9,7 @@ const launch = {cycles: 2740, blocks: [[0, 0, 1, 1328], [1, 1, 1, 1375], [2, 0, 
 export default {
   id: 'room-for-a-block', title: 'Room for a block',
   objective: 'See which blocks of a launch run at the same time, and which wait for room on an SM.',
+  topics: ['occupancy', 'register'],
   intro: `<p>The threads of a launch come in blocks. The GPU gives each block to an SM, a group of cores that runs all threads of the block. A block stays on its SM until its last thread has ended.</p>
 <p>An SM can hold several blocks at the same time, but it has room for only so many threads. This page runs the kernel in a model of a small GPU:</p>
 <ul>
@@ -60,6 +61,7 @@ print(a.copy_to_host().sum())
 </ul>
 <p>When one of these is used up, the next block waits. A real GPU works like this too, but it has more SMs and other sizes.</p>
 <p>So the order of the blocks is not yours to choose. A block may start only after another one has ended. That is why a kernel must not let one block wait for another.</p>
+<p>The part of an SM’s places for threads that is in use is called its <strong>occupancy</strong>.</p>
 <p class="takeaway"><strong>Remember:</strong> a block starts only when an SM has room for it, and it keeps that room until it ends.</p>`,
   tryIt: 'Change line 11 to <code>double[5, 1024](a)</code>. How long does the last block wait before it starts?',
   fix: {

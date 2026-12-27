@@ -4,6 +4,7 @@ const map = {gpus: 2, cpu: [], gpu: [[{name: 't0', length: 1}, {name: 'r0', leng
 export default {
   id: 'one-total', title: 'Share one total',
   objective: 'Give both GPUs the total of all values, from the part sum of each GPU.',
+  topics: ['all-reduce'],
   intro: `<p>Two GPUs have added up eight values, each GPU its own half. The part sum of GPU 0 is 10, in <code>t0</code>, and the part sum of GPU 1 is 26, in <code>t1</code>. Now both GPUs need the total of all eight values. When every GPU ends with the same total, this is called an all-reduce.</p>
 <p>Each GPU gets the part sum of the other GPU, straight with peer access, in a small array: <code>r0</code> on GPU 0 and <code>r1</code> on GPU 1. Then the kernel <code>add</code> adds that part sum to the part sum of its own GPU.</p>
 <figure class="intro-picture">${gpusPicture(map, {values: {t0: [10], t1: [26]}}, 'GPU 0 holds t0 with 10. GPU 1 holds t1 with 26.')}

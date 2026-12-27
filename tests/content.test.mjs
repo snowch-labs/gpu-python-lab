@@ -49,6 +49,18 @@ test('the HTML of a text is whole, plain and without styles', () => {
     assert.doesNotMatch(text.replace(/<\/?[a-z0-9]+[^>]*>/g, ''), /<|&(?!lt;|gt;|amp;)/, where);
   }
 });
+test('every topic is explained in the lesson that it leads to, and stands in one lesson only', () => {
+  const topics = units.flatMap(unit => (unit.topics ?? []).map(topic => [topic, unit]));
+  assert.ok(topics.length > 40);
+  assert.equal(new Set(topics.map(([topic]) => topic)).size, topics.length);
+  for (const [topic, unit] of topics) {
+    const {intro, places = [], after = '', fix, objective, title} = unit, told = [title, objective, intro, ...places.map(({say}) => say), after, fix.pass].join(' ').replace(/<[^>]+>/g, '').toLowerCase();
+    assert.ok(told.includes(topic.replace(/ \(.*\)$/, '').toLowerCase()), `${unit.key}: ${topic}`);
+  }
+  // Every chapter has topics, and the examples on the home page are among them.
+  for (const {folder, units} of COURSE.chapters) assert.ok(units.some(({topics}) => topics?.length), folder);
+  for (const example of COURSE.examples) assert.ok(topics.some(([topic]) => topic === example), example);
+});
 test('a phone shows every program line whole', () => {
   for (const unit of units) for (const program of [unit.program, unit.fix.program, solved(unit.fix)]) {
     assert.ok(program.endsWith('\n') && !program.includes('\t'));

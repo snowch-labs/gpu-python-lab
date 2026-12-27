@@ -11,6 +11,7 @@ const all = Math.max(short.length, long.length);
 export default {
   id: 'what-holds-it-back', title: 'What holds a kernel back',
   objective: 'See from the cycles whether a launch waits most for memory or for its own results.',
+  topics: ['bottleneck'],
   intro: `<p>To make a kernel faster, first find out what it waits for. The model GPU on this page counts that in <strong>cycles</strong>, the ticks of the GPU’s clock. The threads run on an SM, a group of cores, in <strong>warps</strong>. A warp is 32 threads that run each instruction together. In most cycles a warp waits. Two kinds of waiting depend on what the kernel does:</p>
 <ul>
 <li><strong>for memory:</strong> numbers that come from the GPU’s memory take long to arrive</li>
@@ -67,6 +68,7 @@ for years in (1, 100):
 <li>Results: put fewer instructions one after the other.</li>
 </ul>
 <p>A change to the other part gives very little, even when it is a good change. In the launch for 1 year, the multiplication takes only about 10 of the 860 cycles.</p>
+<p>What a kernel waits for most is called its <strong>bottleneck</strong>.</p>
 <p class="takeaway"><strong>Remember:</strong> look first at what a kernel waits for most, and change that.</p>`,
   tryIt: 'Change 100 in line 14 to 30. What does the second launch wait for most now?',
   fix: {

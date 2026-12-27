@@ -5,6 +5,7 @@ import {cachePicture} from '../cycles.mjs';
 export default {
   id: 'the-same-start', title: 'The same start for both',
   objective: 'Compare two kernels in one program, and see what can make a comparison unfair.',
+  topics: ['benchmark'],
   intro: `<p>Savings of 100 grow for a year. Two kernels work out the result:</p>
 <ul>
 <li><code>once</code> multiplies one time, by the growth of a whole year.</li>
@@ -63,6 +64,7 @@ print(out.copy_to_host()[0])
 <p>Give each launch a fresh copy of the numbers. Then neither finds them in a cache. In this model GPU <code>once</code> takes about 830 cycles, and <code>monthly</code> takes about 910. So <code>once</code> is the better one after all.</p>
 <p>A fair comparison changes one thing only: the kernel. Everything else must be the same for both, such as the numbers, the number of threads and what the caches hold.</p>
 <p>On a real GPU you would also start each version many times. Other work on the GPU can disturb a single run.</p>
+<p>A program that measures how long each version takes is called a <strong>benchmark</strong>.</p>
 <p class="takeaway"><strong>Remember:</strong> give both versions the same start. The one that runs second may find its numbers in a cache.</p>`,
   tryIt: 'Put line 23 before line 22, so that <code>monthly</code> runs first. Which launch takes fewer cycles now?',
   fix: {

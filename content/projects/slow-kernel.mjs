@@ -73,7 +73,7 @@ export default {
   objective: 'Make a slow kernel do less in four steps, and show with counts that it does.',
   intro: `<p>64 sensors each sent 8 readings. The kernel counts the sensors whose mean reading is above 5. It gives the right number from the start, but it does much more work than it needs.</p>
 <p>In this project you make it do less, in four steps. The number in Output stays the same. Below Output, the counts of each line show what each change saves. Each step begins with your program from the step before.</p>
-<p>The project is optional. It uses what the chapters "Fewer trips to memory" and "Less work" showed. All counts are counts in this model GPU, not times.</p>`,
+<p>The project is optional. It uses what the chapters "Fewer trips to memory" and "Read once and fill the warps" showed. All counts are counts in this model GPU, not times.</p>`,
   finished: {
     text: `Your finished kernel counts the same ${WANTED[0]} sensors with full warps, reads neighbours of 4 bytes, and makes only one addition to memory for each warp.`,
   },

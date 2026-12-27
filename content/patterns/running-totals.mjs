@@ -9,6 +9,7 @@ const rounds = rowsPicture([{name: 'start', values: [1, 1, 1, 1]}, {name: 'round
 export default {
   id: 'running-totals', title: 'Running totals in rounds',
   objective: 'Work out a running total for each place, in a few rounds.',
+  topics: ['prefix sum', 'scan'],
   intro: `<p>A running total holds the sum of all values up to its place. For the values 3, 1 and 4 the running totals are 3, 4 and 8.</p>
 <p>The threads of one block work them out in rounds. In round 1 each thread adds the value one place to its left. In round 2 each thread adds the sum that now stands two places to its left.</p>
 <ul>
@@ -71,6 +72,7 @@ print(out.copy_to_host())
 <p>After round 1, each place holds the sum of two values: its own one and the one to its left. Round 2 adds the sum of the two values before those. So each place holds up to four values.</p>
 <p>Each round doubles how far a sum reaches. Eight values need three rounds, and a thousand values need ten.</p>
 <p>The barrier in the middle of a round matters too. Without it, a thread could store its new sum while a neighbour still reads the old one.</p>
+<p>Running totals are also called a <strong>prefix sum</strong> or a <strong>scan</strong>.</p>
 <p class="takeaway"><strong>Remember:</strong> in each round, a thread adds the sum that stands twice as far to its left as in the round before.</p>`,
   tryIt: 'Change <code>a</code> to <code>[1, 2, 3, 4]</code>. Work out the running totals first, then run the program.',
   fix: {

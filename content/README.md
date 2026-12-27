@@ -14,6 +14,7 @@ A lesson is one file with these parts. Texts are HTML with only `p`, `ul`, `ol`,
 | Part | What it is |
 | --- | --- |
 | `id`, `title`, `objective` | The folder of the page, its title, and one line for the chapter's page |
+| `topics` | Optional: the usual names of what the lesson teaches, such as `KV cache`. A learner who looks for one finds it under the chapter on the home page, and on the page from A to Z. The lesson explains each name, after the guess. A name stands in one lesson only |
 | `intro` | What the learner needs before the question, and no more. It holds a small still picture when the question uses parts that the learner cannot see in the code. The picture does not give the answer away |
 | `program` | The example. A line has at most 35 characters, so that a phone shows it whole |
 | `look` | The lines that the learner needs for the question, as `[from, to]`. They are marked until the first run |

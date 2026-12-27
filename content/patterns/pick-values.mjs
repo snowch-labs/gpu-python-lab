@@ -5,6 +5,7 @@ const map = {arrays: [{name: 'a', values: A}, {name: 'at', values: AT}, {name: '
 export default {
   id: 'pick-values', title: 'Pick values by their place',
   objective: 'Let each thread read the place that a second array names.',
+  topics: ['gather', 'scatter'],
   // The picture leaves out open, because its values are the question.
   intro: `<p>So far each thread read the place with its own number. Often a program needs other places. Then a second array holds the numbers of the places to read.</p>
 <p>In this program the array <code>at</code> holds such numbers. Thread <code>i</code> reads the number <code>at[i]</code>, and then the value of <code>a</code> at that place. This is called picking.</p>
@@ -51,6 +52,7 @@ print(out.copy_to_host())
 <p>Reading a place does not change it. So any number of threads can read one place at the same time, and each one gets the same value.</p>
 <p>Storing is different. If <code>at</code> said where each thread stores, two threads could store in the same place. Then one of the two values would be lost.</p>
 <p>So in picking, the places to read may repeat, and each thread stores in its own place.</p>
+<p>Picking is also called a <strong>gather</strong>. Storing at the places that an array names is called a <strong>scatter</strong>.</p>
 <p class="takeaway"><strong>Remember:</strong> to pick, a thread reads from the place that an array of place numbers gives, and stores in its own place.</p>`,
   tryIt: 'Change <code>at</code> to <code>[2, 2, 2, 2]</code>. Which value does each thread pick now?',
   fix: {

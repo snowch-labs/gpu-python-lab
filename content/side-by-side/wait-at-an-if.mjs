@@ -4,6 +4,7 @@ const map = {arrays: [{name: 'done', values: [0]}, {name: 'seen', values: [0, 0,
 export default {
   id: 'wait-at-an-if', title: 'When threads take different ways',
   objective: 'Find out what a thread does while others run the lines of an if.',
+  topics: ['divergence'],
   // The picture shows who runs which side. It says nothing about waiting, because that is the question.
   intro: `<p>The four threads of this program are one warp. They run each line together: picture a wait after every line, until all threads of the warp have finished it. Now the warp meets an <code>if</code> with an <code>else</code>.</p>
 <ul>

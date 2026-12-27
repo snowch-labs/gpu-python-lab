@@ -5,6 +5,7 @@ const map = {arrays: [{name: 'a', values: [1, 2, 5, 10]}, {name: 'out', values: 
 export default {
   id: 'rounding', title: 'Rounding or a fault?',
   objective: 'Compare results that are rounded, and still find a real fault.',
+  topics: ['rounding', 'float32'],
   intro: `<p>A good test works out the same results in a second way, and compares. Here the kernel divides four numbers by 10, and NumPy does the same on the CPU.</p>
 <ul>
 <li>Line 10: <code>np.float32</code> is a type for numbers with a decimal point. It keeps about 7 digits. Many GPU programs use this type.</li>

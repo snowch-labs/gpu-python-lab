@@ -27,6 +27,7 @@ const map = {arrays: [{name: 'e', values: E}, {name: 'c', values: [0, 0, 0]}], t
 export default {
   id: 'experts', title: 'Send each word to its expert',
   objective: 'Count the words of each expert, and find where the group of each expert begins.',
+  topics: ['mixture of experts'],
   intro: `<p>Some language models have several small parts, called <strong>experts</strong>, and each word goes to one of them. The work of each expert runs in a kernel. To start each expert once, and not once for each word, the words of one expert must stand together in a group. Here six words go to three experts, 0, 1 and 2.</p>
 <ul>
 <li>Line 7: thread i adds 1 to the count of the expert of word i, <code>c[e[i]]</code>. Two threads may add to the same count at the same time, so the line uses <code>cuda.atomic.add</code>.</li>
@@ -73,6 +74,7 @@ print(n, at)
   after: `<h3>Why the groups?</h3>
 <p>With the counts and the places where the groups begin, each word can take its place in the group of its expert. Then each expert starts once, on all its words at the same time. Here that is 3 starts of an expert, and not 6.</p>
 <p>The place where each group begins is a running total of the counts: each group begins where all groups before it end.</p>
+<p>A model that sends each word to an expert is called a <strong>mixture of experts</strong>.</p>
 <p class="takeaway"><strong>Remember:</strong> to start each expert once, count the words of each expert. The group of an expert begins at the total of the counts before it.</p>`,
   tryIt: 'Send every word to expert 0: <code>experts = [0, 0, 0, 0, 0, 0]</code>. Where do the groups begin now?',
   fix: {

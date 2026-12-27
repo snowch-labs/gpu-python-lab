@@ -6,6 +6,7 @@ const none = '0 0 0 … 0', half = '0 1 2 … 31  0 0 … 0', full = '0 1 2 … 
 export default {
   id: 'cut-into-warps', title: 'A block is cut into warps',
   objective: 'See how an SM cuts a block into warps of 32 threads, and runs a line for a whole warp at once.',
+  topics: ['warp'],
   intro: `<p>Threads start in blocks, and one SM, a group of cores, runs all threads of a block. But the SM does not run one thread through the whole kernel before the next. The SM cuts a block into groups of up to 32 threads. Such a group is called a <strong>warp</strong>. The SM gives a warp one line of the kernel, and all its threads run that line together, side by side. Then the warp gets the next line.</p>
 <p>How many cores an SM has depends on the GPU, often 64 or 128. An SM can hold more threads than it has cores, because its warps take turns.</p>
 <figure class="intro-picture">${blockPicture(map, {values: {lane: none}}, 'An SM with one block of 40 threads. Warp 0 has the threads 0 to 31. Warp 1 has the threads 32 to 39, and 24 of its places are empty.')}

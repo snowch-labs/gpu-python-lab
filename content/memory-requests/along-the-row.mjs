@@ -4,6 +4,7 @@ const rows = Array.from({length: 32}, (_, r) => r);
 export default {
   id: 'along-the-row', title: 'Which way x goes',
   objective: 'Find out which threads of a block make one warp, and let them read along a row.',
+  topics: ['row-major order'],
   intro: `<p>A block can have two numbers for its size. With <code>[1, (32, 32)]</code> one block has 32 × 32 threads. Each thread gets two numbers: <code>cuda.threadIdx.x</code> and <code>cuda.threadIdx.y</code>, each from 0 to 31.</p>
 <p>The GPU numbers the threads of a block <code>x</code> first, then <code>y</code>, and each 32 in turn make one warp. This block is 32 wide, so the first warp holds the threads with <code>y</code> = 0 and <code>x</code> from 0 to 31.</p>
 ${blockOfRows}
@@ -60,6 +61,7 @@ print(out.copy_to_host().sum())
   ],
   after: `<p>In a 2D array the first number in the brackets is the row, and the second is the place in the row. The threads of a warp have neighbouring <code>x</code>. So <code>x</code> belongs in the second place: <code>m[y, x]</code>.</p>
 <p>Both kernels give the same Output. Only the requests to memory differ, and step 2 counts them in this model GPU.</p>
+<p>NumPy stores the rows of an array one after the other. This is called <strong>row-major order</strong>.</p>
 <p class="takeaway"><strong>Remember:</strong> let <code>x</code> go along the row, as in <code>m[y, x]</code>.</p>`,
   tryIt: 'In <code>across</code>, change only line 16 to <code>out[y, x] = v</code>. Now the kernel turns the array: row <code>x</code> becomes column <code>x</code>. Which of its two lines still makes 32 requests for each warp?',
   fix: {

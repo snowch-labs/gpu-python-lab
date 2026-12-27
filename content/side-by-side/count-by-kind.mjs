@@ -5,6 +5,7 @@ const BASKET = [2, 0, 2, 1], map = {arrays: [{name: 'kinds', values: BASKET}, {n
 export default {
   id: 'count-by-kind', title: 'Count without a loss',
   objective: 'Let several threads add to the same place, one after the other.',
+  topics: ['atomic', 'histogram'],
   intro: `<p>When several threads add to the same place, counts can get lost. This program counts without a loss. Four pieces of fruit lie in a basket. The array <code>kinds</code> has a number for each piece: 0 is an apple, 1 is a pear and 2 is a plum. The array <code>counts</code> has one place for each kind, in the same order. The four threads are one block. It runs on one SM, short for streaming multiprocessor, a part of the GPU with many cores.</p>
 <figure class="intro-picture">${threadsPicture(map, {}, 'Two arrays in the GPU’s memory. The array kinds holds 2, 0, 2 and 1. The array counts has three places that hold 0. Below stand four threads.')}
 <figcaption>Each thread looks at one piece of fruit.</figcaption></figure>
@@ -48,6 +49,7 @@ print(counts.copy_to_host())
 <p>To add, a thread must read the number, add to it, and store the result. An action is <strong>atomic</strong> when no other thread can come between its parts.</p>
 <p>You do not know which thread goes first. For adding whole numbers this makes no difference, because the sum is the same in every order.</p>
 <p>Waiting takes time. When many threads add to one single place, they go one by one. When they add to many different places, they rarely wait for each other.</p>
+<p>An array that says how often each kind comes, such as <code>counts</code>, is called a <strong>histogram</strong>.</p>
 <p class="takeaway"><strong>Remember:</strong> when several threads add to the same place, use <code>cuda.atomic.add</code>.</p>`,
   tryIt: 'Change line 8 to <code>counts[k] += 1</code>. Decide first which of the three counts will be wrong, then run the program.',
   fix: {

@@ -31,6 +31,7 @@ const Q = ['2', '-2', '3', '-1'], B = ['.6', '-.6', '.9', '-.3'], all = [0, 1, 2
 export default {
   id: 'eight-bits', title: 'Keys in 8 bits',
   objective: 'Keep keys in one byte each, with a scale, and see what that costs.',
+  topics: ['quantization', 'int8'],
   intro: `<p>A model keeps the <strong>key</strong> of each word, a number that says what the word offers, so that later words can read it. Kept keys take memory. A number of the type <code>np.float32</code> takes 4 bytes. A real model keeps thousands of numbers for each word, so the kept keys can fill the GPU’s memory. The type <code>np.int8</code> takes 1 byte, which is 8 bits, and holds the whole numbers from -128 to 127.</p>
 <ul>
 <li>Line 7: <code>round</code> gives the nearest whole number. Thread i divides key i by the <strong>scale</strong> <code>s</code>, rounds it, and keeps the result in <code>q</code>, an array of <code>np.int8</code>.</li>
@@ -80,6 +81,7 @@ print(back.copy_to_host().round(1))
   after: `<h3>What does a byte cost?</h3>
 <p>Each key now takes one byte and not four, so the same memory holds four times as many keys. The price is a small error: a key comes back as a whole number of scales. So it can move by up to half a scale, here 0.15.</p>
 <p>A smaller scale gives smaller errors. But every key must still fit: divided by the scale, it must stay between -128 and 127. So the best scale is the key farthest from 0, without its minus sign, divided by 127.</p>
+<p>Keeping numbers in fewer bits, with a scale, is called <strong>quantization</strong>.</p>
 <p class="takeaway"><strong>Remember:</strong> keep a key in one byte as a whole number of scales. Choose the scale so that the key farthest from 0 becomes 127 or -127.</p>`,
   tryIt: 'Make the scale smaller: <code>s = 0.01</code>. How close do the keys come back now?',
   fix: {

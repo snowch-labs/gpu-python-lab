@@ -5,6 +5,7 @@ const map = {gpus: 2, cpu: [{name: 'x', length: 8}], gpu: [[{name: 'a', length: 
 export default {
   id: 'trade-edges', title: 'Trade the edges between the GPUs',
   objective: 'Fill the halo of each GPU with the edge value of the other GPU, straight from GPU to GPU.',
+  topics: ['halo exchange'],
   intro: `<p>Each GPU holds its half of <code>x</code> and one more place for a halo, which is 0 at first. GPU 0 needs the first value of GPU 1 in its halo, and GPU 1 needs the last value of GPU 0. The GPUs trade these two edge values with peer access, in both directions.</p>
 <p>A slice of a GPU array, such as <code>d[2:3]</code>, names place 2 of the array <code>d</code> on the GPU. <code>copy_to_device</code> also works with slices.</p>
 <figure class="intro-picture">${gpusPicture(map, {values: {x: X, a: PA, b: PB}}, 'GPU 0 holds a with 1, 2, 3, 4 and a halo of 0 at the end. GPU 1 holds b with a halo of 0 at the start, then 5, 6, 7 and 8.')}
@@ -52,6 +53,7 @@ print(b.copy_to_host())
 <p>In the lesson before, the halos came from the CPU. That works while the values on the CPU are the newest ones. Often the GPUs change their values, for example in rounds of a kernel. Then the newest edge values are only on the other GPU, and the GPUs trade them after each round.</p>
 <p>Peer access has a direction. Line 13 lets GPU 1 read the memory of GPU 0, and line 16 lets GPU 0 read the memory of GPU 1. Each call is made with the GPU selected that gets the copy.</p>
 <p>The trade moved two values, one in each direction. The rest of each half stayed where it was.</p>
+<p>This trade is called a <strong>halo exchange</strong>.</p>
 <p class="takeaway"><strong>Remember:</strong> to trade edges, copy the edge value of each GPU into the halo of the other one. Each GPU needs peer access to read the other.</p>`,
   tryIt: 'Change <code>x = np.arange(1, 9)</code> to <code>x = np.arange(11, 19)</code>. Which values cross now?',
   fix: {

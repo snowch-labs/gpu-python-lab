@@ -9,6 +9,7 @@ const product = matrixPicture([{name: 'a', rows: [[2, 1], [0, 3]], marks: [[0, 0
 export default {
   id: 'multiply-matrices', title: 'Multiply two matrices',
   objective: 'Let each thread work out one number of a matrix product.',
+  topics: ['matrix multiplication'],
   intro: `<p>A matrix is a table of numbers in rows and columns. In NumPy, <code>a[r, c]</code> is the number of <code>a</code> in row <code>r</code> and column <code>c</code>. Both numbers start at 0.</p>
 <p>The product of the matrices <code>a</code> and <code>b</code> is a new matrix. Its number in row <code>r</code> and column <code>c</code> comes from row <code>r</code> of <code>a</code> and column <code>c</code> of <code>b</code>. Multiply them in pairs, then add the products.</p>
 <ul>
@@ -56,7 +57,7 @@ print(out.copy_to_host())
     {from: 21, to: 21, arrays: {out: GOT}, say: 'Output shows the matrix <code>out</code>, one row on each line.'},
   ],
   after: `<h3>Why one thread for each number of the product?</h3>
-<p>Each number of <code>out</code> needs a whole row and a whole column. But no number needs another number of <code>out</code>. So all threads can work at the same time, and none of them waits.</p>
+<p>Each number of <code>out</code> needs a whole row and a whole column. But no number needs another number of <code>out</code>. So all threads can work at the same time, and none of them waits. This is why <strong>matrix multiplication</strong> suits a GPU.</p>
 <p>Each number of <code>a</code> is read by two threads here. In a large matrix, many threads read the same numbers again and again. Later chapters show how a block can keep them in shared memory.</p>
 <p class="takeaway"><strong>Remember:</strong> the number in row <code>r</code> and column <code>c</code> of a product comes from row <code>r</code> of the first matrix and column <code>c</code> of the second.</p>`,
   tryIt: 'Change <code>b</code> to <code>[[1, 0], [0, 1]]</code>. What do you see in <code>out</code>, and why?',

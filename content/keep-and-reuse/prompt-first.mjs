@@ -26,6 +26,7 @@ const keysOf = n => K.map((key, j) => j < n ? key : 0), one = key => [String(key
 export default {
   id: 'prompt-first', title: 'The prompt at once, then word by word',
   objective: 'Make the keys of the prompt side by side, then the key of each new word in its own launch.',
+  topics: ['prefill', 'decode'],
   intro: `<p>Each word needs a <strong>key</strong>, a number that says what the word offers to the words that look at it. The text that a person gives a language model is called the <strong>prompt</strong>. Here the prompt is four words, 3, 1, 4 and 1. Then the model adds three new words, 5, 9 and 2. In this program the new words are given, because no model chooses them here.</p>
 <ul>
 <li>Line 13: the array <code>k</code> has room for the keys of all seven words. It starts with 0 in each place.</li>
@@ -74,6 +75,7 @@ print(k.copy_to_host())
 <p>All words of the prompt are known at the start. So many threads can make their keys side by side, in one launch.</p>
 <p>A new word is not known until the step before it has ended, because the model chooses it from the words so far. So the new words come one at a time, each in a launch of its own.</p>
 <p>A model keeps a second number for each word too, its <strong>value</strong>: the number that it passes on to each word that looks at it. A word looks at itself too. Kept keys and values are often called the <strong>KV cache</strong>. The array has room for the longest text, and fills up from the left.</p>
+<p>Filling the KV cache from the whole prompt is called <strong>prefill</strong>. Going on with one word at a time is called <strong>decode</strong>.</p>
 <p class="takeaway"><strong>Remember:</strong> make the keys of the whole prompt in one launch. Then each new word adds its key to the kept array, in a launch of its own.</p>`,
   tryIt: 'Give the prompt only three words: change line 14 to <code>keep[1, 3](x, k, 0)</code>. What happens to the key of word 3?',
   fix: {

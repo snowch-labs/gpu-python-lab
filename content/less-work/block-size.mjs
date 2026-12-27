@@ -3,6 +3,7 @@ import {fullAndNearlyEmpty} from '../openings.mjs';
 export default {
   id: 'block-size', title: 'The size of a block',
   objective: 'Count the warp steps of two launches, and choose the size of a block.',
+  topics: ['block size'],
   intro: `<p>A warp runs one GPU instruction for all its threads at once. That is one <strong>warp step</strong>. Line 8 needs 3 of them: read, work out the double, and store.</p>
 <p>A warp has room for 32 threads. A block of 8 threads still takes a whole warp, and the other 24 places stay empty.</p>
 ${fullAndNearlyEmpty}

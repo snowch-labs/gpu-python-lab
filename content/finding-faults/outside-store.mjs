@@ -5,6 +5,7 @@ const map = {arrays: [{name: 'a', values: [3, 1, 5, 2]}, {name: 'room', values: 
 export default {
   id: 'outside-store', title: 'A store beside its array',
   objective: 'Find a kernel that stores a value outside its array.',
+  topics: ['out of bounds'],
   intro: `<p>A kernel that stores outside its array can change data that belongs to something else. Often no error message says so. This program leaves some room around the array, so that such a store shows.</p>
 <figure class="intro-picture">${threadsPicture(map, {}, 'The GPU’s memory holds the array a with four numbers, and the array room with six places that all hold -1. A frame marks the four middle places of room as the array out. Four threads stand below.')}
 <figcaption>The kernel gets the four places in the frame as its array <code>out</code>.</figcaption></figure>
@@ -49,6 +50,7 @@ print(room.copy_to_host())
 <p>The simulated GPU of this course checks every store, so it would stop the program with an error message. A real GPU often says nothing. Then the 4 goes to a place behind the array. If another array of the program stands there, one of its numbers is now wrong.</p>
 <p>So print the room on both sides while you test a kernel. When the marks at both ends are still there, no thread stored in the places next to the array.</p>
 <p>One mistake leaves both marks as they are. In a kernel <code>out[-1]</code> is the last place of <code>out</code>, as in every Python list. So with <code>out[i - 1]</code> the results stay inside the array, but they stand in the wrong places.</p>
+<p>A store or a read outside an array is also called <strong>out of bounds</strong>.</p>
 <p class="takeaway"><strong>Remember:</strong> test a kernel with marked places around its array. When a mark is gone, a thread stored outside the array.</p>`,
   tryIt: 'Change <code>out[i + 1]</code> to <code>out[i]</code>. Are the marks at both ends still there?',
   fix: {

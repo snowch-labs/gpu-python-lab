@@ -6,6 +6,7 @@ const map = {arrays: [{name: 'sums', values: [0, '…', 0]}, {name: 'out', value
 export default {
   id: 'another-result', title: 'Use the result of another thread',
   objective: 'Make the threads of a block wait for each other.',
+  topics: ['barrier'],
   intro: `<p>A block is a group of threads that the GPU starts together. A thread can use a number that another thread of its block has worked out. In this program thread 0 needs the result of thread 63. The block runs on one SM, short for streaming multiprocessor, which is a group of cores.</p>
 <figure class="intro-picture">${threadsPicture(map, {}, 'Two arrays in the GPU’s memory, called sums and out. All places hold 0. Below them stand thread 0 and thread 63, the first and the last thread of one block.')}
 <figcaption>The block has 64 threads. The picture shows the first and the last one.</figcaption></figure>

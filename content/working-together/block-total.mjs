@@ -5,6 +5,7 @@ const map = {arrays: [{name: 'a', values: [1, 2, 3, 4]}, {name: 'out', values: [
 export default {
   id: 'block-total', title: 'One total for each block',
   objective: 'Add up the numbers of each block in shared memory.',
+  topics: ['reduction'],
   // The picture leaves the two totals open, because they are the question.
   intro: `<p>Often a program needs one total for each group of numbers, such as one for each day. In this program the threads add their numbers to <code>s</code>. This place is in shared memory, the small memory that the threads of one block share. An SM, short for streaming multiprocessor, is a group of cores that runs a block.</p>
 <ul>
@@ -62,6 +63,7 @@ print(out.copy_to_host())
 <p>Shared memory is not empty at the start. It can still hold numbers from a block that ran there before, also from the last time you ran a program.</p>
 <p>The array <code>out</code> does not need this, because it was copied from an array of zeros.</p>
 <p>So the program has two barriers, and each one has its reason. The first one stands between the 0 and the adding. The second one stands between the adding and the reading.</p>
+<p>Making one number out of many, such as the total of a block, is called a <strong>reduction</strong>.</p>
 <p class="takeaway"><strong>Remember:</strong> store a value in each place of shared memory before you read it or add to it.</p>`,
   tryIt: 'Change <code>s[0] = 0</code> to <code>s[0] = 100</code>. What are the two totals now?',
   fix: {

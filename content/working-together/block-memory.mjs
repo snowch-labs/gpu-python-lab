@@ -7,6 +7,7 @@ const one = {arrays: [{name: 'a', values: [10, 20, 30, 40]}, {name: 'out', value
 export default {
   id: 'block-memory', title: 'A small and fast memory',
   objective: 'Let the threads of a block swap numbers in shared memory.',
+  topics: ['shared memory'],
   intro: `<p>The GPU’s big memory is far away from the cores. So each SM, short for streaming multiprocessor, also has a small and fast memory of its own. It is called <strong>shared memory</strong>, because the threads of a block share it.</p>
 <figure class="intro-picture">${threadsPicture(one, {}, 'The GPU’s memory above holds the arrays a and out. Below it is an SM with threads 0 and 1 of one block, and with a small shared memory called s, which has two places.')}
 <figcaption>One block with its two threads. The array <code>s</code> is in shared memory. The program starts two such blocks.</figcaption></figure>

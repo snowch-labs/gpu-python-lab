@@ -5,6 +5,7 @@ const map = {gpus: 2, cpu: [{name: 'x', length: 4}], gpu: [[{name: 'a', length: 
 export default {
   id: 'gpu-to-gpu', title: 'Copy from one GPU to the other',
   objective: 'Copy an array straight from the memory of GPU 0 into the memory of GPU 1.',
+  topics: ['peer access'],
   intro: `<p>A copy can go straight from one GPU to the other, without the CPU. For that, GPU 1 needs permission to read the memory of GPU 0. This permission is called peer access. Line 15 gives it: <code>cuda.current_context()</code> gives the state of the selected GPU, which Numba calls its context, and <code>.handle</code> names that context.</p>
 <p>Line 17, <code>b.copy_to_device(a)</code>, copies the values of <code>a</code> on GPU 0 into <code>b</code> on GPU 1.</p>
 <figure class="intro-picture">${gpusPicture(map, {values: {x: X, a: X}, on: 0}, 'The CPU’s memory holds x with 1, 2, 3 and 4. GPU 0 holds a copy of it, a. The memory of GPU 1 is empty.')}
