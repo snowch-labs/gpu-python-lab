@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import {caches} from '../openings.mjs';
 import {cachePicture} from '../cycles.mjs';
 
 export default {
@@ -9,6 +10,7 @@ export default {
 <li>Each SM, a group of cores, has a small one. It is called the L1 cache.</li>
 <li>All SMs share a larger one, the L2 cache. It is nearer than the memory, but not as near as the L1 cache.</li>
 </ul>
+${caches('a', 'The places where a copy of <code>a</code> can stand. Before the first launch, all caches are empty.')}
 <p>Lines 12 and 13 start the same kernel on the same numbers. Each launch has 32 threads. That is one warp, a group that runs each instruction together. The page runs both launches in a model of a small GPU, and counts the <strong>cycles</strong>, the ticks of the GPU’s clock.</p>`,
   program: `from numba import cuda
 import numpy as np

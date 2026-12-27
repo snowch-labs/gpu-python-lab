@@ -117,6 +117,7 @@ never shows a new page with old styles. `course-files.json` lists every file for
 | `src/map.mjs`, `src/picture.mjs` | The drawing of the CPU and the GPU, and pictures made of numbers |
 | `content/memory.mjs` | The pictures in step 3 of part 2: one warp and the pieces of memory it asks for, and the warps of a launch |
 | `src/counts.mjs` | What the simulated GPU counted for each line, shown below Output in part 2 |
+| `content/openings.mjs` | The still pictures at the top of the lessons about cycles |
 | `content/cycles.mjs`, `src/cycles.mjs` | The pictures of cycles in the model GPU: what a warp waits for, warps that take turns, blocks on their SMs, and the caches. In step 3 and below Output |
 | `src/check.mjs`, `src/answer.mjs` | Whether a mended program is right, the answer after three wrong tries, and errors in one line |
 | `src/machine.mjs` | The link to the shared code runner and the runtime |

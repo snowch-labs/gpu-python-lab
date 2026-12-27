@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import {onceOrMonthly} from '../openings.mjs';
 import {cachePicture} from '../cycles.mjs';
 
 export default {
@@ -9,6 +10,7 @@ export default {
 <li><code>once</code> multiplies one time, by the growth of a whole year.</li>
 <li><code>monthly</code> multiplies 12 times, one after the other, by the growth of a month.</li>
 </ul>
+${onceOrMonthly}
 <p>Lines 22 and 23 start both kernels on the same numbers, one after the other. The blocks run on SMs, the groups of cores of the GPU. The model GPU on this page counts the <strong>cycles</strong> of each launch, the ticks of the GPU’s clock. The pictures show the first <strong>warp</strong> of each launch, 32 threads that run each instruction together.</p>`,
   program: `from numba import cuda
 import numpy as np

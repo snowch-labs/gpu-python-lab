@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import {oneAndEight} from '../openings.mjs';
 import {row, turnsPicture} from '../cycles.mjs';
 
 const one = row('I V7 I V7 I V7 I V7'), other = row('V4 I V7 I V7 I V7 I V3');
@@ -11,7 +12,8 @@ export default {
 <ul>
 <li>Line 13 lets the loop go round twice: first with 32 savings, then with 256.</li>
 <li>Line 16 starts one thread for each of them. That is one warp the first time, and 8 warps the second time.</li>
-</ul>`,
+</ul>
+${oneAndEight}`,
   program: `from numba import cuda
 import numpy as np
 

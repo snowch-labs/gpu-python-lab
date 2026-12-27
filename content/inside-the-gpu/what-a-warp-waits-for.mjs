@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import {warpAndMemory} from '../openings.mjs';
 import {linePicture, row} from '../cycles.mjs';
 
 // One warp, as the model GPU ran it. A run can take a few cycles more or fewer.
@@ -12,7 +13,8 @@ export default {
 <ul>
 <li>Line 11 starts one block of 32 threads. That is one warp. It runs on an SM, a group of the GPU’s cores.</li>
 <li>In line 7 each thread reads a number from the GPU’s memory, doubles it and stores it.</li>
-</ul>`,
+</ul>
+${warpAndMemory}`,
   program: `from numba import cuda
 import numpy as np
 
