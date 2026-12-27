@@ -50,6 +50,8 @@ export const CALLS = [
     manual: 'NumPy', docs: NUMPY + 'generated/numpy.full.html', words: 'fill mark constant', trial: START + 'marks = np.full(4, -1)\nprint(marks)', shows: '[-1 -1 -1 -1]'},
   {id: 'np-int32', group: ARRAY, name: 'np.int32', find: /np\.int32/, what: 'The type of a whole number that is stored in 32 bits.', example: 'values = np.zeros(4, np.int32)',
     manual: 'NumPy', docs: NUMPY + 'arrays.scalars.html#numpy.int32', words: 'integer dtype', trial: START + 'values = np.zeros(4, np.int32)\nprint(values.dtype)', shows: 'int32'},
+  {id: 'np-int8', group: ARRAY, name: 'np.int8', find: /np\.int8\b/, what: 'The type of a whole number that is stored in 8 bits, one byte. It holds the numbers from -128 to 127.', example: 'q = np.zeros(4, np.int8)',
+    manual: 'NumPy', docs: NUMPY + 'arrays.scalars.html#numpy.int8', words: 'integer dtype byte small', trial: START + 'q = np.zeros(4, np.int8)\nprint(q.dtype)', shows: 'int8'},
   {id: 'np-int64', group: ARRAY, name: 'np.int64', find: /np\.int64/, what: 'The type of a whole number that is stored in 64 bits. Whole numbers in a list become this type.', example: 'sums = np.zeros(2, np.int64)',
     manual: 'NumPy', docs: NUMPY + 'arrays.scalars.html#numpy.int64', words: 'integer dtype', trial: START + 'sums = np.zeros(2, np.int64)\nprint(sums.dtype)', shows: 'int64'},
   {id: 'atomic-max', group: SHARE, name: 'cuda.atomic.max(array, place, number)', find: /cuda\.atomic\.max\(/, what: 'Keeps the larger of a number and one place of an array in that place. No other thread can change that place in between.', example: 'cuda.atomic.max(big, 0, s[i])', note: 'Use it when several threads look for the largest number.',

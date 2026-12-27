@@ -62,6 +62,10 @@ import probabilities from './attention/probabilities.mjs';
 import noOverflow from './attention/no-overflow.mjs';
 import lookAtOthers from './attention/look-at-others.mjs';
 import wordsBefore from './attention/words-before.mjs';
+import sameKeys from './keep-and-reuse/same-keys.mjs';
+import promptFirst from './keep-and-reuse/prompt-first.mjs';
+import eightBits from './keep-and-reuse/eight-bits.mjs';
+import keptWords from './keep-and-reuse/kept-words.mjs';
 import blurPicture from './projects/blur.mjs';
 import blurOnTwo from './projects/blur-on-two.mjs';
 import slowKernel from './projects/slow-kernel.mjs';
@@ -114,6 +118,9 @@ const course = {
     {folder: 'attention', title: 'Attention',
       lead: 'Let each word look at the other words, and turn scores into probabilities.',
       lessons: [probabilities, noOverflow, lookAtOthers], task: wordsBefore},
+    {folder: 'keep-and-reuse', title: 'Keep and reuse',
+      lead: 'Keep the keys that the next word needs again, fill them from the prompt, and keep them in one byte each.',
+      lessons: [sameKeys, promptFirst, eightBits], task: keptWords},
   ],
   // The optional project at the end of a part, in a row of its own. `part` is the place of the part in plan.mjs, from 0.
   projects: [blurPicture, slowKernel, blurOnTwo],
