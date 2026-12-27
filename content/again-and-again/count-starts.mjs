@@ -33,6 +33,7 @@ const S = n => K.map((key, j) => j <= n ? 2 * key : '?'), after = [[2, '?', '?',
 export default {
   id: 'count-starts', title: 'Count the starts',
   objective: 'Count the launches of a model that writes word by word, and start each kernel once in each step.',
+  topics: ['launch overhead'],
   intro: `<p>A language model writes a text one word at a time, and does the same work for each new word. Here each new word keeps its key, which is its number minus 1. Then it gives each kept word a <strong>score</strong>: its own number times the key of that word.</p>
 <ul>
 <li>Line 17: <code>starts</code> counts the launches, the starts of a kernel. The program adds 1 after each launch.</li>
@@ -83,7 +84,7 @@ print(starts)
     {from: 24, to: 24, arrays: {k: keysOf(3), s: after[3]}, say: 'Output shows 14 starts, for a text of four words.'},
   ],
   after: `<h3>What does a start cost?</h3>
-<p>For each launch the CPU prepares the kernel and sends it to the GPU, and the GPU sets up its blocks. That takes time of its own, however little the kernel does. Here each launch has one thread, so the starts are most of the work.</p>
+<p>For each launch the CPU prepares the kernel and sends it to the GPU, and the GPU sets up its blocks. That takes time of its own, however little the kernel does. This time is called the <strong>launch overhead</strong>. Here each launch has one thread, so the starts are most of the work.</p>
 <p>A step can start <code>score</code> once, with one thread for each kept word. Then each word needs two starts, and the text of four words needs 8.</p>
 <p>The step of every word starts the same kernels in the same order. Some GPU libraries can record the starts of one step once, and replay the record for each word. The simulated GPU of this course cannot record and replay, so this page cannot show it or measure it.</p>
 <p class="takeaway"><strong>Remember:</strong> count the starts of each step. Start each kernel once, with one thread for each piece of work, and not once for each piece.</p>`,

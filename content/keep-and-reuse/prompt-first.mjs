@@ -75,7 +75,7 @@ print(k.copy_to_host())
 <p>All words of the prompt are known at the start. So many threads can make their keys side by side, in one launch.</p>
 <p>A new word is not known until the step before it has ended, because the model chooses it from the words so far. So the new words come one at a time, each in a launch of its own.</p>
 <p>A model keeps a second number for each word too, its <strong>value</strong>: the number that it passes on to each word that looks at it. A word looks at itself too. Kept keys and values are often called the <strong>KV cache</strong>. The array has room for the longest text, and fills up from the left.</p>
-<p>Making the keys of the whole prompt is called <strong>prefill</strong>. Going on with one word at a time is called <strong>decode</strong>.</p>
+<p>Filling the KV cache from the whole prompt is called <strong>prefill</strong>. Going on with one word at a time is called <strong>decode</strong>.</p>
 <p class="takeaway"><strong>Remember:</strong> make the keys of the whole prompt in one launch. Then each new word adds its key to the kept array, in a launch of its own.</p>`,
   tryIt: 'Give the prompt only three words: change line 14 to <code>keep[1, 3](x, k, 0)</code>. What happens to the key of word 3?',
   fix: {

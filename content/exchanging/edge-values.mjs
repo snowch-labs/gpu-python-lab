@@ -5,7 +5,7 @@ const map = {gpus: 2, cpu: [{name: 'x', length: 8}], gpu: [[{name: 'a', length: 
 export default {
   id: 'edge-values', title: 'A neighbour on the other GPU',
   objective: 'See which threads need a value from the other GPU when the work is split.',
-  topics: ['halo'],
+  topics: ['halo', 'stencil'],
   intro: `<p>The kernel <code>sum3</code> adds each value to its neighbours: the value before it and the value after it. The first and the last value have only one neighbour, so the two <code>if</code> lines skip a neighbour that is not there.</p>
 <p>All eight values of <code>x</code> are 1. The program splits them over two GPUs, as before: GPU 0 adds up in the first half, and GPU 1 in the second half.</p>
 <figure class="intro-picture">${gpusPicture(map, {values: {x: [...ONES, ...ONES]}}, 'The CPU’s memory holds x with eight ones. Below are GPU 0 and GPU 1, each with an empty memory of its own.')}
@@ -59,6 +59,7 @@ print(np.concatenate((y, z)))
   after: `<h3>Why are the two sums in the middle wrong?</h3>
 <p>On one GPU, place 3 has a neighbour after it, place 4. After the split, place 3 is the last place of <code>a</code> on GPU 0, and place 4 is the first place of <code>b</code> on GPU 1. Each GPU sees only its own half, so each of the two threads misses one neighbour.</p>
 <p>To mend it, each GPU gets one value more: the neighbour across the edge. GPU 0 gets <code>x[:5]</code>, places 0 to 4, and GPU 1 gets <code>x[3:]</code>, places 3 to 7. This extra value is called a halo. Each GPU still keeps only the sums of its own four places.</p>
+<p>A kernel in which each thread reads its own place and the places beside it is called a <strong>stencil</strong>.</p>
 <p class="takeaway"><strong>Remember:</strong> when a thread needs its neighbours, the threads at the edge of a half need a value from the other half. Give each half that value too, as a halo.</p>`,
   tryIt: 'Change <code>np.ones(8, np.int64)</code> to <code>np.arange(1, 9)</code>. Which two sums are wrong now?',
   fix: {

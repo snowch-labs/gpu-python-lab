@@ -55,7 +55,7 @@ test('every topic is explained in the lesson that it leads to, and stands in one
   assert.equal(new Set(topics.map(([topic]) => topic)).size, topics.length);
   for (const [topic, unit] of topics) {
     const {intro, places = [], after = '', fix, objective, title} = unit, told = [title, objective, intro, ...places.map(({say}) => say), after, fix.pass].join(' ').replace(/<[^>]+>/g, '').toLowerCase();
-    for (const word of topic.replace(/ \(.*\)$/, '').toLowerCase().split(/, | and /)) assert.ok(told.includes(word), `${unit.key}: ${word}`);
+    assert.ok(told.includes(topic.replace(/ \(.*\)$/, '').toLowerCase()), `${unit.key}: ${topic}`);
   }
   // Every chapter has topics, and the examples on the home page are among them.
   for (const {folder, units} of COURSE.chapters) assert.ok(units.some(({topics}) => topics?.length), folder);

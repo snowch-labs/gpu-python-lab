@@ -60,7 +60,7 @@ print(out.copy_to_host().sum())
   ],
   after: `<p>The same 32 numbers cost 4 requests or 32. When the threads of a warp read neighbours, they share the pieces. When each thread reads one row further, the distance is called a <strong>stride</strong>, and each thread needs a piece of its own.</p>
 <p>Each request takes time on a real GPU too, so programs try to let neighbouring threads read neighbouring values. Step 2 shows counts in this model GPU, not times.</p>
-<p>Reads that share requests like this are called <strong>coalesced reads</strong>.</p>
+<p>When neighbouring threads share requests, their reads are called <strong>coalesced reads</strong>.</p>
 <p class="takeaway"><strong>Remember:</strong> threads that read neighbours share their requests to memory.</p>`,
   tryIt: 'Change line 13 to <code>x = m[0, i]</code> too. Run it, and look at the requests of line 13.',
   fix: {

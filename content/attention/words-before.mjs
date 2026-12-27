@@ -82,7 +82,7 @@ export default {
     },
     solution: [['    # 1. If word j is not after\n    # word w, set e to math.exp\n    # of the score of word j for\n    # word w.\n', '    if j <= w:\n        a = q[w, 0] * k[j, 0]\n        b = q[w, 1] * k[j, 1]\n        e = math.exp(a + b)\n'],
       ['    # 2. Add the part of word j to\n    # the mix of word w.\n', '    m = e / t[0] * v[j]\n    cuda.atomic.add(out, w, m)\n']],
-    pass: 'Each block gave its word a mix of the values of the words up to it. A later word added 0, because its <code>e</code> stayed 0, so it took no part of the total. Leaving out the later words is called a <strong>causal mask</strong>.',
+    pass: 'Each block gave its word a mix of the values of the words up to it. A later word added 0, because its <code>e</code> stayed 0, so it took no part of the total. The rule that leaves out the later words is called a <strong>causal mask</strong>.',
   },
   done: 'This was the last page of this chapter. You can turn scores into probabilities, keep softmax from numbers that are too large, and let words look at each other as attention does.',
 };

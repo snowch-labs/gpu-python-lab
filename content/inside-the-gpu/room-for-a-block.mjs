@@ -61,7 +61,7 @@ print(a.copy_to_host().sum())
 </ul>
 <p>When one of these is used up, the next block waits. A real GPU works like this too, but it has more SMs and other sizes.</p>
 <p>So the order of the blocks is not yours to choose. A block may start only after another one has ended. That is why a kernel must not let one block wait for another.</p>
-<p>An SM has a fixed number of places for warps. The part of them that is in use is called its <strong>occupancy</strong>.</p>
+<p>The part of an SM’s places for threads that is in use is called its <strong>occupancy</strong>.</p>
 <p class="takeaway"><strong>Remember:</strong> a block starts only when an SM has room for it, and it keeps that room until it ends.</p>`,
   tryIt: 'Change line 11 to <code>double[5, 1024](a)</code>. How long does the last block wait before it starts?',
   fix: {

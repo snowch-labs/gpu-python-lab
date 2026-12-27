@@ -86,7 +86,7 @@ export function contents(plan, chapters) {
 const topicsOf = units => units.flatMap(({topics = []}) => topics);
 const about = (text, units) => [text, topicsOf(units).join(', ')].filter(Boolean).join(' Topics: ') + (topicsOf(units).length ? '.' : '');
 // Under the title of a chapter, without a name that the title holds already.
-const named = (title, units) => `<span class="home-topics">${esc(topicsOf(units).filter(topic => !title.toLowerCase().includes(topic.toLowerCase())).join(', '))}</span>`;
+const named = (title, units) => `<span class="home-topics"><span class="visually-hidden">Topics: </span>${esc(topicsOf(units).filter(topic => !title.toLowerCase().includes(topic.toLowerCase())).join(', '))}</span>`;
 // One row for each chapter. Its lessons are on the chapter's page.
 const liveChapter = ({number, folder, title, units}) => `<li><a href="${folder}/" data-chapter="${folder}"><span class="n"><span class="visually-hidden">Chapter </span>${number}</span> <span class="what">${esc(title)}</span> <span class="state" data-state></span> ${named(title, units)}</a></li>`;
 const plannedChapter = ({number, title}) => `<li><span class="home-planned"><span class="n"><span class="visually-hidden">Chapter </span>${number}</span> <span class="what">${esc(title)}</span> <span class="state">Planned</span></span></li>`;

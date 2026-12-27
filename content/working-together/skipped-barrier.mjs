@@ -5,6 +5,7 @@ const map = {arrays: [{name: 'a', values: [5, 1, 4, 2]}, {name: 'total', values:
 export default {
   id: 'skipped-barrier', title: 'A barrier inside an if',
   objective: 'Find the right place for a barrier in a program with an if.',
+  topics: ['deadlock'],
   // The picture shows who has a number to add. Who waits is the question.
   intro: `<p>A barrier is a line where the threads of a block wait for each other: <code>cuda.syncthreads()</code>. In this program it stands inside an <code>if</code>, so not every thread comes to it. The block runs on one SM, short for streaming multiprocessor, which is a group of cores.</p>
 <ul>
@@ -54,7 +55,7 @@ print(out.copy_to_host())
     {from: 20, to: 20, arrays: {total: [12]}, say: 'The array <code>out</code> is copied back to the CPU’s memory, and the program prints 0.'},
   ],
   after: `<h3>What does a real GPU do?</h3>
-<p>The rule is that all threads of a block come to the barrier, or none of them. When a program breaks this rule, nobody can say what happens. It can wait for ever, or give wrong numbers.</p>
+<p>The rule is that all threads of a block come to the barrier, or none of them. When a program breaks this rule, nobody can say what happens. It can wait for ever, which is called a <strong>deadlock</strong>, or give wrong numbers.</p>
 <p>So a barrier stands outside every <code>if</code> that is true for some threads only. In this program it belongs below line 10, as far to the left as the word <code>if</code>.</p>
 <p class="takeaway"><strong>Remember:</strong> a barrier works only when every thread of the block comes to it.</p>`,
   tryIt: 'Move line 10 to the left, so that it starts below the word <code>if</code> of line 7. What does Output show now?',

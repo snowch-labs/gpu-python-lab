@@ -37,7 +37,7 @@ print(out.copy_to_host().round(1))
 export default {
   id: 'look-at-others', title: 'One word looks at the others',
   objective: 'Let one word score the other words, and give it a mix of what they pass on.',
-  topics: ['attention', 'query, key and value'],
+  topics: ['attention', 'query', 'key', 'value'],
   intro: `<p>In a language model each word is a few numbers. Here one word looks at four words. It has a <strong>query</strong>, <code>q</code>: two numbers for what it looks for. Each of the four words has a <strong>key</strong>, two numbers for what it offers, and a <strong>value</strong>, one number that it passes on.</p>
 <ul>
 <li>Lines 8 and 9: thread j multiplies the query and the key of word j, number by number. The two results added are the score of word j. A key that fits the query gets a high score.</li>

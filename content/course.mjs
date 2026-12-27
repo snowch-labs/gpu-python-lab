@@ -128,7 +128,7 @@ const course = {
       lead: 'Let each word look at the other words, and turn scores into probabilities.',
       lessons: [probabilities, noOverflow, lookAtOthers], task: wordsBefore},
     {folder: 'keep-and-reuse', title: 'The KV cache',
-      lead: 'Keep the keys and values that the next word needs again, fill them from the prompt, and keep them in one byte each.',
+      lead: 'Keep the keys and values that the next word needs again, start with the whole prompt at once, and keep keys in one byte each.',
       lessons: [sameKeys, promptFirst, eightBits], task: keptWords},
     {folder: 'again-and-again', title: 'Fewer kernel launches',
       lead: 'Count the starts of each step, join small kernels, and group the words of each expert so that it starts once.',
