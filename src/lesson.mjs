@@ -218,7 +218,7 @@ export function mountLesson(article, {canRun}) {
     ui.output.classList.toggle('has-output', Boolean(now.output));
     // What the simulated GPU counted, below Output.
     if (ui.counts) {
-      const html = now.countsHtml = error ? '' : countsHtml(unit.counts, counts, source, unit.program) || cyclesHtml(mending ? unit.fix.cycles : unit.cycles, cycles, source, mending ? unit.fix.program : unit.program);
+      const html = now.countsHtml = error ? '' : countsHtml(unit.counts, counts, source, unit.program) || (mending ? cyclesHtml(unit.fix.cycles, cycles, source) : cyclesHtml(unit.cycles, cycles, source, unit.program));
       ui.counts.querySelector('[data-counts-body]').innerHTML = html;
       ui.counts.hidden = !html;
     }

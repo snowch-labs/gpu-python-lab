@@ -4,7 +4,7 @@ import {row, turnsPicture} from '../cycles.mjs';
 const one = row('I V7 I V7 I V7 I V7'), other = row('V4 I V7 I V7 I V7 I V3');
 export default {
   id: 'warps-take-turns', title: 'Warps take turns',
-  objective: 'Run one warp and then eight, and see why eight take hardly longer.',
+  objective: 'Run one warp and then eight on the same SM, and compare their cycles.',
   intro: `<p>An SM is a group of cores that runs the threads of a block. The threads run in groups of 32, called warps, and the threads of a warp run each instruction together. An instruction is one small step of the kernel, such as one multiplication.</p>
 <p>A <strong>cycle</strong> is one tick of the GPU’s clock. The model GPU on this page counts the cycles of each launch.</p>
 <p>The kernel works out how much money is saved after 20 years, when it grows by 5% each year. So each thread multiplies 20 times, one after the other.</p>
@@ -30,8 +30,8 @@ for n in (32, 256):
     grow[1, n](m, rate)
     print(m.copy_to_host()[-1])
 `, look: [[8, 9], [13, 13], [16, 16]],
-  question: 'The launch with one warp takes about 930 cycles. How many cycles does the launch with 8 warps take, on the same SM?',
-  choices: {A: 'about 970', B: 'about 3,700', C: 'about 7,400'}, right: 'A',
+  question: 'The launch with one warp takes about 950 cycles. How many cycles does the launch with 8 warps take, on the same SM?',
+  choices: {A: 'about 980', B: 'about 3,800', C: 'about 7,600'}, right: 'A',
   why: {
     A: '<strong>Yes, A.</strong> A warp spends most cycles waiting. While one warp waits, the SM starts an instruction of another. So 8 warps do 8 times the work in almost the same cycles.',
     B: '<strong>Not quite: it is A.</strong> A warp spends most cycles waiting. While one warp waits, the SM starts an instruction of another. So 8 warps do 8 times the work in almost the same cycles.',
@@ -57,7 +57,7 @@ for n in (32, 256):
     {from: 8, to: 9, rows: [one, other], upto: 32, say: 'So it goes on. Neither warp has to wait for the other, because their tall boxes stand in different cycles.'},
   ],
   after: `<h3>Why does a GPU want so many threads?</h3>
-<p>One warp leaves an SM with nothing to do in most cycles. More warps fill these cycles. The SM keeps many warps at the same time and changes from one to another in each cycle.</p>
+<p>One warp leaves an SM with nothing to do in most cycles. More warps fill these cycles. The SM keeps many warps at the same time and can change from one to another in each cycle.</p>
 <p>This goes well as long as there are free cycles. With very many warps, a warp that is ready has to wait for its turn, and the launch takes longer.</p>
 <p class="takeaway"><strong>Remember:</strong> while one warp waits, another can work. So many warps take hardly longer than one.</p>`,
   tryIt: 'Change 256 in line 13 to 1024. That is 32 times the work of the first launch. How many times the cycles does it take?',
@@ -84,7 +84,11 @@ print(out.copy_to_host().sum())
     cycles: {
       most: 1100,
       cards: [{picture: 'share', title: 'The first warp'}],
-      hints: ['More warps can work while others wait. How many threads does the launch need when each doubles one number?', 'With 1 for <code>each</code>, the launch needs a thread for each of the 512 numbers.'],
+      hints([{blockCount}], tries) {
+        // Blocks of a few threads give each few threads a warp of their own.
+        if (blockCount > 16) return `The launch has ${blockCount} small blocks, and each block takes a warp of its own. Put 32 threads or more in a block, so that the warps are full.`;
+        return tries ? 'With 1 for <code>each</code>, the launch needs a thread for each of the 512 numbers.' : 'More warps can work while others wait. How many threads does the launch need when each doubles one number?';
+      },
     },
     solution: [['double[1, 32](a, out, 16)', 'double[1, 512](a, out, 1)']],
     again: {find: /np\.ones\(512, np\.float32\)/, put: 'np.ones(512, np.float32) * 3', wanted: '3072.0', words: 'Output shows the wanted text, but not from the numbers in <code>a</code>. The page put 3 in every place, and Output was wrong.'},

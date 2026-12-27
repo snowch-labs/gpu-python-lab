@@ -32,7 +32,7 @@ export async function check({fix, isTask}, source, ask, tries = 0) {
     if (!took) return no('No launch was counted. The kernel should do the work.');
     if (took >= most) {
       // A list of hints, or a function that says from the launches what holds this program back.
-      const {hints} = fix.cycles, hint = typeof hints === 'function' ? hints(reply.cycles) : hints[Math.min(tries, hints.length - 1)];
+      const {hints} = fix.cycles, hint = typeof hints === 'function' ? hints(reply.cycles, tries) : hints[Math.min(tries, hints.length - 1)];
       return no(`Output is right, but the program takes ${number(took)} cycles in this model GPU. The goal is fewer than ${number(most)}. ${hint}`);
     }
     const fault = fix.cycles.refuse?.(source);

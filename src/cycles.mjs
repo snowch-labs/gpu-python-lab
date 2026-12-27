@@ -44,7 +44,8 @@ const PICTURES = {
 };
 
 // The inside of the box, as HTML, or '' when the run has no cycles. `given` is the program that the
-// lesson's words are about: the words are left out when the learner ran another one.
+// lesson's words are about: the words are left out when the learner ran another one. The titles for a
+// program to mend must be true for any program, so it has no `given`.
 export function cyclesHtml(spec, launches, source, given = source) {
   if (!spec || !launches?.length) return '';
   const told = same(source, given), widest = Math.max(...launches.flatMap(({warps}) => warps.slice(0, 1).map(warp => add(countsOf(warp)))));

@@ -27,14 +27,14 @@ export default {
   id: 'turn-each-row', kind: 'task', title: 'Two waits to find',
   objective: 'Find out from the cycles what a launch waits for, and take both waits away.',
   intro: `<p>The array <code>a</code> has 16 rows of 32 numbers. The kernel turns each row around, with one block for each row: the last number of a row comes first. Output shows the end of the first row, the start of the second, and the end of the last.</p>
-<p>The page runs the launch in a model of a small GPU with 2 SMs. It counts the <strong>cycles</strong>, the ticks of the GPU’s clock.</p>`,
+<p>The page runs the launch in a model of a small GPU. It has 2 SMs, the groups of cores that run the blocks. It counts the <strong>cycles</strong>, the ticks of the GPU’s clock.</p>`,
   program,
   fix: {
     goal: `<p>Output is right, but the launch takes about 2,300 cycles in this model GPU. Change the kernel so that it takes fewer than 1,100, with the same Output.</p>
 <p>Run the program first. The two pictures below Output show what holds it back:</p>
 <ul>
 <li>when each of the 16 blocks runs. Do all of them have room at once?</li>
-<li>what the first warp waits for. Does it read something from memory that it could work out?</li>
+<li>what the first warp waits for. A warp is 32 threads that run together, here one block. Does it read something from memory that it could work out?</li>
 </ul>`,
     program, wanted, shows: '[ 1  0 63 62] [481 480]',
     cycles: {

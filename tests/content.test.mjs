@@ -311,6 +311,11 @@ test('chapter 6 refuses a fast launch without its barrier, or with a shared arra
     assert.match(fix.cycles.refuse(good.replace('    cuda.syncthreads()\n', '').replace('    s[t] =', '    cuda.syncthreads()\n    s[t] =')), /must wait/, id);
     assert.match(fix.cycles.refuse(sized(threads / 2)), new RegExp(`has only ${threads / 2} places`), id);
     assert.match(fix.cycles.refuse(sized(threads * 2)), /as many as it uses/, id);
+    assert.equal(fix.cycles.refuse(sized(`${threads / 8} * 8`)), '', `${id}: a product`);
+    assert.equal(fix.cycles.refuse(sized(`8192 // ${8192 / threads}`)), '', `${id}: a division`);
+    assert.equal(fix.cycles.refuse(sized('PLACES')), '', `${id}: a name`);
+    assert.equal(fix.cycles.refuse(good.replace(/^ {4}/gm, '  ')), '', `${id}: two spaces`);
+    assert.match(fix.cycles.refuse(good.replace('    cuda.syncthreads()', '    if t == 0:\n        cuda.syncthreads()')), /must wait/, id);
   }
   // Without shared memory there is nothing to refuse.
   assert.equal(sharedFault('def f(a, out):\n    out[i] = a[31 - i]\n', 32), '');
