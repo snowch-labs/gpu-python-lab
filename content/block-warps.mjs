@@ -5,7 +5,7 @@
 //   warp    the number of the warp that the SM gives the line to. Its threads run the line
 //   values  the text of each array, by name, from this place on
 // `carry` in content/gpus.mjs is not needed: each place names the values that it shows.
-const n = x => Math.round(x * 10) / 10, SLOT = 7.2, LEFT = 62, TOP = 150, GAP = 54;
+const n = x => Math.round(x * 10) / 10, SLOT = 7.2, LEFT = 65, TOP = 150, GAP = 54;
 const tip = id => `<defs><marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M0 0L10 5L0 10z"/></marker></defs>`;
 
 export function blockPicture({sm: threads, rows: memory}, {from, warp = null, values = {}} = {}, label = '') {

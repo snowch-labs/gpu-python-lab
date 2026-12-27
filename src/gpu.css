@@ -43,7 +43,7 @@ html:not(.can-run) .needs-runtime,html.can-run .no-runtime{display:none!importan
 .is-tracing .map{display:block;padding-top:.8rem}.is-tracing .map-code{display:none}.is-tracing .map-picture{width:calc(100% - 1.6rem);margin:0 auto}.is-tracing .map-steps{margin-bottom:.6rem}.is-tracing .map-say{min-height:8.3rem;margin-top:.6rem}
 .gpu-map{display:block;width:100%;height:auto;font:14px system-ui,sans-serif}
 .gpu-map text{fill:currentColor}
-.gpu-map .h{font-weight:750;font-size:16px}.gpu-map .t{font-weight:650;font-size:13px}.gpu-map .s{font-size:13px;fill:var(--muted)}
+.gpu-map .h{font-weight:750;font-size:16px}.gpu-map .t{font-weight:650;font-size:14px}.gpu-map .s{font-size:14px;fill:var(--muted)}
 .gpu-map .c,.gpu-map .cell text{font:14px var(--mono)}
 .gpu-map .cell text{text-anchor:middle}
 .gpu-map .chip{fill:var(--page);stroke:var(--line);stroke-width:1.5}
@@ -53,7 +53,7 @@ html:not(.can-run) .needs-runtime,html.can-run .no-runtime{display:none!importan
 .gpu-map .core{fill:var(--line);opacity:.38}
 .gpu-map .move{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;opacity:0}
 .gpu-map marker path{fill:var(--accent)}
-.gpu-map .code{fill:var(--code-bg);stroke:transparent;stroke-width:2.5}.gpu-map .on-code{fill:var(--code-ink)}.gpu-map .tiny{font-size:12px}
+.gpu-map .code{fill:var(--code-bg);stroke:transparent;stroke-width:2.5}.gpu-map .on-code{fill:var(--code-ink)}
 .gpu-map [data-part]{opacity:0}.gpu-map .is-on{opacity:1}
 .gpu-map .is-hot .code,.gpu-map .is-hot .unit,.gpu-map .is-hot .cell rect{stroke:var(--accent);stroke-width:2.5}
 .gpu-map .is-hot .core.is-busy{fill:var(--accent);opacity:1}
@@ -133,8 +133,6 @@ html:not(.can-run) .needs-runtime,html.can-run .no-runtime{display:none!importan
 .cycles-swatch.is-V{background:var(--line)}.cycles-swatch.is-M{background:var(--ink)}.cycles-swatch.is-B{background:var(--done)}
 .cycles-swatch:is(.is-T,.is-U,.is-F){border:1px solid var(--muted)}.cycles-swatch.is-E{background:var(--soft);outline:1px solid var(--line);outline-offset:-1px}
 .cache-map .cell .is-empty{fill:none;stroke-dasharray:3 3}
-/* The cache with its layers: the words stay large enough on a narrow phone. */
-.layers-map .s,.layers-map .t{font-size:14px}
 .gpu-map .room{fill:none;stroke:var(--line);stroke-width:1.2;stroke-dasharray:4 3}
 .gpu-map .is-first{fill:none;stroke:var(--accent);stroke-width:2.5}.gpu-map .is-place{fill:var(--accent)}
 /* In an opening the picture has a margin inside its frame, so its small words need more: 11 px at a width of 320 px. */

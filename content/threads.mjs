@@ -18,7 +18,7 @@
 // An array can have a `part`, as {name, from, count}: some of its places that have a name of their own. A frame shows it.
 // `names` has the numbers of the threads, when the picture leaves some of them out.
 const WIDTH = 320, CELL = 30, GAP = 24;
-// Five threads stand a little closer, so that their names stay inside the box.
+// Five threads stand a little closer, so that their names stay inside the box. The letters of the names do too.
 const threadAt = (i, threads) => threads > 4 ? 5 + (WIDTH - 10) * (i + .5) / threads : WIDTH * (i + .5) / threads;
 
 function layout(arrays) {
@@ -58,7 +58,7 @@ export function threadsPicture({arrays, threads, group, names, shared, blocks = 
   }).join('');
   return `<svg class="gpu-map" viewBox="0 0 320 ${(shared ? 316 : 240) - lift - near}" role="img" ${label ? `aria-label="${label}"` : 'aria-labelledby="map-title map-say"'}>${label ? '' : '<title id="map-title">The arrays in the GPU’s memory above, and the threads that use them below</title>'}<defs><marker id="${tip}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M0 0L10 5L0 10z"/></marker></defs><rect class="chip" x="1" y="1" width="318" height="86" rx="12"/><text class="s" x="11" y="20">GPU memory</text>${arrays.map(box).join('')}${lift ? `<g transform="translate(0 -${lift})">` : ''}${chips}${Array.from({length: threads}, (_, i) => {
     const x = n(threadAt(i, threads)), idle = waits.includes(i), busy = [...reads, ...stores, ...takes, ...puts.map(k => [k])].some(([thread]) => thread === i);
-    return `<g class="is-on${busy ? ' is-hot' : ''}"><g class="thread${idle ? ' is-idle' : ''}"><circle cx="${x}" cy="162" r="16"/><text class="number" x="${x}" y="167">${(numbers ?? hold)[i] ?? ''}</text></g><text class="s" x="${x}" y="194" text-anchor="middle">${threads > 5 ? '' : 'thread '}${names?.[i] ?? i}</text><text class="t" x="${x}" y="210" text-anchor="middle">${idle ? 'waits' : ''}</text></g>`;
+    return `<g class="is-on${busy ? ' is-hot' : ''}"><g class="thread${idle ? ' is-idle' : ''}"><circle cx="${x}" cy="162" r="16"/><text class="number" x="${x}" y="167">${(numbers ?? hold)[i] ?? ''}</text></g><text class="s" x="${x}" y="194" text-anchor="middle"${threads === 5 ? ' letter-spacing="-.35"' : ''}>${threads > 5 ? '' : 'thread '}${names?.[i] ?? i}</text><text class="t" x="${x}" y="210" text-anchor="middle">${idle ? 'waits' : ''}</text></g>`;
   }).join('')}${reads.map(([thread, name, i]) => line([at[name].middle(i), 80], [threadAt(thread, threads), 143])).join('')}${stores.map(([thread, name, i]) => line([threadAt(thread, threads), 143], [at[name].middle(i), 80])).join('')}${puts.map(i => line([threadAt(i, threads), 216], [home(under(i)), 239])).join('')}${takes.map(([i, from]) => line([home(from), 239], [threadAt(i, threads), 216])).join('')}${lift ? '</g>' : ''}</svg>`;
 }
 const still = (height, label, body) => `<svg class="gpu-map" viewBox="0 0 320 ${height}" role="img" aria-label="${label}">${body}</svg>`;

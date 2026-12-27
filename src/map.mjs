@@ -13,10 +13,10 @@ const cells = (x, y, w, h, count, values = []) => Array.from({length: count}, (_
 const arrow = (name, path) => `<path class="move" data-part="${name}" d="${path}" marker-end="url(#tip)"/>`;
 // Where the arrays and the code stand. Six places need narrower cells than four.
 const LAYOUT = {
-  4: {values: [17, 23], python: [127, 66], copy: [211, 23], out: [56, 34], code: [210, 92], radius: 13},
+  4: {values: [17, 23], python: [127, 66], copy: [211, 23], out: [56, 34], code: [198, 104], radius: 13},
   // Two arrays on the GPU: `a` on the left is read, `out` on the right is written.
   two: {values: [17, 23], python: [127, 66], copy: [211, 23], a: [20, 27], out: [138, 27], code: [252, 52], radius: 12},
-  6: {values: [17, 15], python: [113, 58], copy: [180, 21], out: [48, 30], code: [236, 68], radius: 12},
+  6: {values: [17, 15], python: [113, 58], copy: [180, 21], out: [48, 30], code: [232, 76], radius: 12},
 };
 
 // `threads` run in each block. With two blocks, each SM gets one. `reads` holds the values of a second
@@ -45,7 +45,7 @@ ${reads ? `<g data-part="a"><text class="c" x="20" y="175">a</text>${cells(20, 1
 <g data-part="out"><text class="c" x="138" y="175">out</text>${cells(138, 181, 27, 32, 4)}</g>
 <g data-part="gpu-code"><text class="s" x="306" y="175" text-anchor="end">GPU code</text><rect class="code" x="252" y="181" width="52" height="32" rx="5"/><text class="c on-code" x="278" y="202" text-anchor="middle">${kernel}</text></g>`
     : `<g data-part="out"><text class="c" x="${at.out[0] - 8}" y="190" text-anchor="end">out</text>${cells(at.out[0], 168, at.out[1], 36, places)}</g>
-<g data-part="gpu-code"><rect class="code" x="${at.code[0]}" y="165" width="${at.code[1]}" height="42" rx="5"/><text class="c on-code" x="${centre(at.code)}" y="183" text-anchor="middle">${kernel}</text><text class="on-code tiny" x="${centre(at.code)}" y="200" text-anchor="middle">GPU code</text></g>`}
+<g data-part="gpu-code"><rect class="code" x="${at.code[0]}" y="165" width="${at.code[1]}" height="42" rx="5"/><text class="c on-code" x="${centre(at.code)}" y="183" text-anchor="middle">${kernel}</text><text class="on-code" x="${centre(at.code)}" y="200" text-anchor="middle">GPU code</text></g>`}
 ${arrow('to-gpu', `M${centre(at.values, places)} 85C${centre(at.values, places)} 126 ${reads ? '74 130 74 179' : '124 120 124 163'}`)}${arrow('send', `M${centre(at.python)} 85C${centre(at.python)} 122 ${at.code[0] + 9} 122 ${at.code[0] + 9} ${reads ? 179 : 161}`)}${arrow('to-cpu', `M${reads ? '192 181C192' : '158 165C158'} 120 ${centre(at.copy, places)} 130 ${centre(at.copy, places)} 87`)}
 <g data-part="busy"><rect class="unit" x="10" y="${top}" width="146" height="106" rx="8"/><text class="t" x="20" y="${top + 19}">SM 1</text>${cores(10, firsts[0])}</g>
 <g${blocks > 1 ? ' data-part="busy"' : ''}><rect class="unit" x="165" y="${top}" width="145" height="106" rx="8"/><text class="t" x="175" y="${top + 19}">SM 2</text>${cores(165, firsts[1])}</g>
