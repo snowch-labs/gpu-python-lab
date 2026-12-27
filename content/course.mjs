@@ -65,6 +65,7 @@ import wordsBefore from './attention/words-before.mjs';
 import sameKeys from './keep-and-reuse/same-keys.mjs';
 import promptFirst from './keep-and-reuse/prompt-first.mjs';
 import eightBits from './keep-and-reuse/eight-bits.mjs';
+import cacheSize from './keep-and-reuse/cache-size.mjs';
 import keptWords from './keep-and-reuse/kept-words.mjs';
 import countStarts from './again-and-again/count-starts.mjs';
 import joinKernels from './again-and-again/join-kernels.mjs';
@@ -128,8 +129,8 @@ const course = {
       lead: 'Let each word look at the other words, and turn scores into probabilities.',
       lessons: [probabilities, noOverflow, lookAtOthers], task: wordsBefore},
     {folder: 'keep-and-reuse', title: 'The KV cache',
-      lead: 'Keep the keys and values that the next word needs again, start with the whole prompt at once, and keep keys in one byte each.',
-      lessons: [sameKeys, promptFirst, eightBits], task: keptWords},
+      lead: 'Keep the keys and values that the next word needs again, start with the whole prompt at once, and work out how many words fit in memory.',
+      lessons: [sameKeys, promptFirst, eightBits, cacheSize], task: keptWords},
     {folder: 'again-and-again', title: 'Fewer kernel launches',
       lead: 'Count the starts of each step, join small kernels, and group the words of each expert so that it starts once.',
       lessons: [countStarts, joinKernels, experts], task: groupWords},
