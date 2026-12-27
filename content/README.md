@@ -41,6 +41,8 @@ Before the page runs a program of a lesson, a chapter task or a project, it look
 of its own number in a shared array, and a block has more threads than places (`outsideShared` in `content/shared-places.mjs`).
 Then it says so and runs nothing. It stays silent when the program does not show this without doubt.
 
+`map.layers` draws step 3 as a KV cache, a table for each layer: `content/layers.mjs` says what a place can hold.
+
 `map.cycles` draws step 3 with a picture of `content/cycles.mjs`. The numbers there are written down from a run of
 the model GPU. Write "about" for a number of cycles, "in this model GPU", and never a time. The timing model is slow: keep a launch
 under about 10,000 cycles and 8,192 threads, so that a phone shows it in a few seconds.
