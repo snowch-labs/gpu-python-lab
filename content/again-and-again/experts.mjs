@@ -17,20 +17,20 @@ d = cuda.to_device(zero)
 tally[1, 7](e, d)
 m = d.copy_to_host()
 pos = np.zeros(4, np.int32)
-for x in range(1, 4):
-    pos[x] = pos[x - 1] + m[x]
+for g in range(1, 4):
+    pos[g] = pos[g - 1] + m[g]
 print(m, pos)
 `;
-const others = keptLines(mend, ['    pos[x] = pos[x - 1] + m[x]']);
+const others = keptLines(mend, ['    pos[g] = pos[g - 1] + m[g]']);
 const E = [1, 0, 1, 2, 0, 1], all = [0, 1, 2, 3, 4, 5];
 const map = {arrays: [{name: 'e', values: E}, {name: 'c', values: [0, 0, 0]}], threads: 6, group: 'one block'};
 export default {
   id: 'experts', title: 'Send each word to its expert',
   objective: 'Count the words of each expert, and find where the group of each expert begins.',
-  intro: `<p>Some language models have several small parts, called <strong>experts</strong>, and each word goes to one of them. Each expert is a kernel. To start each expert once, and not once for each word, the words of one expert must stand together in a group. Here six words go to three experts, 0, 1 and 2.</p>
+  intro: `<p>Some language models have several small parts, called <strong>experts</strong>, and each word goes to one of them. The work of each expert runs in a kernel. To start each expert once, and not once for each word, the words of one expert must stand together in a group. Here six words go to three experts, 0, 1 and 2.</p>
 <ul>
 <li>Line 7: thread i adds 1 to the count of the expert of word i, <code>c[e[i]]</code>. Two threads may add to the same count at the same time, so the line uses <code>cuda.atomic.add</code>.</li>
-<li>Lines 16 to 18: <code>at[x]</code> is the place where the group of expert x begins. <code>range(1, 3)</code> counts 1 and 2.</li>
+<li>Lines 16 to 18: <code>at[g]</code> is the place where the group of expert g begins. <code>range(1, 3)</code> counts 1 and 2.</li>
 </ul>
 <figure class="intro-picture">${threadsPicture(map, {}, 'The GPU’s memory holds the experts e of six words, 1, 0, 1, 2, 0 and 1, and three counts c, each 0. Below them are six threads of one block.')}
 <figcaption>Thread i works for word i, which goes to expert <code>e[i]</code>.</figcaption></figure>`,
@@ -50,8 +50,8 @@ c = cuda.to_device(zero)
 count[1, 6](e, c)
 n = c.copy_to_host()
 at = np.zeros(3, np.int32)
-for x in range(1, 3):
-    at[x] = at[x - 1] + n[x - 1]
+for g in range(1, 3):
+    at[g] = at[g - 1] + n[g - 1]
 print(n, at)
 `, look: [[16, 18]],
   question: 'The groups stand one after the other: expert 0, then 1, then 2. What will Output show?',
@@ -79,8 +79,8 @@ print(n, at)
     goal: 'Here seven words go to four experts. Output should show <code>m</code>, the count of each expert, and <code>pos</code>, the place where its group begins: <code>[2 1 3 1] [0 2 3 6]</code>. The places are wrong. Change one line.',
     program: mend, wanted: '[2 1 3 1] [0 2 3 6]',
     hints: ['The group of expert 1 comes right after the group of expert 0. How many places does the group of expert 0 fill?', 'Each group begins where the group before it ends: add the count of the expert before, <code>x - 1</code>.'],
-    refuse: source => others(source) ? '' : 'Change only the line that works out <code>pos[x]</code>, and leave the other lines as they were.',
-    solution: [['    pos[x] = pos[x - 1] + m[x]', '    pos[x] = pos[x - 1] + m[x - 1]']],
+    refuse: source => others(source) ? '' : 'Change only the line that works out <code>pos[g]</code>, and leave the other lines as they were.',
+    solution: [['    pos[g] = pos[g - 1] + m[g]', '    pos[g] = pos[g - 1] + m[g - 1]']],
     again: {find: /experts = \[2, 2, 0, 1, 2, 0, 3\]/, put: 'experts = [0, 3, 3, 1, 0, 2, 3]', wanted: '[2 1 1 3] [0 2 3 4]', words: 'The output is right for these experts, but not for other ones. Let the program count the words and work out the places.'},
     pass: 'Each group now begins after the words of all experts before it, so no two groups share a place.',
   },

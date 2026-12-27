@@ -60,7 +60,10 @@ export default {
       if (got.length !== 6) return `The page finds ${got.length} numbers in Output, and not six. Does the program print <code>out</code> as it is?`;
       if (got.every(n => n === 0)) return 'Every place of <code>out</code> is still 0. Does part 2 store the word <code>x[i]</code> in <code>out</code>?';
       if (same(got, grouped([0, 1, 2, 3, 4, 5]))) return 'Output shows the numbers of the words, 0 to 5, in the right places. Store the word itself, <code>x[i]</code>, and not its number <code>i</code>.';
-      if (same(got, wanted.slice().reverse())) return 'The groups stand in the wrong order. Expert 0 comes first, and the group of expert x begins at <code>first[x]</code>.';
+      if (same(got, wanted.slice().reverse())) return 'The groups stand in the wrong order. Expert 0 comes first, and the group of expert g begins at <code>first[g]</code>.';
+      // No word is 0, so a 0 in out is a place that no word reached.
+      const empty = got.indexOf(0);
+      if (empty >= 0) return `Place ${empty} of <code>out</code> is still 0, so some words share a place, or are not stored. Does each word go to <code>first[e[i]] + r</code>: the place where its group begins, plus <code>r</code>?`;
       if (!same([...got].sort((m, n) => m - n), [...WORDS].sort((m, n) => m - n))) return 'Some words are missing from Output, or stand twice. Does each thread store its own word, <code>x[i]</code>? And does it count in <code>r</code> only the words before it that go to its own expert?';
       return `Each word is there once, but not in its place yet. Output should show ${row(wanted)}: the group of expert 0, then 1, then 2, each in the order of the text.`;
     },

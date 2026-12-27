@@ -85,7 +85,7 @@ print(starts)
   after: `<h3>What does a start cost?</h3>
 <p>For each launch the CPU prepares the kernel and sends it to the GPU, and the GPU sets up its blocks. That takes time of its own, however little the kernel does. Here each launch has one thread, so the starts are most of the work.</p>
 <p>A step can start <code>score</code> once, with one thread for each kept word. Then each word needs two starts, and the text of four words needs 8.</p>
-<p>The step of every word starts the same kernels in the same order. Some GPU libraries can record the starts of one step once, and replay the record for each word. Numba, which this course uses, cannot do that. So this page cannot show it, and says nothing about the time that it saves.</p>
+<p>The step of every word starts the same kernels in the same order. Some GPU libraries can record the starts of one step once, and replay the record for each word. The runtime of this course cannot record and replay, so this page cannot show it. It also cannot say how much time a replay would save.</p>
 <p class="takeaway"><strong>Remember:</strong> count the starts of each step. Start each kernel once, with one thread for each piece of work, and not once for each piece.</p>`,
   tryIt: 'Let only three words come: make line 18 <code>for n in range(3):</code>. How many starts are there now?',
   fix: {

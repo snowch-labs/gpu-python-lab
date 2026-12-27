@@ -78,10 +78,10 @@ export default {
   mapIntro: 'Watch what each launch does with the word that it works on.',
   map,
   places: [
-    {from: 22, to: 22, hold: ['6'], reads: [[0, 'x', 0]], stores: [[0, 'k', 0]], arrays: {k: [6, 0, 0]}, say: '<code>key</code> reads word 0, 3, and stores its key, 6. Most of the cycles of this launch go to waiting: for the word from memory, and for its store.'},
-    {from: 23, to: 23, hold: ['4'], reads: [[0, 'x', 0]], stores: [[0, 'v', 0]], arrays: {k: [6, 0, 0], v: [4, 0, 0]}, say: '<code>val</code> reads word 0 again and stores its value, 4. This launch has its own waits, even for so little work.'},
-    {from: 25, to: 25, hold: ['2'], reads: [[0, 'x', 1]], stores: [[0, 'k', 1], [0, 'v', 1]], arrays: {k: [6, 2, 0], v: [4, 2, 0]}, say: '<code>both</code> reads word 1 once, and stores its key and its value. It waits for memory only once.'},
-    {from: 26, to: 27, arrays: {k: [6, 2, 0], v: [4, 2, 0]}, say: 'Output shows the keys and the values. The cycles below Output show the three launches side by side.'},
+    {from: 23, to: 23, hold: ['6'], reads: [[0, 'x', 0]], stores: [[0, 'k', 0]], arrays: {k: [6, 0, 0]}, say: '<code>key</code> reads word 0, 3, and stores its key, 6. Most of the cycles of this launch go to waiting: for the word from memory, and for its store.'},
+    {from: 24, to: 24, hold: ['4'], reads: [[0, 'x', 0]], stores: [[0, 'v', 0]], arrays: {k: [6, 0, 0], v: [4, 0, 0]}, say: '<code>val</code> reads word 0 again and stores its value, 4. This launch has its own waits, even for so little work.'},
+    {from: 26, to: 26, hold: ['2'], reads: [[0, 'x', 1]], stores: [[0, 'k', 1], [0, 'v', 1]], arrays: {k: [6, 2, 0], v: [4, 2, 0]}, say: '<code>both</code> reads word 1 once, and stores its key and its value. It waits for memory only once.'},
+    {from: 27, to: 28, arrays: {k: [6, 2, 0], v: [4, 2, 0]}, say: 'Output shows the keys and the values. The cycles below Output show the three launches side by side.'},
   ],
   after: `<h3>Why does one launch cost less?</h3>
 <p>In this model GPU most cycles of a small launch go to waiting: for the numbers from memory, and for the stores to end. Two launches wait twice. One launch that does both jobs waits once, and it reads the word only once.</p>
@@ -91,7 +91,7 @@ export default {
   fix: {
     goal: 'This program should keep the key and the value of each word with one start for each word. The kernel <code>both</code> does not do the work of <code>val</code> yet, so every value is 0. Change one line of <code>both</code>.',
     program: mend, wanted: '[4. 2. 5.]\n[10.  0. 15.]',
-    hints: ['Which line stores the value of a word? Which kernel holds it now?', 'Put the line of <code>val</code> in the place of the comment in <code>both</code>.'],
+    hints: ['Which line stores the value of a word? Which kernel holds it now?', 'Copy the line of <code>val</code> into the place of the comment in <code>both</code>, with the same indent.'],
     refuse: source => others(source) ? '' : 'Change only the comment in <code>both</code>, and leave the other lines as they were.',
     solution: [['    # The work of val goes here.\n', '    v[n] = x[n] * 5\n']],
     cycles: {
