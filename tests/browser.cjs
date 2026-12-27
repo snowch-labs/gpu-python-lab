@@ -455,6 +455,15 @@ const layout = () => {
       await go(`${lesson.key}/`); await step(page, 'run'); await page.fill('[data-code]', wide); await run(page);
       assert.match(await text(page, 'status'), /^The program was not run\. A block has 512 threads, and \w+ has \d+ places\./);
       assert.equal(await page.locator('[data-guess-feedback]').isVisible(), false);
+      const note = page.locator('#main').getByText('The question is about the program as given.');
+      assert.match((await note.allInnerTexts()).join(' '), /Your changed program was not run\./);
+      assert.doesNotMatch(await page.locator('#main').innerText(), /The last run was of your changed program/);
+      // A project says it in a hint, and its step is not done.
+      const [project] = COURSE.projects;
+      await go(`${project.key}/`);
+      await page.fill('[data-code]', wide); await run(page);
+      assert.match(await text(page, 'fix-feedback'), /^Not right yet\.\s+A block has 512 threads, and \w+ has \d+ places\./);
+      assert.deepEqual([await text(page, 'status'), await text(page, 'output'), await page.locator('[data-next-step]').isVisible()], ['The program was not run.', '', false]);
       await go(`${unit.key}/`);
       // The simulated GPU still works, and the right answer passes.
       await page.fill('[data-code]', solved(unit.fix)); await run(page);

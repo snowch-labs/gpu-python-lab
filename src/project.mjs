@@ -7,7 +7,7 @@
 // mountProject(article) gives back what ends the page, because the next one comes in the same window (app.mjs).
 import {COURSE} from '../content/course.mjs';
 import {TRIES, friendly, missed} from './answer.mjs';
-import {check} from './check.mjs';
+import {check, early} from './check.mjs';
 import {countsHtml} from './counts.mjs';
 import {FILE, leave, warmUp, work as onGPU} from './machine.mjs';
 import {numbersIn, pixels} from './picture.mjs';
@@ -155,8 +155,10 @@ export function mountProject(article, {canRun}) {
     ui.output.textContent = '';
     ui.output.classList.remove('has-output', 'is-stale');
     draw();
-    let verdict = null;
-    try {
+    // One mistake can stop the simulated GPU. The page says so in a hint and does not run the program, as in a lesson.
+    let verdict = early(source);
+    if (verdict) now.status = 'The program was not run.';
+    else try {
       await onGPU(client, async ask => {
         let reply;
         const shown = async text => {

@@ -41,7 +41,7 @@ export function mountLesson(article, {canRun}) {
   // The work as it was stored when this page last saw it.
   let known = workIn(saved), stored = Object.keys(saved).length > 0, steps = null, busy = false, over = false;
   const client = {};
-  // What the last run of each program left: {ran, output, error, line, status, missed}.
+  // What the last run of each program left: {ran, output, error, line, status, missed, refused}.
   const results = {example: {}, fix: {}};
   const work = mode => record.mode === mode ? ui.code.value : record[mode] ?? given[mode];
   const fixing = () => record.mode === 'fix', result = () => results[record.mode];
@@ -176,7 +176,7 @@ export function mountLesson(article, {canRun}) {
     // beside the example, which has no hints.
     const stopped = early(source);
     let verdict = mending ? stopped : null;
-    if (stopped) Object.assign(now, mending ? {status: 'The program was not run.'} : {status: `The program was not run. ${stopped.text.replace(/<[^>]+>/g, '')}`, missed: true});
+    if (stopped) Object.assign(now, mending ? {status: 'The program was not run.'} : {status: `The program was not run. ${stopped.text.replace(/<[^>]+>/g, '')}`, missed: true, refused: true});
     else try {
       await onGPU(client, async ask => {
         let reply;
@@ -364,6 +364,7 @@ export function mountLesson(article, {canRun}) {
       get done() { return record.done; },
       get shown() { return result().ran; },
       get failed() { return Boolean(result().error); },
+      get refused() { return Boolean(result().refused); },
       get missed() { return ['example', 'fix'].filter(mode => results[mode].missed).map(mode => ({mode}))[0]; },
     }, {bring, moved: () => save()});
     ends.push(() => steps.remove());
