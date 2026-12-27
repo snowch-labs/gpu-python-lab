@@ -275,8 +275,8 @@ const launchOf = (memory, {blocks = 1, start = 1} = {}) => {
     warps: [warp, {...warp, warp: 4}], timeline: [0, 4].map(id => ({block: 0, warp: id, sm: 0, steps: `IM${'M'.repeat(memory)}${'IVVVVVVV'.repeat(6)}`}))};
 };
 test('cycles: a program to mend with a goal in cycles passes only below it, and its hint fits what it waits for', async () => {
-  const timed = units.filter(({fix}) => fix.cycles);
-  assert.equal(timed.length, 5);
+  const timed = units.filter(({fix}) => fix.cycles?.most);
+  assert.equal(timed.length, 7);
   for (const {fix, isTask, key} of timed) {
     const good = solved(fix), right = {output: isTask ? fix.wanted.join(' ') : fix.wanted}, again = {output: isTask ? fix.again.wanted.join(' ') : fix.again.wanted}, unit = {fix, isTask};
     assert.equal((await check(unit, good, say([{...right, cycles: [launchOf(100)]}, again]))).pass, true, key);
@@ -323,4 +323,19 @@ test('chapter 6 refuses a fast launch without its barrier, or with a shared arra
   }
   // Without shared memory there is nothing to refuse.
   assert.equal(sharedFault('def f(a, out):\n    out[i] = a[31 - i]\n', 32), '');
+});
+test('a comparison is fair only with the same threads, a fresh copy for the second launch, and the right size', async () => {
+  const pair = (first, second) => [first, second].map(({cycles, misses, warps = 32}) => ({cycles, blockCount: 1, warps: Array(warps), caches: {l2: {misses, accesses: 1152}}}));
+  const {fix} = units.find(({id}) => id === 'before-and-after'), {judge} = fix.cycles, {explain} = fix;
+  assert.equal(judge(pair({cycles: 5300, misses: 1152}, {cycles: 4200, misses: 1152})), '');
+  assert.match(judge(pair({cycles: 5300, misses: 1152}, {cycles: 2600, misses: 128})), /finds its readings in the cache/);
+  assert.match(judge(pair({cycles: 5300, misses: 1152}, {cycles: 5300, misses: 1152})), /not better yet/);
+  assert.match(judge(pair({cycles: 5300, misses: 1152}, {cycles: 4200, misses: 1152, warps: 1})), /same blocks and threads/);
+  assert.match(judge([]), /^The program has 0 launches/);
+  assert.match(explain([256, 256]), /still compares with 32 sensors/);
+  assert.match(explain([8192, 1024]), /do not give the same/);
+  const same = units.find(({id}) => id === 'the-same-start').fix.cycles.judge, launch = memory => ({warps: [{memory}, {memory}]});
+  assert.equal(same([launch(500), launch(490)]), '');
+  assert.match(same([launch(500), launch(265)]), /still finds its numbers in the cache/);
+  assert.match(same([launch(500)]), /starts 1 launch\./);
 });

@@ -46,6 +46,10 @@ import readOnce from './less-work/read-once.mjs';
 import blockSize from './less-work/block-size.mjs';
 import warpsTalk from './less-work/warps-talk.mjs';
 import oneSum from './less-work/one-sum.mjs';
+import whatHoldsItBack from './comparing/what-holds-it-back.mjs';
+import theSameStart from './comparing/the-same-start.mjs';
+import theSizeOfTheJob from './comparing/the-size-of-the-job.mjs';
+import beforeAndAfter from './comparing/before-and-after.mjs';
 import ownMemory from './two-gpus/own-memory.mjs';
 import splitWork from './two-gpus/split-work.mjs';
 import gpuToGpu from './two-gpus/gpu-to-gpu.mjs';
@@ -98,6 +102,9 @@ const course = {
     {folder: 'less-work', title: 'Less work',
       lead: 'Read a value once, fill the warps, and let the threads of a warp pass values to each other.',
       lessons: [readOnce, blockSize, warpsTalk], task: oneSum},
+    {folder: 'comparing', title: 'Comparing two programs fairly',
+      lead: 'Find out what holds a kernel back, and give two versions the same start and the size of the real job.',
+      lessons: [whatHoldsItBack, theSameStart, theSizeOfTheJob], task: beforeAndAfter},
     {folder: 'two-gpus', title: 'Two GPUs, two memories',
       lead: 'Split the work, join the results, and copy from one GPU to the other.',
       lessons: [ownMemory, splitWork, gpuToGpu], task: joinOnOne},

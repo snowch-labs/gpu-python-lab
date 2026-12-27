@@ -101,6 +101,13 @@ export function blocksPicture({blocks, sms = 2, cycles}, {at, label = ''} = {}) 
   return svg(y + 16, label, `${body}<text x="${LEFT}" y="${y + 11}" class="s">cycle 0</text><text x="${WIDTH - LEFT}" y="${y + 11}" text-anchor="end" class="s">${number(cycles)}</text>`);
 }
 
+// A few numbers side by side: `items` is a list of [name, value]. The shortest bar is the best one.
+export function barsPicture(items, {unit = 'cycles', whole, label = ''} = {}) {
+  const most = whole ?? Math.max(...items.map(([, value]) => value)), high = 44;
+  return svg(items.length * high + 2, label, items.map(([name, value], i) => `<text x="${LEFT}" y="${i * high + 16}" class="t">${esc(name)}</text><text x="${WIDTH - LEFT}" y="${i * high + 16}" text-anchor="end" class="s">${number(value)} ${unit}</text>` +
+    `<rect x="${LEFT}" y="${i * high + 22}" width="${n(Math.max(2, WIDE * value / most))}" height="14" rx="3" class="cycles-block"/>`).join(''));
+}
+
 // Two SMs, each with its L1 cache, the L2 cache below them, and the GPU's memory. `has` lists where
 // the numbers of an array stand: 'memory', 'L2', and an SM's number for its L1. `way` is the way they
 // go, as a list of [from, to] with the same names.

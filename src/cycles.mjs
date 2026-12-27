@@ -5,8 +5,9 @@
 //   share   where the cycles of the first warp went, as one bar and a list
 //   turns   warps that share a scheduler, cycle by cycle, after the longest wait for memory
 //   blocks  which SM ran each block, and when
+//   bars    the cycles of some launches side by side: `launches` and their `names`
 // These are cycles of the model GPU, not times of a real one.
-import {STATES, blocksPicture, key, number, shareBar, turnsPicture} from '../content/cycles.mjs';
+import {STATES, barsPicture, blocksPicture, key, number, shareBar, turnsPicture} from '../content/cycles.mjs';
 import {same} from './counts.mjs';
 export {number};
 
@@ -30,8 +31,8 @@ const PICTURES = {
   share(launch, spec, words, whole) {
     const found = firstWarp(launch);
     if (!found) return '';
-    // One or two cycles, such as the fetch of the first instruction, would only be a line with no box to see.
-    const counts = Object.fromEntries(Object.entries(countsOf(found)).filter(([, cycles]) => cycles > 3));
+    // A state with hardly any cycles, such as the fetch of the first instruction, would be a line with no box to see.
+    const every = countsOf(found), counts = Object.fromEntries(Object.entries(every).filter(([letter, cycles]) => letter === 'I' || cycles > add(every) * .015));
     return shareBar(counts, {whole, label: words}) + key(counts);
   },
   turns(launch, {show = 32, most = 2}, words) {
@@ -41,6 +42,7 @@ const PICTURES = {
     return turnsPicture(cut, {label: words, foot: `${show} cycles, one box for each`}) + key(seen, false);
   },
   blocks: (launch, spec, words) => blocksPicture(launch, {label: words}),
+  bars: (launch, {launches: chosen, names}, words, whole, all) => barsPicture(chosen.filter(i => all[i]).map((i, k) => [names[k], all[i].cycles]), {label: words}),
 };
 
 // The inside of the box, as HTML, or '' when the run has no cycles. `given` is the program that the
@@ -50,14 +52,14 @@ export function cyclesHtml(spec, launches, source, given = source) {
   if (!spec || !launches?.length) return '';
   const told = same(source, given), widest = Math.max(...launches.flatMap(({warps}) => warps.slice(0, 1).map(warp => add(countsOf(warp)))));
   const cards = spec.cards.map(card => {
-    const launch = launches[card.launch ?? 0];
+    const launch = launches[card.launch ?? card.launches?.[0] ?? 0];
     if (!launch) return '';
-    const say = told ? card.say : '', title = told && card.title ? card.title : `Launch ${(card.launch ?? 0) + 1}`;
+    const say = told ? card.say : '', title = card.title && (told || card.picture === 'bars') ? card.title : `Launch ${(card.launch ?? 0) + 1}`;
     // A warp's own cycles, when it did not run as long as the launch.
     const own = card.picture === 'share' && launch.blockCount > 1;
     const total = `${number(own ? add(countsOf(firstWarp(launch))) : launch.cycles)} cycles`;
-    const picture = PICTURES[card.picture](launch, card, `${title}: ${total}. ${say ?? ''}`, spec.cards.filter(({picture}) => picture === 'share').length > 1 ? widest : undefined);
-    return picture && `<div class="counts-card"><p class="counts-head"><strong>${title}</strong> <span class="cycles-total">${total}</span></p>
+    const picture = PICTURES[card.picture](launch, card, `${title}: ${total}. ${say ?? ''}`, spec.cards.filter(({picture}) => picture === 'share').length > 1 ? widest : undefined, launches);
+    return picture && `<div class="counts-card"><p class="counts-head"><strong>${title}</strong> ${card.picture === 'bars' ? '' : `<span class="cycles-total">${total}</span>`}</p>
 ${picture}${say ? `<p class="counts-say">${say}</p>` : ''}</div>`;
   }).join('\n');
   const note = told || !spec.cards.some(({say}) => say) ? '' : '<p class="small">You changed the example, so the notes under the pictures are left out. The cycles are those of the program you ran.</p>';
