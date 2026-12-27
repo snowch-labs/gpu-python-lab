@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 import {threadsPicture} from '../threads.mjs';
-const map = {arrays: [{name: 'k', values: ['.5', '-.7', '.9', '-.3']}, {name: 'q', values: ['?', '?', '?', '?']}, {name: 'back', values: ['?', '?', '?', '?']}], threads: 4, group: 'one block'};
+const map = {arrays: [{name: 'k', values: ['.5', '-.7', '.9', '-.3']}, {name: 'q', values: ['?', '?', '?', '?']}], threads: 4, group: 'one block'};
 const Q = ['2', '-2', '3', '-1'], B = ['.6', '-.6', '.9', '-.3'], all = [0, 1, 2, 3];
 export default {
   id: 'eight-bits', title: 'Keys in 8 bits',
@@ -10,8 +10,8 @@ export default {
 <li>Line 7: <code>round</code> gives the nearest whole number. Thread i divides key i by the <strong>scale</strong> <code>s</code>, rounds it, and keeps the result in <code>q</code>, an array of <code>np.int8</code>.</li>
 <li>Line 12: when a key is needed again, a thread multiplies the whole number by the scale.</li>
 </ul>
-<figure class="intro-picture">${threadsPicture(map, {}, 'The GPU’s memory holds four keys k, 0.5, -0.7, 0.9 and -0.3, four empty places q of one byte each, and four empty places back. Below them are four threads of one block.')}
-<figcaption>Thread i keeps key i in <code>q[i]</code>, then makes it a key again in <code>back[i]</code>.</figcaption></figure>`,
+<figure class="intro-picture">${threadsPicture(map, {}, 'The GPU’s memory holds four keys k, 0.5, -0.7, 0.9 and -0.3, and four empty places q of one byte each. Below them are four threads of one block.')}
+<figcaption>Thread i keeps key i in <code>q[i]</code>. Later it makes a key again from <code>q[i]</code>.</figcaption></figure>`,
   program: `from numba import cuda
 import numpy as np
 
@@ -48,8 +48,8 @@ print(back.copy_to_host().round(1))
   map,
   places: [
     {from: 7, to: 7, hold: Q, reads: all.map(i => [i, 'k', i]), stores: all.map(i => [i, 'q', i]), arrays: {q: Q}, say: 'Each thread divides its key by the scale, 0.3, and rounds. 0.5 / 0.3 is 1.67, so thread 0 keeps 2. -0.7 / 0.3 is -2.33, so thread 1 keeps -2.'},
-    {from: 12, to: 12, hold: B, reads: all.map(i => [i, 'q', i]), stores: all.map(i => [i, 'back', i]), arrays: {q: Q, back: B}, say: '<code>unpack</code>: each thread multiplies its whole number by 0.3. 2 × 0.3 is 0.6, and -2 × 0.3 is -0.6.'},
-    {from: 23, to: 23, arrays: {q: Q, back: B}, say: 'Output shows the keys as they came back. Two of them moved by 0.1.'},
+    {from: 12, to: 12, hold: B, reads: all.map(i => [i, 'q', i]), arrays: {q: Q}, say: '<code>unpack</code>: each thread multiplies its whole number by 0.3, and stores the key in <code>back</code>, which is not in the picture. 2 × 0.3 is 0.6, and -2 × 0.3 is -0.6.'},
+    {from: 23, to: 23, arrays: {q: Q}, say: 'Output shows the keys as they came back. Two of them moved by 0.1.'},
   ],
   after: `<h3>What does a byte cost?</h3>
 <p>Each key now takes one byte and not four, so the same memory holds four times as many keys. The price is a small error: a key comes back as a whole number of scales. So it can move by up to half a scale, here 0.15.</p>
