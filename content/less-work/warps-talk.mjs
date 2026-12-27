@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: MIT
+import {firstRound} from '../openings.mjs';
 const halves = [16, 8, 4, 2, 1];
 export default {
   id: 'warps-talk', title: 'Threads of a warp pass values',
   objective: 'Add up the numbers of a warp by passing values between its threads, with no shared memory and no waiting.',
   intro: `<p>Both kernels add up 32 numbers in one warp, in 5 rounds. In each round, a thread adds the value of the thread <code>step</code> places further on, and <code>step</code> halves: 16, 8, 4, 2, 1.</p>
+${firstRound}
 <ul>
 <li><code>total_shared</code> passes the values through shared memory. Only the threads below <code>step</code> add, and the block waits after each round.</li>
 <li><code>total_warp</code> calls <code>cuda.shfl_down_sync(ALL, v, step)</code>. It gives each thread the <code>v</code> of the thread <code>step</code> places further on, straight from that thread. <code>ALL</code> is the number <code>0xffffffff</code>: it says that all 32 threads of the warp take part.</li>

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import {turned} from '../openings.mjs';
 const rows = Array.from({length: 32}, (_, r) => r);
 const map = {memory: [
   {name: 'm', rows: 32, pieces: 4, words: 'm: 32 rows, each of 4 pieces of 32 bytes'},
@@ -9,6 +10,7 @@ export default {
   id: 'turn-in-shared', title: 'Turn an array through shared memory',
   objective: 'Turn rows into columns with few requests, by going through shared memory.',
   intro: `<p>To <strong>turn</strong> an array, row <code>y</code> becomes column <code>y</code>. The kernel <code>turn</code> reads along a row, which is good. But then it stores down a column, with a stride.</p>
+${turned}
 <p>The kernel <code>turn_shared</code> first copies the numbers into shared memory, the small memory of its block. Requests are only for the GPU's main memory, where <code>m</code> and <code>out</code> are. Reading shared memory needs none.</p>
 <p>Lines 15 and 16 are one call: they make a shared array of 32 rows of 32 numbers.</p>`,
   program: `from numba import cuda

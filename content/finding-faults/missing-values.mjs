@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import {zerosAndMarks} from '../openings.mjs';
 const A = [3, 0, 5, 2, 7, 4], NONE = Array(6).fill(-1), HALF = [6, 0, 10, 4, -1, -1];
 const map = {arrays: [{name: 'a', values: A}, {name: 'out', values: NONE}], threads: 4, group: 'one block'}, all = [0, 1, 2, 3];
 export default {
@@ -6,6 +7,7 @@ export default {
   objective: 'Mark the places of an array, so that a place with no result shows.',
   intro: `<p>A kernel can leave out a result without any error message. If the array was full of zeros, a missing result looks like a real 0.</p>
 <p>So this program fills the array <code>out</code> with -1 first. A doubled number from <code>a</code> is never -1. If Output shows -1, no thread stored a result in that place.</p>
+${zerosAndMarks}
 <ul>
 <li>Line 11: <code>np.full(6, -1)</code> makes an array with six places, and stores -1 in each.</li>
 <li>Line 13 starts one block with four threads. Each thread doubles one number.</li>

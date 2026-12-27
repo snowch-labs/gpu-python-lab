@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: MIT
+import {rowAfterRow} from '../openings.mjs';
 // The counts of step 2 come from the runtime (src/counts.mjs). The pictures there are drawn from them.
 const rows = Array.from({length: 32}, (_, r) => r);
 export default {
   id: 'neighbours', title: 'Neighbours or one row apart',
   objective: 'Find out how many requests to memory one warp makes when its threads read neighbours.',
   intro: `<p>A 2D array lies in memory row after row: <code>m[0, 0]</code>, <code>m[0, 1]</code> and so on to the end of row 0, then row 1. A warp does not fetch the value of each thread alone. It asks memory for <strong>pieces</strong> of 32 bytes. Each piece is one <strong>request</strong>. A number of type <code>np.float32</code> takes 4 bytes, so one piece holds 8 of them.</p>
+${rowAfterRow}
 <p>Here one warp of 32 threads copies one row of <code>m</code>. Then it copies one column.</p>`,
   program: `from numba import cuda
 import numpy as np

@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: MIT
+import {fullAndNearlyEmpty} from '../openings.mjs';
 export default {
   id: 'block-size', title: 'The size of a block',
   objective: 'Count the warp steps of two launches, and choose the size of a block.',
   intro: `<p>A warp runs one GPU instruction for all its threads at once. That is one <strong>warp step</strong>. Line 8 needs 3 of them: read, work out the double, and store.</p>
 <p>A warp has room for 32 threads. A block of 8 threads still takes a whole warp, and the other 24 places stay empty.</p>
+${fullAndNearlyEmpty}
 <p>Both launches double the same 40 numbers: first in one block of 64 threads, then in 5 blocks of 8.</p>`,
   program: `from numba import cuda
 import numpy as np
