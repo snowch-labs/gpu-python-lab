@@ -59,17 +59,17 @@ export default {
   id: 'join-kernels', title: 'One kernel in place of two',
   objective: 'Join two small kernels of each step into one, and compare their cycles.',
   intro: `<p>Each new word of a language model needs a key and a <strong>value</strong>, two numbers made from the word. Here the key is the word times 2, and the value is the word + 1. Word 0 gets them from two kernels, <code>key</code> and <code>val</code>. Word 1 gets them from one kernel, <code>both</code>, which does the work of the two.</p>
-<p>The model GPU on this page counts the <strong>cycles</strong> of each launch, the ticks of the GPU’s clock. Line 25 gives <code>both</code> a fresh copy of the words, which no launch has read before, as <code>key</code> had.</p>
+<p>The model GPU on this page counts the <strong>cycles</strong> of each launch, the ticks of the GPU’s clock. Line 25 copies the words to the GPU again, for <code>both</code>. So <code>both</code> starts from words that no launch has read yet, as <code>key</code> did.</p>
 <figure class="intro-picture">${threadsPicture(map, {}, 'The GPU’s memory holds three words x, 3, 1 and 4, and three places each for keys k and values v, all 0. Below them is one thread of one block.')}
 <figcaption>Every launch here has one thread, for one word.</figcaption></figure>`,
   program, look: [[22, 26]],
   question: 'Word 0 takes two launches, word 1 takes one. In this model GPU, how do their cycles compare?',
   choices: {A: '<code>both</code> takes fewer cycles than <code>key</code> and <code>val</code> together', B: '<code>both</code> takes as many cycles as <code>key</code> and <code>val</code> together', C: '<code>both</code> takes more cycles than <code>key</code> and <code>val</code> together'}, right: 'A',
   why: {
-    A: '<strong>Yes, A.</strong> <code>both</code> takes a little more than <code>key</code> alone, but far fewer cycles than the two launches together. Each launch waits for the memory of its own, and <code>both</code> waits once.',
+    A: '<strong>Yes, A.</strong> <code>both</code> takes a few more cycles than <code>key</code>, but far fewer cycles than the two launches together. Each launch waits for memory once, so two launches wait twice, and <code>both</code> waits once.',
     B: '<strong>Not quite: it is A.</strong> <code>both</code> does the same work, but in one launch. Each launch waits for memory, and <code>both</code> waits only once. So it takes far fewer cycles than the two launches together.',
     C: '<strong>Not quite: it is A.</strong> <code>both</code> has one line more than <code>key</code>, but the two launches each wait for memory. <code>both</code> waits once, so it takes far fewer cycles than the two together.',
-    '': '<strong>The answer is A.</strong> <code>both</code> takes a little more than <code>key</code> alone, but far fewer cycles than the two launches together. Each launch waits for the memory of its own, and <code>both</code> waits once.',
+    '': '<strong>The answer is A.</strong> <code>both</code> takes a few more cycles than <code>key</code>, but far fewer cycles than the two launches together. Each launch waits for memory once, so two launches wait twice, and <code>both</code> waits once.',
   },
   cycles: {
     cards: [{picture: 'bars', launches: [0, 1, 2], title: 'Three launches', say: 'Word 0 takes the first two, word 1 the third.'}],
