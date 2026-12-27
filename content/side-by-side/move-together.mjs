@@ -49,10 +49,10 @@ print(out.copy_to_host())
 <p>Picture a wait after every line of the kernel. The threads of a warp wait there, until all of them have finished the line. Then the warp goes on to the next line together.</p>
 <p>So the order of the lines decides what a thread finds. A number stored on one line is there for every thread of the warp on the next line.</p>
 <p>The wait is inside one warp only. Other warps go on by themselves.</p>
-<p>This is how to picture it. Some real GPUs let the threads of a warp go on by themselves. When a result depends on the wait, the program needs a real one, and chapter 3 shows it.</p>
 <h3>Why warps?</h3>
-<p>The threads of a warp run the same line, each with its own numbers. So the SM needs to read and start each step only once for 32 threads. In the GPU a line of Python becomes several small steps, and the warp runs them one at a time.</p>
+<p>The threads of a warp run the same line, each with its own numbers. So the SM needs to read and start each line only once for 32 threads.</p>
 <p>How many cores an SM has depends on the GPU, often 64 or 128. An SM can hold more threads than it has cores, because its warps take turns.</p>
+<p>This is how to picture it. Some real GPUs let the threads of a warp go on by themselves. When a result depends on the wait, the program needs a real one, and chapter 3 shows it.</p>
 <p class="takeaway"><strong>Remember:</strong> picture a wait after every line, until all threads of the warp have finished it.</p>`,
   tryIt: 'Swap lines 7 and 8, so that each thread reads before it stores. What does each thread find now?',
   fix: {

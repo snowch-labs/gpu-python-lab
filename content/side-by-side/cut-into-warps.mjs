@@ -41,15 +41,14 @@ print(lane.copy_to_host()[28:])
   map,
   places: [
     {from: 11, to: 11, values: {lane: none}, say: 'This line starts one block of 40 threads on an SM. The SM cuts it into two warps. Warp 0 has the threads 0 to 31, and warp 1 has the threads 32 to 39.'},
-    {from: 6, to: 6, warp: 0, values: {lane: none}, more: true, say: 'The 32 threads of warp 0 get their numbers <code>i</code>, from 0 to 31.'},
-    {from: 6, to: 6, warp: 1, values: {lane: none}, say: 'The 8 threads of warp 1 get their numbers, from 32 to 39.'},
+    {from: 6, to: 6, values: {lane: none}, say: 'All 40 threads get their numbers <code>i</code>. Warp 0 has 0 to 31, and warp 1 has 32 to 39.'},
     {from: 7, to: 7, warp: 0, values: {lane: half}, more: true, say: 'Each thread of warp 0 stores its place in the warp, from 0 to 31. Here it is the same as <code>i</code>.'},
     {from: 7, to: 7, warp: 1, values: {lane: full}, say: 'In warp 1 the places start again at 0, so the threads 32 to 39 store 0 to 7.'},
     {from: 12, to: 12, values: {lane: full}, say: 'When both warps have ended, the array is copied to the CPU’s memory, and its places from 28 on are shown.'},
   ],
   after: `<h3>Whole warps</h3>
 <p>A warp never mixes the threads of two blocks. A block of 40 threads leaves 24 places of its second warp empty. So a block of 32, 64 or 128 threads leaves no place empty.</p>
-<p>The place in the warp is what is left over when <code>i</code> is divided by 32. In Python that is <code>i % 32</code>, and <code>cuda.laneid</code> gives it without a sum.</p>
+<p>With one block, the place in the warp is what is left over when <code>i</code> is divided by 32: in Python, <code>i % 32</code>. <code>cuda.laneid</code> gives it without working it out.</p>
 <p>Do not count on the order of the warps. Here the simulated GPU runs warp 0 first. A real GPU may run warp 1 first.</p>
 <p class="takeaway"><strong>Remember:</strong> an SM cuts a block into warps of up to 32 threads. A warp never mixes the threads of two blocks.</p>`,
   tryIt: 'Change <code>[1, 40]</code> to <code>[2, 20]</code>. Decide first what Output will show, then run the program.',
