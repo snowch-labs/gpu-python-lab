@@ -132,3 +132,5 @@ html:not(.can-run) .needs-runtime,html.can-run .no-runtime{display:none!importan
 .cache-map .cell .is-empty{fill:none;stroke-dasharray:3 3}
 .gpu-map .room{fill:none;stroke:var(--line);stroke-width:1.2;stroke-dasharray:4 3}
 .gpu-map .is-first{fill:none;stroke:var(--accent);stroke-width:2.5}.gpu-map .is-place{fill:var(--accent)}
+/* In an opening the picture has a margin inside its frame, so its small words need more: 11 px at a width of 320 px. */
+.intro-picture .gpu-map .s,.intro-picture .gpu-map .t{font-size:13.6px}

@@ -66,7 +66,7 @@ ${text(2, 106, '…', 's')}${text(204, 188, '…', 's')}${text(2, 140, 'Filled: 
   'The same readings in two forms. Only a part of each array is drawn.');
 
 // 4.1: a missing result among zeros, and among marks.
-export const zerosAndMarks = figure(150, 'Two rows of three places, each after a kernel that left out the last result. In the row that was filled with zeros, the places hold 8, 0 and 0. In the row that was filled with marks, they hold 8, 0 and minus 1.',
+export const zerosAndMarks = figure(150, 'Two rows of three places, each after a kernel that left out the last result. The 8 and the first 0 are real results. In the row that was filled with zeros, the last place holds 0. In the row that was filled with minus 1, it holds minus 1.',
   [['filled with 0 first', 0, 0], ['filled with -1 first', -1, 1]].map(([words, last, k]) => {
     const y = 8 + k * 72;
     return `${text(2, y + 28, words)}${[8, 0, last].map((value, i) => cell(146 + i * 58, y, 54, 34, value)).join('')}${text(289, y + 54, 'no result', 's', 'middle')}`;
@@ -74,10 +74,10 @@ export const zerosAndMarks = figure(150, 'Two rows of three places, each after a
   'No thread stored a result in the last place. Among zeros it looks like a real 0. The mark -1 shows it.');
 
 // 7.1: a 2D array as it lies in memory, and one piece of it.
-export const rowAfterRow = figure(196, 'The first three rows of the array m below each other. Below them the same rows lie in memory one after the other. A bracket at the start of row 0 marks one piece of 32 bytes, which holds 8 numbers.',
-  `${text(2, 18, 'm', 'c')}${text(20, 18, 'as you write it')}${[0, 1, 2].map(r => cell(2, 26 + r * 24, 200, 24, `row ${r}`)).join('')}${text(212, 92, '…')}
-${text(2, 128, 'in memory')}${[0, 1, 2].map(r => cell(2 + r * 98, 136, 98, 26, `row ${r}`)).join('')}${text(302, 154, '…')}
-<path class="thin" d="M3 167v7h22v-7"/>${text(2, 191, 'one piece: 32 bytes, 8 numbers')}`,
+export const rowAfterRow = figure(203, 'The first three rows of the array m below each other. Below them the same rows lie in memory one after the other. A bracket at the start of row 0 marks one piece of 32 bytes, which holds 8 numbers.',
+  `${text(2, 18, 'm', 'c')}${text(20, 18, 'as you write it')}${[0, 1, 2].map(r => cell(2, 26 + r * 24, 200, 24, `row ${r}`)).join('')}${text(102, 116, '…', 's', 'middle')}
+${text(2, 134, 'in memory')}${[0, 1, 2].map(r => cell(2 + r * 98, 142, 98, 26, `row ${r}`)).join('')}${text(302, 160, '…')}
+<path class="thin" d="M3 173v7h22v-7"/>${text(2, 197, 'one piece: 32 bytes, 8 numbers')}`,
   'Memory has no rows and columns. It holds row 0, then row 1, and so on.');
 
 // 7.2: how wide the two types are, to scale.
@@ -100,9 +100,9 @@ ${[2, 190].map((x, k) => Array.from({length: 16}, (_, i) => { const r = i >> 2, 
   'Turned: row 0 of <code>m</code> becomes column 0 of <code>out</code>.');
 
 // 8.1: which numbers three threads read.
-export const threeEach = figure(166, 'Five numbers of the array a, and three threads below them. Each thread has three arrows: to the number above it, and to the neighbours on both sides. Three arrows meet at the number in the middle.',
+export const threeEach = figure(166, 'Five numbers of the array a, and three threads below them. Three arrows come down to each thread: from the number above it, and from the neighbours on both sides. Three arrows leave the number in the middle.',
   `${defs('open-81')}${Array.from({length: 5}, (_, i) => cell(20 + i * 56, 24, 56, 32, `a[${i + 3}]`, i === 2 ? ' is-read' : '')).join('')}${text(2, 16, 'a', 'c')}
-${[1, 2, 3].map(i => [-1, 0, 1].map(d => arrow(`M${48 + i * 56 + d * 6} 116L${48 + (i + d) * 56 - d * 9} 62`, 'open-81')).join('')).join('')}
+${[1, 2, 3].map(i => [-1, 0, 1].map(d => arrow(`M${48 + (i + d) * 56 - d * 9} 58L${48 + i * 56 + d * 7} 113`, 'open-81')).join('')).join('')}
 ${[1, 2, 3].map(i => `<circle cx="${48 + i * 56}" cy="130" r="13"/><text class="number" x="${48 + i * 56}" y="135">${i + 3}</text>`).join('')}${text(160, 162, 'threads', 's', 'middle')}`,
   'Threads 4, 5 and 6 all read <code>a[5]</code>.');
 
@@ -114,8 +114,8 @@ export const fullAndNearlyEmpty = figure(118, 'Two warps with 32 places each. In
   }).join(''),
   'Filled: a place with a thread. Dashed: an empty place.');
 
-// 8.3: the first round of a sum, with 8 threads.
-export const firstRound = figure(140, 'Eight threads in a row, each with a value. In the first round, step is 4: threads 4, 5, 6 and 7 pass their values to threads 0, 1, 2 and 3.',
+// 8.3: the first round of a sum in a smaller warp.
+export const firstRound = figure(140, 'A smaller example with eight threads in a row, each with a value. It would start with step 4: threads 0, 1, 2 and 3 add the values of threads 4, 5, 6 and 7.',
   `${defs('open-83')}${[0, 1, 2, 3].map(i => `<path class="move is-on" d="M${180 + i * 40} 78C${170 + i * 40} ${28 + i * 5} ${30 + i * 40} ${28 + i * 5} ${21 + i * 40} 76" marker-end="url(#open-83)"/>`).join('')}
 ${Array.from({length: 8}, (_, i) => `<circle cx="${20 + i * 40}" cy="94" r="14"/><text class="number" x="${20 + i * 40}" y="99">${i}</text>`).join('')}${text(160, 132, 'threads', 's', 'middle')}${text(2, 16, 'step = 4', 'c')}`,
-  'The first round, drawn with only 8 threads. Thread 0 adds the value of thread 4, and so on.');
+  'A smaller example: 8 threads would start with <code>step</code> = 4. Thread 0 adds the value of thread 4, and so on.');
