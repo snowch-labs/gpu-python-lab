@@ -47,13 +47,13 @@ export default {
 <p>Leave <code>before</code> as it is. The last two lines of Output show the sum of all sensors, once for each kernel.</p>`,
     program, wanted: [8192, 8192], shows: '8192\n8192', lines: 2,
     cycles: {
-      cards: [{picture: 'bars', launches: [0, 1], names: ['before', 'after'], title: 'Both versions'}],
+      cards: [{picture: 'bars', launches: [0, 1], title: 'Both versions'}],
       judge(launches) {
         if (launches.length !== 2) return `The program has ${launches.length} ${launches.length === 1 ? 'launch' : 'launches'}. Start <code>before</code> once and <code>after</code> once.`;
         const [old, now] = launches;
         if (old.blockCount !== now.blockCount || old.warps.length !== now.warps.length) return 'The two launches do not have the same blocks and threads. A fair comparison starts both kernels in the same way.';
         // The readings are 1,024 pieces of 32 bytes. A launch that finds them in the cache misses far fewer.
-        if (now.caches.l2.misses < 900) return 'The second launch finds its readings in the cache, because the first launch has read them. Copy <code>v</code> to the GPU again before the second launch.';
+        if (now.caches.l2.misses < 900) return 'The second launch finds its readings in a cache, a small store near the cores, because the first launch has read them. Copy <code>v</code> to the GPU again before the second launch.';
         if (now.cycles > old.cycles * .9) return `The comparison is fair now. But <code>after</code> takes ${number(now.cycles)} cycles and <code>before</code> takes ${number(old.cycles)}, so it is not better yet. Let the thread keep its sum in a variable, and store it in <code>out[i]</code> after the loop.`;
         return '';
       },

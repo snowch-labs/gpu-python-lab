@@ -19,13 +19,13 @@ def cols(b, out):
 `;
 export default {
   id: 'the-size-of-the-job', title: 'The size of the real job',
-  objective: 'Compare two versions with few threads and with many, and see the winner change.',
+  objective: 'Compare two versions with few threads and with many.',
   intro: `<p>Each sensor has 32 readings, and a thread adds up the first 8 readings of its sensor. Two kernels do the same work, each on its own form of the data:</p>
 <ul>
 <li><code>rows</code> reads the array <code>a</code>, with one row for each sensor.</li>
 <li><code>cols</code> reads the array <code>b</code>, with one column for each sensor.</li>
 </ul>
-<p>The page runs both with 32 sensors and with 1,024, one thread for each sensor. It counts the <strong>cycles</strong> of the model GPU, the ticks of its clock.</p>
+<p>The page runs both with 32 sensors and with 1,024, one thread for each sensor. The threads run in warps, groups of 32 that run each instruction together. The page counts the <strong>cycles</strong> of the model GPU, the ticks of its clock.</p>
 <p>With 32 sensors, <code>rows</code> takes about 1,300 cycles, and <code>cols</code> takes about 3,800.</p>`,
   program: `from numba import cuda
 import numpy as np
@@ -60,10 +60,10 @@ for n in (32, 1024):
   mapIntro: 'Watch what holds each kernel back, first with 32 threads and then with 1,024.',
   map: {cycles: ({bars, unit, say}) => barsPicture(bars, {unit, label: say})},
   places: [
-    {from: 9, to: 9, bars: [['rows, 32 threads', 1316], ['cols, 32 threads', 3790]], say: 'The 8 readings of a sensor stand side by side in <code>a</code>. The first read brings all 8 into the cache of the SM. The other 7 reads find them there. So the warp waits long only once.'},
+    {from: 9, to: 9, bars: [['rows, 32 threads', 1316], ['cols, 32 threads', 3790]], say: 'The 8 readings of a sensor stand side by side in <code>a</code>. The first read brings all 8 into a cache, a small store near the cores. The other 7 reads find them there. So the warp waits long only once.'},
     {from: 17, to: 17, bars: [['rows, 32 threads', 1316], ['cols, 32 threads', 3790]], say: 'In <code>b</code> each of the 8 readings stands in another row. So the warp waits long 8 times, once in each round. With one warp nothing fills this time.'},
     {from: 9, to: 9, bars: [['rows, 1,024 threads', 8192], ['cols, 1,024 threads', 1024]], unit: 'requests', say: 'In <code>a</code> each thread of a warp needs another row, so one read of a warp makes 32 requests. In <code>b</code> the threads read neighbours, and that takes 4 requests. With 1,024 threads this adds up.'},
-    {from: 27, to: 28, bars: [['rows, 1,024 threads', 8683], ['cols, 1,024 threads', 4302]], say: 'The SM of this model GPU can send one request in a cycle. So <code>rows</code> needs at least 8,192 cycles. <code>cols</code> still waits 8 times, but now 32 warps wait at the same time.'},
+    {from: 27, to: 28, bars: [['rows, 1,024 threads', 8683], ['cols, 1,024 threads', 4302]], say: 'The block runs on one SM, a group of cores. In this model GPU an SM can send one request in a cycle. So <code>rows</code> needs at least 8,192 cycles. <code>cols</code> still waits 8 times, but now 32 warps wait at the same time.'},
   ],
   after: `<h3>Why did the winner change?</h3>
 <p>With few threads, the length of each wait decides. With many threads, other warps work while one waits, and then the number of requests decides. So the small test and the real job are held back by different things.</p>

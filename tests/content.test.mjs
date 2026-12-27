@@ -328,7 +328,7 @@ test('a comparison is fair only with the same threads, a fresh copy for the seco
   const pair = (first, second) => [first, second].map(({cycles, misses, warps = 32}) => ({cycles, blockCount: 1, warps: Array(warps), caches: {l2: {misses, accesses: 1152}}}));
   const {fix} = units.find(({id}) => id === 'before-and-after'), {judge} = fix.cycles, {explain} = fix;
   assert.equal(judge(pair({cycles: 5300, misses: 1152}, {cycles: 4200, misses: 1152})), '');
-  assert.match(judge(pair({cycles: 5300, misses: 1152}, {cycles: 2600, misses: 128})), /finds its readings in the cache/);
+  assert.match(judge(pair({cycles: 5300, misses: 1152}, {cycles: 2600, misses: 128})), /finds its readings in a cache/);
   assert.match(judge(pair({cycles: 5300, misses: 1152}, {cycles: 5300, misses: 1152})), /not better yet/);
   assert.match(judge(pair({cycles: 5300, misses: 1152}, {cycles: 4200, misses: 1152, warps: 1})), /same blocks and threads/);
   assert.match(judge([]), /^The program has 0 launches/);
@@ -338,4 +338,11 @@ test('a comparison is fair only with the same threads, a fresh copy for the seco
   assert.equal(same([launch(500), launch(490)]), '');
   assert.match(same([launch(500), launch(265)]), /still finds its numbers in the cache/);
   assert.match(same([launch(500)]), /starts 1 launch\./);
+});
+test('a comparison names each launch after its kernel, also when the learner changes their order', async () => {
+  const {cyclesHtml} = await import('../src/cycles.mjs'), {fix} = units.find(({id}) => id === 'before-and-after');
+  const names = source => [...cyclesHtml(fix.cycles, [launchOf(500), launchOf(400)], source).matchAll(/class="t">(\w+)</g)].map(([, name]) => name);
+  assert.deepEqual(names(solved(fix)), ['before', 'after']);
+  const swapped = solved(fix).replace('before[1, n](a, old)', 'X').replace('after[1, n](a, new)', 'before[1, n](a, old)').replace('X', 'after[1, n](a, new)');
+  assert.deepEqual(names(swapped), ['after', 'before']);
 });

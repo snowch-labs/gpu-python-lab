@@ -3,13 +3,13 @@ import {cachePicture} from '../cycles.mjs';
 
 export default {
   id: 'the-same-start', title: 'The same start for both',
-  objective: 'See why the version that runs second can look faster than it is.',
+  objective: 'Compare two kernels in one program, and see what can make a comparison unfair.',
   intro: `<p>Savings of 100 grow for a year. Two kernels work out the result:</p>
 <ul>
 <li><code>once</code> multiplies one time, by the growth of a whole year.</li>
 <li><code>monthly</code> multiplies 12 times, one after the other, by the growth of a month.</li>
 </ul>
-<p>Lines 22 and 23 start both kernels on the same numbers, one after the other. The model GPU on this page counts the <strong>cycles</strong> of each launch, the ticks of the GPU’s clock.</p>`,
+<p>Lines 22 and 23 start both kernels on the same numbers, one after the other. The blocks run on SMs, the groups of cores of the GPU. The model GPU on this page counts the <strong>cycles</strong> of each launch, the ticks of the GPU’s clock.</p>`,
   program: `from numba import cuda
 import numpy as np
 
@@ -55,7 +55,7 @@ print(out.copy_to_host()[0])
   places: [
     {from: 20, to: 20, has: ['memory'], say: 'The numbers of <code>m</code> are in the GPU’s memory. A cache is a small, fast store that keeps a copy of what was read last. No cache has them yet.'},
     {from: 22, to: 22, has: ['memory', 'L2', 0], way: [['memory', 'L2'], ['L2', 0]], say: '<code>once</code> reads them from memory, the longest way. A copy stays in the L2 cache, which all SMs share.'},
-    {from: 23, to: 23, has: ['memory', 'L2', 1], way: [['L2', 1]], say: '<code>monthly</code> reads the same numbers from the L2 cache. That saves it about 225 cycles. Its 12 multiplications cost it only about 90.'},
+    {from: 23, to: 23, has: ['memory', 'L2', 1], way: [['L2', 1]], say: '<code>monthly</code> reads the same numbers from the L2 cache. That saves it over 200 cycles. Its 12 multiplications cost it only about 90.'},
   ],
   after: `<h3>Which version is better?</h3>
 <p>Give each launch a fresh copy of the numbers. Then neither finds them in a cache. In this model GPU <code>once</code> takes about 830 cycles, and <code>monthly</code> takes about 910. So <code>once</code> is the better one after all.</p>
@@ -90,7 +90,7 @@ print(out.copy_to_host()[:5])
 `, wanted: '[ 0  3  6  9 12]\n[ 0  3  6  9 12]',
     hints: ['Output should show the same five numbers twice, once for each kernel. The launches and the print lines can stay as they are.', 'Line 14 copies the numbers for the first launch. The second launch needs a line like it.'],
     cycles: {
-      cards: [{picture: 'share', launch: 0, title: 'triple'}, {picture: 'share', launch: 1, title: 'add'}],
+      cards: [{picture: 'share', launch: 0, kernel: true}, {picture: 'share', launch: 1, kernel: true}],
       judge(launches) {
         if (launches.length !== 2) return `The program starts ${launches.length} ${launches.length === 1 ? 'launch' : 'launches'}. Start each of the two kernels once.`;
         // Numbers from the cache come in about half the time. The places of out do not matter: a store waits for nothing.

@@ -27,6 +27,11 @@ const afterMemory = steps => {
   return best[1];
 };
 const firstWarp = ({warps}) => [...warps].sort((a, b) => a.block - b.block || a.warp - b.warp)[0];
+// The kernel of each launch, when the program starts its launches one after the other and in no loop.
+const kernelsOf = (source, count) => {
+  const found = [...source.replace(/#.*$/gm, '').matchAll(/^(\w+)\[[^\]\n]*,[^\]\n]*\]\s*\(/gm)].map(([, name]) => name);
+  return found.length === count ? found : [];
+};
 const PICTURES = {
   share(launch, spec, words, whole) {
     const found = firstWarp(launch);
@@ -42,7 +47,7 @@ const PICTURES = {
     return turnsPicture(cut, {label: words, foot: `${show} cycles, one box for each`}) + key(seen, false);
   },
   blocks: (launch, spec, words) => blocksPicture(launch, {label: words}),
-  bars: (launch, {launches: chosen, names}, words, whole, all) => barsPicture(chosen.filter(i => all[i]).map((i, k) => [names[k], all[i].cycles]), {label: words}),
+  bars: (launch, {launches: chosen, names}, words, whole, all, kernels) => barsPicture(chosen.filter(i => all[i]).map((i, k) => [kernels[i] ?? names?.[k] ?? `launch ${i + 1}`, all[i].cycles]), {label: words}),
 };
 
 // The inside of the box, as HTML, or '' when the run has no cycles. `given` is the program that the
@@ -50,15 +55,15 @@ const PICTURES = {
 // program to mend must be true for any program, so it has no `given`.
 export function cyclesHtml(spec, launches, source, given = source) {
   if (!spec || !launches?.length) return '';
-  const told = same(source, given), widest = Math.max(...launches.flatMap(({warps}) => warps.slice(0, 1).map(warp => add(countsOf(warp)))));
+  const told = same(source, given), kernels = kernelsOf(source, launches.length), widest = Math.max(...launches.flatMap(({warps}) => warps.slice(0, 1).map(warp => add(countsOf(warp)))));
   const cards = spec.cards.map(card => {
     const launch = launches[card.launch ?? card.launches?.[0] ?? 0];
     if (!launch) return '';
-    const say = told ? card.say : '', title = card.title && (told || card.picture === 'bars') ? card.title : `Launch ${(card.launch ?? 0) + 1}`;
+    const say = told ? card.say : '', title = card.title && (told || card.picture === 'bars') ? card.title : card.kernel && kernels[card.launch] ? kernels[card.launch] : `Launch ${(card.launch ?? 0) + 1}`;
     // A warp's own cycles, when it did not run as long as the launch.
     const own = card.picture === 'share' && launch.blockCount > 1;
     const total = `${number(own ? add(countsOf(firstWarp(launch))) : launch.cycles)} cycles`;
-    const picture = PICTURES[card.picture](launch, card, `${title}: ${total}. ${say ?? ''}`, spec.cards.filter(({picture}) => picture === 'share').length > 1 ? widest : undefined, launches);
+    const picture = PICTURES[card.picture](launch, card, `${title}: ${total}. ${say ?? ''}`, spec.cards.filter(({picture}) => picture === 'share').length > 1 ? widest : undefined, launches, kernels);
     return picture && `<div class="counts-card"><p class="counts-head"><strong>${title}</strong> ${card.picture === 'bars' ? '' : `<span class="cycles-total">${total}</span>`}</p>
 ${picture}${say ? `<p class="counts-say">${say}</p>` : ''}</div>`;
   }).join('\n');
