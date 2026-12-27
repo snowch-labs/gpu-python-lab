@@ -130,10 +130,14 @@ const layout = () => {
       await go(`${lesson.key}/`);
       const {maps, words} = await page.evaluate(() => {
         for (let node = document.querySelector('.map'); node !== document.body; node = node.parentElement) { node.hidden = false; if (getComputedStyle(node).display === 'none') node.style.display = 'block'; }
-        const pictures = [...document.querySelectorAll('.intro-picture svg, .map-picture svg')];
-        return {maps: document.querySelectorAll('.map-picture svg').length, words: pictures.flatMap(svg => [...svg.querySelectorAll('text')].filter(node => node.textContent.trim()).map(node => [node.textContent, parseFloat(getComputedStyle(node).fontSize) * svg.getScreenCTM().a]))};
+        const measure = where => [...document.querySelectorAll(`${where} svg`)].flatMap(svg => [...svg.querySelectorAll('text')].filter(node => node.textContent.trim()).map(node => [node.textContent, parseFloat(getComputedStyle(node).fontSize) * svg.getScreenCTM().a]));
+        // Every place of step 3: some words stand only at a later one.
+        const words = measure('.intro-picture'), count = Number(document.querySelector('.map-count').textContent.split(' ').at(-1));
+        let maps = 0;
+        for (let at = 1; at <= count; at++) { const now = measure('.map-picture'); maps += now.length > 0; words.push(...now); if (at < count) document.querySelector('.map-next').click(); }
+        return {maps, words};
       });
-      assert.ok(maps && words.length, lesson.id);
+      assert.equal(maps, lesson.places.length, lesson.id);
       for (const [word, size] of words) if (size < 11) small.push(`${lesson.number} ${word} ${size.toFixed(1)}`);
     }
     assert.deepEqual(small, []);

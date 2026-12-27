@@ -13,7 +13,7 @@ const cells = (x, y, w, h, count, values = []) => Array.from({length: count}, (_
 const arrow = (name, path) => `<path class="move" data-part="${name}" d="${path}" marker-end="url(#tip)"/>`;
 // Where the arrays and the code stand. Six places need narrower cells than four.
 const LAYOUT = {
-  4: {values: [17, 23], python: [127, 66], copy: [211, 23], out: [56, 34], code: [210, 92], radius: 13},
+  4: {values: [17, 23], python: [127, 66], copy: [211, 23], out: [56, 34], code: [198, 104], radius: 13},
   // Two arrays on the GPU: `a` on the left is read, `out` on the right is written.
   two: {values: [17, 23], python: [127, 66], copy: [211, 23], a: [20, 27], out: [138, 27], code: [252, 52], radius: 12},
   6: {values: [17, 15], python: [113, 58], copy: [180, 21], out: [48, 30], code: [232, 76], radius: 12},
