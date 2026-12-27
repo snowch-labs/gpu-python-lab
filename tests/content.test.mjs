@@ -417,3 +417,10 @@ test('chapter 13: a spaced launch, a typo, a comment with if, and a launch that 
   assert.match(keys.refuse(loop('    keys[1, 1](x, k, 3 - n, made)')), /third number/);
   assert.equal(keys.refuse(loop('    keys[1, 1](x, k, 0, made)')), '');
 });
+
+test('chapter 14: the program to mend and its solution are not refused', () => {
+  for (const {id, fix} of COURSE.chapters.find(({folder}) => folder === 'again-and-again').lessons) {
+    assert.equal(fix.refuse(fix.program), '', id);
+    assert.equal(fix.refuse(solved(fix)), '', id);
+  }
+});
