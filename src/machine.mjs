@@ -77,18 +77,20 @@ export function machine(open, {ready = readyMade, warm = () => null} = {}) {
     async boot(context) { try { await start(context); } catch (error) { throw plain(error); } },
     async exec({task}, context) {
       tell = context.stage;
-      // With {counts: true} the runtime counts each line, when it can: see src/counts.mjs.
-      const ask = async (source, {counts = false} = {}) => {
+      // With {counts: true} the runtime counts each line, when it can: see src/counts.mjs. With {cycles: true}
+      // it runs in the timing model, which is slower: see src/cycles.mjs.
+      const ask = async (source, {counts = false, cycles = false} = {}) => {
         if (!running) await start(context);
         lost.push(1);
         try {
           const counting = counts;
-          const reply = await frame.call('run', {source, filename: FILE, limit: LIMIT, mode: modeOf(source), ...(counting ? {counts: true} : {})});
+          const reply = await frame.call('run', {source, filename: FILE, limit: LIMIT, mode: modeOf(source), ...(counting ? {counts: true} : {}), ...(cycles ? {cycles: true} : {})});
           if (reply.memory) bytes = reply.memory;
           // Python cannot be interrupted, so a program that ran too long took the runtime with it.
           if (reply.ended) running = false;
+          const timed = cycles ? (reply.launchReport?.launches ?? []).map(launch => launch.cycles).filter(Boolean) : [];
           const launches = counting ? (reply.launchReport?.launches ?? []).map(launch => launch.counts).filter(Boolean) : [];
-          return {output: reply.stdout ?? '', error: reply.programError ? reply.error ?? 'The program failed.' : '', late: Boolean(reply.timeout), counts: launches};
+          return {output: reply.stdout ?? '', error: reply.programError ? reply.error ?? 'The program failed.' : '', late: Boolean(reply.timeout), counts: launches, cycles: timed};
         } catch (error) {
           const words = COMPILER[error.detail?.frameCode ?? error.code];
           if (words && running) return {output: '', error: '', problem: words};

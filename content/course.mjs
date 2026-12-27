@@ -32,6 +32,11 @@ import keepInOrder from './patterns/keep-in-order.mjs';
 import multiplyMatrices from './patterns/multiply-matrices.mjs';
 import bestScores from './patterns/best-scores.mjs';
 import centimetresToInches from './finding-faults/centimetres-to-inches.mjs';
+import whatAWarpWaitsFor from './inside-the-gpu/what-a-warp-waits-for.mjs';
+import warpsTakeTurns from './inside-the-gpu/warps-take-turns.mjs';
+import roomForABlock from './inside-the-gpu/room-for-a-block.mjs';
+import numbersKeptNear from './inside-the-gpu/numbers-kept-near.mjs';
+import turnEachRow from './inside-the-gpu/turn-each-row.mjs';
 import neighbours from './memory-requests/neighbours.mjs';
 import widerNumbers from './memory-requests/wider-numbers.mjs';
 import alongTheRow from './memory-requests/along-the-row.mjs';
@@ -84,6 +89,9 @@ const course = {
     {folder: 'patterns', title: 'Patterns that programs share',
       lead: 'Pick values, keep some of them in order, and multiply matrices.',
       lessons: [pickValues, runningTotals, keepInOrder, multiplyMatrices], task: bestScores},
+    {folder: 'inside-the-gpu', title: 'Inside the GPU',
+      lead: 'See what a warp waits for, how warps take turns, and where blocks and numbers find a place.',
+      lessons: [whatAWarpWaitsFor, warpsTakeTurns, roomForABlock, numbersKeptNear], task: turnEachRow},
     {folder: 'memory-requests', title: 'Fewer trips to memory',
       lead: 'Arrange the data so that a warp reads it with few requests to memory.',
       lessons: [neighbours, widerNumbers, alongTheRow, turnInShared], task: hourlyMeans},

@@ -26,6 +26,8 @@ A lesson is one file with these parts. Texts are HTML with only `p`, `ul`, `ol`,
 | `fix.lines` | Optional: how many of the last lines of Output count. A learner may print more above them |
 | `fix.refuse` | Optional: a function that gives the reason why a program with the right output is still wrong |
 | `counts` | Optional: the counts below Output. `cards` are pictures of chosen lines, each with `say`, true for the example only; `columns` are the columns of the table, only those the lesson explains; `shows` is the big number on each card, which the browser tests check. `src/counts.mjs` says what else it can hold |
+| `cycles` | Optional: the page runs the example in the timing model, and shows its cycles below Output. `cards` are pictures of chosen launches: `share`, where the cycles of the first warp went; `turns`, warps that share a scheduler; `blocks`, which SM ran each block and when. `shows` has a pattern for the total on each card, because a run can take a few cycles more or fewer |
+| `fix.cycles` | Optional: the same for the program to mend. With `most` the launches must take fewer cycles than that. Its `hints` are for a program whose output is right: a list, or a function that gets the launches |
 | `done` | What the learner can do now |
 
 A program that calls `cuda.select_device` runs with two simulated GPUs, each with a memory of its own
@@ -33,6 +35,10 @@ A program that calls `cuda.select_device` runs with two simulated GPUs, each wit
 `gpus: 2`, and step 3 draws the CPU and both GPUs: `content/gpus.mjs` says what a place can hold. The
 simulated GPUs run one after the other, and a copy between them has no real time. Such a lesson says so,
 and counts copies and values in place of time.
+
+`map.cycles` draws step 3 with a picture of `content/cycles.mjs`. The numbers there are written down from a run of
+the model GPU. Write "about" for a number of cycles, "in this model GPU", and never a time. The timing model is slow: keep a launch
+under about 5,000 cycles and 8,192 threads, so that a phone shows it in a few seconds.
 
 `content/manuals.mjs` holds the calls of Numba and NumPy that the Manuals button shows. A call that a lesson uses
 for the first time needs an entry there, and a test stops the change without one. The programs

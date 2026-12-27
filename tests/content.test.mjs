@@ -266,3 +266,38 @@ test('the notes under the count pictures go when the example changes, even by on
   assert.equal(notes(`${program}   \n\n`), notes(program), 'spaces and blank lines at the end change nothing');
   for (const changed of [`\n${program}`, program.replace('\n\n', '\n'), program.replace('m[0, i]', 'm[i, 0]')]) assert.equal(notes(changed), 0, JSON.stringify(changed.slice(0, 40)));
 });
+
+// A stand-in for one launch in the model GPU: one block with `memory` cycles of waiting for memory.
+const launchOf = (memory, {blocks = 1, start = 1} = {}) => {
+  const issued = 14, value = 39, finishing = 247, cycles = issued + value + memory + finishing;
+  const warp = {block: 0, warp: 0, sm: 0, issued, value, memory, turn: 0, unit: 0, barrier: 0, instruction: 0, finishing};
+  return {version: 1, cycles, blockCount: blocks, blocks: Array.from({length: blocks}, (_, block) => ({block, sm: block % 2, start: block < 2 ? 1 : start, end: (block < 2 ? 0 : start) + cycles})),
+    warps: [warp, {...warp, warp: 4}], timeline: [0, 4].map(id => ({block: 0, warp: id, sm: 0, steps: `IM${'M'.repeat(memory)}${'IVVVVVVV'.repeat(6)}`}))};
+};
+test('cycles: a program to mend with a goal in cycles passes only below it, and its hint fits what it waits for', async () => {
+  const timed = units.filter(({fix}) => fix.cycles);
+  assert.equal(timed.length, 5);
+  for (const {fix, isTask, key} of timed) {
+    const good = solved(fix), right = {output: isTask ? fix.wanted.join(' ') : fix.wanted}, again = {output: isTask ? fix.again.wanted.join(' ') : fix.again.wanted}, unit = {fix, isTask};
+    assert.equal((await check(unit, good, say([{...right, cycles: [launchOf(100)]}, again]))).pass, true, key);
+    const slow = await check(unit, fix.program, say([{...right, cycles: [launchOf(2500)]}]));
+    assert.equal(slow.pass, false, key);
+    assert.match(slow.text, /^Output is right, but the program takes 2,800 cycles in this model GPU\. The goal is fewer than [\d,]+\. \S/, key);
+    assert.match((await check(unit, good, say([{...right, cycles: []}]))).text, /No launch was counted/, key);
+  }
+  const {hints} = units.find(({id}) => id === 'turn-each-row').fix.cycles;
+  assert.match(hints([launchOf(900, {blocks: 4, start: 1500})]), /wait until another one has ended/);
+  assert.match(hints([launchOf(950, {blocks: 4, start: 2})]), /still waits for memory twice/);
+});
+test('the pictures of cycles: their words go when the example changes, and each state of a warp has its line in the list', async () => {
+  const {cyclesHtml} = await import('../src/cycles.mjs');
+  const {cycles, program} = units.find(({id}) => id === 'what-a-warp-waits-for'), launches = [launchOf(480)];
+  const html = cyclesHtml(cycles, launches, program);
+  assert.match(html, /780 cycles/);
+  for (const words of ['starts an instruction</span><b>14', 'waits for a result</span><b>39', 'waits for memory</span><b>480', 'waits for its last stores</span><b>247']) assert.ok(html.includes(words), words);
+  assert.match(html, /counts-say/);
+  assert.doesNotMatch(cyclesHtml(cycles, launches, program.replace('* 2', '* 3'), program), /counts-say/);
+  assert.equal(cyclesHtml(cycles, [], program), '');
+  const turns = units.find(({id}) => id === 'warps-take-turns');
+  assert.match(cyclesHtml(turns.cycles, [launchOf(480), launchOf(480)], turns.program), /warp 4/);
+});
