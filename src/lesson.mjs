@@ -178,6 +178,11 @@ export function mountLesson(article, {canRun}) {
         let reply;
         // The first reply is shown at once. The check may run the program again with other numbers.
         const shown = async text => {
+          // The timing model is slow, and it stops for a store outside of an array. The usual run says first what is wrong.
+          if (mending ? unit.fix.cycles : unit.cycles) {
+            const first = await ask(text);
+            if (first.problem || first.late || first.error) { if (!reply) { reply = first; present(now, first, text, mending); } return first; }
+          }
           const answer = await ask(text, mending ? {cycles: Boolean(unit.fix.cycles)} : {counts: Boolean(unit.counts), cycles: Boolean(unit.cycles)});
           if (!reply) { reply = answer; present(now, answer, text, mending); }
           return answer;

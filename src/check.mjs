@@ -35,6 +35,8 @@ export async function check({fix, isTask}, source, ask, tries = 0) {
       const {hints} = fix.cycles, hint = typeof hints === 'function' ? hints(reply.cycles) : hints[Math.min(tries, hints.length - 1)];
       return no(`Output is right, but the program takes ${number(took)} cycles in this model GPU. The goal is fewer than ${number(most)}. ${hint}`);
     }
+    const fault = fix.cycles.refuse?.(source);
+    if (fault) return no(`The launch is fast enough now. ${fault}`);
   }
   // The simulated GPU runs blocks one after another, so a race between blocks does not show.
   // With all threads in one block it does.

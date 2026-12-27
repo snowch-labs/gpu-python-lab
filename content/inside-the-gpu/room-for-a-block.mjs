@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import {blocksPicture} from '../cycles.mjs';
+import {sharedFault} from '../shared-places.mjs';
 
 // The launch as the model GPU ran it. Which SM gets the first block can differ.
 const launch = {cycles: 2740, blocks: [[0, 0, 1, 1328], [1, 1, 1, 1375], [2, 0, 2, 1319], [3, 1, 2, 1384], [4, 0, 1320, 2568], [5, 0, 1329, 2607], [6, 1, 1376, 2739], [7, 1, 1385, 2738]]
@@ -60,7 +61,7 @@ print(a.copy_to_host().sum())
 <p class="takeaway"><strong>Remember:</strong> a block starts only when an SM has room for it, and it keeps that room until it ends.</p>`,
   tryIt: 'Change line 11 to <code>double[5, 1024](a)</code>. How long does the last block wait before it starts?',
   fix: {
-    goal: 'This program turns around each group of 64 numbers, with one block for each group. Output is right, but each block asks for 8,192 places of shared memory and uses only 64. An SM of the model GPU has room for 5 such blocks, so 6 of the 16 blocks wait. Change line 7. The launch should take fewer than 1,300 cycles.',
+    goal: 'This program turns around each group of 64 numbers, with one block for each group. Output is right, but each block asks for 8,192 places of shared memory and uses only 64. An SM of the model GPU has room for 5 such blocks, so 6 of the 16 blocks wait. Change line 7, so that a block asks for just as many as it uses. The launch should take fewer than 1,300 cycles.',
     program: `from numba import cuda
 import numpy as np
 
@@ -78,16 +79,18 @@ a = np.arange(1024)
 a = cuda.to_device(a)
 out = cuda.device_array_like(a)
 turn[16, 64](a, out)
-print(out.copy_to_host()[:6])
-`, wanted: '[63 62 61 60 59 58]',
-    hints: ['Output should start with 63, the last number of the first group. Each of the 64 threads of a block needs a place of its own in <code>s</code>.', 'Each block has 64 threads, and each thread stores one number in <code>s</code>. So the block needs that many places.'],
+r = out.copy_to_host()
+print(r[:3], r[-3:])
+`, wanted: '[63 62 61] [962 961 960]',
+    hints: ['Output should show the start of the first group and the end of the last one: 63 62 61, and 962 961 960. Each of the 64 threads of a block needs a place of its own in <code>s</code>.', 'Each block has 64 threads, and each thread stores one number in <code>s</code>. So the block needs that many places.'],
     cycles: {
       most: 1300,
+      refuse: source => sharedFault(source, 64),
       cards: [{picture: 'blocks', title: 'The 16 blocks'}],
       hints: ['Some blocks still wait for room. How many places of <code>s</code> do the 64 threads of a block use?', 'Each block has 64 threads, and each thread stores one number in <code>s</code>. So the block needs that many places.'],
     },
     solution: [['        8192, np.int32)', '        64, np.int32)']],
-    again: {find: /np\.arange\(1024\)/, put: 'np.arange(1024) * 2', wanted: '[126 124 122 120 118 116]', words: 'Output shows the wanted text, but not from the numbers in <code>a</code>. The page put other numbers there, and Output was wrong.'},
+    again: {find: /np\.arange\(1024\)/, put: 'np.arange(1024) * 2', wanted: '[126 124 122] [1924 1922 1920]', words: 'Output shows the wanted text, but not from the numbers in <code>a</code>. The page put other numbers there, and Output was wrong.'},
     pass: 'Each block now asks only for what it uses, so all 16 blocks have room at once and none waits.',
   },
   done: 'You know when a block starts, and what takes up room on an SM.',

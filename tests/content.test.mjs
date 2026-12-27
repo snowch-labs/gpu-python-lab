@@ -301,3 +301,17 @@ test('the pictures of cycles: their words go when the example changes, and each 
   const turns = units.find(({id}) => id === 'warps-take-turns');
   assert.match(cyclesHtml(turns.cycles, [launchOf(480), launchOf(480)], turns.program), /warp 4/);
 });
+test('chapter 6 refuses a fast launch without its barrier, or with a shared array that is too small or too large', async () => {
+  const {sharedFault} = await import('../content/shared-places.mjs');
+  for (const [id, threads] of [['room-for-a-block', 64], ['turn-each-row', 32]]) {
+    const {fix} = units.find(unit => unit.id === id), good = solved(fix), sized = places => good.replace(new RegExp(`\\n        ${threads}, `), `\n        ${places}, `);
+    assert.equal(fix.cycles.refuse(good), '', id);
+    assert.match(fix.cycles.refuse(good.replace('    cuda.syncthreads()\n', '')), /all threads of the block must wait/, id);
+    assert.match(fix.cycles.refuse(good.replace('    cuda.syncthreads()\n', '    # cuda.syncthreads()\n')), /must wait/, id);
+    assert.match(fix.cycles.refuse(good.replace('    cuda.syncthreads()\n', '').replace('    s[t] =', '    cuda.syncthreads()\n    s[t] =')), /must wait/, id);
+    assert.match(fix.cycles.refuse(sized(threads / 2)), new RegExp(`has only ${threads / 2} places`), id);
+    assert.match(fix.cycles.refuse(sized(threads * 2)), /as many as it uses/, id);
+  }
+  // Without shared memory there is nothing to refuse.
+  assert.equal(sharedFault('def f(a, out):\n    out[i] = a[31 - i]\n', 32), '');
+});
