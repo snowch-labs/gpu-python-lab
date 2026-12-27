@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import {fourAndEight} from '../openings.mjs';
 const map = {memory: [
   {name: 'a', rows: 1, pieces: 4, words: 'a: 32 numbers of 4 bytes,\nin pieces of 32 bytes'},
   {name: 'b', rows: 1, pieces: 8, words: 'b: 32 numbers of 8 bytes,\nin pieces of 32 bytes'},
@@ -8,6 +9,7 @@ export default {
   id: 'wider-numbers', title: 'Wider numbers, more pieces',
   objective: 'Find out how the size of each number changes the requests of a warp.',
   intro: `<p>A warp asks memory for pieces of 32 bytes. A number of type <code>np.float32</code> takes 4 bytes. A number of type <code>np.float64</code> takes 8 bytes: it is more exact, and it is twice as wide.</p>
+${fourAndEight}
 <p>Here two kernels do the same work. Each thread copies one number. The kernel <code>four_bytes</code> copies numbers of 4 bytes, and <code>eight_bytes</code> copies numbers of 8 bytes. In both, neighbouring threads read neighbours.</p>`,
   program: `from numba import cuda
 import numpy as np
