@@ -324,6 +324,7 @@ const layout = () => {
           else if (unit.cycles) {
             const totals = await page.locator('[data-counts] .cycles-total').allTextContents();
             assert.equal(totals.length, unit.cycles.shows.length, unit.id);
+            assert.equal(await page.locator('[data-counts] .cycles-map').count(), unit.cycles.cards.length, unit.id);
             totals.forEach((total, n) => assert.match(total, unit.cycles.shows[n], unit.id));
             assert.equal(await page.locator('[data-counts] .counts-say').count(), unit.cycles.cards.filter(({say}) => say).length, unit.id);
           } else assert.equal((await text(page, 'output')).trim(), unit.choices[unit.right], unit.id);
@@ -360,8 +361,9 @@ const layout = () => {
         assert.match(await text(page, 'fix-feedback'), /^Not yet\./, unit.id);
         // A program with a goal in cycles has the right output from the start, and shows its own cycles.
         if (fix.cycles) {
-          assert.match(await text(page, 'fix-feedback'), /^Not yet\.\s+Output is right, but the program takes [\d,]+ cycles in this model GPU\./, unit.id);
-          assert.equal(await page.locator('[data-counts] .cycles-total').count(), fix.cycles.cards.length, unit.id);
+          // A comparison says why it is not fair instead.
+          if (fix.cycles.most) assert.match(await text(page, 'fix-feedback'), /^Not yet\.\s+Output is right, but the program takes [\d,]+ cycles in this model GPU\./, unit.id);
+          assert.equal(await page.locator('[data-counts] .cycles-map').count(), fix.cycles.cards.length, unit.id);
         }
         // Printing the answer is not enough.
         if (!isTask) { await page.fill('[data-code]', `${fix.program}\nprint('${wanted}')\n`.replace(/^print\((?!').*\n/mg, '')); await run(page); assert.match(await text(page, 'fix-feedback'), /^Not yet\./, `${unit.id}: only printed`); }
@@ -423,6 +425,8 @@ const layout = () => {
         'turn-in-shared': ['out[y, x] = t[x, y]', 'out[x, y] = t[y, x]', '1.0 1.0'], 'read-once': ['a[i-1] + ', '', '62.0'], 'block-size': ['double[5, 8](a, out)', 'double[2, 20](a, out)', '80.0'],
         'what-a-warp-waits-for': ['a[i] * 2', 'i * 2', '992.0'], 'warps-take-turns': ['(32, 256)', '(32, 1024)', '265.32953\n265.32953'], 'room-for-a-block': ['double[8, 1024]', 'double[5, 1024]', '13312.0'],
         'numbers-kept-near': ['double[1, 32](a, out)\nprint', 'double[1, 32](a, out)\ndouble[1, 32](a, out)\nprint', '64.0'],
+        'what-holds-it-back': ['(1, 100)', '(1, 30)', '101.0\n134.78485'], 'the-size-of-the-job': ['(32, 1024)', '(32, 256)', '256\n2048'],
+        'the-same-start': ['once[1, 256](m, year, out)\nmonthly[1, 256](m, month, out)', 'monthly[1, 256](m, month, out)\nonce[1, 256](m, year, out)', '112.682495'],
         'warps-talk': ['v = a[t]\n    step = 16', 'v = a[t]\n    step = 8', '[16.]'],
         'another-result': ['total\n    if', 'total\n    cuda.syncthreads()\n    if', '[64]'], 'block-memory': ['1 - t', 't', '[10 20 30 40]'], 'block-total': ['s[0] = 0', 's[0] = 100', '[103 107]'], 'skipped-barrier': ['        cuda.syncthreads()', '    cuda.syncthreads()', '[12]'],
         'missing-values': ['np.full(6, -1)', 'np.zeros(6, np.int64)', '[ 6  0 10  4  0  0]'], 'outside-store': ['out[i + 1]', 'out[i]', '[-1  6  2 10  4 -1]'], 'rounding': ['got == want', 'np.isclose(got, want)', '[ True  True  True  True]'], 'small-numbers': ['[100000000, 2, 2, 2, 2]', '[2, 2, 2, 2, 100000000]', '100000008'],

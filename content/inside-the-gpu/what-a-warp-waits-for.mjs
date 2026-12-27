@@ -27,7 +27,7 @@ double[1, 32](a)
 print(a.copy_to_host().sum())
 `, look: [[6, 7], [11, 11]],
   question: 'The launch takes about 800 cycles. In how many of them does the warp start an instruction?',
-  choices: {A: 'in nearly all of them', B: 'in about half of them', C: 'in fewer than 20'}, right: 'C',
+  choices: {A: 'nearly all', B: 'about half', C: 'fewer than 20'}, right: 'C',
   why: {
     A: '<strong>Not quite: it is C.</strong> The kernel has only 14 instructions. In all other cycles the warp waits, most of all for the numbers from memory.',
     B: '<strong>Not quite: it is C.</strong> The kernel has only 14 instructions. In all other cycles the warp waits, most of all for the numbers from memory.',
