@@ -207,7 +207,11 @@ not read.
 
 The Docker daemon was not used. Each build ran in a Python 3.12 virtual environment in the
 scratch folder, with a small `conf.py` per project and a staging folder that holds only the
-pages of the set. The builds were successful.
+pages of the set. The builds were successful. `trial-build/run.sh WORKDIR` repeats them in
+about 20 seconds. It uses the conf files and the exact package lists
+(`requirements-*.txt`) in `trial-build/`. `overlap.py` and `compare_text.py` are the
+comparisons of section 5 and of this section. The conf files run each project's own pieces
+from its pinned `conf.py`, so no upstream code is copied into them.
 
 | Project | Environment | Needs | Result |
 | --- | --- | --- | --- |
@@ -245,9 +249,12 @@ Built HTML is not committed.
   and `left_out`.
 - `packages.lock`: `git` and `file` lines for every input, as the shared format has them.
 - `source/`: the unmodified files that the lock names, under `<name>-<commit 12>/`, the
-  layout the shared tool writes. The licence texts are `source/*/LICENSE` and
+  layout the shared tool writes. `.gitattributes` stops Git from changing their bytes or
+  flagging their whitespace. The licence texts are `source/*/LICENSE` and
   `source/numpy-*/LICENSE.txt`. The build tool copies them into `licences/` when the set is
   built.
+- `trial-build/`: the scripts of the trial build (section 6). They are not part of the
+  course build.
 
 ## 8. Changes the course will need when it adopts the set (not made here)
 
