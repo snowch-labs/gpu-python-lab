@@ -18,6 +18,11 @@ export const PLAN = [
     {folder: 'less-work', title: 'Read once and fill the warps', summary: 'Read a value once, fill the warps, and let the threads of a warp pass values.'},
     {folder: 'comparing', title: 'Comparing two programs fairly', summary: 'Find out what holds a kernel back, and compare two versions.'},
   ]},
+  {title: 'Getting data to the GPU', summary: 'Bring data from the CPU and from a disk, and keep the GPU busy while it comes.', chapters: [
+    {folder: 'fewer-copies', title: 'Fewer and larger copies', summary: 'Copy data to the GPU once, keep it there, and join many small copies into one.'},
+    {folder: 'while-it-copies', title: 'Copy while the GPU works', summary: 'Use memory that stays in place, cut the data into pieces, and copy one piece while the GPU works on another.'},
+    {folder: 'from-a-disk', title: 'Straight from a disk', summary: 'Read a file into the GPU through the CPU, then straight from the disk, and count the copies on the way.'},
+  ]},
   {title: 'Two GPUs', summary: 'Split one job over two GPUs, and put the results together.', chapters: [
     {folder: 'two-gpus', title: 'Two GPUs, two memories', summary: 'Split the work, join the results, and copy from one GPU to the other.'},
     {folder: 'exchanging', title: 'Exchanging results between GPUs', summary: 'Let two GPUs trade the edges of their work, and share one total.'},

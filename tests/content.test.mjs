@@ -396,7 +396,7 @@ test('a goal or a hint that names a line means a line with code, and a goal name
   }
 });
 
-test('chapter 13: the program to mend and its solution are not refused, and an added line or an if is', () => {
+test('chapter 16: the program to mend and its solution are not refused, and an added line or an if is', () => {
   const lessons = COURSE.chapters.find(({folder}) => folder === 'keep-and-reuse').lessons, by = id => lessons.find(unit => unit.id === id).fix;
   for (const {id, fix} of lessons) {
     assert.equal(fix.refuse(fix.program), '', id);
@@ -410,7 +410,7 @@ test('chapter 13: the program to mend and its solution are not refused, and an a
   assert.match(keys.refuse(keys.program.replace('    keys[1, n + 1]', '    if n == 3: keys[1, n + 1]')), /without an/);
 });
 
-test('chapter 13: a launch not in whole numbers is refused, and an old line kept as a comment is not', () => {
+test('chapter 16: a launch not in whole numbers is refused, and an old line kept as a comment is not', () => {
   const lessons = COURSE.chapters.find(({folder}) => folder === 'keep-and-reuse').lessons, by = id => lessons.find(unit => unit.id === id).fix;
   const prompt = by('prompt-first'), keys = by('same-keys'), bits = by('eight-bits');
   assert.match(prompt.refuse(prompt.program.replace('keep[1, 1](x, k, 0)', 'keep[1, len(text)](x, k, 0)')), /two whole numbers/);
@@ -419,7 +419,7 @@ test('chapter 13: a launch not in whole numbers is refused, and an old line kept
   assert.doesNotMatch(bits.refuse(bits.program.replace('print(', 'print(1, ')), /np\.int8/);
 });
 
-test('chapter 13: a spaced launch, a typo, a comment with if, and a launch that does not begin at n', () => {
+test('chapter 16: a spaced launch, a typo, a comment with if, and a launch that does not begin at n', () => {
   const lessons = COURSE.chapters.find(({folder}) => folder === 'keep-and-reuse').lessons, by = id => lessons.find(unit => unit.id === id).fix;
   const prompt = by('prompt-first'), keys = by('same-keys'), swap = (fix, line) => fix.program.replace(/^keep\[1, 1\]\(x, k, 0\)$/m, line);
   for (const line of ['keep[1, 7] (x, k, 0)', 'keep [1, 7](x, k, 0)']) assert.match(prompt.refuse(swap(prompt, line)), /larger launch/, line);
@@ -430,7 +430,7 @@ test('chapter 13: a spaced launch, a typo, a comment with if, and a launch that 
   assert.equal(keys.refuse(loop('    keys[1, 1](x, k, 0, made)')), '');
 });
 
-test('chapter 14: the program to mend and its solution are not refused', () => {
+test('chapter 17: the program to mend and its solution are not refused', () => {
   for (const {id, fix} of COURSE.chapters.find(({folder}) => folder === 'again-and-again').lessons) {
     assert.equal(fix.refuse(fix.program), '', id);
     assert.equal(fix.refuse(solved(fix)), '', id);
