@@ -45,6 +45,7 @@ test('every page has its own Source and licences: the two warnings first, then w
     const text = fs.readFileSync(path.join(site, name), 'utf8'), [section] = /(?<=<section id="source-and-licences"[^>]*>\n)[^]*?(?=<\/section>)/.exec(text) ?? [''];
     assert.match(section, /^<p>Use trusted code only\. Keep secrets out of the guest\b/, name);
     assert.match(section, /NVIDIA did not make, sponsor or endorse it\./, name);
+    assert.match(section, /This course is for learning\. It may have mistakes, and it comes with no warranty/, name);
     assert.ok(section.includes(block), name);
     // The link stands beside Run, on each page that has the button, and not in the header.
     assert.equal(/<div class="controls">(?:(?!<\/div>)[^])* data-run[ >](?:(?!<\/div>)[^])*<\/button><a class="source-link" href="#source-and-licences"[^>]*>Source and licences<\/a><\/div>/.test(text), / data-run[ >]/.test(text), name);
