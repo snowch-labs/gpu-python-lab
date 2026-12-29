@@ -91,6 +91,14 @@ Rules of this course:
   No NVIDIA logo, no NVIDIA green, and no picture that imitates the look of NVIDIA's software.
 - Say NVIDIA's documentation in the course's own words, and link to it. Quote it only where the
   exact words matter, and never a passage, a table or a code sample: its notice limits copying.
+- Each chapter of part 3 has four steps, in this order. **Think:** the learner draws the path of the data
+  and guesses the slow step, before running anything. **Measure:** run the program on the simulated GPU,
+  find the step that decides the time, and change one declared number to see it move. **What removes it:**
+  the technique or technology that takes that step away, said as what it removes from the path; product
+  names and calls go in a short box that says when it was last checked and links to NVIDIA's documentation.
+  **On your own machine:** what to look at to find the same step on a real computer (NVIDIA's profiler
+  Nsight Systems, KvikIO's check of the direct path, cuFile's counters), and what the simulator does not
+  show. This step is shorter than the others: what to look at and why, not a walkthrough.
 - A part that shows times begins with this sentence, and every time on a card says "in this
   model": "Times in this course come from a model with numbers we chose. They are not measurements
   of any GPU, disk or NVIDIA product. Where the course follows NVIDIA's public documentation, it

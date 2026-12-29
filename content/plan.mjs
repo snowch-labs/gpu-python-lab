@@ -18,10 +18,10 @@ export const PLAN = [
     {folder: 'less-work', title: 'Read once and fill the warps', summary: 'Read a value once, fill the warps, and let the threads of a warp pass values.'},
     {folder: 'comparing', title: 'Comparing two programs fairly', summary: 'Find out what holds a kernel back, and compare two versions.'},
   ]},
-  {title: 'Getting data to the GPU', summary: 'Bring data from the CPU and from a disk, and keep the GPU busy while it comes.', chapters: [
-    {folder: 'fewer-copies', title: 'Fewer and larger copies', summary: 'Copy data to the GPU once, keep it there, and join many small copies into one.'},
-    {folder: 'while-it-copies', title: 'Copy while the GPU works', summary: 'Use memory that stays in place, cut the data into pieces, and copy one piece while the GPU works on another.'},
-    {folder: 'from-a-disk', title: 'Straight from a disk', summary: 'Read a file into the GPU through the CPU, then straight from the disk, and count the copies on the way.'},
+  {title: 'Getting data to the GPU', summary: 'Find where a program waits for its data, measure it on the simulated GPU, see what removes the wait, and how to find it on your own machine.', chapters: [
+    {folder: 'where-the-time-goes', title: 'Where does the time go?', summary: 'Draw the path of the data from the CPU to the GPU, guess the slow step, count the copies, and join many small copies into one.'},
+    {folder: 'while-it-copies', title: 'Copy while the GPU works', summary: 'Find when the GPU waits for a copy or for the CPU, change the numbers to move the slow step, and hide copies with pinned memory and streams.'},
+    {folder: 'from-a-disk', title: 'From a disk', summary: 'Follow a file from the disk through the CPU to the GPU, find what the CPU costs, and see how a direct path removes it.'},
   ]},
   {title: 'Two GPUs', summary: 'Split one job over two GPUs, and put the results together.', chapters: [
     {folder: 'two-gpus', title: 'Two GPUs, two memories', summary: 'Split the work, join the results, and copy from one GPU to the other.'},
