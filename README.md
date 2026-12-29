@@ -15,6 +15,9 @@ affiliates in the U.S. and other countries. Other names of NVIDIA software, such
 trademarks of NVIDIA too. The names are used here only to say what the course teaches and which
 programs run.
 
+This course is for learning. It may have mistakes, and it comes with no warranty: see the MIT
+licence. Check NVIDIA's documentation before you rely on anything it says about NVIDIA's products.
+
 ## Work on the course
 
 You need Node.js 22 and Python 3. There is nothing to install.
