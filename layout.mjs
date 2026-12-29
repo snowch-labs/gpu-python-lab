@@ -11,7 +11,7 @@ const plain = text => `<pre class="code-block" tabindex="0"><code>${esc(text)}</
 // Both warnings are in the shared introduction, which opens at a learner's first run. They also begin the
 // Source and licences part of every page. Their words are fixed: runtime_pin.py looks for them.
 const WARNINGS = '<p>Use trusted code only. Keep secrets out of the guest, the simulated computer part that runs your programs here.</p>\n';
-const INDEPENDENT = '<p>This is an independent project. NVIDIA did not make, sponsor or endorse it. Your programs run on a simulator, GPGPU-Sim, not on an NVIDIA GPU. NVIDIA, CUDA, GPUDirect, RAPIDS and Nsight are trademarks or registered trademarks of NVIDIA Corporation in the U.S. and other countries. Other names of NVIDIA software, such as cuFile and KvikIO, may be trademarks of NVIDIA too. This course uses the names only to say what it teaches and which programs run here.</p>\n';
+const INDEPENDENT = '<p>This is an independent project. NVIDIA did not make, sponsor or endorse it. Your programs run on a simulator, GPGPU-Sim, not on an NVIDIA GPU. NVIDIA, CUDA, GPUDirect, RAPIDS and Nsight are trademarks or registered trademarks of NVIDIA Corporation or its affiliates in the U.S. and other countries. Other names of NVIDIA software, such as cuFile and KvikIO, may be trademarks of NVIDIA too. This course uses the names only to say what it teaches and which programs run here.</p>\n';
 const SHELL = ['app-status.css', 'code-runner.css', 'manuals.css', 'runtime-recovery.css', 'course-parts.css'];
 const REPORT = 'https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern';
 
@@ -126,7 +126,7 @@ ${course.facts.map(fact => `<li>${esc(fact)}</li>`).join('\n')}
 ${parts.map((part, i) => partOf({...part, projects: course.projects.filter(project => project.part === i)}, i, i === open)).join('\n')}
 <p class="rules-link"><a href="${course.rules}/">Rules so far</a>: the rule of each lesson, in one place</p>
 <script type="application/json" data-course>${lessonData(course.chapters)}</script>
-<p class="small">This is an independent project. NVIDIA did not make, sponsor or endorse it. NVIDIA, CUDA and the other names of NVIDIA products in this course are trademarks or registered trademarks of NVIDIA Corporation.</p>
+<p class="small">This is an independent project. NVIDIA did not make, sponsor or endorse it. NVIDIA, CUDA and the other names of NVIDIA products in this course are trademarks or registered trademarks of NVIDIA Corporation or its affiliates.</p>
 <p class="place"><a href="/">All courses</a></p>`});
 }
 
