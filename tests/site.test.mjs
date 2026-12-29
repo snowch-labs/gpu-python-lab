@@ -51,10 +51,16 @@ test('every page has its own Source and licences: the two warnings first, then w
     assert.doesNotMatch(/<header[^]*<\/header>/.exec(text)[0], /source-and-licences/, name);
   }
 });
+// The names of NVIDIA and its products. content/README.md lists the same names.
+const OTHERS = /nvidia|cuda|gpudirect|cufile|kvikio|rapids|magnum|nsight/i;
+test('the pattern of the names of others catches each of them', () => {
+  for (const title of ['NVIDIA', 'CUDA streams', 'GPUDirect Storage', 'cuFile', 'KvikIO', 'RAPIDS', 'Magnum IO', 'Nsight Systems']) assert.match(title, OTHERS, title);
+  assert.doesNotMatch('Getting data to the GPU', OTHERS);
+});
 test('the names of others stand only in plain text', () => {
   // The course, its address, its files and its header carry its own name.
-  for (const name of files) assert.doesNotMatch(path.relative(out, name), /nvidia|cuda/i);
-  for (const name of files.filter(name => name.endsWith('.html'))) for (const [part] of fs.readFileSync(name, 'utf8').matchAll(/<title>.*?<\/title>|<h1.*?<\/h1>|<header[^]*?<\/header>/g)) assert.doesNotMatch(part, /nvidia|cuda/i, name);
+  for (const name of files) assert.doesNotMatch(path.relative(out, name), OTHERS);
+  for (const name of files.filter(name => name.endsWith('.html'))) for (const [part] of fs.readFileSync(name, 'utf8').matchAll(/<title>.*?<\/title>|<h1.*?<\/h1>|<header[^]*?<\/header>/g)) assert.doesNotMatch(part, OTHERS, name);
   assert.match(fs.readFileSync(path.join(out, 'index.html'), 'utf8'), /<main[^]*NVIDIA did not make, sponsor or endorse it[^]*<\/main>/);
 });
 test('with an empty pin the course goes offline: one page, at every address, that needs no other file', () => {

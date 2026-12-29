@@ -83,6 +83,17 @@ Rules of this course:
 - One idea before the learner acts. The reason comes after they have seen it happen.
 - The answer to a program to mend is never the example of the same lesson.
 - Say what the simulated GPU shows, and never how fast a real GPU is.
-- "NVIDIA" and "CUDA" stand only in plain text, for what the course teaches and what a
-  program works with. They are not in a name, an address, a file name or a picture.
+- The names of NVIDIA and its products ("NVIDIA", "CUDA", "GPUDirect", "cuFile", "KvikIO",
+  "RAPIDS", "Magnum IO", "Nsight") stand only in plain text, for what the course teaches and what
+  a program works with: "what NVIDIA calls GPUDirect Storage". They are not in a name, an address,
+  a file name, a title, a heading of Manuals or a picture. A new name of NVIDIA's goes into this
+  list, into the notice in `layout.mjs` and the README, and into `OTHERS` in `tests/site.test.mjs`.
+  No NVIDIA logo, no NVIDIA green, and no picture that imitates the look of NVIDIA's software.
+- Say NVIDIA's documentation in the course's own words, and link to it. Quote it only where the
+  exact words matter, and never a passage, a table or a code sample: its notice limits copying.
+- A part that shows times begins with this sentence, and every time on a card says "in this
+  model": "Times in this course come from a model with numbers we chose. They are not measurements
+  of any GPU, disk or NVIDIA product. Where the course follows NVIDIA's public documentation, it
+  is not NVIDIA's software and may differ from it. Check NVIDIA's documentation before relying on
+  any behaviour."
 - After each change of a kernel, make `ready.json` again. The README of the repository says how.
