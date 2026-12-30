@@ -26,7 +26,7 @@ for k in range(4):
 scale[512, 256](d)
 for k in range(4):
     p = d[k * n:k * n + 1]
-    print(p.copy_to_host()[0])
+    print(int(p.copy_to_host()[0]))
 `;
 export default {
   id: 'four-days', kind: 'task', title: 'Four days of data',
@@ -41,7 +41,7 @@ export default {
 <li>Keep the four files, the array <code>d</code> and the kernel <code>scale</code>.</li>
 </ul>
 <p>The last four lines of Output show the first number of each day, doubled.</p>`,
-    program, wanted: [0, 2, 4, 6], shows: '0.0\n2.0\n4.0\n6.0', lines: 4,
+    program, wanted: [0, 2, 4, 6], shows: '0\n2\n4\n6', lines: 4,
     timeline: {cards: [{picture: 'rows'}, {picture: 'waited'}], most: 560, refuse: keep({readBytes: {min: 524288}}), hints: ['Each file stops in CPU memory, and is copied twice there before it crosses the link.', 'Turn on <code>model.direct_path</code> where line 17 says, and read each file into its part <code>g</code> with <code>read_into_gpu</code>.']},
     again: {find: /np\.full\(n, k, t\)/, put: 'np.full(n, k + 1, t)', wanted: [2, 4, 6, 8], words: 'Output shows the wanted numbers, but not from the files. The page added 1 to every number in the files, and Output was wrong.'},
     explain(got) {
