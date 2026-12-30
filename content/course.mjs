@@ -83,6 +83,10 @@ import countStarts from './again-and-again/count-starts.mjs';
 import joinKernels from './again-and-again/join-kernels.mjs';
 import experts from './again-and-again/experts.mjs';
 import groupWords from './again-and-again/group-words.mjs';
+import busiestPart from './whole-program/busiest-part.mjs';
+import timeOnePart from './whole-program/time-one-part.mjs';
+import thePartThatDecides from './whole-program/the-part-that-decides.mjs';
+import profileAndFix from './whole-program/profile-and-fix.mjs';
 import batchSize from './batches/batch-size.mjs';
 import lastBatch from './batches/last-batch.mjs';
 import gatherABatch from './batches/gather-a-batch.mjs';
@@ -161,6 +165,9 @@ const course = {
     {folder: 'again-and-again', title: 'Fewer kernel launches',
       lead: 'Count the launches of each step, join small kernels, and group the words of each expert so that it starts once.',
       lessons: [countStarts, joinKernels, experts], task: groupWords},
+    {folder: 'whole-program', title: 'Profiling a whole program',
+      lead: 'Find the part of the machine that decides the time, time each part with events, and speed up the part that counts.',
+      lessons: [busiestPart, timeOnePart, thePartThatDecides], task: profileAndFix},
     {folder: 'batches', title: 'Batches',
       lead: 'Choose the size of a batch, handle a short last batch, and collate a batch before one copy.',
       lessons: [batchSize, lastBatch, gatherABatch], task: batchesForAModel},
