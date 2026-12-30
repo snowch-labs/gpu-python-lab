@@ -20,7 +20,7 @@ A lesson is one file with these parts. Texts are HTML with only `p`, `ul`, `ol`,
 | `look` | The lines that the learner needs for the question, as `[from, to]`. They are marked until the first run |
 | `question`, `choices`, `right`, `why` | The guess. `why` has a text for each choice, and one under `''` for a learner who made no guess |
 | `mapIntro`, `map`, `places` | The picture in step 3. Each place names the lines, what the picture shows and marks, and what happened there. `src/map.mjs` says what a place can hold |
-| `after` | The reason, now that the learner has seen it happen. It shows after the last place, so a place explains each word that it uses. It ends with one sentence to remember |
+| `after` | The reason, now that the learner has seen it happen. It shows after the last place, so a place explains each word that it uses. It opens with a question as an `h3`, and ends with one sentence to remember. A lesson that measures time or cycles has more `h3` steps: see "The shape of a lesson that measures" |
 | `tryIt` | One change to the example that is worth seeing |
 | `fix` | The program to mend: `goal`, `program`, `wanted`, `hints` from the first wrong try on, `solution` as changes `[from, to]`, and `pass`, the reason why it works |
 | `fix.again` | The same program with other numbers. The page runs it too, so that a program that only prints the wanted text does not pass |
@@ -28,6 +28,8 @@ A lesson is one file with these parts. Texts are HTML with only `p`, `ul`, `ol`,
 | `fix.refuse` | Optional: a function that gives the reason why a program with the right output is still wrong |
 | `counts` | Optional: the counts below Output. `cards` are pictures of chosen lines, each with `say`, true for the example only; `columns` are the columns of the table, only those the lesson explains; `shows` is the big number on each card, which the browser tests check. `src/counts.mjs` says what else it can hold |
 | `cycles` | Optional: the page runs the example in the timing model, and shows its cycles below Output. `cards` are pictures of chosen launches: `share`, where the cycles of the first warp went; `turns`, warps that share a scheduler; `blocks`, which SM ran each block and when; `bars`, the cycles of some launches side by side. With `kernel: true` in place of a title, a card has the name of the kernel that the launch started. `shows` has a pattern for the total on each card, because a run can take a few cycles more or fewer |
+| `timeline` | Optional: the page runs the example with the modelled timeline of the runtime, and shows it below Output. `cards` are pictures: `rows`, the timeline as rows of bars; `vary`, the total for each value of one number; `waited`, why the SMs waited; `copies`, the copies by direction. `shows` holds the total on each card, which the browser tests check. `src/timeline.mjs` says more |
+| `fix.timeline` | Optional: the same for the program to mend. With `most` the run must take less time than that, in µs of the model. A program that changes the model's numbers is refused. `refuse` says what the goal keeps, counted in the run's operations, with `keep` of `content/timeline.mjs` |
 | `fix.cycles` | Optional: the same for the program to mend. With `most` the launches must take fewer cycles than that. Its `hints` are for a program whose output is right: a list, or a function that gets the launches. `judge` gets the launches and the program, and gives the reason why a comparison is not fair, or an empty text. `refuse` gives the reason why a program that is fast enough is still wrong: `content/shared-places.mjs` finds a missing barrier and a shared array of the wrong size |
 | `done` | What the learner can do now |
 
@@ -44,7 +46,33 @@ Then it says so and runs nothing. It stays silent when the program does not show
 `map.layers` draws step 3 as a KV cache, a table for each layer: `content/layers.mjs` says what a place can hold.
 
 `map.cycles` draws step 3 with a picture of `content/cycles.mjs`. The numbers there are written down from a run of
-the model GPU. Write "about" for a number of cycles, "in this model GPU", and never a time. The timing model is slow: keep a launch
+the model GPU. Write "about" for a number of cycles, "in this model GPU", and never a time. A time
+of the modelled timeline is written "in the model", in µs or ms, and only as the model gives it.
+
+### Three machines, never mixed
+
+- **The simulated GPU**, GPGPU-Sim, runs each program, one block after another. It gives Output and counts.
+- **The model GPU** is GPGPU-Sim's timing model of a small GPU (chapters 6 and 9, and `join-kernels`). It
+  counts cycles, and runs blocks side by side.
+- **The model**, or the model of a machine, is the runtime's modelled timeline (the part "Getting data to
+  the GPU" and its project). It times whole copies, kernels and reads from a few stated numbers, and a
+  kernel takes a fixed 20 µs. `MODEL` in `content/timeline.mjs` holds its numbers.
+
+### The shape of a lesson that measures
+
+A lesson that measures time or cycles gives its `after` these `h3` steps, in this order: a question
+about where the time goes ("Where does the time go?", or a question of its own); "What removes it";
+and last "On your own machine (optional)", one or two true sentences on how to see the same on a real
+machine, with a link to the tool's documentation. It names no real speed. Other lessons open `after`
+with their question and end with the sentence to remember.
+
+### Words
+
+Use one name for one thing: "the GPU’s memory" (not "main memory" or "big memory"); a counted
+"launch" ("start" is the verb); "mean" (not "average"). SMs, threads, warps, blocks and GPUs are
+numbered from 0. A picture labels its boxes in short: "GPU memory", "CPU memory". A new term is in bold once, in the lesson whose `topics` holds it. Name another
+chapter by its title in curly quotes, never by its number. A chapter task ends with
+`This was the last page of the chapter “Title”.` The timing model is slow: keep a launch
 under about 10,000 cycles and 8,192 threads, so that a phone shows it in a few seconds.
 
 `content/manuals.mjs` holds the calls of Numba and NumPy that the Manuals button shows. A call that a lesson uses

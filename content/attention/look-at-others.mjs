@@ -2,9 +2,9 @@
 import {threadsPicture} from '../threads.mjs';
 const map = {arrays: [{name: 'v', values: [10, 20, 30, 40]}, {name: 'out', values: [0]}], threads: 4, group: 'one block'};
 const E = ['3', '7', '20', '1'], M = ['1', '5', '19', '1'], all = [0, 1, 2, 3];
-const program = (three, slip) => `from numba import cuda
+const program = (three, slip) => `import math
+from numba import cuda
 import numpy as np
-import math
 
 @cuda.jit
 def look(q, k, v, t, out):

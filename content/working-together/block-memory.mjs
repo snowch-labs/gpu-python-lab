@@ -8,7 +8,7 @@ export default {
   id: 'block-memory', title: 'A small and fast memory',
   objective: 'Let the threads of a block swap numbers in shared memory.',
   topics: ['shared memory'],
-  intro: `<p>The GPU’s big memory is far away from the cores. So each SM, short for streaming multiprocessor, also has a small and fast memory of its own. It is called <strong>shared memory</strong>, because the threads of a block share it.</p>
+  intro: `<p>The GPU’s memory is the large memory outside the SMs, far away from the cores. So each SM also has a small and fast memory of its own, inside the SM. It is called <strong>shared memory</strong>, because the threads of a block share it.</p>
 <figure class="intro-picture">${threadsPicture(one, {}, 'The GPU’s memory above holds the arrays a and out. Below it is an SM with threads 0 and 1 of one block, and with a small shared memory called s, which has two places.')}
 <figcaption>One block with its two threads. The array <code>s</code> is in shared memory. The program starts two such blocks.</figcaption></figure>
 <ul>
@@ -51,12 +51,12 @@ print(out.copy_to_host())
     {from: 8, to: 9, numbers: [0, 1, 0, 1], say: 'The number <code>i</code> goes on from block to block: 0, 1, 2, 3. The number <code>t</code> starts again in each block. The circles show <code>t</code>.'},
     {from: 10, to: 10, hold: [10, 20, 30, 40], reads: all.map(i => [i, 'a', i]), puts: all, shared: [10, 20, 30, 40], say: 'Each thread reads its number from <code>a</code>, and stores it in the shared memory of its own block.'},
     {from: 11, to: 11, shared: [10, 20, 30, 40], waits: all, say: 'The threads wait until their whole block has stored. Block 0 and block 1 do not wait for each other.'},
-    {from: 12, to: 12, hold: [20, 10, 40, 30], shared: [10, 20, 30, 40], takes: [[0, 1], [1, 0], [2, 3], [3, 2]], stores: all.map(i => [i, 'out', i]), arrays: {out: [20, 10, 40, 30]}, say: 'Each thread takes the number of the other thread in its block. It stores this number in its own place of <code>out</code>, in the GPU’s big memory.'},
-    {from: 19, to: 19, arrays: {out: [20, 10, 40, 30]}, say: 'The array <code>out</code> is copied back to the CPU’s memory. Only what a thread stored in the big memory can be copied back.'},
+    {from: 12, to: 12, hold: [20, 10, 40, 30], shared: [10, 20, 30, 40], takes: [[0, 1], [1, 0], [2, 3], [3, 2]], stores: all.map(i => [i, 'out', i]), arrays: {out: [20, 10, 40, 30]}, say: 'Each thread takes the number of the other thread in its block. It stores this number in its own place of <code>out</code>, in the GPU’s memory.'},
+    {from: 19, to: 19, arrays: {out: [20, 10, 40, 30]}, say: 'The array <code>out</code> is copied back to the CPU’s memory. Only what a thread stored in the GPU’s memory can be copied back.'},
   ],
   after: `<h3>When does shared memory help?</h3>
-<p>Threads use it for numbers that only their own block needs, and only for a short time. The way to it is shorter than the way to the big memory. When an SM holds several blocks, each block gets a part of its own.</p>
-<p>It is small: a block can have some tens of thousands of bytes. When the block has ended, your program cannot read it any more. So store the results in the big memory.</p>
+<p>Threads use it for numbers that only their own block needs, and only for a short time. The way to it is shorter than the way to the GPU’s memory. When an SM holds several blocks, each block gets a part of its own.</p>
+<p>It is small: a block can have some tens of thousands of bytes, about ten thousand numbers. When the block has ended, your program cannot read it any more. So store the results in the GPU’s memory.</p>
 <p class="takeaway"><strong>Remember:</strong> each block has its own shared memory. Use <code>cuda.threadIdx.x</code> for a place in it, because this number starts at 0 in every block.</p>`,
   tryIt: 'Change <code>1 - t</code> to <code>t</code>. What does each thread find in shared memory now?',
   fix: {
@@ -81,13 +81,13 @@ out = cuda.to_device(zeros)
 turn[2, 4](a, out)
 print(out.copy_to_host())
 `, wanted: '[4 3 2 1 8 7 6 5]',
-    hints: ['Block 1 has worked too, but its four numbers are not in the last four places. Where did its threads store them?', 'The array <code>out</code> is in the big memory, and both blocks use it. Which of the two numbers of a thread goes on from block to block?'],
+    hints: ['Block 1 has worked too, but its four numbers are not in the last four places. Where did its threads store them?', 'The array <code>out</code> is in the GPU’s memory, and both blocks use it. Which of the two numbers of a thread goes on from block to block?'],
     solution: [['    out[t] = s[3 - t]', '    out[i] = s[3 - t]']],
     again: {find: /\[1, 2, 3, 4, 5, 6, 7, 8\]/, put: '[9, 7, 5, 3, 2, 4, 6, 1]', wanted: '[3 5 7 9 1 6 4 2]', words: 'Output shows the wanted numbers, but the kernel did not turn them around. The page put other numbers in <code>row</code>, and Output was wrong.'},
     refuse(source) {
       return barrierFault(source, sharedName(source)) ? 'The barrier does not stand between the line that stores in shared memory and the line that reads there. The simulated GPU can still give the right numbers, but on a real GPU a thread may read a place before another thread has stored there.' : '';
     },
-    pass: 'In shared memory each thread uses its number inside the block, and in the big memory its number among all threads.',
+    pass: 'In shared memory each thread uses its number inside the block, and in the GPU’s memory its number among all threads.',
   },
   done: 'You can give each block a small memory of its own, and choose the right number for a place in it.',
 };

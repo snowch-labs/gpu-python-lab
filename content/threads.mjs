@@ -51,7 +51,7 @@ export function threadsPicture({arrays, threads, group, names, shared, blocks = 
   // The SMs with the threads. A block in the picture has an SM to itself.
   const chips = Array.from({length: blocks}, (_, k) => {
     const left = 1 + k * (wide + 6), middle = left + wide / 2, foot = (shared ? 306 : 230) - near;
-    return `<rect class="chip" x="${n(left)}" y="134" width="${n(wide)}" height="${(shared ? 181 : 105) - near}" rx="12"/><text class="t" x="${n(left + 10)}" y="${foot}">SM ${k + 1}</text><text class="s" x="${n(left + wide - 10)}" y="${foot}" text-anchor="end">${blocks > 1 ? `block ${k}` : group}</text>${shared ? `<text class="s" x="${n(middle)}" y="${286 - near}" text-anchor="middle">shared memory</text>` : ''}`;
+    return `<rect class="chip" x="${n(left)}" y="134" width="${n(wide)}" height="${(shared ? 181 : 105) - near}" rx="12"/><text class="t" x="${n(left + 10)}" y="${foot}">SM ${k}</text><text class="s" x="${n(left + wide - 10)}" y="${foot}" text-anchor="end">${blocks > 1 ? `block ${k}` : group}</text>${shared ? `<text class="s" x="${n(middle)}" y="${286 - near}" text-anchor="middle">shared memory</text>` : ''}`;
   }).join('') + Array.from({length: places}, (_, i) => {
     const x = home(i), mark = puts.some(k => under(k) === i) ? ' is-new' : takes.some(([, from]) => from === i) ? ' is-read' : '';
     return `<g class="cell${mark}"><rect x="${n(x - 17)}" y="${242 - near}" width="34" height="28"/><text x="${n(x)}" y="${261 - near}">${(inside ?? Array(blocks).fill(shared.values).flat())[i]}</text></g>${i % shared.values.length ? '' : `<text class="c" x="${n(x - 24)}" y="${261 - near}" text-anchor="end">${shared.name}</text>`}`;

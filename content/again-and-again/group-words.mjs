@@ -71,5 +71,5 @@ export default {
       ['    # 2. Store word i in its group,\n    # in place first[e[i]] + r.\n', '    p = first[e[i]] + r\n    out[p] = x[i]\n']],
     pass: 'Each word counted the words before it in its own group, so the six words took six different places. Now each expert could start once, on its group.',
   },
-  done: 'This was the last page of this chapter. You can count the starts of each step, join small kernels, and group the words of each expert so that it starts once.',
+  done: 'This was the last page of the chapter “Fewer kernel launches”. You can count the launches of each step, join small kernels, and group the words of each expert so that it starts once.',
 };

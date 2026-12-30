@@ -27,7 +27,7 @@ export default {
 <li><code>cols</code> reads the array <code>b</code>, with one column for each sensor.</li>
 </ul>
 ${rowsAndColumns}
-<p>The page runs both with 32 sensors and with 1,024, one thread for each sensor. The threads run in warps, groups of 32 that run each instruction together. The page counts the <strong>cycles</strong> of the model GPU, the ticks of its clock.</p>
+<p>The page runs both with 32 sensors and with 1,024, one thread for each sensor. The threads run in warps, groups of 32 that run each instruction together. The page counts the cycles of the model GPU, the ticks of its clock.</p>
 <p>With 32 sensors, <code>rows</code> takes about 1,300 cycles, and <code>cols</code> takes about 3,800.</p>`,
   program: `from numba import cuda
 import numpy as np
@@ -70,6 +70,9 @@ for n in (32, 1024):
   after: `<h3>Why did the winner change?</h3>
 <p>With few threads, the length of each wait decides. With many threads, other warps work while one waits, and then the number of requests decides. So the small test and the real job are held back by different things.</p>
 <p>A small test is good for finding mistakes. To choose between two versions, use as many numbers and threads as the real job has.</p>
+<h3>On your own machine (optional)</h3>
+<p>On a real GPU, NVIDIA’s profiler Nsight Compute reports, for each kernel, its time and why its warps waited.</p>
+<p><a href="https://docs.nvidia.com/nsight-compute/">NVIDIA’s documentation of Nsight Compute</a></p>
 <p class="takeaway"><strong>Remember:</strong> compare two versions at the size of the real job. Another size can have another winner.</p>`,
   tryIt: 'Change 1024 in line 20 to 256. Which kernel is ahead with 256 sensors?',
   fix: {

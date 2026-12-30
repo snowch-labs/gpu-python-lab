@@ -28,7 +28,7 @@ export default {
   objective: 'Find out from the cycles what a launch waits for, and take both waits away.',
   intro: `<p>The array <code>a</code> has 16 rows of 32 numbers. The kernel turns each row around, with one block for each row: the last number of a row comes first. Output shows the end of the first row, the start of the second, and the end of the last.</p>
 <p>The threads of a block pass their numbers to each other in the array <code>s</code>. It stands in shared memory, a small memory that the threads of one block share.</p>
-<p>The page runs the launch in a model of a small GPU. It has 2 SMs, the groups of cores that run the blocks. This model GPU counts the <strong>cycles</strong>, the ticks of the GPU’s clock.</p>`,
+<p>The page runs the launch in the model GPU, a timing model of a small GPU. It has 2 SMs, the groups of cores that run the blocks. The model GPU counts the cycles, the ticks of the GPU’s clock.</p>`,
   program,
   fix: {
     goal: `<p>Output is right, but the launch takes about 2,300 cycles in this model GPU. Change the kernel so that it takes fewer than 1,100, with the same Output.</p>
@@ -62,5 +62,5 @@ export default {
     solution: [['        4096, np.int64)', '        32, np.int64)'], ['    out[i] = s[at[t]]', '    out[i] = s[31 - t]']],
     pass: 'All 16 blocks now run at the same time, and each warp waits for memory once. You found both waits from what the model GPU counted.',
   },
-  done: 'This was the last page of the chapter "Inside the GPU". You can see from the cycles what a launch waits for, and take the wait away.',
+  done: 'This was the last page of the chapter “Inside the GPU”. You can see from the cycles what a launch waits for, and take the wait away.',
 };

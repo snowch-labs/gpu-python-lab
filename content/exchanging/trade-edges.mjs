@@ -51,7 +51,7 @@ print(b.copy_to_host())
   ]),
   after: `<h3>Why trade between the GPUs?</h3>
 <p>In the lesson before, the halos came from the CPU. That works while the values on the CPU are the newest ones. Often the GPUs change their values, for example in rounds of a kernel. Then the newest edge values are only on the other GPU, and the GPUs trade them after each round.</p>
-<p>Peer access has a direction. Line 13 lets GPU 1 read the memory of GPU 0, and line 16 lets GPU 0 read the memory of GPU 1. Each call is made with the GPU selected that gets the copy.</p>
+<p>Peer access has a direction. Line 13 lets GPU 1 read GPU 0’s memory, and line 16 lets GPU 0 read GPU 1’s memory. Each call is made with the GPU selected that gets the copy.</p>
 <p>The trade moved two values, one in each direction. The rest of each half stayed where it was.</p>
 <p>This trade is called a <strong>halo exchange</strong>.</p>
 <p class="takeaway"><strong>Remember:</strong> to trade edges, copy the edge value of each GPU into the halo of the other one. Each GPU needs peer access to read the other.</p>`,

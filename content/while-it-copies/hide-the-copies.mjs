@@ -52,5 +52,5 @@ export default {
     solution: [['h = np.empty(', 'h = cuda.pinned_array('], ['    g.copy_to_device(c)\n    work[128, 256](g)\n    g.copy_to_host(c)', '    g.copy_to_device(c, stream=s)\n    work[128, 256, s](g)\n    g.copy_to_host(c, stream=s)']],
     pass: 'The CPU gets the next piece ready while the link and the SMs work on the ones before. The run takes about 150 µs in the model instead of 320 µs.',
   },
-  done: 'This was the last page of the chapter "Copy while the GPU works". You can copy from pinned memory, overlap copies with kernels in streams, and order streams with events.',
+  done: 'This was the last page of the chapter “Copy while the GPU works”. You can copy from pinned memory, overlap copies with kernels in streams, and order streams with events.',
 };

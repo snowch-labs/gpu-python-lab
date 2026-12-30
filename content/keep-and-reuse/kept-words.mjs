@@ -20,9 +20,9 @@ const mix = (text, {keep = 'own', times = 10, into = 'n'} = {}) => {
 // As NumPy prints whole floats: each number padded to the width of the widest.
 const row = numbers => { const parts = numbers.map(n => `${n}.`), wide = Math.max(...parts.map(p => p.length)); return `[${parts.map(p => p.padStart(wide)).join(' ')}]`; };
 const wanted = mix(TEXT), same = (a, b) => String(a) === String(b);
-const program = `from numba import cuda
+const program = `import math
+from numba import cuda
 import numpy as np
-import math
 
 @cuda.jit
 def step(w, n, kv, out):
@@ -54,7 +54,7 @@ print(out.copy_to_host().round(0))
 export default {
   id: 'kept-words', kind: 'task', title: 'Each new word reads the kept keys',
   objective: 'Keep the key and the value of each new word, and let the word mix the values of all words so far.',
-  intro: '<p>Each word has a key and a <strong>value</strong>, the number that it passes on to each word that looks at it. The new word mixes the values of all words so far: each value times its probability, added up. A text of four words comes one word at a time. At step <code>n</code> the kernel gets only the new word <code>w</code>, and one thread for each word so far. The keys and values of the earlier words are not made again. They wait in the kept array <code>kv</code>. Row 0 holds the keys, and row 1 the values. Each step adds the numbers <code>e</code> of all its threads into one total, <code>t[0]</code>, in shared memory. The scores are small, so <code>math.exp</code> cannot give a number that is too large.</p>',
+  intro: '<p>Each word has a key and a value, the number that it passes on to each word that looks at it. The new word mixes the values of all words so far: each value times its probability, added up. A text of four words comes one word at a time. At step <code>n</code> the kernel gets only the new word <code>w</code>, and one thread for each word so far. The keys and values of the earlier words are not made again. They wait in the kept array <code>kv</code>. Row 0 holds the keys, and row 1 the values. Each step adds the numbers <code>e</code> of all its threads into one total, <code>t[0]</code>, in shared memory. The scores are small, so <code>math.exp</code> cannot give a number that is too large.</p>',
   program,
   fix: {
     goal: `<p>The kernel is not finished. Write the two missing parts, so that:</p>
@@ -82,5 +82,5 @@ export default {
       ['    # 2. Add the part of word j to\n    # the mix of word n.\n', '    m = e / t[0] * kv[1, j]\n    cuda.atomic.add(out, n, m)\n']],
     pass: 'Each step kept one new key and one new value. The earlier words came from the kept array, so no key was made twice.',
   },
-  done: 'This was the last page of this chapter. You can keep results that the next word needs again, fill the kept array from a prompt, and keep keys in one byte. You can also work out how many words fit in memory.',
+  done: 'This was the last page of the chapter “The KV cache”. You can keep results that the next word needs again, fill the kept array from a prompt, and keep keys in one byte. You can also work out how many words fit in memory.',
 };

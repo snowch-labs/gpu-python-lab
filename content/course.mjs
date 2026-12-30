@@ -154,7 +154,7 @@ const course = {
       lead: 'Keep the keys and values that the next word needs again, start with the whole prompt at once, and work out how many words fit in memory.',
       lessons: [sameKeys, promptFirst, eightBits, cacheSize], task: keptWords},
     {folder: 'again-and-again', title: 'Fewer kernel launches',
-      lead: 'Count the starts of each step, join small kernels, and group the words of each expert so that it starts once.',
+      lead: 'Count the launches of each step, join small kernels, and group the words of each expert so that it starts once.',
       lessons: [countStarts, joinKernels, experts], task: groupWords},
   ],
   // The optional project at the end of a part, in a row of its own. `part` is the place of the part in plan.mjs, from 0.

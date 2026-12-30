@@ -6,7 +6,7 @@ const run = RUNS.read_once, kept = RUNS.read_once_kept;
 export default {
   id: 'read-the-file-once', title: 'Read the file once',
   objective: 'Find reads of the same file that are not needed, and keep its data on the GPU instead.',
-  topics: ['reading again'],
+  topics: ['redundant reads'],
   intro: `<p>A program adds the numbers of a file to a total on the GPU, five times. It reads the file along the direct path, in each round of the loop.</p>
 <p>Line 24 makes the CPU wait for the kernel before the next read. A read from the disk is in no stream, so without that wait it could overwrite <code>d</code> while the kernel still reads it.</p>`,
   program: `from numba import cuda
@@ -57,16 +57,16 @@ print(out[:3].copy_to_host())
     {from: 20, to: 24, until: run.total, data: kept, say: 'Here the file is read once before the loop, on the same scale. The run takes 249 µs.'},
   ],
   after: `<h3>Where does the time go?</h3>
-<p>The file does not change between rounds, and <code>d</code> keeps its bytes. So every read after the first one is <strong>reading again</strong> what the GPU already has.</p>
+<p>The file does not change between rounds, and <code>d</code> keeps its bytes. So the reads after the first one are <strong>redundant reads</strong>: they fetch again what the GPU already has.</p>
 <p>This is data reuse once more, as in the chapter “Where does the time go?”, one step further back. There a copy over the link was not needed, here a read from the disk.</p>
 <h3>What removes it</h3>
 <ul>
-<li>Read what several kernels need once, and keep it in GPU memory.</li>
-<li>When the data is too large for GPU memory, read it in parts, and do all the work on one part before the next.</li>
+<li>Read what several kernels need once, and keep it in the GPU’s memory.</li>
+<li>When the data is too large for the GPU’s memory, read it in parts, and do all the work on one part before the next.</li>
 </ul>
 <h3>On your own machine (optional)</h3>
-<p>Count the reads of a program of yours: from files, from a database, over a network. Data that the GPU needs more than once is cheaper to keep than to fetch again, as long as GPU memory holds it.</p>
-<p class="takeaway"><strong>Remember:</strong> a read from the disk costs more than a copy over the link. Read each file once, and keep what the GPU needs.</p>`,
+<p>Count the reads of a program of yours: from files, from a database, over a network. Data that the GPU needs more than once is cheaper to keep than to fetch again, as long as the GPU’s memory holds it.</p>
+<p class="takeaway"><strong>Remember:</strong> in this model a read from the disk costs more than a copy over the link: 100 µs of fixed cost against 10 µs. Read each file once, and keep what the GPU needs.</p>`,
   tryIt: 'Remove line 24, <code>cuda.synchronize()</code>, and run the program. What does the runtime report, and for which lines?',
   fix: {
     goal: 'The kernel adds a file to a total 8 times, and Output should show <code>[8. 8. 8.]</code>. Make the run take less than 400 µs in the model, with the same 8 kernels.',
@@ -103,5 +103,5 @@ print(out[:3].copy_to_host())
     again: {find: /range\(8\)/, put: 'range(3)', wanted: '[3. 3. 3.]', words: 'Output shows 8 for 8 rounds, but not the right number for others. The page made it 3 rounds, and Output was wrong.'},
     pass: 'The file is read once instead of 8 times. The run takes about 290 µs in the model instead of 1 ms.',
   },
-  done: 'You can find reads that are not needed, and keep data that the GPU uses again. This was the last lesson of the chapter, before its task.',
+  done: 'You can find reads that are not needed, and keep data that the GPU uses again.',
 };

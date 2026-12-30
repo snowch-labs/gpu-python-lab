@@ -72,7 +72,7 @@ print(n, at)
     {from: 19, to: 19, arrays: {c: [2, 3, 1]}, say: 'Output shows the counts, and the places where the groups begin.'},
   ],
   after: `<h3>Why the groups?</h3>
-<p>With the counts and the places where the groups begin, each word can take its place in the group of its expert. Then each expert starts once, on all its words at the same time. Here that is 3 starts of an expert, and not 6.</p>
+<p>With the counts and the places where the groups begin, each word can take its place in the group of its expert. Then each expert starts once, on all its words at the same time. Here that is 3 launches, one for each expert, and not 6.</p>
 <p>The place where each group begins is a running total of the counts: each group begins where all groups before it end.</p>
 <p>A model that sends each word to an expert is called a <strong>mixture of experts</strong>.</p>
 <p class="takeaway"><strong>Remember:</strong> to start each expert once, count the words of each expert. The group of an expert begins at the total of the counts before it.</p>`,

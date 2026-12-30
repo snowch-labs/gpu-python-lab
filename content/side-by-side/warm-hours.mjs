@@ -56,5 +56,5 @@ export default {
     solution: [['        else:\n            k = 1\n        # For a warm hour,\n        # k should be 2.', '        elif t < 20:\n            k = 1\n        else:\n            k = 2'], ['out[k] += 1', 'cuda.atomic.add(out, k, 1)'], ['count[2, 8](temps, out)', 'count[6, 8](temps, out)']],
     pass: 'Your threads sorted 48 hours into three kinds, and counted them all in one launch. Programs count the colours of a photo in the same way.',
   },
-  done: 'This was the last page of chapter 2. You can let threads count together without a loss, and you know when some of them wait.',
+  done: 'This was the last page of the chapter “Threads side by side”. You can let threads count together without a loss, and you know when some of them wait.',
 };

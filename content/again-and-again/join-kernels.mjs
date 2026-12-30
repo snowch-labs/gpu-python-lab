@@ -59,8 +59,8 @@ export default {
   id: 'join-kernels', title: 'One kernel in place of two',
   objective: 'Join two small kernels of each step into one, and compare their cycles.',
   topics: ['kernel fusion'],
-  intro: `<p>Each new word of a language model needs a key and a <strong>value</strong>, two numbers made from the word. Here the key is the word times 2, and the value is the word + 1. Word 0 gets them from two kernels, <code>key</code> and <code>val</code>. Word 1 gets them from one kernel, <code>both</code>, which does the work of the two.</p>
-<p>The model GPU on this page counts the <strong>cycles</strong> of each launch, the ticks of the GPU’s clock. Line 25 copies the words to the GPU again, for <code>both</code>. So <code>both</code> starts from words that no launch has read yet, as <code>key</code> did.</p>
+  intro: `<p>Each new word of a language model needs a key and a value, two numbers made from the word. Here the key is the word times 2, and the value is the word + 1. Word 0 gets them from two kernels, <code>key</code> and <code>val</code>. Word 1 gets them from one kernel, <code>both</code>, which does the work of the two.</p>
+<p>The model GPU on this page counts the cycles of each launch, the ticks of the GPU’s clock. Line 25 copies the words to the GPU again, for <code>both</code>. So <code>both</code> starts from words that no launch has read yet, as <code>key</code> did.</p>
 <figure class="intro-picture">${threadsPicture(map, {}, 'The GPU’s memory holds three words x, 3, 1 and 4, and three places each for keys k and values v, all 0. Below them is one thread of one block.')}
 <figcaption>Every launch here has one thread, for one word.</figcaption></figure>`,
   program, look: [[22, 26]],
@@ -86,22 +86,25 @@ export default {
   ],
   after: `<h3>Why does one launch cost less?</h3>
 <p>In this model GPU most cycles of a small launch go to waiting: for the numbers from memory, and for the stores to end. Two launches wait twice. One launch that does both jobs waits once, and it reads the word only once.</p>
-<p>So when the step of each word starts several small kernels one after the other, joining them saves cycles and starts. Real GPUs differ, so this page only counts the cycles of its model GPU.</p>
+<p>So when the step of each word starts several small kernels one after the other, joining them saves cycles and launches. Real GPUs differ, so this page only counts the cycles of its model GPU.</p>
 <p>Joining kernels like this is called <strong>kernel fusion</strong>.</p>
+<h3>On your own machine (optional)</h3>
+<p>With an NVIDIA GPU, NVIDIA’s profiler Nsight Systems shows each launch on a timeline, so the gaps between many short kernels show. Compare <code>key</code> and <code>val</code> with <code>both</code> there.</p>
+<p><a href="https://docs.nvidia.com/nsight-systems/">NVIDIA’s documentation of Nsight Systems</a></p>
 <p class="takeaway"><strong>Remember:</strong> when two small kernels work on the same word one after the other, join them into one kernel. It reads once, waits once and starts once.</p>`,
   tryIt: 'Give <code>both</code> no fresh copy: put <code>#</code> before line 25. How many cycles does <code>both</code> take now?',
   fix: {
-    goal: 'This program should keep the key and the value of each word with one start for each word. The kernel <code>both</code> does not do the work of <code>val</code> yet, so every value is 0. Change one line of <code>both</code>.',
+    goal: 'This program should keep the key and the value of each word with one launch for each word. The kernel <code>both</code> does not do the work of <code>val</code> yet, so every value is 0. Change one line of <code>both</code>.',
     program: mend, wanted: '[4. 2. 5.]\n[10.  0. 15.]',
     hints: ['Which line stores the value of a word? Which kernel holds it now?', 'Copy the line of <code>val</code> into the place of the comment in <code>both</code>, with the same indent.'],
     refuse: source => others(source) ? '' : 'Change only the comment in <code>both</code>, and leave the other lines as they were.',
     solution: [['    # The work of val goes here.\n', '    v[n] = x[n] * 5\n']],
     cycles: {
       cards: [],
-      judge: launches => launches.length === 3 ? '' : `The program starts ${launches.length} launches. Let <code>both</code> do the work of <code>val</code> too, so that each word needs one start.`,
+      judge: launches => launches.length === 3 ? '' : `The program starts ${launches.length} ${launches.length === 1 ? 'launch' : 'launches'}. Let <code>both</code> do the work of <code>val</code> too, so that each word needs one launch.`,
     },
     again: {find: /text = \[2, 0, 3\]/, put: 'text = [1, 4, 0]', wanted: '[3. 6. 2.]\n[ 5. 20.  0.]', words: 'The keys and values are right for this text, but not for other ones. Let the kernel work them out from the words.'},
-    pass: '<code>both</code> now keeps the key and the value of a word in one launch, so each word needs one start.',
+    pass: '<code>both</code> now keeps the key and the value of a word in one launch, so each word needs one launch.',
   },
   done: 'You can join two small kernels of each step into one, and see why it takes fewer cycles.',
 };

@@ -9,16 +9,16 @@ export default {
   intro: `<p>A language model writes text one word at a time. To do that, a word looks at the words before it. It gives each of them a <strong>score</strong>: a larger score means that the word matters more. Here one word gives four words the scores 2, 1, 0 and 1.</p>
 <p>Next the scores become <strong>probabilities</strong>. A probability is a number from 0 to 1, and the probabilities of all four words add up to 1. A larger score should get a larger probability.</p>
 <ul>
-<li>Line 3: <code>math</code> holds Python’s functions for numbers. <code>math.exp(x)</code> gives the number e, about 2.72, to the power x. So <code>math.exp(0)</code> is 1, <code>math.exp(1)</code> is 2.72 and <code>math.exp(2)</code> is about 7.39. For x below 0 the result is between 0 and 1.</li>
+<li>Line 1: <code>math</code> holds Python’s functions for numbers. <code>math.exp(x)</code> gives the number e, about 2.72, to the power x. So <code>math.exp(0)</code> is 1, <code>math.exp(1)</code> is 2.72 and <code>math.exp(2)</code> is about 7.39. For x below 0 the result is between 0 and 1.</li>
 <li>Line 9: each thread adds its result to <code>total</code>. No other thread can change the place in between.</li>
 <li>Line 10 is a barrier: each thread of the block waits there until all threads of the block have come to this line.</li>
 <li>Line 20: <code>round(2)</code> keeps two digits after the point.</li>
 </ul>
 <figure class="intro-picture">${threadsPicture(map, {}, 'The GPU’s memory holds the scores s, with 2, 1, 0 and 1, and four empty places p for the probabilities. Below it are four threads of one block.')}
 <figcaption>Four threads, one for each word. Thread i reads score <code>s[i]</code>.</figcaption></figure>`,
-  program: `from numba import cuda
+  program: `import math
+from numba import cuda
 import numpy as np
-import math
 
 @cuda.jit
 def probs(s, total, p):
@@ -63,9 +63,9 @@ print(p.copy_to_host().round(2))
   tryIt: 'Add 10 to every score: <code>[12, 11, 10, 11]</code>. Do the probabilities change?',
   fix: {
     goal: 'Five words have the scores 1, 3, -1, 2 and 1. This kernel keeps the result for each word in the array <code>e</code>. Output should show five probabilities, but one of them is below 0. Change one line of the kernel.',
-    program: `from numba import cuda
+    program: `import math
+from numba import cuda
 import numpy as np
-import math
 
 @cuda.jit
 def soft(s, e, total, p):

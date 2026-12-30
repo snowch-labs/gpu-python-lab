@@ -68,5 +68,5 @@ export default {
       ['# 2. Copy a straight into c.\n', 'c.copy_to_device(a)\n']],
     pass: 'Each GPU multiplied its half, and GPU 1 joined both halves. The values of GPU 0 crossed to GPU 1 once, straight, and only the joined result went back to the CPU.',
   },
-  done: 'This was the last page of this chapter. You can select a GPU, split work over two GPUs, and copy from one GPU straight into the other.',
+  done: 'This was the last page of the chapter “Two GPUs, two memories”. You can select a GPU, split work over two GPUs, and copy from one GPU straight into the other.',
 };

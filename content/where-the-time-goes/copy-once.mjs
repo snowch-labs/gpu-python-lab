@@ -90,5 +90,5 @@ print(x[:3])
     again: {find: /range\(12\)/, put: 'range(7)', wanted: '[7. 7. 7.]', words: 'Output shows 12 for 12 rounds, but not the right number for others. The page made it 7 rounds, and Output was wrong.'},
     pass: 'The array crosses the link twice instead of 24 times. The 12 kernels now take most of the time, 240 µs of 264 in the model.',
   },
-  done: 'You can keep data on the GPU between kernels, and see when the kernel, not the copies, decides the time. This was the last lesson of the chapter, before its task.',
+  done: 'You can keep data on the GPU between kernels, and see when the kernel, not the copies, decides the time.',
 };

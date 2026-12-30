@@ -6,7 +6,7 @@ export default {
   id: 'lost-counts', title: 'Four threads, one place',
   objective: 'See what happens when several threads change the same number.',
   topics: ['race condition'],
-  intro: `<p>Every thread can have a place of its own in an array. In this program all threads change the same place. The four threads are one block: a group of threads that runs on one SM, short for streaming multiprocessor, a part of the GPU with many cores.</p>
+  intro: `<p>Every thread can have a place of its own in an array. In this program all threads change the same place. The four threads are one block: a group of threads that runs on one SM, a group of cores.</p>
 <figure class="intro-picture">${threadsPicture(map, {}, 'One place in the GPU’s memory, called total. It holds 0. Below it stand four threads.')}
 <figcaption>Four threads share one place.</figcaption></figure>
 <ul>

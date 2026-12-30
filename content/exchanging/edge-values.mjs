@@ -58,7 +58,7 @@ print(np.concatenate((y, z)))
   ]),
   after: `<h3>Why are the two sums in the middle wrong?</h3>
 <p>On one GPU, place 3 has a neighbour after it, place 4. After the split, place 3 is the last place of <code>a</code> on GPU 0, and place 4 is the first place of <code>b</code> on GPU 1. Each GPU sees only its own half, so each of the two threads misses one neighbour.</p>
-<p>To mend it, each GPU gets one value more: the neighbour across the edge. GPU 0 gets <code>x[:5]</code>, places 0 to 4, and GPU 1 gets <code>x[3:]</code>, places 3 to 7. This extra value is called a halo. Each GPU still keeps only the sums of its own four places.</p>
+<p>To mend it, each GPU gets one value more: the neighbour across the edge. GPU 0 gets <code>x[:5]</code>, places 0 to 4, and GPU 1 gets <code>x[3:]</code>, places 3 to 7. This extra value is called a <strong>halo</strong>. Each GPU still keeps only the sums of its own four places.</p>
 <p>A kernel in which each thread reads its own place and the places beside it is called a <strong>stencil</strong>.</p>
 <p class="takeaway"><strong>Remember:</strong> when a thread needs its neighbours, the threads at the edge of a half need a value from the other half. Give each half that value too, as a halo.</p>`,
   tryIt: 'Change <code>np.ones(8, np.int64)</code> to <code>np.arange(1, 9)</code>. Which two sums are wrong now?',

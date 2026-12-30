@@ -112,7 +112,7 @@ function explain(got) {
 }
 // What every step keeps: the four files read whole, and four launches of scale.
 const FILES = keep({readBytes: {min: 4 * 4 * (1 << 15)}, kernel: 4});
-// Pinned memory, read from the run: every copy is between the GPU and page-locked memory.
+// Pinned memory, read from the run: every copy is between the GPU and pinned memory.
 const pinned = reply => (reply?.timeline?.ops ?? []).some(op => op.kind === 'copy' && !op.pinned)
   ? 'A copy still goes to or from pageable memory. Make <code>h</code> and <code>r</code> with <code>cuda.pinned_array</code>.' : '';
 // A read into a buffer that a copy in a stream may still be reading is a missing wait. The runtime
@@ -155,9 +155,9 @@ export default {
     pass: 'The run takes 704 µs in the model, where it took 1,304 µs. 60 fixed costs of copies are gone.',
   }, {
     id: 'pinned',
-    title: 'Page-locked buffers',
-    goal: '<p>Each file comes into a NumPy array, which is pageable, so each copy first goes through the driver’s own buffer. Read each file into a page-locked buffer <code>h</code> instead, made once with <code>cuda.pinned_array(n, t)</code>, and make <code>r</code> page-locked too. To read a file into an array that exists, open it with <code>open(name, \'rb\')</code> and call <code>f.readinto(h)</code>. Make the run take less than 690 µs in the model.</p>',
-    help: ['Which arrays does a copy to or from the GPU use? Both should be page-locked.', '<code>h = cuda.pinned_array(n, t)</code> and <code>r = cuda.pinned_array(4, t)</code> before the loop. In the loop: <code>with open(name, \'rb\') as f:</code> and <code>f.readinto(h)</code>, then <code>d.copy_to_device(h)</code>.'],
+    title: 'Pinned buffers',
+    goal: '<p>Each file comes into a NumPy array, which is pageable, so each copy first goes through the driver’s own buffer. Read each file into a pinned buffer <code>h</code> instead, made once with <code>cuda.pinned_array(n, t)</code>, and make <code>r</code> pinned too. To read a file into an array that exists, open it with <code>open(name, \'rb\')</code> and call <code>f.readinto(h)</code>. Make the run take less than 690 µs in the model.</p>',
+    help: ['Which arrays does a copy to or from the GPU use? Both should be pinned.', '<code>h = cuda.pinned_array(n, t)</code> and <code>r = cuda.pinned_array(4, t)</code> before the loop. In the loop: <code>with open(name, \'rb\') as f:</code> and <code>f.readinto(h)</code>, then <code>d.copy_to_device(h)</code>.'],
     outline: ['make h and r with cuda.pinned_array', 'in the loop, read the file into h with readinto', 'copy h to d'],
     wanted: WANTED,
     explain,
@@ -165,8 +165,8 @@ export default {
     timeline: timeline(690, (source, reply) => pinned(reply) || FILES(source, reply),
       ['A copy still goes through the driver’s buffer: look for bars in the CPU’s row beside each copy.', 'Make <code>h</code> and <code>r</code> with <code>cuda.pinned_array</code>, and read each file into <code>h</code> with <code>f.readinto(h)</code>.']),
     answer: PINNED,
-    why: 'A copy from page-locked memory skips the copy into the driver’s buffer.',
-    pass: 'The run takes 678 µs in the model, only 26 µs less. Page-locked memory matters for what it allows: a copy from it can run while the CPU goes on, which the next step uses.',
+    why: 'A copy from pinned memory skips the copy into the driver’s buffer.',
+    pass: 'The run takes 678 µs in the model, only 26 µs less. Pinned memory matters for what it allows: a copy from it can run while the CPU goes on, which the next step uses.',
   }, {
     id: 'two-streams',
     title: 'Read while the GPU works',
@@ -184,16 +184,16 @@ export default {
   }, {
     id: 'direct',
     title: 'The direct path',
-    goal: '<p>Each file still stops in CPU memory on its way to the GPU. Turn on the model’s direct path, <code>model.direct_path = True</code>, and read each file straight into its GPU array with <code>read_into_gpu(name, g)</code>. Import both from <code>course</code>, as in the chapter "From a disk". The buffers <code>h</code> and the copies to the GPU are then not needed. Make the run take less than 520 µs in the model.</p>',
+    goal: '<p>Each file still stops in the CPU’s memory on its way to the GPU. Turn on the model’s direct path, <code>model.direct_path = True</code>, and read each file straight into its GPU array with <code>read_into_gpu(name, g)</code>. Import both from <code>course</code>, as in the chapter "From a disk". The buffers <code>h</code> and the copies to the GPU are then not needed. Make the run take less than 520 µs in the model.</p>',
     help: ['A read into the GPU is in no stream. What must it wait for before it writes into <code>d[j]</code>?', 'Add <code>from course import model</code> and <code>from course import read_into_gpu</code>, set <code>model.direct_path = True</code>, and in the loop, after <code>s.synchronize()</code>: <code>g = d[j]</code>, <code>read_into_gpu(name, g)</code>, then the kernel and the copy back in <code>s</code>.'],
     outline: ['import model and read_into_gpu from course', 'model.direct_path = True', 'wait for the stream, then read the file into d[j]', 'kernel and copy back in that stream'],
     wanted: WANTED,
     explain,
     again,
     timeline: timeline(520, (source, reply) => waits(source) || FILES(source, reply),
-      ['Each file still goes through CPU memory: look at the CPU’s row beside each read.', 'Set <code>model.direct_path = True</code> and read each file with <code>read_into_gpu(name, g)</code>.']),
+      ['Each file still goes through the CPU’s memory: look at the CPU’s row beside each read.', 'Set <code>model.direct_path = True</code> and read each file with <code>read_into_gpu(name, g)</code>.']),
     answer: DIRECT,
-    why: 'On the direct path the disk writes into GPU memory, and the CPU copies nothing.',
+    why: 'On the direct path the disk writes into the GPU’s memory, and the CPU copies nothing.',
     pass: 'The run takes 505 µs in the model. The disk is now the slowest row, and most of its time is the fixed cost of each of the four reads.',
   }],
 };

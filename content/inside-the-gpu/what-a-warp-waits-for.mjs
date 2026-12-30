@@ -9,8 +9,8 @@ export default {
   objective: 'Follow one warp from its first cycle to its last, and see what takes the time.',
   topics: ['cycle'],
   intro: `<p>A GPU has a clock, and all its parts work in time with it. One tick of the clock is a <strong>cycle</strong>.</p>
-<p>The compiler turns each line of a kernel into small steps, called <strong>instructions</strong>: read a number, double it, store it. A <strong>warp</strong> is a group of 32 threads that run each instruction together. It starts at most one instruction in a cycle.</p>
-<p>Here the page runs the kernel in a model of a small GPU, and counts its cycles.</p>
+<p>The compiler turns each line of a kernel into small steps, called instructions: read a number, double it, store it. A warp is a group of 32 threads that run each instruction together. It starts at most one instruction in a cycle.</p>
+<p>Here the page runs the kernel in the model GPU, a timing model of a small GPU, and counts its cycles. The model GPU runs blocks side by side. The simulated GPU, which runs the program and gives its Output, runs them one after another.</p>
 <ul>
 <li>Line 11 starts one block of 32 threads. That is one warp. It runs on an SM, a group of the GPU’s cores.</li>
 <li>In line 7 each thread reads a number from the GPU’s memory, doubles it and stores it.</li>
@@ -53,6 +53,9 @@ print(a.copy_to_host().sum())
   after: `<h3>Why does memory take so long?</h3>
 <p>The cores that double a number are inside the SM. The GPU’s memory is outside, on chips of its own. A request goes out of the SM, waits for its place in memory, and comes back with the numbers.</p>
 <p>In this model GPU a result inside the SM takes about 8 cycles, and numbers from memory take about 470. A real GPU has other numbers, but its memory is far away too.</p>
+<h3>On your own machine (optional)</h3>
+<p>On a real GPU, NVIDIA’s profiler Nsight Compute reports, for each kernel, its time and why its warps waited.</p>
+<p><a href="https://docs.nvidia.com/nsight-compute/">NVIDIA’s documentation of Nsight Compute</a></p>
 <p class="takeaway"><strong>Remember:</strong> a warp waits in most of its cycles, and most of all for memory.</p>`,
   tryIt: 'Change line 7 to <code>a[i] = i * 2</code>, so that the kernel reads no number. Which part of the bar goes away?',
   fix: {

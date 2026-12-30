@@ -33,7 +33,7 @@ function drawMap(box, {kernel, threads: size, blocks = 1, places = 4, reads, hos
   }).join('');
   const each = make => Array.from({length: threads}, (_, i) => make(i)).join('');
   box.innerHTML = `<svg class="gpu-map" viewBox="0 0 320 ${366 + drop}" role="img" aria-labelledby="map-title map-say">
-<title id="map-title">The CPU with its memory above, the GPU with its memory and two groups of cores, called SM 1 and SM 2, below</title>
+<title id="map-title">The CPU with its memory above, the GPU with its memory and two groups of cores, called SM 0 and SM 1, below</title>
 <defs><marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
 <rect class="chip" x="1" y="1" width="318" height="98" rx="12"/><rect class="memory" x="9" y="29" width="302" height="62" rx="8"/>
 <text class="h" x="11" y="21">CPU</text><text class="s" x="308" y="21" text-anchor="end">CPU memory</text>
@@ -48,8 +48,8 @@ ${reads ? `<g data-part="a"><text class="c" x="20" y="175">a</text>${cells(20, 1
     : `<g data-part="out"><text class="c" x="${at.out[0] - 8}" y="190" text-anchor="end">out</text>${cells(at.out[0], 168, at.out[1], 36, places)}</g>
 <g data-part="gpu-code"><rect class="code" x="${at.code[0]}" y="165" width="${at.code[1]}" height="42" rx="5"/><text class="c on-code" x="${centre(at.code)}" y="183" text-anchor="middle">${kernel}</text><text class="on-code" x="${centre(at.code)}" y="200" text-anchor="middle">GPU code</text></g>`}
 ${arrow('to-gpu', `M${centre(at.values, places)} 85C${centre(at.values, places)} 126 ${reads ? '74 130 74 179' : '124 120 124 163'}`)}${arrow('send', `M${centre(at.python)} 85C${centre(at.python)} 122 ${at.code[0] + 9} 122 ${at.code[0] + 9} ${reads ? 179 : 161}`)}${arrow('to-cpu', `M${reads ? '192 181C192' : '158 165C158'} 120 ${centre(at.copy, places)} 130 ${centre(at.copy, places)} 87`)}
-<g data-part="busy"><rect class="unit" x="10" y="${top}" width="146" height="106" rx="8"/><text class="t" x="20" y="${top + 19}">SM 1</text>${cores(10, firsts[0])}</g>
-<g${blocks > 1 ? ' data-part="busy"' : ''}><rect class="unit" x="165" y="${top}" width="145" height="106" rx="8"/><text class="t" x="175" y="${top + 19}">SM 2</text>${cores(165, firsts[1])}</g>
+<g data-part="busy"><rect class="unit" x="10" y="${top}" width="146" height="106" rx="8"/><text class="t" x="20" y="${top + 19}">SM 0</text>${cores(10, firsts[0])}</g>
+<g${blocks > 1 ? ' data-part="busy"' : ''}><rect class="unit" x="165" y="${top}" width="145" height="106" rx="8"/><text class="t" x="175" y="${top + 19}">SM 1</text>${cores(165, firsts[1])}</g>
 ${threads > 1 ? `<g data-part="threads"><text class="c" data-number x="${reads ? middle(0) - 20 : at.out[0] - 8}" y="256" text-anchor="end">i</text><text class="s" x="${middle(threads - 1) + 21}" y="256">threads</text>${blocks > 1 ? firsts.map((_, b) => `<rect class="block" x="${middle(b * size) - 14.5}" y="235.5" width="${at.out[1] * (size - 1) + 29}" height="31" rx="15.5"/><text class="s" x="${b ? 300 : 146}" y="${top + 19}" text-anchor="end">block ${b}</text>`).join('') : ''}${each(i =>
     `<g class="thread"><path class="thin" d="M${firsts[Math.floor(i / size)] + 6.5 + 16 * (i % size)} ${top + 29}V${top - 4}L${middle(i)} 264"/><circle cx="${middle(i)}" cy="251" r="${at.radius}"/><text class="number" data-number x="${middle(i)}" y="256">${i}</text></g>`)}</g>
 <g data-part="store">${each(i => i >= places ? '' : `<path class="move is-on" d="M${middle(i)} 236L${over(at.out, i)} ${reads ? 216 : 208}" marker-end="url(#tip)"/>`)}</g>

@@ -61,7 +61,8 @@ print(out_b.copy_to_host().sum())
     {from: 13, to: 13, work: true, pieces: all('b', 8), say: 'The 32 numbers of <code>b</code> take 32 × 8 = 256 bytes. One piece holds only 4 of them, so the warp needs 8 pieces: 8 requests.'},
     {from: 14, to: 14, work: true, count: 8, say: 'The store in <code>out_b</code> takes 8 requests too.'},
   ],
-  after: `<p>The number of requests follows the bytes that a warp reads, not the number of threads. Numbers of 8 bytes need twice the requests of numbers of 4 bytes.</p>
+  after: `<h3>Why do wider numbers need more requests?</h3>
+<p>The number of requests follows the bytes that a warp reads, not the number of threads. Numbers of 8 bytes need twice the requests of numbers of 4 bytes.</p>
 <p>So use <code>np.float64</code> only where a program needs its exactness. Many GPU programs keep their numbers in <code>np.float32</code>.</p>
 <p class="takeaway"><strong>Remember:</strong> wider numbers need more requests for the same number of threads.</p>`,
   tryIt: 'Change line 17 to <code>np.int8</code>, a number of 1 byte. How many requests does line 13 make now?',

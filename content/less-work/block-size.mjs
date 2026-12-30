@@ -4,7 +4,7 @@ export default {
   id: 'block-size', title: 'The size of a block',
   objective: 'Count the warp steps of two launches, and choose the size of a block.',
   topics: ['block size'],
-  intro: `<p>A warp runs one GPU instruction for all its threads at once. That is one <strong>warp step</strong>. Line 8 needs 3 of them: read, work out the double, and store.</p>
+  intro: `<p>A warp runs one GPU instruction for all its threads at once. That is one warp step. Line 8 needs 3 of them: read, work out the double, and store. This count is for the instructions of line 8 alone. The other lines of the kernel have warp steps of their own.</p>
 <p>A warp has room for 32 threads. A block of 8 threads still takes a whole warp, and the other 24 places stay empty.</p>
 ${fullAndNearlyEmpty}
 <p>Both launches double the same 40 numbers: first in one block of 64 threads, then in 5 blocks of 8.</p>`,
@@ -52,7 +52,8 @@ print(out.copy_to_host().sum())
     {from: 14, to: 14, lanes: [[8, 0], [8, 0], [8, 0], [8, 0], [8, 0]], steps: 0, say: 'The second launch starts 5 blocks of 8 threads. Each block gets a warp of its own, with 24 empty places.'},
     {from: 8, to: 8, lanes: [[8, 0], [8, 0], [8, 0], [8, 0], [8, 0]], steps: 15, say: 'No thread waits now. But 5 warps take 3 steps each: 15 steps for the same 40 numbers.'},
   ],
-  after: `<p>The GPU works in warps, so a warp step costs the same with 8 threads or with 32. Blocks of 8 threads leave most of each warp empty.</p>
+  after: `<h3>Why do 5 small blocks take more steps than 2 warps?</h3>
+<p>The GPU works in warps, so a warp step costs the same with 8 threads or with 32. Blocks of 8 threads leave most of each warp empty.</p>
 <p>So choose a block size that is a multiple of 32, such as 64, 128 or 256. A few threads that wait at the end of the last block cost less than many empty warps.</p>
 <p class="takeaway"><strong>Remember:</strong> make blocks a multiple of 32 threads, so that warps are full.</p>`,
   tryIt: 'Change line 14 to <code>double[2, 20](a, out)</code>. How many warp steps does line 8 take in that launch?',

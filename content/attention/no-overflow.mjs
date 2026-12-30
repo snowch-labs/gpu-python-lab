@@ -12,9 +12,9 @@ ${softmaxSteps}
 <li>Line 8: <code>math.exp(90)</code> is about 1.2·10³⁹, a number with 40 digits.</li>
 <li>Line 14: the scores have the type <code>np.float32</code>. The largest number of this type is about 3.4·10³⁸, a number with 39 digits.</li>
 </ul>`,
-  program: `from numba import cuda
+  program: `import math
+from numba import cuda
 import numpy as np
-import math
 
 @cuda.jit
 def probs(s, total, p):
@@ -59,9 +59,9 @@ print(p.copy_to_host().round(2))
   tryIt: 'Give the scores and the total the type <code>np.float64</code>, in lines 14 and 16. This type goes up to about 1.8·10³⁰⁸. Does it help? Then try scores near 1000.',
   fix: {
     goal: 'Five words have scores above 100. Lines 8 and 9 find the largest score: <code>cuda.atomic.max(big, 0, s[i])</code> keeps the larger of <code>big[0]</code> and <code>s[i]</code> in <code>big[0]</code>, in one step. Output should show five probabilities, but it shows <code>nan</code>. Change one line of the kernel.',
-    program: `from numba import cuda
+    program: `import math
+from numba import cuda
 import numpy as np
-import math
 
 @cuda.jit
 def probs(s, big, total, p):

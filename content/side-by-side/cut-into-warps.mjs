@@ -46,7 +46,7 @@ print(lane.copy_to_host()[28:])
     {from: 7, to: 7, warp: 1, values: {lane: full}, say: 'In warp 1 the places start again at 0, so the threads 32 to 39 store 0 to 7.'},
     {from: 12, to: 12, values: {lane: full}, say: 'When both warps have ended, the array is copied to the CPU’s memory, and its places from 28 on are shown.'},
   ],
-  after: `<h3>Whole warps</h3>
+  after: `<h3>Why do some sizes of block leave no place empty?</h3>
 <p>A warp never mixes the threads of two blocks. A block of 40 threads leaves 24 places of its second warp empty. So a block of 32, 64 or 128 threads leaves no place empty.</p>
 <p>With one block, the place in the warp is what is left over when <code>i</code> is divided by 32: in Python, <code>i % 32</code>. <code>cuda.laneid</code> gives it without working it out.</p>
 <p>Do not count on the order of the warps. Here the simulated GPU runs warp 0 first. A real GPU may run warp 1 first.</p>

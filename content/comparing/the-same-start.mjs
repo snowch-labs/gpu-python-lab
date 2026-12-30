@@ -12,7 +12,7 @@ export default {
 <li><code>monthly</code> multiplies 12 times, one after the other, by the growth of a month.</li>
 </ul>
 ${onceOrMonthly}
-<p>Lines 22 and 23 start both kernels on the same numbers, one after the other. The blocks run on SMs, the groups of cores of the GPU. The model GPU on this page counts the <strong>cycles</strong> of each launch, the ticks of the GPU’s clock. The pictures show the first <strong>warp</strong> of each launch, 32 threads that run each instruction together.</p>`,
+<p>Lines 22 and 23 start both kernels on the same numbers, one after the other. The blocks run on SMs, the groups of cores of the GPU. The model GPU on this page counts the cycles of each launch, the ticks of the GPU’s clock. The pictures show the first warp of each launch, 32 threads that run each instruction together.</p>`,
   program: `from numba import cuda
 import numpy as np
 
@@ -65,6 +65,9 @@ print(out.copy_to_host()[0])
 <p>A fair comparison changes one thing only: the kernel. Everything else must be the same for both, such as the numbers, the number of threads and what the caches hold.</p>
 <p>On a real GPU you would also start each version many times. Other work on the GPU can disturb a single run.</p>
 <p>A program that measures how long each version takes is called a <strong>benchmark</strong>.</p>
+<h3>On your own machine (optional)</h3>
+<p>On a real GPU, NVIDIA’s profiler Nsight Compute reports, for each kernel, its time and why its warps waited.</p>
+<p><a href="https://docs.nvidia.com/nsight-compute/">NVIDIA’s documentation of Nsight Compute</a></p>
 <p class="takeaway"><strong>Remember:</strong> give both versions the same start. The one that runs second may find its numbers in a cache.</p>`,
   tryIt: 'Put line 23 before line 22, so that <code>monthly</code> runs first. Which launch takes fewer cycles now?',
   fix: {

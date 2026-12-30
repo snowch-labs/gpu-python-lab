@@ -12,7 +12,7 @@ export default {
   id: 'what-holds-it-back', title: 'What holds a kernel back',
   objective: 'See from the cycles whether a launch waits most for memory or for its own results.',
   topics: ['bottleneck'],
-  intro: `<p>To make a kernel faster, first find out what it waits for. The model GPU on this page counts that in <strong>cycles</strong>, the ticks of the GPU’s clock. The threads run on an SM, a group of cores, in <strong>warps</strong>. A warp is 32 threads that run each instruction together. In most cycles a warp waits. Two kinds of waiting depend on what the kernel does:</p>
+  intro: `<p>To make a kernel faster, first find out what it waits for. The model GPU on this page counts that in cycles, the ticks of the GPU’s clock. The threads run on an SM, a group of cores, in warps. A warp is 32 threads that run each instruction together. In most cycles a warp waits. Two kinds of waiting depend on what the kernel does:</p>
 <ul>
 <li><strong>for memory:</strong> numbers that come from the GPU’s memory take long to arrive</li>
 <li><strong>for a result:</strong> an instruction, one small step of the kernel, needs what the one before works out</li>
@@ -56,7 +56,7 @@ for years in (1, 100):
   mapIntro: 'Watch the first warp of each launch, from its first cycle to its last. A tall line is a cycle in which the warp starts an instruction.',
   map: {cycles: ({steps, here, say}) => linePicture(steps, {here, label: say, total: all})},
   places: [
-    {from: 7, to: 7, steps: short, here: [92, 570], say: 'The launch for 1 year. The warp asks for its numbers, and waits almost 500 cycles until they come from memory.'},
+    {from: 7, to: 7, steps: short, here: [92, 570], say: 'The launch for 1 year. The warp asks for its numbers, and waits about 470 cycles until they come from memory.'},
     {from: 8, to: 9, steps: short, here: [570, 600], say: 'One multiplication takes only a few cycles. A faster multiplication would hardly change this launch.'},
     {from: 7, to: 7, steps: long, here: [92, 549], say: 'The launch for 100 years. The warp waits just as long for its numbers from memory.'},
     {from: 8, to: 9, steps: long, here: [549, 1511], say: 'Then it multiplies 100 times. Each multiplication needs the result of the one before, so the warp waits about 7 cycles each time. Together that is more than the wait for memory.'},
@@ -69,6 +69,9 @@ for years in (1, 100):
 </ul>
 <p>A change to the other part gives very little, even when it is a good change. In the launch for 1 year, the multiplication takes only about 10 of the 860 cycles.</p>
 <p>What a kernel waits for most is called its <strong>bottleneck</strong>.</p>
+<h3>On your own machine (optional)</h3>
+<p>On a real GPU, NVIDIA’s profiler Nsight Compute reports, for each kernel, its time and why its warps waited.</p>
+<p><a href="https://docs.nvidia.com/nsight-compute/">NVIDIA’s documentation of Nsight Compute</a></p>
 <p class="takeaway"><strong>Remember:</strong> look first at what a kernel waits for most, and change that.</p>`,
   tryIt: 'Change 100 in line 14 to 30. What does the second launch wait for most now?',
   fix: {

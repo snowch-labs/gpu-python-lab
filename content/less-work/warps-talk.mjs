@@ -61,7 +61,7 @@ print(out.copy_to_host())
     '': '<strong>The answer is A.</strong> On line 16 only thread 0 is below <code>step</code>, so 31 threads wait. On line 28 every thread takes a value and adds it, so none waits.',
   },
   counts: {
-    intro: 'Each row of 32 boxes is the warp on that line, on average over its steps. Filled: a thread at work. Open: a thread that waits.',
+    intro: 'Each row of 32 boxes is the warp on that line, as a mean over its steps. Filled: a thread at work. Open: a thread that waits.',
     cards: [
       {line: 16, picture: 'warps', title: 'Line 16, through shared memory', say: 'Fewer threads add in each round. Most of them wait.'},
       {line: 28, picture: 'warps', launch: 1, title: 'Line 28, from thread to thread', say: 'All 32 threads work in every round.'},
@@ -76,7 +76,8 @@ print(out.copy_to_host())
     {from: 17, to: 17, lanes: [[32, 0]], say: 'After each round the block waits, so that the next round reads only values that are added.'},
     ...[16, 1].map((step, n) => ({from: 28, to: 29, lanes: [[32, 0]], ...(n ? {} : {more: true}), say: n ? 'In the last round, <code>step</code> is 1, and still every thread takes a value and adds it. The total is in thread 0.' : 'In <code>total_warp</code> every thread takes the value <code>step</code> places further on, at once, and adds it. No thread waits, and nothing goes through shared memory.'})),
   ],
-  after: `<p>The threads of one warp run together, so they can pass values to each other directly. <code>cuda.shfl_down_sync</code> needs no shared memory and no <code>cuda.syncthreads()</code>.</p>
+  after: `<h3>Why does no thread wait on line 28?</h3>
+<p>The threads of one warp run together, so they can pass values to each other directly. <code>cuda.shfl_down_sync</code> needs no shared memory and no <code>cuda.syncthreads()</code>.</p>
 <p>The threads above <code>step</code> add values that nobody needs. That costs nothing, because their warp takes the step anyway.</p>
 <p>Passing values inside a warp like this is called a <strong>shuffle</strong>. The letters <code>shfl</code> are short for it.</p>
 <p class="takeaway"><strong>Remember:</strong> inside one warp, pass values with <code>cuda.shfl_down_sync</code>.</p>`,

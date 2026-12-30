@@ -32,7 +32,7 @@ export default {
   id: 'eight-bits', title: 'Keys in 8 bits',
   objective: 'Keep keys in one byte each, with a scale, and see what that costs.',
   topics: ['quantization', 'int8'],
-  intro: `<p>A model keeps the <strong>key</strong> of each word, a number that says what the word offers, so that later words can read it. Kept keys take memory. A number of the type <code>np.float32</code> takes 4 bytes. A real model keeps thousands of numbers for each word, so the kept keys can fill the GPU’s memory. The type <code>np.int8</code> takes 1 byte, which is 8 bits, and holds the whole numbers from -128 to 127.</p>
+  intro: `<p>A model keeps the key of each word, here one number, so that later words can read it. Kept keys take memory. A number of the type <code>np.float32</code> takes 4 bytes. A real model keeps thousands of numbers for each word, so the kept keys can fill the GPU’s memory. The type <code>np.int8</code> takes 1 byte, which is 8 bits, and holds the whole numbers from -128 to 127.</p>
 <ul>
 <li>Line 7: <code>round</code> gives the nearest whole number. Thread i divides key i by the <strong>scale</strong> <code>s</code>, rounds it, and keeps the result in <code>q</code>, an array of <code>np.int8</code>.</li>
 <li>Line 12: when a key is needed again, a thread multiplies the whole number by the scale.</li>

@@ -242,8 +242,8 @@ const runCard = ({picture, task, counts, cycles, timeline}) => `<section class="
 ${picture ? `<div data-compare hidden>${pictures([['Your picture', [], 'yours'], ['Wanted', picture]])}</div>
 ` : ''}${task ? '<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>\n' : ''}<h3 id="output-title">Output</h3>
 <pre class="output" data-output tabindex="0" aria-labelledby="output-title" data-empty="Output appears here after you run the program."></pre>
-${counts || cycles || timeline ? `<section class="counts" data-counts aria-labelledby="counts-title" hidden><h3 id="counts-title">${timeline ? 'The timeline in the model' : 'What the simulated GPU counted'}</h3><div data-counts-body></div>
-<p class="small counts-note">${cycles ? 'These are cycles of this model GPU, not times of a real GPU.' : 'These are counts in this model GPU, not times.'}</p></section>
+${counts || cycles || timeline ? `<section class="counts" data-counts aria-labelledby="counts-title" hidden><h3 id="counts-title">${timeline ? 'The timeline in the model' : cycles ? 'What the model GPU counted' : 'What the simulated GPU counted'}</h3><div data-counts-body></div>
+${timeline ? '' : `<p class="small counts-note">${cycles ? 'These are cycles of the model GPU, not times of a real GPU.' : 'These are counts of the simulated GPU, not times.'}</p>`}</section>
 ` : ''}</div>
 </section>`;
 
