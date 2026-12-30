@@ -3,7 +3,7 @@ import {keep, timelinePicture} from '../timeline.mjs';
 import {RUNS} from './runs.mjs';
 
 const run = RUNS.copy_once, kept = RUNS.copy_once_kept;
-const round = run.rows.out[0][1], second = run.rows.out[1][1];
+const round = run.rows.cpu[1][1], second = run.rows.cpu[3][1];
 export default {
   id: 'copy-once', title: 'Copy once, run many times',
   objective: 'Keep data on the GPU between kernels, and see what part of the time the kernel takes.',
@@ -27,12 +27,12 @@ for k in range(8):
     x = d.copy_to_host()
 print(x[:3])
 `, look: [[11, 14]],
-  question: 'The whole run takes 439 µs in the model. What part of it do the SMs spend on the kernel?',
+  question: 'The whole run takes 491 µs in the model. What part of it do the SMs spend on the kernel?',
   choices: {A: 'About a third', B: 'Almost all of it', C: 'About a tenth'}, right: 'A',
   why: {
     A: '<strong>Yes, A.</strong> 8 kernels of 20 µs are 160 µs. The rest goes to the 16 copies, and to the CPU’s own work on them.',
     B: '<strong>Not quite: it is A.</strong> 8 kernels of 20 µs are only 160 µs. Most of the time goes to the 16 copies.',
-    C: '<strong>Not quite: it is A.</strong> 8 kernels of 20 µs are 160 µs of the 439, more than a tenth. The 16 copies take most of the rest.',
+    C: '<strong>Not quite: it is A.</strong> 8 kernels of 20 µs are 160 µs of the 491, more than a tenth. The 16 copies take most of the rest.',
     '': '<strong>The answer is A.</strong> 8 kernels of 20 µs are 160 µs. The rest goes to the 16 copies, and to the CPU’s own work on them.',
   },
   timeline: {
@@ -40,16 +40,16 @@ print(x[:3])
       {picture: 'rows', title: 'The timeline', say: 'The thin bars of the SMs are the kernels. The copies to the GPU and back fill most of the time.'},
       {picture: 'waited', title: 'What the SMs did', say: 'The SMs work for 160 µs, and wait for the rest.'},
     ],
-    shows: ['439 µs in the model', '439 µs in the model'],
+    shows: ['491 µs in the model', '491 µs in the model'],
   },
   mapIntro: 'Watch the first two rounds of the loop on the timeline of the model.',
   map: {timeline: ({until, data = run, say}) => timelinePicture(data.rows, {total: run.total, until, label: say})},
   places: [
     {from: 12, to: 12, until: run.rows.in[0][1], say: 'The array crosses the link to the GPU in 14 µs. Before that the CPU copies it into a buffer of the driver, which takes 7 µs more.'},
     {from: 13, to: 13, until: run.rows.sm[0][1], say: 'The kernel runs for 20 µs. Only now do the SMs have work.'},
-    {from: 14, to: 14, until: round, say: 'The array crosses back. The first round of the loop is done, and it took about 55 µs.'},
+    {from: 14, to: 14, until: round, say: 'The array crosses back, and the CPU copies it out of the driver’s buffer. The first round of the loop is done, and it took about 61 µs.'},
     {from: 11, to: 14, until: second, say: 'The second round does the same again: the same 128 KB to the GPU, a kernel, the same 128 KB back.'},
-    {from: 11, to: 14, until: run.total, data: kept, say: 'Here is the same work with one copy to the GPU before the loop, and one back after it, on the same scale. It takes 195 µs, and the kernels take most of it.'},
+    {from: 11, to: 14, until: run.total, data: kept, say: 'Here is the same work with one copy to the GPU before the loop, and one back after it, on the same scale. It takes 201 µs, and the kernels take most of it.'},
   ],
   after: `<h3>Where does the time go?</h3>
 <p>The array does not change between rounds on the CPU. So every copy after the first one moves bytes that the GPU already had.</p>
@@ -88,7 +88,7 @@ print(x[:3])
     solution: [['for k in range(12):\n    d = cuda.to_device(x)\n    step[32, 256](d)\n    x = d.copy_to_host()', 'd = cuda.to_device(x)\nfor k in range(12):\n    step[32, 256](d)\nx = d.copy_to_host()']],
     timeline: {cards: [{picture: 'rows'}], most: 350, refuse: keep({kernel: 12, inBytes: {min: 32768}}), hints: ['The array still crosses the link in each round.', 'Move the copy to the GPU before the loop, and the copy back after it.']},
     again: {find: /range\(12\)/, put: 'range(7)', wanted: '[7. 7. 7.]', words: 'Output shows 12 for 12 rounds, but not the right number for others. The page made it 7 rounds, and Output was wrong.'},
-    pass: 'The array crosses the link twice instead of 24 times. The 12 kernels now take most of the time, 240 µs of 264 in the model.',
+    pass: 'The array crosses the link twice instead of 24 times. The 12 kernels now take most of the time, 240 µs of 265 in the model.',
   },
   done: 'You can keep data on the GPU between kernels, and see when the kernel, not the copies, decides the time.',
 };

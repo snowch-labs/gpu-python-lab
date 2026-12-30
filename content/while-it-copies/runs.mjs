@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // The modelled timelines that step 3 of this chapter's lessons draws: the bars of one run of each
-// program, in microseconds, rounded to 0.1. They come from the model of runtime-gpu v0.1.0-rc.5 with
+// program, in microseconds, rounded to 0.1. They come from the model of runtime-gpu v0.1.0-rc.6 with
 // its declared numbers, not from a GPU. The browser tests run each program and check its total.
 export const RUNS = {
   "pinned": {total: 496.0, rows: {"cpu":[[0,209.7,"copy"]],"in":[[209.7,352.9,"copy",0],[352.9,496.0,"copy",0]]}},
