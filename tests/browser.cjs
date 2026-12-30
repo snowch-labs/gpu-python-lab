@@ -79,7 +79,10 @@ const layout = () => {
   const run = async page => { await page.click('[data-run]'); await settled(page); };
   const rest = page => page.waitForTimeout(450);
   const step = async (page, name) => { await page.click(`[data-next=${name}]:visible`); await rest(page); };
-  const arrived = (page, unit) => page.waitForFunction(([key, title]) => document.querySelector('article')?.dataset.lesson === key && document.title.startsWith(title) && location.pathname.endsWith(`/${key}/`), [unit.key, nameOf(unit)]);
+  // A page that the browser loads in full has the lesson's name and title before its script has drawn
+  // the steps: the page is ready once the script has set data-ready on <html>.
+  const arrived = (page, unit) => page.waitForFunction(([key, title]) => document.querySelector('article')?.dataset.lesson === key && document.title.startsWith(title)
+    && location.pathname.endsWith(`/${key}/`) && document.documentElement.dataset.ready === '', [unit.key, nameOf(unit)]);
   // The words of every button in the main colour. There is one at a time.
   const main = page => page.evaluate(() => {
     const probe = document.body.appendChild(document.createElement('i'));
