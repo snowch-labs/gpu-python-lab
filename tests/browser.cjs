@@ -464,9 +464,9 @@ const layout = () => {
         // Part 3. An edit in two places is a pattern and a function. The times are the model's, the same on every run.
         'many-copies': ['np.ones(1024, np.float32)', 'np.ones(65536, np.float32)', '100 copies: 3143 µs\none copy: 2153 µs'], 'how-small': ['np.ones(1024, np.float32)', 'np.ones(16384, np.float32)', '100 copies: 536 µs\none copy: 536 µs'],
         'copy-once': [/1 << 15|step\[128/g, part => part === '1 << 15' ? '1 << 17' : 'step[512', '[8. 8. 8.]'], 'pinned': ['import numpy as np\n', 'import numpy as np\nfrom course import model\nmodel.pageable_gbps = 60\n', 'pageable: 213 µs\npinned: 143 µs'],
-        'two-streams': ['import numpy as np\n', 'import numpy as np\nfrom course import model\nmodel.kernel_us = 60\n', '393216.0'], 'missing-wait': ['work[128, 256, t](d)', 'work[128, 256, s](d)', /^\[3\. 3\.\]\nMissingWait: main\.py, lines 16 and 18: /],
+        'two-streams': ['import numpy as np\n', 'import numpy as np\nfrom course import model\nmodel.kernel_us = 60\n', '393216.0'], 'missing-wait': ['work[128, 256, t](d)', 'work[128, 256, s](d)', /^\[3\. 3\.\]\nMissingWait: program\.py, lines 16 and 18: /],
         'through-the-cpu': [/1 << 15|scale\[128/g, part => part === '1 << 15' ? '1 << 18' : 'scale[1024', '[2. 2. 2.]'], 'direct-path': [/model\.vary\('disk_gbps', 1, 15,\n.*\n/, "model.vary('disk_latency_us', 0, 140,\n           steps=8)\n", '[2. 2. 2.]'],
-        'read-the-file-once': ['    cuda.synchronize()\n', '', /^\[5\. 5\. 5\.\]\nMissingWait: main\.py, lines 23 and 21: /]};
+        'read-the-file-once': ['    cuda.synchronize()\n', '', /^\[5\. 5\. 5\.\]\nMissingWait: program\.py, lines 23 and 21: /]};
       for (const lesson of lessons) {
         await go(`${lesson.key}/`); await step(page, 'run'); await run(page); await step(page, 'why'); await page.click('.map-skip button');
         const trial = page.locator('.lesson-try');
