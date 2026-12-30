@@ -596,6 +596,17 @@ const layout = () => {
       await run(page);
       assert.match(await hint(), /^Not right yet\.\s+Output is right, but the program takes 1\.3 ms in the model\. The goal is less than 800 µs\./);
       for (const [i, {answer}] of steps.entries()) {
+        // In steps 3 and 4 a read without its wait, or into one buffer that both streams use, stops the run with
+        // MissingWait from the runtime: the step is not done, and the timeline still shows.
+        const racy = i === 2 ? [answer.replace('    s.synchronize()\n', ''), answer.replace('b = h[j]', 'b = h[0]')]
+          : i === 3 ? [answer.replace('    s.synchronize()\n', '')] : [];
+        for (const source of racy) {
+          assert.notEqual(source, answer, `step ${i + 1}`);
+          await page.fill('[data-code]', source); await run(page);
+          assert.match(await text(page, 'output'), /MissingWait: main\.py, lines \d+ and \d+: /, `step ${i + 1}`);
+          assert.doesNotMatch(await hint(), /done\.|right\./, `step ${i + 1}`);
+          assert.equal(await page.locator('[data-counts]').isVisible(), true, `step ${i + 1}`);
+        }
         await page.fill('[data-code]', answer); await run(page);
         assert.match(await hint(), i < steps.length - 1 ? new RegExp(`^Step ${i + 1} done\\.`) : /^Your program is right\./);
         // The timeline in the model, with its total, below Output.
