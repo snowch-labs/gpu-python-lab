@@ -33,6 +33,8 @@ export function barsOf(report) {
     else if (op.kind === 'read') rows.disk.push([op.startUs, op.endUs, op.route === 'direct' ? 'direct' : 'disk']);
     else if (op.kind === 'copy') rows[op.direction].push([op.startUs, op.endUs, 'copy', op.stream]);
     else if (op.kind === 'kernel') rows.sm.push([op.startUs, op.endUs, 'kernel', op.stream]);
+    // Pages of managed memory that move: to the GPU on the engine that copies to it, back on the other.
+    else if (op.kind === 'migrate') rows[op.direction].push([op.startUs, op.endUs, 'migrate', op.stream]);
   }
   return rows;
 }
@@ -96,6 +98,21 @@ export function waitedPicture(report, label = '') {
   return `<svg class="cycles-map timeline-map" viewBox="0 0 ${WIDTH} 30" role="img" aria-label="${esc(label)}">${bars}</svg>${key}`;
 }
 
+// How long each part of the machine worked in the whole run, as a share of it: one bar for each.
+// The busiest one decides the time. `report` is a timelineReport, or {totalUs, engines} written down.
+const ENGINES = [['cpu', 'CPU'], ['disk', 'disk'], ['to the GPU', 'to the GPU'], ['from the GPU', 'back'], ['SMs', 'SMs']];
+export function enginesPicture({totalUs, engines}, {label = '', keep = []} = {}) {
+  const busy = Object.fromEntries(engines.map(({engine, busyUs}) => [engine, busyUs]));
+  const shown = ENGINES.filter(([engine, name]) => busy[engine] > 0 || keep.includes(name)), right = RIGHT - 44, total = totalUs || 1;
+  const body = shown.map(([engine, name], k) => {
+    const y = k * HIGH + 6, share = (busy[engine] ?? 0) / total, width = (right - NAMES) * share;
+    return `<text x="${LEFT}" y="${y + 13}" class="s">${name}</text><rect x="${NAMES}" y="${y}" width="${n(right - NAMES)}" height="${BAR}" rx="2" class="tl-idle"/>`
+      + `<rect x="${NAMES}" y="${y}" width="${n(Math.max(share ? 1.2 : 0, width))}" height="${BAR}" rx="2" class="tl-busy"/>`
+      + `<text x="${RIGHT}" y="${y + 13}" class="s" text-anchor="end">${Math.round(share * 100)}%</text>`;
+  }).join('');
+  return `<svg class="cycles-map timeline-map" viewBox="0 0 ${WIDTH} ${shown.length * HIGH + 4}" role="img" aria-label="${esc(label)}">${body}</svg>`;
+}
+
 // Step 3 of a lesson. `map.timeline` is a function of the place that gives HTML.
 export function drawTimeline(box, map) {
   return place => { box.innerHTML = map.timeline(place); };
@@ -103,13 +120,14 @@ export function drawTimeline(box, map) {
 
 // The model's numbers as the runtime declares them (runtime-gpu, timeline.py). A goal in time is for
 // the program with these numbers: a program that changes them could meet any goal.
-export const MODEL = {link_gbps: 31.5, copy_cost_us: 10, pageable_gbps: 20, kernel_us: 20, clock_mhz: 1410, cpu_us_per_mb: 200, disk_gbps: 7, disk_latency_us: 100};
+export const MODEL = {link_gbps: 31.5, copy_cost_us: 10, pageable_gbps: 20, kernel_us: 20, clock_mhz: 1410, cpu_us_per_mb: 200, disk_gbps: 7, disk_latency_us: 100, fault_us: 20};
 export const changedNumbers = model => Object.keys(MODEL).filter(name => model[name] !== MODEL[name]);
 // Names in a sentence: a, b and c.
 export const listed = names => names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
 
 // What a goal keeps, counted in the operations of the run: copies to and from the GPU, launches,
-// calls of model.prepare, and the bytes of CPU work, of copies to the GPU and of reads from the disk.
+// calls of model.prepare, the bytes of CPU work, of copies to the GPU and of reads from the disk, and
+// the pages of managed memory that moved to the GPU.
 // A number is exact. {min} is a least. The result is a timeline `refuse`: what is wrong, or ''.
 const KEPT = {
   in: [['copy', 'copies'], ' to the GPU', ops => ops.filter(op => op.kind === 'copy' && op.direction === 'in').length],
@@ -119,6 +137,7 @@ const KEPT = {
   cpuBytes: [['byte', 'bytes'], ' of CPU work', ops => ops.filter(op => op.kind === 'cpu').reduce((sum, op) => sum + op.bytes, 0)],
   inBytes: [['byte', 'bytes'], ' copied to the GPU', ops => ops.filter(op => op.kind === 'copy' && op.direction === 'in').reduce((sum, op) => sum + op.bytes, 0)],
   readBytes: [['byte', 'bytes'], ' read from the disk', ops => ops.filter(op => op.kind === 'read').reduce((sum, op) => sum + op.bytes, 0)],
+  pagesIn: [['page', 'pages'], ' of managed memory moved to the GPU', ops => ops.filter(op => op.kind === 'migrate' && op.direction === 'in').reduce((sum, op) => sum + op.pages, 0)],
 };
 export function keep(rules) {
   return (source, reply) => {
