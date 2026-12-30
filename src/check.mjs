@@ -2,7 +2,7 @@
 // Whether a mended program is right. ask(source) runs a program. The check runs the learner's
 // program, and then the same program with other numbers, so that a printed answer does not pass.
 // It gives {pass, head, text, reply}. No page code, so tests can use it.
-import {friendly} from './answer.mjs';
+import {friendly, missingWait} from './answer.mjs';
 import {numbersIn} from './picture.mjs';
 import {number, totalOf} from './cycles.mjs';
 import {time} from './timeline.mjs';
@@ -29,6 +29,12 @@ export async function check({fix, isTask}, source, ask, tries = 0) {
   if (reply.late) return no('The program ran for 20 seconds and did not end, so it was stopped. Look for a loop that never ends.');
   const refused = fix.refuse?.(source);
   if (refused) return no(refused);
+  // The runtime, not Python, stops a run whose streams or CPU use an array with nothing to order them.
+  const waits = reply.error && missingWait(reply.error);
+  if (waits) {
+    const {first, second} = waits, where = first ? `Lines ${first} and ${second} use the same array, and nothing makes line ${second} wait for line ${first}. ` : '';
+    return no(`The runtime stopped the run at a missing wait, not at an error in Python. ${where}On a real GPU the two may run at the same time, so the result may be wrong on some runs. Add a wait${first ? ` that makes line ${second} start after line ${first} is done` : ''}. The whole message is in Output.`);
+  }
   if (reply.error) {
     const {line} = friendly(reply.error);
     return no(`Python stopped with an error${line ? ` at line ${line}` : ''}. The error message is in Output.`);

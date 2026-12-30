@@ -387,6 +387,8 @@ const layout = () => {
         assert.deepEqual(await main(page), ['Run and check'], unit.id);
         await run(page);
         assert.match(await text(page, 'fix-feedback'), /^Not yet\./, unit.id);
+        // The runtime, not Python, stops the program to mend of "A missing wait", and the hint says so with the two lines.
+        if (unit.id === 'missing-wait') assert.match(await text(page, 'fix-feedback'), /^Not yet\.\s+The runtime stopped the run at a missing wait, not at an error in Python\. Lines 17 and 20 use the same array, and nothing makes line 20 wait for line 17\./, unit.id);
         // A program with a goal in cycles has the right output from the start, and shows its own cycles.
         if (fix.cycles) {
           // A comparison says why it is not fair instead.
@@ -608,6 +610,7 @@ const layout = () => {
           await page.fill('[data-code]', source); await run(page);
           assert.match(await text(page, 'output'), /MissingWait: program\.py, lines \d+ and \d+: /, `step ${i + 1}`);
           assert.doesNotMatch(await hint(), /done\.|right\./, `step ${i + 1}`);
+          assert.match(await hint(), /^Not right yet\.\s+The runtime stopped the run at a missing wait, not at an error in Python\. Lines (\d+) and (\d+) use the same array, and nothing makes line \2 wait for line \1\./, `step ${i + 1}`);
           assert.equal(await page.locator('[data-counts]').isVisible(), true, `step ${i + 1}`);
         }
         await page.fill('[data-code]', answer); await run(page);

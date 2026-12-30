@@ -25,3 +25,11 @@ export function friendly(error, file = 'program.py') {
   const last = lines.findLastIndex(line => /^[A-Za-z_.]*(Error|Exception|Interrupt)\b/.test(line));
   return {line: number, text: (last < 0 ? lines.at(-1) : lines[last]).trim()};
 }
+// A run that the runtime stopped because two uses of an array have nothing to order them: the
+// lines of the first use and of the one that should wait for it, as {first, second}, or null for
+// any other error. A message without the lines gives nulls.
+export function missingWait(error) {
+  if (!/^MissingWait\b/m.test(error)) return null;
+  const [, first = null, second = null] = /^MissingWait: [^\n,]*, lines (\d+) and (\d+)/m.exec(error) ?? [];
+  return {first: first && Number(first), second: second && Number(second)};
+}

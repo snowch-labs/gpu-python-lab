@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {COURSE} from '../content/course.mjs';
-import {answerTo, friendly, missed, solved} from '../src/answer.mjs';
+import {answerTo, friendly, missed, missingWait, solved} from '../src/answer.mjs';
 import {check} from '../src/check.mjs';
 
 const units = COURSE.chapters.flatMap(chapter => chapter.units), lessons = units.filter(unit => !unit.isTask);
@@ -110,6 +110,22 @@ test('an error is one line with its place in the learner\'s program', () => {
   assert.deepEqual(friendly('odd'), {line: null, text: 'odd'});
 });
 const say = replies => async () => ({output: '', error: '', ...replies.shift()});
+test('a run stopped by the runtime for a missing wait is not called a Python error, and names its two lines', async () => {
+  // The message as runtime-gpu v0.1.0-rc.7 gives it, in a loop where the earlier work is on the later line.
+  const error = 'MissingWait: program.py, lines 31 and 29: a copy to the GPU in stream 1 and a read from the disk into a pinned buffer use the same array, and nothing makes the second wait for the first. On a real GPU the two can run at the same time.\n';
+  assert.deepEqual(missingWait(error), {first: 31, second: 29});
+  assert.deepEqual([missingWait('MissingWait: something new'), missingWait('File "program.py", line 3\nNameError: x')], [{first: null, second: null}, null]);
+  for (const id of ['missing-wait', 'read-the-file-once']) {
+    const unit = units.find(item => item.id === id), {pass, text} = await check(unit, solved(unit.fix), say([{output: unit.fix.wanted + '\n', error}]));
+    assert.equal(pass, false, id);
+    assert.doesNotMatch(text, /Python stopped|error at line/, id);
+    assert.match(text, /missing wait/, id);
+    assert.match(text, /Lines 31 and 29 use the same array, and nothing makes line 29 wait for line 31\./, id);
+  }
+  // A message the course cannot read still says what stopped the run.
+  const unit = units.find(item => item.id === 'missing-wait'), odd = await check(unit, solved(unit.fix), say([{error: 'MissingWait: something new'}]));
+  assert.deepEqual([odd.pass, /missing wait/.test(odd.text), /Python stopped|error at line/.test(odd.text)], [false, true, false]);
+});
 test('the check: right, wrong, refused, an error, too long, no compiler, and an answer that only prints', async () => {
   const [unit] = lessons, {fix} = unit, good = solved(fix), wanted = {output: fix.wanted + '\n'}, again = {output: fix.again.wanted + '\n'};
   assert.equal((await check(unit, good, say([wanted, again]))).pass, true);
