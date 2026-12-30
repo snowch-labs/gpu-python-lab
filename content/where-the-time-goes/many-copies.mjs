@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import {timelinePicture} from '../timeline.mjs';
+import {keep, timelinePicture} from '../timeline.mjs';
 import {pathPicture} from '../data-path.mjs';
 import {RUNS} from './runs.mjs';
 
@@ -68,11 +68,11 @@ print(f'one copy: {us(a, b)} µs')
 <h3>What removes it</h3>
 <p>Join small arrays into one on the CPU, and copy that once. The bytes still cross the link, but they cross together, and the fixed cost is paid once.</p>
 <h3>On your own machine (optional)</h3>
-<p>You need a computer with an NVIDIA GPU for this part. Time the two parts of this program there, with the same events. The difference, divided by 99, is about the copy overhead of your machine.</p>
+<p>You need a computer with an NVIDIA GPU for this part. Time the two parts of this program there, with the same events. Run them once first, so that the start of the GPU is not counted. Each <code>cuda.to_device</code> also makes room in GPU memory, so the difference divided by 99 is that and the copy overhead together.</p>
 <p class="takeaway"><strong>Remember:</strong> each copy has a fixed cost. Join many small copies into one.</p>`,
   tryIt: 'Make the parts larger: <code>np.ones(65536, np.float32)</code> on line 12. Now the bytes count more than the fixed cost. How close are the two times?',
   fix: {
-    goal: 'The program adds up 100 arrays of 256 ones on the GPU, and should show <code>25600</code>. It copies each array and starts a kernel for each. Make it take less than 1 ms in the model, with one copy to the GPU and one launch.',
+    goal: 'The program adds up 100 arrays of 256 ones on the GPU, and should show <code>25600</code>. It copies each array and starts a kernel for each. Make it take less than 1 ms in the model, with one copy of the arrays to the GPU, besides the one of <code>out</code>, and one launch.',
     program: `from numba import cuda
 import numpy as np
 
@@ -95,7 +95,7 @@ print(out.copy_to_host()[0])
     wanted: '25600',
     hints: ['NumPy can join the 100 arrays into one array on the CPU. Copy that one.', 'One array of 25,600 numbers needs 100 blocks of 256 threads.'],
     solution: [['for p in parts:\n    d = cuda.to_device(p)\n    add[1, 256](d, out)', 'whole = np.concatenate(parts)\nd = cuda.to_device(whole)\nadd[100, 256](d, out)']],
-    timeline: {cards: [{picture: 'rows'}], most: 1000, hints: ['Each copy and each launch has a fixed cost. Join the arrays first.', 'Join the arrays with <code>np.concatenate</code>, copy the result once, and start one launch for all of it.']},
+    timeline: {cards: [{picture: 'rows'}], most: 1000, refuse: keep({in: 2, kernel: 1}), hints: ['Each copy and each launch has a fixed cost. Join the arrays first.', 'Join the arrays with <code>np.concatenate</code>, copy the result once, and start one launch for all of it.']},
     again: {find: /np\.ones\(256, np\.int32\)/, put: 'np.full(256, 2, np.int32)', wanted: '51200', words: 'Output shows 25600 for arrays of ones, but not the sum of other arrays. The page put 2 in every place, and Output was wrong.'},
     pass: 'One copy and one launch do the work of 100 of each, in about 60 µs of the model instead of 3 ms.',
   },

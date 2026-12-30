@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import {timelinePicture} from '../timeline.mjs';
+import {keep, timelinePicture} from '../timeline.mjs';
 import {RUNS} from './runs.mjs';
 
 const run = RUNS.copy_once, kept = RUNS.copy_once_kept;
@@ -66,7 +66,7 @@ print(x[:3])
 <p class="takeaway"><strong>Remember:</strong> do not copy data back and forth between kernels. Leave it on the GPU until the CPU needs it.</p>`,
   tryIt: 'Make the array larger, <code>np.zeros(1 &lt;&lt; 17, np.float32)</code> on line 10, and 512 blocks on line 13. What part of the time does the kernel take now?',
   fix: {
-    goal: 'The kernel <code>step</code> runs 20 times on an array, and Output should show <code>[12. 12. 12.]</code>. Make the run take less than 350 µs in the model, with the same 12 kernels.',
+    goal: 'The kernel <code>step</code> runs 12 times on an array, and Output should show <code>[12. 12. 12.]</code>. Make the run take less than 350 µs in the model, with the same 12 kernels.',
     program: `from numba import cuda
 import numpy as np
 
@@ -86,7 +86,7 @@ print(x[:3])
     wanted: '[12. 12. 12.]',
     hints: ['The CPU does nothing with <code>x</code> between the kernels. Which copies are needed?', 'One copy before the loop and one after it are enough. The kernels can all work on the same GPU array.'],
     solution: [['for k in range(12):\n    d = cuda.to_device(x)\n    step[32, 256](d)\n    x = d.copy_to_host()', 'd = cuda.to_device(x)\nfor k in range(12):\n    step[32, 256](d)\nx = d.copy_to_host()']],
-    timeline: {cards: [{picture: 'rows'}], most: 350, hints: ['The array still crosses the link in each round.', 'Move the copy to the GPU before the loop, and the copy back after it.']},
+    timeline: {cards: [{picture: 'rows'}], most: 350, refuse: keep({kernel: 12}), hints: ['The array still crosses the link in each round.', 'Move the copy to the GPU before the loop, and the copy back after it.']},
     again: {find: /range\(12\)/, put: 'range(7)', wanted: '[7. 7. 7.]', words: 'Output shows 12 for 12 rounds, but not the right number for others. The page made it 7 rounds, and Output was wrong.'},
     pass: 'The array crosses the link twice instead of 24 times. The 12 kernels now take most of the time, 240 µs of 264 in the model.',
   },

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import {timelinePicture} from '../timeline.mjs';
+import {keep, timelinePicture} from '../timeline.mjs';
 import {RUNS} from './runs.mjs';
 
 const run = RUNS.pinned, [first, second] = run.rows.in;
@@ -63,7 +63,7 @@ print(f'pinned: {us(a, b)} µs')
 <p>Keep data that crosses the link often in pinned memory, and fill it there. <code>cuda.pinned_array</code> works like <code>np.empty</code>, and the result is a NumPy array.</p>
 <p>Pinned memory cannot be moved, so the operating system has less memory to share out. Pin the buffers that cross the link, not every array.</p>
 <h3>On your own machine (optional)</h3>
-<p>With an NVIDIA GPU, time this program there. The difference between the two lines is the copy inside your CPU’s memory. In Nsight Systems, a copy from pageable memory is marked as such.</p>
+<p>With an NVIDIA GPU, time this program there. A real driver copies pageable memory in pieces, and sends each piece over the link while it copies the next. So the difference is smaller than the model’s two steps, but it is there. In Nsight Systems, a copy from pageable memory is marked as such.</p>
 <p class="takeaway"><strong>Remember:</strong> a copy from pageable memory first copies the bytes inside CPU memory. Copy from pinned memory to skip that step.</p>`,
   tryIt: 'Set the speed of the copy inside CPU memory to 60 GB/s: add <code>from course import model</code> and <code>model.pageable_gbps = 60</code> after line 2. How much does pinned memory save now?',
   fix: {
@@ -90,7 +90,7 @@ print(x[:2])
     wanted: '[31. 31.]',
     hints: ['Look at the row of the CPU on the timeline. What is it copying?', 'Make <code>x</code> in pinned memory. It takes the same length and type as here.'],
     solution: [['x = np.empty(', 'x = cuda.pinned_array(']],
-    timeline: {cards: [{picture: 'rows'}], most: 200, hints: ['Each copy still goes through the driver’s buffer first.', 'Make <code>x</code> with <code>cuda.pinned_array</code> in place of <code>np.empty</code>.']},
+    timeline: {cards: [{picture: 'rows'}], most: 200, refuse: keep({in: 4, out: 4}), hints: ['Each copy still goes through the driver’s buffer first.', 'Make <code>x</code> with <code>cuda.pinned_array</code> in place of <code>np.empty</code>.']},
     again: {find: /x\[:\] = 1/, put: 'x[:] = 2', wanted: '[47. 47.]', words: 'Output shows the wanted numbers for an array of ones, but not for others. The page put 2 in every place, and Output was wrong.'},
     pass: 'The eight copies now start from pinned memory, so none of them is copied inside CPU memory first.',
   },

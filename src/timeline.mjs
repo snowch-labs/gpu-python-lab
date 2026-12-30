@@ -26,8 +26,9 @@ const PICTURES = {
   copies: ({copies}) => copies ? copiesTable(copies) : '',
 };
 // The number in a card's head.
-const head = ({timeline, copies}, card) => card.picture === 'copies' ? `${copies.links.reduce((sum, l) => sum + l.copies, 0).toLocaleString('en')} copies`
-  : card.picture === 'vary' ? `${timeline.vary.values.length} values` : `${time(timeline.totalUs)} in the model`;
+// A learner may take model.vary out of a program, or a run may have no copies: then the card has no head.
+const head = ({timeline, copies}, card) => card.picture === 'copies' ? (copies ? `${copies.links.reduce((sum, l) => sum + l.copies, 0).toLocaleString('en')} copies` : '')
+  : card.picture === 'vary' ? (timeline.vary ? `${timeline.vary.values.length} values` : '') : `${time(timeline.totalUs)} in the model`;
 
 // The inside of the box, as HTML, or '' when the run has no timeline. `given` is the program that the
 // lesson's words are about: the words are left out when the learner ran another one.

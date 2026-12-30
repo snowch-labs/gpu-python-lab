@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 import {pathPicture} from '../data-path.mjs';
-import {varyPicture} from '../timeline.mjs';
+import {keep, varyPicture} from '../timeline.mjs';
 
 // The totals of the run, from model.vary: the speed of the disk in GB/s, and the time of the whole run.
 const VALUES = [[1, 261.1], [3, 173.7], [5, 156.2], [7, 148.7], [9, 144.6], [11, 141.9], [13, 140.1], [15, 138.7]].map(([value, totalUs]) => ({value, totalUs}));
@@ -66,7 +66,7 @@ print(d[:3].copy_to_host())
 <li>Spread the data over several disks, which a direct path can read at the same time.</li>
 </ul>
 <h3>On your own machine (optional)</h3>
-<p>NVIDIA calls its direct path GPUDirect Storage. Python programs reach it through the RAPIDS library KvikIO. Both need a supported disk, file system and driver. On a machine without them, KvikIO still works, through the CPU.</p>
+<p>NVIDIA calls its direct path GPUDirect Storage. It needs a supported disk, file system and driver. From Python, one way to use it is the RAPIDS library KvikIO. On a machine without that support, KvikIO still reads the file, through the CPU.</p>
 <p><a href="https://docs.nvidia.com/gpudirect-storage/">NVIDIA’s documentation of GPUDirect Storage</a></p>
 <p class="takeaway"><strong>Remember:</strong> the direct path skips CPU memory. Then the disk decides: its speed for large reads, and its fixed cost for small ones.</p>`,
   tryIt: 'Vary the fixed cost of the disk instead: <code>model.vary(\'disk_latency_us\', 0, 140, steps=8)</code> on lines 13 and 14. Which number matters more for this file?',
@@ -97,7 +97,7 @@ print(d[:3].copy_to_host())
     wanted: '[2. 2. 2.]',
     hints: ['Lines 3 and 4 bring in what the direct path needs. Nothing uses them yet.', 'Turn on <code>model.direct_path</code>, make <code>d</code> with <code>cuda.device_array</code>, and read the file into it with <code>read_into_gpu</code>.'],
     solution: [["f = open(name, 'rb')\nx = np.frombuffer(f.read(),\n                  np.float32)\nd = cuda.to_device(x)", 'model.direct_path = True\nd = cuda.device_array(\n    n, np.float32)\nread_into_gpu(name, d)']],
-    timeline: {cards: [{picture: 'rows'}], most: 160, hints: ['The bytes still go through the memory of the CPU.', 'Read the file with <code>read_into_gpu(name, d)</code>, with <code>model.direct_path = True</code> before it.']},
+    timeline: {cards: [{picture: 'rows'}], most: 160, refuse: keep({readBytes: {min: 131072}}), hints: ['The bytes still go through the memory of the CPU.', 'Read the file with <code>read_into_gpu(name, d)</code>, with <code>model.direct_path = True</code> before it.']},
     again: {find: /np\.ones\(n, np\.float32\)/, put: 'np.full(n, 3, np.float32)', wanted: '[6. 6. 6.]', words: 'Output shows the wanted numbers for a file of ones, but not for others. The page wrote 3 in every place, and Output was wrong.'},
     pass: 'The file goes straight from the disk into GPU memory. The run takes 149 µs in the model instead of 176 µs.',
   },

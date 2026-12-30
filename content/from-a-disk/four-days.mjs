@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import {keep} from '../timeline.mjs';
 const program = `from numba import cuda
 import numpy as np
 from course import model
@@ -41,7 +42,7 @@ export default {
 </ul>
 <p>The last four lines of Output show the first number of each day, doubled.</p>`,
     program, wanted: [0, 2, 4, 6], shows: '0.0\n2.0\n4.0\n6.0', lines: 4,
-    timeline: {cards: [{picture: 'rows'}, {picture: 'waited'}], most: 560, hints: ['Each file stops in CPU memory, and is copied twice there before it crosses the link.', 'Turn on <code>model.direct_path</code> where line 17 says, and read each file into its part <code>g</code> with <code>read_into_gpu</code>.']},
+    timeline: {cards: [{picture: 'rows'}, {picture: 'waited'}], most: 560, refuse: keep({readBytes: {min: 524288}}), hints: ['Each file stops in CPU memory, and is copied twice there before it crosses the link.', 'Turn on <code>model.direct_path</code> where line 17 says, and read each file into its part <code>g</code> with <code>read_into_gpu</code>.']},
     again: {find: /np\.full\(n, k, t\)/, put: 'np.full(n, k + 1, t)', wanted: [2, 4, 6, 8], words: 'Output shows the wanted numbers, but not from the files. The page added 1 to every number in the files, and Output was wrong.'},
     explain(got) {
       if (got.length !== 4) return 'The page looks for four numbers in the last four lines of Output, one for each day. Leave the printing as it is.';

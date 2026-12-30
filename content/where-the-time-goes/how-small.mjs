@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import {varyPicture} from '../timeline.mjs';
+import {keep, varyPicture} from '../timeline.mjs';
 
 // The totals of the run, from model.vary: the fixed cost of a copy in µs, and the time of the whole run.
 const VALUES = [[0, 67], [5, 572], [10, 1077], [15, 1582], [20, 2087]].map(([value, totalUs]) => ({value, totalUs}));
@@ -65,7 +65,7 @@ print(f'one copy: {us(a, b)} µs')
 <p>With 100 copies a fixed cost of 0.3 µs already adds 30 µs, as much as all the bytes. With 10,000 copies it would add 3 ms.</p>
 <p>A model is a few numbers that stand for a machine. Changing one number and watching the time shows what decides it, on any machine with numbers like these.</p>
 <h3>On your own machine (optional)</h3>
-<p>Time program A of the last lesson on a computer with an NVIDIA GPU, with arrays of 1, 4 and 16 KB. Find the fixed cost of your machine on this chart.</p>
+<p>On a computer with an NVIDIA GPU, time the 100 copies of the last lesson with arrays of 1, 4 and 16 KB. The time that is left as the arrays get smaller is about the fixed cost of your machine.</p>
 <p class="takeaway"><strong>Remember:</strong> multiply the fixed cost by the number of copies. Even a small fixed cost decides the time when the copies are many.</p>`,
   tryIt: 'Make the parts larger, <code>np.ones(16384, np.float32)</code> on line 16, and run again. Does the line climb faster, slower or the same?',
   fix: {
@@ -93,7 +93,7 @@ print(out.copy_to_host()[0])
     wanted: '65536',
     hints: ['Each row pays the fixed cost of a copy. How many copies does the table need?', 'A GPU array can take the whole table in one copy, with <code>copy_to_device</code> of the whole array.'],
     solution: [['for r in range(64):\n    d[r].copy_to_device(table[r])', 'd.copy_to_device(\n    table)']],
-    timeline: {cards: [{picture: 'rows'}], most: 400, hints: ['The run still pays the fixed cost of a copy for each row.', 'Copy the whole table into <code>d</code> at once, without the loop.']},
+    timeline: {cards: [{picture: 'rows'}], most: 400, refuse: keep({inBytes: {min: 262144}, kernel: {min: 1}}), hints: ['The run still pays the fixed cost of a copy for each row.', 'Copy the whole table into <code>d</code> at once, without the loop.']},
     again: {find: /np\.ones\(\(64, 1024\),/, put: 'np.full((64, 1024), 2,', wanted: '131072', words: 'Output shows 65536 for a table of ones, but not the sum of other tables. The page put 2 in every place, and Output was wrong.'},
     pass: 'One copy of the whole table pays the fixed cost once, and the run takes about 70 µs in the model instead of 700 µs.',
   },

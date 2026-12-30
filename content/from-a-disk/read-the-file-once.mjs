@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import {timelinePicture} from '../timeline.mjs';
+import {keep, timelinePicture} from '../timeline.mjs';
 import {RUNS} from './runs.mjs';
 
 const run = RUNS.read_once, kept = RUNS.read_once_kept;
@@ -58,7 +58,7 @@ print(out[:3].copy_to_host())
   ],
   after: `<h3>Where does the time go?</h3>
 <p>The file does not change between rounds, and <code>d</code> keeps its bytes. So every read after the first one is <strong>reading again</strong> what the GPU already has.</p>
-<p>This is data reuse once more, as in chapter 1, one step further back. There a copy over the link was not needed, here a read from the disk.</p>
+<p>This is data reuse once more, as in the chapter “Where does the time go?”, one step further back. There a copy over the link was not needed, here a read from the disk.</p>
 <h3>What removes it</h3>
 <ul>
 <li>Read what several kernels need once, and keep it in GPU memory.</li>
@@ -99,7 +99,7 @@ print(out[:3].copy_to_host())
     wanted: '[8. 8. 8.]',
     hints: ['Look at the row of the disk. Does the file change between the rounds?', 'Read the file once before the loop. The kernels can all use the same <code>d</code>.'],
     solution: [["for k in range(8):\n    read_into_gpu('/disk/day.bin',\n                  d)\n    acc[32, 256](d, out)\n    cuda.synchronize()", "read_into_gpu('/disk/day.bin',\n              d)\nfor k in range(8):\n    acc[32, 256](d, out)\ncuda.synchronize()"]],
-    timeline: {cards: [{picture: 'rows'}], most: 400, hints: ['The file is still read in each round.', 'Move the read before the loop. One wait after the loop is enough then.']},
+    timeline: {cards: [{picture: 'rows'}], most: 400, refuse: keep({kernel: 8, readBytes: {min: 32768}}), hints: ['The file is still read in each round.', 'Move the read before the loop. One wait after the loop is enough then.']},
     again: {find: /range\(8\)/, put: 'range(3)', wanted: '[3. 3. 3.]', words: 'Output shows 8 for 8 rounds, but not the right number for others. The page made it 3 rounds, and Output was wrong.'},
     pass: 'The file is read once instead of 8 times. The run takes about 290 µs in the model instead of 1 ms.',
   },

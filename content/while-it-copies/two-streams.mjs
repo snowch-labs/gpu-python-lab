@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import {time, timelinePicture} from '../timeline.mjs';
+import {keep, time, timelinePicture} from '../timeline.mjs';
 import {RUNS} from './runs.mjs';
 
 const run = RUNS.two_streams, both = RUNS.two_streams_fixed;
@@ -99,7 +99,7 @@ print(h.sum())
     wanted: '393216.0',
     hints: ['The copies and the kernel need the stream <code>s</code>. Both copies take it as <code>stream=s</code>.', 'A launch takes a stream as a third number between the brackets.'],
     solution: [['    g.copy_to_device(c)\n    work[128, 256](g)\n    g.copy_to_host(c)', '    g.copy_to_device(c, stream=s)\n    work[128, 256, s](g)\n    g.copy_to_host(c, stream=s)']],
-    timeline: {cards: [{picture: 'rows'}], most: 150, hints: ['Some work is still in the default stream, so it waits for everything before it.', 'Give the stream to both copies with <code>stream=s</code>, and to the launch as a third number.']},
+    timeline: {cards: [{picture: 'rows'}], most: 150, refuse: keep({in: 4, out: 4, kernel: 4}), hints: ['Some work is still in the default stream, so it waits for everything before it.', 'Give the stream to both copies with <code>stream=s</code>, and to the launch as a third number.']},
     again: {find: /h\[:\] = 1/, put: 'h[:] = 2', wanted: '655360.0', words: 'Output shows the wanted number for an array of ones, but not for others. The page put 2 in every place, and Output was wrong.'},
     pass: 'Each piece now runs in its own stream, so a copy of one piece overlaps with the kernel of another.',
   },

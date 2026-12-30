@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 import {pathPicture} from '../data-path.mjs';
-import {timelinePicture} from '../timeline.mjs';
+import {keep, timelinePicture} from '../timeline.mjs';
 import {RUNS} from './runs.mjs';
 
 const run = RUNS.through_the_cpu, [read] = run.rows.disk, [, staged] = run.rows.cpu;
@@ -41,7 +41,7 @@ print(d[:3].copy_to_host())
     '': '<strong>The answer is A.</strong> The read takes 119 µs: 100 µs of fixed cost, and 19 µs for 128 KB at 7 GB/s.',
   },
   timeline: {
-    cards: [{picture: 'rows', title: 'The timeline', say: 'The row of the disk comes first. The two short bars of the CPU are its copies of the bytes.'}],
+    cards: [{picture: 'rows', title: 'The timeline', say: 'The row of the disk comes first. The short bars of the CPU are its copies of the bytes.'}],
     shows: ['176 µs in the model'],
   },
   mapIntro: 'Follow the file on the timeline of the model.',
@@ -55,7 +55,8 @@ print(d[:3].copy_to_host())
   ],
   after: `<h3>Where does the time go?</h3>
 <p>A file that goes to the GPU <strong>through the CPU</strong> is copied in CPU memory before it crosses the link: out of the file’s buffer, and into the driver’s buffer. The read from the disk comes first and takes the longest.</p>
-<p>Each read pays the fixed cost of the disk. So the <strong>size of a read</strong> matters as much as for a copy: a file read in many small parts pays it many times.</p>
+<p>In the model, each read pays the fixed cost of the disk. So the <strong>size of a read</strong> matters as much as for a copy: a file read in many small parts pays it many times.</p>
+<p>A real system softens this. Python and the operating system read ahead, so many small reads in a row seldom each wait for the disk. Reads that jump around the file still do.</p>
 <h3>What removes it</h3>
 <ul>
 <li>Read a file in large parts, or whole.</li>
@@ -93,7 +94,7 @@ print(d[:3].copy_to_host())
     wanted: '[2. 2. 2.]',
     hints: ['Look at the row of the disk. How many reads are there, and what does each pay first?', 'Without a size, <code>f.read()</code> reads the rest of the file in one read.'],
     solution: [['while len(data) < 4 * n:\n    data += f.read(1 << 12)', 'data += f.read()\nassert len(data) == 4 * n']],
-    timeline: {cards: [{picture: 'rows'}], most: 300, hints: ['Each read still pays the fixed cost of 100 µs.', 'Read the whole file with one <code>f.read()</code>.']},
+    timeline: {cards: [{picture: 'rows'}], most: 300, refuse: keep({readBytes: {min: 32768}}), hints: ['Each read still pays the fixed cost of 100 µs.', 'Read the whole file with one <code>f.read()</code>.']},
     again: {find: /np\.ones\(n, np\.float32\)/, put: 'np.full(n, 3, np.float32)', wanted: '[6. 6. 6.]', words: 'Output shows the wanted numbers for a file of ones, but not for others. The page wrote 3 in every place, and Output was wrong.'},
     pass: 'One read pays the fixed cost of the disk once instead of 8 times. The run takes about 150 µs in the model instead of 850 µs.',
   },

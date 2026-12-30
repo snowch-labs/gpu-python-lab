@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import {keep} from '../timeline.mjs';
 const program = `from numba import cuda
 import numpy as np
 
@@ -31,7 +32,7 @@ export default {
 </ul>
 <p>The last line of Output shows the sum of all doubled readings.</p>`,
     program, wanted: [331200], shows: '331200', lines: 1,
-    timeline: {cards: [{picture: 'rows'}, {picture: 'waited'}], most: 500, hints: ['Each hour pays the fixed cost of two copies and a launch, 24 times.', 'Join the hours into one array, copy it once, start one launch with enough blocks for all readings, and copy it back once.']},
+    timeline: {cards: [{picture: 'rows'}, {picture: 'waited'}], most: 500, refuse: keep({inBytes: {min: 57600}, kernel: {min: 1}}), hints: ['Each hour pays the fixed cost of two copies and a launch, 24 times.', 'Join the hours into one array, copy it once, start one launch with enough blocks for all readings, and copy it back once.']},
     again: {find: /np\.full\(600, h, np\.int32\)/, put: 'np.full(600, h + 1, np.int32)', wanted: [360000], words: 'Output shows the wanted number, but not from the readings. The page added 1 to every reading, and Output was wrong.'},
     explain(got) {
       if (got.length !== 1) return 'The page looks for one number in the last line of Output, the sum. Leave the last line as it is.';
