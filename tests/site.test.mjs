@@ -173,3 +173,12 @@ test('every page names its styles and scripts with one version, and the list for
   // The worker keeps this course's files under the name that Settings uses.
   assert.match(fs.readFileSync(path.join(out, 'sw.js'), 'utf8'), /^self\.COURSE_ID = 'gpu-python-lab';\nimportScripts\('app\/shell\/course-worker\.js'\);\n$/);
 });
+
+// Manuals names the pinned runtime and links its interface at that tag, so a new pin moves it too.
+test('Manuals names the pinned runtime', async () => {
+  const pin = JSON.parse(fs.readFileSync(new URL('../runtime.json', import.meta.url), 'utf8')).runtimes[0];
+  const {REFERENCE} = await import('../content/manuals.mjs');
+  const course = REFERENCE.manuals.find(manual => manual.name === 'This course');
+  assert.equal(course.version, pin.tag.replace('runtime-gpu-', 'runtime-gpu '));
+  assert.ok(course.docs.includes(`/blob/${pin.tag}/`), course.docs);
+});

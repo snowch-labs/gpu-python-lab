@@ -555,4 +555,13 @@ test('feeding the GPU from a disk: each answer passes its step, and each shortcu
   assert.match(waits('readinto')(shared), /buffer of its own/);
   assert.match(waits('readinto')(three.answer.replace('f.readinto(b)', 'f.readinto(h)')), /buffer of its own/);
   assert.equal(waits('readinto')(three.answer.replace('f.readinto(b)', 'f.readinto(h[j])')), '');
+  // One buffer named by a fixed index is still shared by both streams.
+  assert.match(waits('readinto')(three.answer.replace('b = h[j]', 'b = h[0]')), /buffer of its own/);
+  assert.match(waits('readinto')(three.answer.replace('f.readinto(b)', 'f.readinto(h[0])')), /buffer of its own/);
+  // The same wait, written in other right ways, is not refused.
+  for (const [find, put] of [['    s.synchronize()', '    ss[j].synchronize()'], ['stream=s)', 'stream = s)'], ['g.copy_to_device(b, stream=s)', 'g.copy_to_device(b, s)']]) {
+    assert.notEqual(three.answer.replace(find, put), three.answer);
+    assert.equal(waits('readinto')(three.answer.replace(find, put)), '', put);
+  }
+  assert.equal(waits('read_into_gpu')(four.answer.replace('    s.synchronize()', '    ss[j].synchronize()')), '');
 });

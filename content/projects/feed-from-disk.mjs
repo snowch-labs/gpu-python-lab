@@ -124,16 +124,22 @@ export const readsInto = source => /(?<!\w)readinto\(/.test(source.replace(/#.*$
 const NO_WAIT = 'Before the CPU reads a file into a buffer, wait for the work of its stream that may still use that buffer: <code>s.synchronize()</code> before the read. The model does not see this mistake, so the time can look right while the program is wrong.';
 export const waits = call => source => {
   const code = source.replace(/#.*$/gm, ''), read = code.search(new RegExp(`(?<!\\w)${call}\\(`));
-  if (read < 0) return call === 'readinto' ? 'Read each file with <code>f.readinto(b)</code> into the buffer of its stream, as in the step before.' : 'Read each file straight into its GPU array with <code>read_into_gpu(name, g)</code>.';
+  if (read < 0) return call === 'readinto' ? 'Read each file with <code>f.readinto(b)</code>, where <code>b</code> is the buffer of its stream, <code>h[j]</code>.' : 'Read each file straight into its GPU array with <code>read_into_gpu(name, g)</code>.';
   const before = code.slice(0, read), start = before.lastIndexOf('\nfor '), rest = code.slice(read).search(/\n(?=\S)/);
   const loop = code.slice(start, rest < 0 ? code.length : read + rest), head = code.slice(start, read);
-  const waited = [...head.matchAll(/([\w.\[\]]+)\.synchronize\(\)/g)].map(m => m[1]);
-  const used = name => name === 'cuda' || loop.includes(`stream=${name})`) || loop.includes(`, ${name}](`);
-  if (!waited.some(used)) return NO_WAIT;
+  // A name set in the loop stands for what it was set to: after s = ss[j], s and ss[j] are one stream.
+  const same = new Map([...loop.matchAll(/^\s*(\w+)\s*=\s*(\w+(?:\[\w+\])?)\s*$/gm)].map(([, name, value]) => [name, value]));
+  const what = name => same.get(name) ?? name, NAME = '(\\w+(?:\\[\\w+\\])?)';
+  const streams = new Set([new RegExp(`stream\\s*=\\s*${NAME}\\s*\\)`, 'g'), new RegExp(`,\\s*${NAME}\\s*\\]\\(`, 'g'), new RegExp(`copy_to_\\w+\\([^,()]+,\\s*${NAME}\\s*\\)`, 'g')]
+    .flatMap(find => [...loop.matchAll(find)].map(match => what(match[1]))));
+  const waited = [...head.matchAll(new RegExp(`${NAME}\\.synchronize\\(\\)`, 'g'))].map(match => what(match[1]));
+  if (!waited.some(name => name === 'cuda' || streams.has(name))) return NO_WAIT;
   if (call !== 'readinto') return '';
-  const into = code.slice(read).match(/^readinto\(\s*(\w+)(\[)?/);
-  const own = into && (into[2] || new RegExp(`\\b${into[1]} = \\w+\\[`).test(head));
-  return own ? '' : 'Each stream needs a buffer of its own. Read file k into <code>h[j]</code>, not into one buffer that a copy in the other stream may still be reading.';
+  // With a list of streams, the buffer is taken by the same index that takes the stream.
+  const picks = new Set([...streams].map(name => name.match(/\[(\w+)\]$/)?.[1]).filter(Boolean));
+  const into = what(code.slice(read).match(/^readinto\(\s*(\w+(?:\[\w+\])?)/)?.[1] ?? '');
+  const own = !picks.size || picks.has(into.match(/\[(\w+)\]$/)?.[1]);
+  return own ? '' : 'Each stream needs a buffer of its own. Read file k into <code>h[j]</code>, taken with the same <code>j</code> as its stream, not into one buffer that a copy in the other stream may still be reading.';
 };
 const timeline = (most, refuse, hints) => ({cards: [{picture: 'rows'}, {picture: 'waited'}], most, refuse, hints});
 
@@ -152,7 +158,7 @@ export default {
   steps: [{
     id: 'one-copy',
     title: 'One copy for each file',
-    goal: '<p>The program copies each file to the GPU in 16 pieces, and each copy has a fixed cost. Look at the row "to the GPU" of the timeline first. Then copy each file in one copy. Make the run take less than 800 µs in the model, with the four files read whole and four launches of <code>scale</code>.</p>',
+    goal: '<p>The program copies each file to the GPU in 16 pieces, and each copy has a fixed cost. Look at the row “to the GPU” of the timeline first. Then copy each file in one copy. Make the run take less than 800 µs in the model, with the four files read whole and four launches of <code>scale</code>.</p>',
     help: ['How many copies to the GPU does the timeline show for one file?', 'Replace the loop over <code>p</code> with one line: <code>d.copy_to_device(x)</code>.'],
     outline: ['read the file with np.fromfile', 'copy it to d in one copy', 'start scale on d', 'copy the first number back into r[k]'],
     program: GIVEN,
@@ -160,7 +166,7 @@ export default {
     explain,
     again,
     timeline: timeline(800, (source, reply) => FILES(source, reply) || keep({inBytes: {min: 4 * 4 * (1 << 15)}})(source, reply),
-      ['The row "to the GPU" still has many short bars for each file.', 'One copy for each file: <code>d.copy_to_device(x)</code> in place of the loop over <code>p</code>.']),
+      ['The row “to the GPU” still has many short bars for each file.', 'One copy for each file: <code>d.copy_to_device(x)</code> in place of the loop over <code>p</code>.']),
     answer: ONE_COPY,
     why: 'Each copy pays its fixed cost once, so 4 copies cost less than 64.',
     pass: 'The run takes 704 µs in the model, where it took 1,304 µs. 60 fixed costs of copies are gone.',

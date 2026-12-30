@@ -66,7 +66,8 @@ removes it"; and last "On your own machine (optional)", one or two true sentence
 same on a real machine, with a link to the tool's documentation. It names no real speed. A lesson
 that counts cycles in the model GPU has the first and the last of these, because what removes the
 wait is the subject of the lessons after it. `count-starts` counts launches, not time, and has
-neither. Other lessons open `after` with their question and end with the sentence to remember.
+neither of those two steps. Other lessons open `after` with their question and end with the sentence
+to remember.
 
 ### Words
 
