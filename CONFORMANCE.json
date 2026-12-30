@@ -396,7 +396,7 @@
   },
   "CDG-80": {
    "verdict": "partly",
-   "evidence": "The deploy's live check of 9ddda96 failed at 820 px: in the lesson read-once, with no choice made, the button that goes on did not say \"Skip the guess\"",
+   "evidence": "The deploy's live check of 9ddda96 failed at 820 px: in the lesson read-once, with no choice made, the button that goes on did not say \"Skip the guess\". The same check passed when run by hand on the live site later that day, so it may be a flaky wait",
    "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/59"
   },
   "CDG-81": {
@@ -415,9 +415,8 @@
    "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
   },
   "CDG-84": {
-   "verdict": "needs-person",
-   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
-   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+   "verdict": "meets",
+   "evidence": "tests/browser.cjs on the live site with the pinned runtime (run locally on 2026-12-30 with HOSTED set, or in the deploy's live job): \"three wrong tries offer the answer, it changes no program, and Start again clears the lesson\" passed. tests/content.test.mjs \"every lesson has all its parts\" checks each lesson has a fix step with a goal and hints."
   },
   "CDG-85": {
    "verdict": "needs-person",
@@ -521,7 +520,7 @@
   },
   "CDG-172": {
    "verdict": "needs-person",
-   "evidence": "The browser checks that cover it did not all pass in this review: the last page of each chapter asks what was unclear, and for a star once every part is done",
+   "evidence": "tests/browser.cjs \"the last page of each chapter asks what was unclear, and for a star once every part is done\" failed twice when run by hand on the live site on 2026-12-30: first on a 429 from Pages after a long run, then waiting 30 s for the chapter end. The CI and deploy runs do not include it. Not settled either way",
    "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
   },
   "CDG-173": {
@@ -765,12 +764,12 @@
   },
   "HC-27": {
    "verdict": "needs-person",
-   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "evidence": "Covered only in part, so a reviewer confirms the rest. tests/browser.cjs on the live site with the pinned runtime (run locally on 2026-12-30 with HOSTED set, or in the deploy's live job): \"nothing of the runtime loads before the introduction is closed, and the introduction has every warning and link\" passed. The order of its lines was not read against the rule.",
    "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
   },
   "HC-28": {
    "verdict": "needs-person",
-   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "evidence": "Covered only in part, so a reviewer confirms the rest. tests/browser.cjs on the live site with the pinned runtime (run locally on 2026-12-30 with HOSTED set, or in the deploy's live job): \"a runtime that does not arrive is not the learner's mistake, and the next try works\" passed",
    "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
   },
   "HC-29": {
@@ -780,7 +779,7 @@
   },
   "HC-30": {
    "verdict": "needs-person",
-   "evidence": "The browser checks that cover it did not all pass in this review: Manuals: the calls of the lesson, all calls, the button in step 4, and every example runs as it says",
+   "evidence": "Covered only in part, so a reviewer confirms the rest. tests/browser.cjs on the live site with the pinned runtime (run locally on 2026-12-30 with HOSTED set, or in the deploy's live job): \"Manuals: the calls of the lesson, all calls, the button in step 4, and every example runs as it says\" passed. tests/content.test.mjs checks that every entry is whole.",
    "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
   },
   "HC-31": {
@@ -803,7 +802,7 @@
   },
   "HC-40": {
    "verdict": "needs-person",
-   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "evidence": "Covered only in part, so a reviewer confirms the rest. tests/browser.cjs on the live site with the pinned runtime (run locally on 2026-12-30 with HOSTED set, or in the deploy's live job): \"Code runner in the header stops the simulated GPU, and the next run starts it again\" passed. The phases of the introduction's status line were not checked one by one.",
    "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
   },
   "HC-41": {
@@ -978,7 +977,7 @@
   },
   "OU-1": {
    "verdict": "needs-person",
-   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "evidence": "Covered only in part, so a reviewer confirms the rest. tests/browser.cjs on the live site with the pinned runtime (run locally on 2026-12-30 with HOSTED set, or in the deploy's live job): \"only a learner who saved the course with an older version is offered the new one after a run\" passed. The shared course-copy.mjs at e0f8a8f handles a course of small pages.",
    "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
   },
   "OU-2": {
@@ -1063,9 +1062,8 @@
    "evidence": "The runtime has no add-on sets"
   },
   "OU-19": {
-   "verdict": "needs-person",
-   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
-   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+   "verdict": "meets",
+   "evidence": "tests/browser.cjs on the live site with the pinned runtime (run locally on 2026-12-30 with HOSTED set, or in the deploy's live job): \"only a learner who saved the course with an older version is offered the new one after a run\" passed"
   },
   "RP-3": {
    "verdict": "partly",
@@ -1128,9 +1126,8 @@
    "evidence": "tests/browser.cjs on the live site with the pinned runtime (run locally on 2026-12-30 with HOSTED set, or in the deploy's live job): \"at 320 px the link to Source and licences stands beside Run and leaves the lesson as it is\"; \"at 390 px the link to Source and licences stands beside Run and leaves the lesson as it is\" passed"
   },
   "RRC-11": {
-   "verdict": "needs-person",
-   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
-   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+   "verdict": "meets",
+   "evidence": "tests/browser.cjs on the live site with the pinned runtime (run locally on 2026-12-30 with HOSTED set, or in the deploy's live job): \"nothing of the runtime loads before the introduction is closed, and the introduction has every warning and link\" passed"
   },
   "RRC-12": {
    "verdict": "needs-person",
@@ -1139,7 +1136,7 @@
   },
   "RRC-13": {
    "verdict": "needs-person",
-   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "evidence": "Covered only in part, so a reviewer confirms the rest. tests/browser.cjs on the live site with the pinned runtime (run locally on 2026-12-30 with HOSTED set, or in the deploy's live job): \"Settings shows the files that the browser keeps, and removes them\" passed",
    "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
   },
   "RRC-14": {
@@ -1204,9 +1201,8 @@
    "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
   },
   "SE-11": {
-   "verdict": "needs-person",
-   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
-   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+   "verdict": "meets",
+   "evidence": "tests/browser.cjs on the live site with the pinned runtime (run locally on 2026-12-30 with HOSTED set, or in the deploy's live job): \"the simulated GPU gets ready while the learner reads, and then Run answers at once\" passed"
   },
   "SE-12": {
    "verdict": "needs-person",
@@ -1225,7 +1221,7 @@
   },
   "SE-16": {
    "verdict": "needs-person",
-   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "evidence": "Covered only in part, so a reviewer confirms the rest. tests/browser.cjs on the live site with the pinned runtime (run locally on 2026-12-30 with HOSTED set, or in the deploy's live job): \"a program that never ends is stopped after 20 seconds, and the next run works\" passed. Whether the message names the limit was not read.",
    "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
   },
   "SE-17": {
@@ -1253,12 +1249,12 @@
   },
   "SE-23": {
    "verdict": "needs-person",
-   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "evidence": "Covered only in part, so a reviewer confirms the rest. tests/browser.cjs on the live site with the pinned runtime (run locally on 2026-12-30 with HOSTED set, or in the deploy's live job): \"nothing of the runtime loads before the introduction is closed, and the introduction has every warning and link\" passed",
    "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
   },
   "SE-24": {
    "verdict": "needs-person",
-   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "evidence": "Covered only in part, so a reviewer confirms the rest. tests/browser.cjs on the live site with the pinned runtime (run locally on 2026-12-30 with HOSTED set, or in the deploy's live job): \"a runtime that does not arrive is not the learner's mistake, and the next try works\" passed. Reload after saving and \"nothing auto-runs\" were not checked separately.",
    "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
   },
   "SE-25": {
