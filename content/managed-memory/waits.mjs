@@ -1,0 +1,28 @@
+// SPDX-License-Identifier: MIT
+// The CPU must wait for the GPU before it uses a managed array that a kernel may still use. The
+// runtime does not find a missing wait of this kind, and the simulated GPU runs each kernel to its end
+// at once, so Output looks right without it. The programs of this chapter print managed arrays: this
+// finds a print that comes after a launch with no wait in between, also in the next round of a loop.
+// It gives the reason as a `refuse` text, or ''.
+const LAUNCH = /^\s*\w+\[[^\]]+\]\(/, WAIT = /\.synchronize\(\)/, PRINT = /^\s*print\(/;
+const indent = line => line.length - line.trimStart().length;
+export function unwaited(source) {
+  const lines = source.split('\n');
+  const said = number => `Line ${number} prints on the CPU while a kernel may still use the managed array. The runtime does not find this, and Output looks right here. On a real GPU the CPU may read old values. Let the CPU wait for the GPU first.`;
+  // In the order of the lines.
+  let busy = false;
+  for (const [i, line] of lines.entries()) {
+    if (LAUNCH.test(line)) busy = true;
+    else if (WAIT.test(line)) busy = false;
+    else if (PRINT.test(line) && busy) return said(i + 1);
+  }
+  // In a loop, a print before the launch reads what the launch of the round before may still use.
+  for (const [i, line] of lines.entries()) {
+    if (!/^\s*for .*:\s*$/.test(line)) continue;
+    const body = [];
+    for (const [j, inner] of lines.entries()) if (j > i) { if (inner.trim() && indent(inner) <= indent(line)) break; body.push([j, inner]); }
+    const launch = body.findIndex(([, inner]) => LAUNCH.test(inner)), print = body.findIndex(([, inner]) => PRINT.test(inner));
+    if (launch >= 0 && print >= 0 && print < launch && !body.some(([, inner]) => WAIT.test(inner))) return said(body[print][0] + 1);
+  }
+  return '';
+}

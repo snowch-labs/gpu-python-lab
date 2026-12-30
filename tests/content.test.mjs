@@ -557,3 +557,24 @@ test('feeding the GPU from a disk: each answer passes its step, and each shortcu
   assert.match(refused(four, four.answer, run({direct: false})), /read_into_gpu/);
   assert.match(refused(four, four.answer, run({direct: true, read: file / 2})), /needs at least 524,288 bytes read from the disk/);
 });
+
+test('managed memory: a print after a launch with no wait is refused, also in the next round of a loop', async () => {
+  const {unwaited} = await import('../content/managed-memory/waits.mjs');
+  const chapter = COURSE.chapters.find(({folder}) => folder === 'managed-memory');
+  for (const unit of chapter.units) {
+    assert.equal(unwaited(solved(unit.fix)), '', unit.key);
+    if (!unit.isTask) assert.equal(unwaited(unit.program), '', unit.key);
+  }
+  const task = chapter.units.find(({isTask}) => isTask), given = task.fix.program;
+  // The wait taken out of the loop, but the print kept in it.
+  assert.match(unwaited(given.replace('    cuda.synchronize()\n', '')), /^Line 19 prints on the CPU while a kernel may still use/);
+  // No wait at all before the last print.
+  assert.match(unwaited(solved(task.fix).replace('cuda.synchronize()\n', '')), /^Line 20 prints/);
+  // A print before the launch, in a loop with no wait: the next round reads what the last launch may still use.
+  assert.match(unwaited(given.replace('    update[128, 256](w, g)\n    cuda.synchronize()\n    print(k, w[0])', '    print(k, w[0])\n    update[128, 256](w, g)\ncuda.synchronize()')), /^Line 18 prints/);
+  // The refusals of the lessons: a copy, an ordinary array, and a missing wait.
+  const one = chapter.units.find(({id}) => id === 'one-array');
+  assert.match(one.fix.refuse(one.fix.program), /still an ordinary NumPy array/);
+  assert.match(one.fix.refuse(solved(one.fix).replace('work[128, 256](h)', 'd = cuda.to_device(h)\nwork[128, 256](d)')), /still has a copy/);
+  assert.match(one.fix.refuse(solved(one.fix).replace('cuda.synchronize()', 'pass')), /Line 17 prints/);
+});
