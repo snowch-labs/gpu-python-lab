@@ -894,7 +894,7 @@
   },
   "LC-27": {
    "verdict": "meets",
-   "evidence": "The licence job of verify.yml calls shared's course-licence-check.yml at 0806a3f4668777bc4b1b03f15798f84dad270838 on every pull request and push to main. deploy.yml runs only after verify passed (workflow_run conclusion success), and deploy.py gate needs the licence check run too, for a deploy started by hand. callers.py passes, with its note on workflow_dispatch."
+   "evidence": "The licence job of verify.yml calls shared's course-licence-check.yml at a5c4d26ee105d5709aac52c100dde83e6c2b6988 on every pull request and push to main. deploy.yml runs only after verify passed (workflow_run conclusion success), and deploy.py gate needs the licence check run too, for a deploy started by hand. callers.py passes, with its note on workflow_dispatch."
   },
   "LCR-1": {
    "verdict": "meets",
