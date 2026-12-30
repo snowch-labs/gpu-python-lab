@@ -498,6 +498,10 @@ test('a goal in time: met, missed, met by changing the model, and met by droppin
   assert.match((await check(unit, good, say([reply(250)]))).text, /takes 250 µs in the model/);
   const changed = await check(unit, good, say([reply(50, {...MODEL, copy_cost_us: 0, kernel_us: 1})]));
   assert.match(changed.text, /changes the model’s <code>copy_cost_us<\/code> and <code>kernel_us<\/code>/);
+  const three = await check(unit, good, say([reply(50, {...MODEL, copy_cost_us: 0, kernel_us: 1, disk_gbps: 70})]));
+  assert.match(three.text, /<code>copy_cost_us<\/code>, <code>kernel_us<\/code> and <code>disk_gbps<\/code>\./);
+  const unsaid = await check(unit, good, say([reply(50, null)]));
+  assert.match(unsaid.text, /did not say which numbers its model used/);
   const fewer = await check(unit, good, say([reply(100, MODEL, ops.filter(op => op.kind !== 'copy' || op.start < 30))]));
   assert.match(fewer.text, /asks for 4 copies to the GPU, and this run has 1/);
   const smaller = await check(unit, good, say([reply(100, MODEL, ops.map(op => op.kind === 'copy' ? {...op, bytes: 8} : op))]));
