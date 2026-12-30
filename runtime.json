@@ -2,10 +2,10 @@
   "runtimes": [
     {
       "repository": "snowch-labs/runtime-gpu",
-      "tag": "runtime-gpu-v0.1.0-rc.5",
-      "commit": "4ea004b40572ecd88ea7543b2a39e44d2101a17c",
-      "inventory_sha256": "f43776a9a12d7714434cb99817cdedddbbe3e121028331205c48e91b48d6f679",
-      "runtime_url": "https://snowch-labs.github.io/runtime-gpu/v0.1.0-rc.5/"
+      "tag": "runtime-gpu-v0.1.0-rc.6",
+      "commit": "5948f43465ad8d414d07817112d41eb516b4532d",
+      "inventory_sha256": "07de802efed6a2fbe016b27b8bd75f385f4a2371c986ace0f61fab11aefe6d93",
+      "runtime_url": "https://snowch-labs.github.io/runtime-gpu/v0.1.0-rc.6/"
     }
   ]
 }
