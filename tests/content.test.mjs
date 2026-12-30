@@ -490,7 +490,7 @@ test('a store outside of shared memory is found before the program runs, and onl
 });
 test('a goal in time: met, missed, met by changing the model, and met by dropping what the goal keeps', async () => {
   const unit = units.find(u => u.id === 'pinned'), {fix} = unit, good = solved(fix), {MODEL} = await import('../content/timeline.mjs');
-  const copy = (direction, start) => ({kind: 'copy', direction, bytes: 128, start, end: start + 5});
+  const copy = (direction, start) => ({kind: 'copy', direction, bytes: 131072, start, end: start + 5});
   const ops = [...[0, 1, 2, 3].flatMap(i => [copy('in', i * 30), {kind: 'kernel', start: i * 30 + 5, end: i * 30 + 25}, copy('out', i * 30 + 25)])];
   const reply = (totalUs, model = MODEL, kept = ops) => ({output: fix.wanted + '\n', timeline: {totalUs, model, ops: kept}});
   const again = {output: fix.again.wanted + '\n'};
@@ -499,5 +499,7 @@ test('a goal in time: met, missed, met by changing the model, and met by droppin
   const changed = await check(unit, good, say([reply(50, {...MODEL, copy_cost_us: 0, kernel_us: 1})]));
   assert.match(changed.text, /changes the model’s <code>copy_cost_us<\/code> and <code>kernel_us<\/code>/);
   const fewer = await check(unit, good, say([reply(100, MODEL, ops.filter(op => op.kind !== 'copy' || op.start < 30))]));
-  assert.match(fewer.text, /keeps 4 copies to the GPU, and this run has 1/);
+  assert.match(fewer.text, /asks for 4 copies to the GPU, and this run has 1/);
+  const smaller = await check(unit, good, say([reply(100, MODEL, ops.map(op => op.kind === 'copy' ? {...op, bytes: 8} : op))]));
+  assert.match(smaller.text, /needs at least 524,288 bytes copied to the GPU, and this run has 32/);
 });

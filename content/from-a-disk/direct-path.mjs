@@ -97,7 +97,7 @@ print(d[:3].copy_to_host())
     wanted: '[2. 2. 2.]',
     hints: ['Lines 3 and 4 bring in what the direct path needs. Nothing uses them yet.', 'Turn on <code>model.direct_path</code>, make <code>d</code> with <code>cuda.device_array</code>, and read the file into it with <code>read_into_gpu</code>.'],
     solution: [["f = open(name, 'rb')\nx = np.frombuffer(f.read(),\n                  np.float32)\nd = cuda.to_device(x)", 'model.direct_path = True\nd = cuda.device_array(\n    n, np.float32)\nread_into_gpu(name, d)']],
-    timeline: {cards: [{picture: 'rows'}], most: 160, refuse: keep({readBytes: {min: 131072}}), hints: ['The bytes still go through the memory of the CPU.', 'Read the file with <code>read_into_gpu(name, d)</code>, with <code>model.direct_path = True</code> before it.']},
+    timeline: {cards: [{picture: 'rows'}], most: 160, refuse: keep({readBytes: {min: 131072}, kernel: 1}), hints: ['The bytes still go through the memory of the CPU.', 'Read the file with <code>read_into_gpu(name, d)</code>, with <code>model.direct_path = True</code> before it.']},
     again: {find: /np\.ones\(n, np\.float32\)/, put: 'np.full(n, 3, np.float32)', wanted: '[6. 6. 6.]', words: 'Output shows the wanted numbers for a file of ones, but not for others. The page wrote 3 in every place, and Output was wrong.'},
     pass: 'The file goes straight from the disk into GPU memory. The run takes 149 µs in the model instead of 176 µs.',
   },

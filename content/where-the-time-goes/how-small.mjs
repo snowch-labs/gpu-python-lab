@@ -65,7 +65,7 @@ print(f'one copy: {us(a, b)} µs')
 <p>With 100 copies a fixed cost of 0.3 µs already adds 30 µs, as much as all the bytes. With 10,000 copies it would add 3 ms.</p>
 <p>A model is a few numbers that stand for a machine. Changing one number and watching the time shows what decides it, on any machine with numbers like these.</p>
 <h3>On your own machine (optional)</h3>
-<p>On a computer with an NVIDIA GPU, time the 100 copies of the last lesson with arrays of 1, 4 and 16 KB. The time that is left as the arrays get smaller is about the fixed cost of your machine.</p>
+<p>On a computer with an NVIDIA GPU, time the 100 copies of the last lesson with arrays of 1, 4 and 16 KB. The time that is left as the arrays get smaller, divided by 100, is about the fixed cost of a copy on your machine, with making room in GPU memory.</p>
 <p class="takeaway"><strong>Remember:</strong> multiply the fixed cost by the number of copies. Even a small fixed cost decides the time when the copies are many.</p>`,
   tryIt: 'Make the parts larger, <code>np.ones(16384, np.float32)</code> on line 16, and run again. Does the line climb faster, slower or the same?',
   fix: {

@@ -107,13 +107,14 @@ export const MODEL = {link_gbps: 31.5, copy_cost_us: 10, pageable_gbps: 20, kern
 export const changedNumbers = (model = {}) => Object.keys(MODEL).filter(name => model[name] !== MODEL[name]);
 
 // What a goal keeps, counted in the operations of the run: copies to and from the GPU, launches,
-// calls of model.prepare, and the bytes of copies to the GPU and of reads from the disk.
+// calls of model.prepare, and the bytes of CPU work, of copies to the GPU and of reads from the disk.
 // A number is exact. {min} is a least. The result is a timeline `refuse`: what is wrong, or ''.
 const KEPT = {
   in: [['copy', 'copies'], ' to the GPU', ops => ops.filter(op => op.kind === 'copy' && op.direction === 'in').length],
   out: [['copy', 'copies'], ' from the GPU', ops => ops.filter(op => op.kind === 'copy' && op.direction === 'out').length],
   kernel: [['launch', 'launches'], '', ops => ops.filter(op => op.kind === 'kernel').length],
   cpu: [['call', 'calls'], ' of <code>model.prepare</code>', ops => ops.filter(op => op.kind === 'cpu').length],
+  cpuBytes: [['byte', 'bytes'], ' of CPU work', ops => ops.filter(op => op.kind === 'cpu').reduce((sum, op) => sum + op.bytes, 0)],
   inBytes: [['byte', 'bytes'], ' copied to the GPU', ops => ops.filter(op => op.kind === 'copy' && op.direction === 'in').reduce((sum, op) => sum + op.bytes, 0)],
   readBytes: [['byte', 'bytes'], ' read from the disk', ops => ops.filter(op => op.kind === 'read').reduce((sum, op) => sum + op.bytes, 0)],
 };
@@ -123,7 +124,7 @@ export function keep(rules) {
     for (const [key, want] of Object.entries(rules)) {
       const [[one, many], rest, count] = KEPT[key], got = count(ops), n = typeof want === 'number' ? want : want.min;
       if (typeof want === 'number' ? got !== want : got < want.min)
-        return `The goal ${typeof want === 'number' ? 'keeps' : 'needs at least'} ${show(n)} ${n === 1 ? one : many}${rest}, and this run has ${show(got)}.`;
+        return `The goal ${typeof want === 'number' ? 'asks for' : 'needs at least'} ${show(n)} ${n === 1 ? one : many}${rest}, and this run has ${show(got)}.`;
     }
     return '';
   };

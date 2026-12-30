@@ -95,7 +95,7 @@ print(out.copy_to_host()[0])
     wanted: '25600',
     hints: ['NumPy can join the 100 arrays into one array on the CPU. Copy that one.', 'One array of 25,600 numbers needs 100 blocks of 256 threads.'],
     solution: [['for p in parts:\n    d = cuda.to_device(p)\n    add[1, 256](d, out)', 'whole = np.concatenate(parts)\nd = cuda.to_device(whole)\nadd[100, 256](d, out)']],
-    timeline: {cards: [{picture: 'rows'}], most: 1000, refuse: keep({in: 2, kernel: 1}), hints: ['Each copy and each launch has a fixed cost. Join the arrays first.', 'Join the arrays with <code>np.concatenate</code>, copy the result once, and start one launch for all of it.']},
+    timeline: {cards: [{picture: 'rows'}], most: 1000, refuse: keep({in: 2, inBytes: {min: 102400}, kernel: 1}), hints: ['Each copy and each launch has a fixed cost. Join the arrays first.', 'Join the arrays with <code>np.concatenate</code>, copy the result once, and start one launch for all of it.']},
     again: {find: /np\.ones\(256, np\.int32\)/, put: 'np.full(256, 2, np.int32)', wanted: '51200', words: 'Output shows 25600 for arrays of ones, but not the sum of other arrays. The page put 2 in every place, and Output was wrong.'},
     pass: 'One copy and one launch do the work of 100 of each, in about 60 µs of the model instead of 3 ms.',
   },

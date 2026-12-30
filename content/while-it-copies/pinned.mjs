@@ -90,7 +90,7 @@ print(x[:2])
     wanted: '[31. 31.]',
     hints: ['Look at the row of the CPU on the timeline. What is it copying?', 'Make <code>x</code> in pinned memory. It takes the same length and type as here.'],
     solution: [['x = np.empty(', 'x = cuda.pinned_array(']],
-    timeline: {cards: [{picture: 'rows'}], most: 200, refuse: keep({in: 4, out: 4}), hints: ['Each copy still goes through the driver’s buffer first.', 'Make <code>x</code> with <code>cuda.pinned_array</code> in place of <code>np.empty</code>.']},
+    timeline: {cards: [{picture: 'rows'}], most: 200, refuse: keep({in: 4, out: 4, inBytes: {min: 524288}}), hints: ['Each copy still goes through the driver’s buffer first.', 'Make <code>x</code> with <code>cuda.pinned_array</code> in place of <code>np.empty</code>.']},
     again: {find: /x\[:\] = 1/, put: 'x[:] = 2', wanted: '[47. 47.]', words: 'Output shows the wanted numbers for an array of ones, but not for others. The page put 2 in every place, and Output was wrong.'},
     pass: 'The eight copies now start from pinned memory, so none of them is copied inside CPU memory first.',
   },

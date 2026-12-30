@@ -42,7 +42,7 @@ export default {
 </ul>
 <p>The last line of Output shows the sum of all numbers after the kernel.</p>`,
     program, wanted: [393216], shows: '393216', lines: 1,
-    timeline: {cards: [{picture: 'rows'}, {picture: 'waited'}], most: 200, refuse: keep({cpu: 4, in: 4, out: 4, kernel: 4}), hints: ['There are two things to change. Each alone is not enough: the CPU waits for copies from pageable memory, and copies wait in the default stream.', 'Make <code>h</code> in pinned memory, and put both copies and the launch of each piece in its stream <code>s</code>.']},
+    timeline: {cards: [{picture: 'rows'}, {picture: 'waited'}], most: 200, refuse: keep({cpu: 4, cpuBytes: {min: 524288}, in: 4, out: 4, kernel: 4}), hints: ['There are two things to change. Each alone is not enough: the CPU waits for copies from pageable memory, and copies wait in the default stream.', 'Make <code>h</code> in pinned memory, and put both copies and the launch of each piece in its stream <code>s</code>.']},
     again: {find: /h\[:\] = 1/, put: 'h[:] = 2', wanted: [655360], words: 'Output shows the wanted number for an array of ones, but not for others. The page put 2 in every place, and Output was wrong.'},
     explain(got) {
       if (got.length !== 1) return 'The page looks for one number in the last line of Output, the sum. Leave the last line as it is.';
