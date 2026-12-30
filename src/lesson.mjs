@@ -219,6 +219,7 @@ export function mountLesson(article, {canRun}) {
     now.output = output + (error ? `${line ? `Line ${line}: ` : ''}${text}\n` : '');
     now.missed = Boolean(problem || late);
     now.status = problem ?? (late ? 'The program ran for 20 seconds and did not end, so it was stopped. Look for a loop that never ends.' :
+      /^MissingWait\b/m.test(error ?? '') ? 'The program ran to its end, but the runtime found a missing wait. Output shows the message.' :
       error ? `The program stopped with an error${line ? ` at line ${line}` : ''}. Output shows the error message.` : 'The program ran to its end.');
     if (over) return;
     ui.output.textContent = now.output;
