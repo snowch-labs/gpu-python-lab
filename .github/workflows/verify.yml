@@ -12,10 +12,15 @@ jobs:
   course:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    outputs:
+      pinned: ${{ steps.pin.outputs.pinned }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+      # As deploy.yml decides: with no release pinned, the deploy publishes the offline page.
+      - id: pin
+        run: python3 -B -c 'import json; print("pinned=" + str(bool(json.load(open("runtime.json"))["runtimes"])).lower())' >> "$GITHUB_OUTPUT"
       - id: shell
         run: echo "revision=$(node -p 'require("./shell.json").revision')" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -33,11 +38,15 @@ jobs:
       # live site.
       - name: Check the lessons
         run: node --test tests/*.test.mjs
+      - name: Check that content/ready.json holds no code of an origin that its notice does not name
+        run: python3 -B tools/ready_origins.py
       - name: Build the site
         run: node build.mjs
-      # The licence job checks these bytes. The deploy builds the site again with the same command
-      # at the same commit, and the build gives the same bytes; it does not publish this artifact.
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      # The licence job checks these bytes, or the offline page below while no release is pinned:
+      # what the deploy would publish. The deploy builds it again with the same command at the
+      # same commit, and the build gives the same bytes; it does not publish this artifact (#61).
+      - if: steps.pin.outputs.pinned == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: site
           path: out/site
@@ -64,9 +73,18 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 1
+      - if: steps.pin.outputs.pinned != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: out/site
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
   # Shared's licence check (LC-27): every served file is in served-files.json with its licence and
   # origin, every page links the notices and the reporting route, and CONFORMANCE.json validates.
-  # The deploy starts only when this workflow passed, so it waits for this job.
+  # The deploy starts only when this workflow passed, so it waits for this job. It checks what the
+  # deploy would publish: the course, or the offline page while runtime.json pins no release.
   licence:
     needs: course
     permissions:
@@ -75,7 +93,8 @@ jobs:
     with:
       artifact: site
       site: .
-  # The same check of the offline page, with its own inventory.
+      inventory: ${{ needs.course.outputs.pinned == 'true' && 'served-files.json' || 'served-files-offline.json' }}
+  # The offline page on every run, so that it is checked before it is needed.
   licence-offline:
     needs: course
     permissions:

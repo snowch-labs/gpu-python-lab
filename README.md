@@ -87,8 +87,9 @@ node tools/ready.mjs http://127.0.0.1:8000/gpu-python-lab/
 
 Use the address that the first command prints.
 
-Then check what the new file holds from others, and say so in `content/NOTICE.txt`: today some
-modules hold Numba's own helpers and library functions. Put the file's new SHA-256
+Then run `python3 -B tools/ready_origins.py`. It lists which modules hold code of Numba, LLVM libc
+and runtime-gpu, and fails on a function or global that it cannot place. Say what it finds in
+`content/NOTICE.txt` and in the file's entry in `served-files.json`. Put the file's new SHA-256
 (`sha256sum content/ready.json`) in its entry in `served-files.json`. The licence check fails
 until the entry names the bytes that were checked.
 
@@ -177,8 +178,9 @@ Every pull request and every push to `main` runs the shared project's
 on the built site and on the offline page, and a deploy waits for both. A file that the site serves must be in
 `served-files.json`, and a file of the offline page in `served-files-offline.json`.
 
-The compiled kernels in `content/ready.json` hold small parts of Numba, which the compiler puts in.
-`content/NOTICE.txt` names them and carries Numba's licence, and every page links it.
+The compiled kernels in `content/ready.json` hold small parts of Numba, LLVM libc and runtime-gpu,
+which the compiler puts in. `content/NOTICE.txt` names them and carries their licences, and every page
+links it.
 
 Report a licence concern through the
 [shared compliance and remediation policy](https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern).

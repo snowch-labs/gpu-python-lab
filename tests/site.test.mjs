@@ -71,7 +71,7 @@ test('with an empty pin the course goes offline: one page, at every address, tha
   const [missing, text] = ['404.html', 'index.html'].map(name => fs.readFileSync(path.join(folder, name), 'utf8'));
   assert.equal(missing, text);
   assert.match(text, /<h1>GPU Programming in Python is not available now<\/h1>/);
-  assert.ok(!/<script|<link| src=|href="(?!https:|\/gpu-python-lab\/LICENSE\.txt")/.test(text));
+  assert.ok(!/<script|<link| src=|href="(?!https:|LICENSE\.txt")/.test(text));
   // Emptying runtime.json is enough. The block of the last release may still be there.
   fs.writeFileSync(path.join(folder, 'runtime.json'), '{"runtimes": []}');
   fs.writeFileSync(path.join(folder, 'runtime-block.html'), '<div data-runtime="a-release"></div>');
