@@ -557,3 +557,34 @@ test('feeding the GPU from a disk: each answer passes its step, and each shortcu
   assert.match(refused(four, four.answer, run({direct: false})), /read_into_gpu/);
   assert.match(refused(four, four.answer, run({direct: true, read: file / 2})), /needs at least 524,288 bytes read from the disk/);
 });
+
+test('a loader for a model: each answer passes its step, and each shortcut and missing wait is refused', async () => {
+  const {steps} = COURSE.projects.find(({id}) => id === 'batch-loader'), {waitsBeforeWrite} = await import('../content/projects/batch-loader.mjs');
+  const {MODEL} = await import('../content/timeline.mjs'), sizes = [65536, 65536, 65536, 53392];
+  // The operations of a run, as the runtime reports them: for each batch the CPU's work, a copy in and a launch.
+  const run = ({pinned = true, back = 1, batches = sizes, prepared = batches} = {}) => {
+    const ops = [];
+    // The total starts as one number copied from a NumPy array.
+    ops.push({kind: 'copy', direction: 'in', bytes: 4, pinned: false});
+    batches.forEach((size, k) => ops.push({kind: 'cpu', bytes: 4 * prepared[k]}, {kind: 'copy', direction: 'in', bytes: 4 * size, pinned}, {kind: 'kernel'}));
+    for (let k = 0; k < back; k++) ops.push({kind: 'copy', direction: 'out', bytes: 4, pinned: false});
+    return {timeline: {totalUs: 1, model: MODEL, ops}};
+  };
+  const [one, two, three, four] = steps, refused = (step, source, reply) => step.timeline.refuse(source, reply);
+  assert.equal(refused(one, one.answer, run({pinned: false, back: 4})), '');
+  assert.match(refused(one, one.answer, run({pinned: false, batches: [131072, 118928]})), /asks for 4 launches, and this run has 2/);
+  assert.match(refused(one, one.answer, run({pinned: false, prepared: [65536, 65536, 65536, 0]})), /needs at least 1,000,000 bytes of CPU work/);
+  assert.equal(refused(two, two.answer, run({pinned: false})), '');
+  assert.match(refused(two, two.answer, run({pinned: false, back: 4})), /asks for 1 copy from the GPU, and this run has 4/);
+  assert.equal(refused(three, three.answer, run()), '');
+  assert.match(refused(three, three.answer, run({pinned: false})), /pageable memory/);
+  assert.equal(refused(four, four.answer, run()), '');
+  // The runtime does not see the CPU write into pinned memory while a copy may still read it: the page looks for the wait.
+  const unwaited = four.answer.replace('    s.synchronize()\n', '');
+  assert.notEqual(unwaited, four.answer);
+  assert.match(refused(four, unwaited, run()), /wait for its stream/);
+  assert.match(waitsBeforeWrite(four.answer.replace('    s.synchronize()\n    h[j][:c] = x[k:k + c]', '    h[j][:c] = x[k:k + c]\n    s.synchronize()')), /wait for its stream/);
+  assert.equal(waitsBeforeWrite(four.answer.replace('    s.synchronize()', '    ss[j].synchronize()  # wait')), '');
+  // A program that does not write into a buffer h is not judged by this check.
+  assert.equal(waitsBeforeWrite(steps[0].answer), '');
+});

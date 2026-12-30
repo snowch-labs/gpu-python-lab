@@ -623,6 +623,27 @@ const layout = () => {
       assert.deepEqual(errors, []);
       await context.close();
     });
+    await check('a loader for a model: the given program is too slow, every answer passes, a write without its wait is refused, and both pictures show each run', async () => {
+      const {page, context, go, errors} = await open(live), project = COURSE.projects.find(({id}) => id === 'batch-loader'), {steps} = project;
+      const hint = () => page.locator('[data-fix-feedback]').innerText();
+      await go(`${project.key}/`);
+      await run(page);
+      assert.match(await hint(), /^Not right yet\.\s+Output is right, but the program takes 1\.07 ms in the model\. The goal is less than 600 µs\./);
+      for (const [i, {answer}] of steps.entries()) {
+        if (i === steps.length - 1) {
+          // The runtime does not see the CPU write into a pinned buffer that a copy may still read, so the page looks for the wait.
+          await page.fill('[data-code]', answer.replace('    s.synchronize()\n', '')); await run(page);
+          assert.match(await hint(), /^Not right yet\.\s+The program is fast enough now\. Before the CPU writes the next batch into h\[j\], wait for its stream/);
+        }
+        await page.fill('[data-code]', answer); await run(page);
+        assert.match(await hint(), i < steps.length - 1 ? new RegExp(`^Step ${i + 1} done\\.`) : /^Your program is right\./);
+        // The timeline in the model and how busy each part was, with their totals, below Output.
+        assert.deepEqual(await page.locator('[data-counts] .timeline-total').allTextContents(), Array(2).fill(['472 µs', '352 µs', '302 µs', '248 µs'][i] + ' in the model'), `step ${i + 1}`);
+        if (i < steps.length - 1) await page.click('[data-next-step]');
+      }
+      assert.deepEqual(errors, []);
+      await context.close();
+    });
     await check('the project on two GPUs: the given program asks for GPU 1, every answer passes, and the home row says Done', async () => {
       const {page, context, go, errors} = await open(live), project = COURSE.projects.find(({id}) => id === 'blur-on-two-gpus'), {steps} = project;
       const hint = () => page.locator('[data-fix-feedback]').innerText();
