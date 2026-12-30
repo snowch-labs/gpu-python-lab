@@ -57,7 +57,10 @@ jobs:
         run: node .work/shared/platform/shell/scripts/course-style.mjs --own app/gpu.css out/site
       - name: Install the shared project's locked browser harness
         run: npm ci --prefix .work/shared/templates/minimal-lab/tests --ignore-scripts --no-audit --no-fund
+      # Without a pin the course is offline and the deploy publishes only the offline page, so
+      # there is no course to open: its pages would look for a list for saving that is not built.
       - name: Open every page in a browser
+        if: steps.pin.outputs.pinned == 'true'
         run: |
           export CHROMIUM="$(command -v google-chrome)"
           export NODE_PATH="$PWD/.work/shared/templates/minimal-lab/tests/node_modules"
