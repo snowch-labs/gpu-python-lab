@@ -91,6 +91,10 @@ import batchSize from './batches/batch-size.mjs';
 import lastBatch from './batches/last-batch.mjs';
 import gatherABatch from './batches/gather-a-batch.mjs';
 import batchesForAModel from './batches/batches-for-a-model.mjs';
+import oneArray from './managed-memory/one-array.mjs';
+import pagesThatMove from './managed-memory/pages-that-move.mjs';
+import waitOnce from './managed-memory/wait-once.mjs';
+import managedBatches from './managed-memory/managed-batches.mjs';
 import blurPicture from './projects/blur.mjs';
 import blurOnTwo from './projects/blur-on-two.mjs';
 import slowKernel from './projects/slow-kernel.mjs';
@@ -171,6 +175,9 @@ const course = {
     {folder: 'batches', title: 'Batches',
       lead: 'Choose the size of a batch, handle a short last batch, and collate a batch before one copy.',
       lessons: [batchSize, lastBatch, gatherABatch], task: batchesForAModel},
+    {folder: 'managed-memory', title: 'Managed memory',
+      lead: 'Use one array on the CPU and the GPU, see its pages move, and wait once instead of every step.',
+      lessons: [oneArray, pagesThatMove, waitOnce], task: managedBatches},
   ],
   // The optional project at the end of a part, in a row of its own. `part` is the place of the part in plan.mjs, from 0.
   projects: [blurPicture, slowKernel, feedFromDisk, blurOnTwo, nextCharacters, batchLoader],
