@@ -110,7 +110,7 @@ test('an error is one line with its place in the learner\'s program', () => {
   assert.deepEqual(friendly('odd'), {line: null, text: 'odd'});
 });
 const say = replies => async () => ({output: '', error: '', ...replies.shift()});
-test('a run stopped by the runtime for a missing wait is not called a Python error, and names its two lines', async () => {
+test('a missing wait that the runtime found is not called a Python error, and the hint names its two lines', async () => {
   // The message as runtime-gpu v0.1.0-rc.7 gives it, in a loop where the earlier work is on the later line.
   const error = 'MissingWait: program.py, lines 31 and 29: a copy to the GPU in stream 1 and a read from the disk into a pinned buffer use the same array, and nothing makes the second wait for the first. On a real GPU the two can run at the same time.\n';
   assert.deepEqual(missingWait(error), {first: 31, second: 29});

@@ -387,7 +387,7 @@ const layout = () => {
         assert.deepEqual(await main(page), ['Run and check'], unit.id);
         await run(page);
         assert.match(await text(page, 'fix-feedback'), /^Not yet\./, unit.id);
-        // The runtime, not Python, stops the program to mend of "A missing wait", and the hint says so with the two lines.
+        // The program to mend of "A missing wait" runs to its end, the runtime finds a missing wait, and the hint says so with the two lines.
         if (unit.id === 'missing-wait') assert.match(await text(page, 'fix-feedback'), /^Not yet\.\s+The program ran to its end, but the runtime found a missing wait, not an error in Python\. Lines 17 and 20 use the same array, and nothing makes line 20 wait for line 17\./, unit.id);
         // A program with a goal in cycles has the right output from the start, and shows its own cycles.
         if (fix.cycles) {
