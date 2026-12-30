@@ -33,9 +33,9 @@ print(days.reshape(3, 8))
 `;
 const shows = `[${[0, 8, 16].map(k => `[${wanted.slice(k, k + 8).map(n => String(n).padStart(2)).join(' ')}]`).join('\n ')}]`;
 export default {
-  id: 'warmer-than-average', kind: 'task', title: 'Warmer than the average of its day',
-  objective: 'Work out the average of each day, and compare every temperature with it.',
-  intro: '<p>A weather station wrote down eight temperatures on each of three days. How much warmer or colder than the average of its day was each of them? To find out, a thread needs the numbers of its whole day. So each day gets one block.</p>',
+  id: 'warmer-than-average', kind: 'task', title: 'Warmer than the mean of its day',
+  objective: 'Work out the mean of each day, and compare every temperature with it.',
+  intro: '<p>A weather station wrote down eight temperatures on each of three days. How much warmer or colder than the mean (the average) of its day was each of them? To find out, a thread needs the numbers of its whole day. So each day gets one block.</p>',
   program,
   fix: {
     goal: `<p>The program is not finished. Change it, so that:</p>
@@ -55,8 +55,8 @@ export default {
       const start = DAYS.map(day => day.split(',').map(Number));
       if (right(0) && row(1).every(n => !n) && row(2).every(n => !n)) return 'The first day is right. The other two rows hold only 0, because no thread worked on them. How many blocks does the program start?';
       if (right(0)) return 'The first day is right, but another day is not. Does each block set its own total to 0, before any thread adds?';
-      if ([0, 1, 2].every(k => row(k).every((n, i) => n === start[k][i] || !n))) return 'The numbers are the temperatures themselves, so the average was 0. Let each thread add its temperature to the total.';
-      return 'The averages are not right yet. A total has to start at 0, and all eight threads of the day have to add their number once.';
+      if ([0, 1, 2].every(k => row(k).every((n, i) => n === start[k][i] || !n))) return 'The numbers are the temperatures themselves, so the mean was 0. Let each thread add its temperature to the total.';
+      return 'The means are not right yet. A total has to start at 0, and all eight threads of the day have to add their number once.';
     },
     refuse(source) {
       const name = sharedName(source);
@@ -68,7 +68,7 @@ export default {
       }[barrierFault(source, name)] ?? '';
     },
     solution: [['    # 1. Set the total to 0.\n\n', '    if t == 0:\n        s[0] = 0\n'], ['    # 2. Add a[i] to the total.\n\n', '    cuda.atomic.add(s, 0, a[i])\n    cuda.syncthreads()\n'], ['compare[1, 8](a, out)', 'compare[3, 8](a, out)']],
-    pass: 'Each block worked out the average of its day, and every thread compared its own temperature with it. Programs compare the pixels of a picture with their neighbours in the same way.',
+    pass: 'Each block worked out the mean of its day, and every thread compared its own temperature with it. Programs compare the pixels of a picture with their neighbours in the same way.',
   },
-  done: 'This was the last page of chapter 3. You can let threads work together in shared memory, and make them wait at the right place.',
+  done: 'This was the last page of the chapter “Threads that work together”. You can let threads work together in shared memory, and make them wait at the right place.',
 };

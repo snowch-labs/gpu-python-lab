@@ -4,12 +4,12 @@ const X = [1, 2, 3, 4], TWICE = [2, 4, 6, 8];
 const map = {gpus: 2, cpu: [{name: 'x', length: 4}], gpu: [[{name: 'a', length: 4}], [{name: 'b', length: 4}]]};
 export default {
   id: 'gpu-to-gpu', title: 'Copy from one GPU to the other',
-  objective: 'Copy an array straight from the memory of GPU 0 into the memory of GPU 1.',
+  objective: 'Copy an array straight from GPU 0’s memory into GPU 1’s memory.',
   topics: ['peer access'],
-  intro: `<p>A copy can go straight from one GPU to the other, without the CPU. For that, GPU 1 needs permission to read the memory of GPU 0. This permission is called peer access. Line 15 gives it: <code>cuda.current_context()</code> gives the state of the selected GPU, which Numba calls its context, and <code>.handle</code> names that context.</p>
+  intro: `<p>A copy can go straight from one GPU to the other, without the CPU. For that, GPU 1 needs permission to read GPU 0’s memory. This permission is called <strong>peer access</strong>. Line 15 gives it: <code>cuda.current_context()</code> gives the state of the selected GPU, which Numba calls its context, and <code>.handle</code> names that context.</p>
 <p>Line 17, <code>b.copy_to_device(a)</code>, copies the values of <code>a</code> on GPU 0 into <code>b</code> on GPU 1.</p>
-<figure class="intro-picture">${gpusPicture(map, {values: {x: X, a: X}, on: 0}, 'The CPU’s memory holds x with 1, 2, 3 and 4. GPU 0 holds a copy of it, a. The memory of GPU 1 is empty.')}
-<figcaption>The values are in the memory of GPU 0, and GPU 1 needs them.</figcaption></figure>`,
+<figure class="intro-picture">${gpusPicture(map, {values: {x: X, a: X}, on: 0}, 'The CPU’s memory holds x with 1, 2, 3 and 4. GPU 0 holds a copy of it, a. GPU 1’s memory is empty.')}
+<figcaption>The values are in GPU 0’s memory, and GPU 1 needs them.</figcaption></figure>`,
   program: `from numba import cuda
 import numpy as np
 
@@ -44,16 +44,16 @@ print(a.copy_to_host())
   map,
   places: carry([
     {from: 9, to: 11, on: 0, moves: ['cpu>0'], values: {x: X, a: X}, marks: ['a'], say: 'GPU 0 is selected, and <code>a</code>, a copy of <code>x</code>, goes into its memory.'},
-    {from: 12, to: 15, on: 1, say: 'Lines 12 and 14 keep the contexts of both GPUs. Line 15 lets GPU 1, now selected, read the memory of GPU 0.'},
-    {from: 16, to: 16, on: 1, values: {b: ['', '', '', '']}, marks: ['b'], say: 'An array <code>b</code> of the same length is made in the memory of GPU 1. Its values are not set yet.'},
+    {from: 12, to: 15, on: 1, say: 'Lines 12 and 14 keep the contexts of both GPUs. Line 15 lets GPU 1, now selected, read GPU 0’s memory.'},
+    {from: 16, to: 16, on: 1, values: {b: ['', '', '', '']}, marks: ['b'], say: 'An array <code>b</code> of the same length is made in GPU 1’s memory. Its values are not set yet.'},
     {from: 17, to: 17, on: 1, moves: ['0>1'], values: {b: X}, marks: ['b'], say: 'The values of <code>a</code> go straight from GPU 0 into <code>b</code> on GPU 1. They do not pass the CPU.'},
     {from: 18, to: 18, on: 1, runs: [1, 'double'], values: {b: TWICE}, marks: ['b'], say: 'The kernel doubles <code>b</code> on GPU 1. The array <code>a</code> on GPU 0 does not change.'},
     {from: 19, to: 21, on: 0, moves: ['1>cpu', '0>cpu'], say: 'Output shows <code>b</code>, then <code>a</code>, which still holds 1, 2, 3 and 4.'},
   ]),
   after: `<h3>What did peer access change?</h3>
-<p>It changed the route of the copy, and nothing else. The values went straight from the memory of GPU 0 into the memory of GPU 1. After the copy there are two arrays, one on each GPU, so doubling <code>b</code> did not change <code>a</code>.</p>
+<p>It changed the route of the copy, and nothing else. The values went straight from GPU 0’s memory into GPU 1’s memory. After the copy there are two arrays, one on each GPU, so doubling <code>b</code> did not change <code>a</code>.</p>
 <p>Without peer access the values take a longer route, through the CPU: one copy from GPU 0 to the CPU, and one from the CPU to GPU 1. That is two copies in place of one.</p>
-<p>In a real computer, two GPUs are joined by a fast link of their own, or by the same connection that leads to the CPU. The simulated GPUs have no real link, so this page does not give a time. It counts the copies, and the values in them.</p>
+<p>In a real computer, two GPUs may be joined by a link of their own, or share their link to the CPU. Here both GPUs are simulated, so a copy between them has no real time, and the model’s timeline leaves it out. This page counts copies instead of timing them.</p>
 <p class="takeaway"><strong>Remember:</strong> with peer access, a copy goes straight from one GPU into the other. The copy is a new array: changing it does not change the first one.</p>`,
   tryIt: 'Put <code>#</code> at the start of line 15, so that Python skips it. What does Output say?',
   fix: {

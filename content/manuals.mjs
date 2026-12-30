@@ -13,7 +13,7 @@ const TWO = 'Use two GPUs', PAIR = START + 'cuda.select_device(0)\na = cuda.to_d
 const KERNEL = 'Write and start a kernel', MOVE = 'Move data between CPU and GPU', ARRAY = 'Make and read arrays', SHARE = 'Share a place between threads';
 const TIME = 'Time the work and overlap it', DISK = 'Read files';
 // The runtime's own calls: the settings of its modelled timeline, and its read from the simulated disk.
-const RUNTIME = 'https://github.com/snowch-labs/runtime-gpu/blob/runtime-gpu-v0.1.0-rc.5/runtime/js/INTERFACE.md';
+const RUNTIME = 'https://github.com/snowch-labs/runtime-gpu/blob/runtime-gpu-v0.1.0-rc.6/runtime/js/INTERFACE.md';
 const TIMED = START + 'a = cuda.event()\nb = cuda.event()\na.record()\nb.record()\nb.synchronize()\n';
 const FILE = START + "np.arange(4, dtype=np.float32).tofile('/disk/a.bin')\n";
 export const CALLS = [
@@ -87,7 +87,7 @@ export const CALLS = [
     manual: 'Numba', docs: NUMBA + 'host.html#numba.cuda.select_device', words: 'device choose gpu', trial: START + 'cuda.select_device(1)\nb = cuda.to_device(np.array([5, 6]))\nprint(b.copy_to_host())', shows: '[5 6]'},
   {id: 'current-context', group: TWO, name: 'cuda.current_context()', find: /cuda\.current_context\(\)/, what: 'Gives the context of the selected GPU: its state, with its memory.', example: 'g0 = cuda.current_context()', note: 'Give the handle of the context to enable_peer_access.',
     manual: 'Numba', docs: NUMBA + 'host.html#numba.cuda.current_context', words: 'context state', trial: PAIR + 'print(g0 is g1)', shows: 'False'},
-  {id: 'peer-access', group: TWO, name: 'context.enable_peer_access(handle)', find: /\.enable_peer_access\(/, what: 'Lets the selected GPU read the memory of the GPU that the handle names.', example: 'g1.enable_peer_access(g0.handle)', note: 'Call it with the GPU selected that gets the copy.',
+  {id: 'peer-access', group: TWO, name: 'context.enable_peer_access(handle)', find: /\.enable_peer_access\(/, what: 'Lets the selected GPU read the other GPU’s memory: that of the GPU that the handle names.', example: 'g1.enable_peer_access(g0.handle)', note: 'Call it with the GPU selected that gets the copy.',
     manual: 'Numba', docs: NUMBA + 'host.html#device-management', words: 'peer access copy between', trial: PAIR + 'g1.enable_peer_access(g0.handle)\nb = cuda.device_array_like(a)\nb.copy_to_device(a)\nprint(b.copy_to_host())', shows: '[1 2 3]'},
   {id: 'copy-to-device', group: TWO, name: 'array.copy_to_device(other)', find: /\.copy_to_device\(/, what: 'Copies the values of other into this GPU array. Other can be on the CPU or on a GPU.', example: 'b.copy_to_device(a)', note: 'From another GPU, the GPU of b needs peer access.',
     manual: 'Numba', docs: NUMBA + 'memory.html#numba.cuda.cudadrv.devicearray.DeviceNDArray.copy_to_device', words: 'copy peer move', trial: PAIR + 'g1.enable_peer_access(g0.handle)\nb = cuda.device_array_like(a)\nb.copy_to_device(a)\nprint(b.copy_to_host())', shows: '[1 2 3]'},
@@ -140,7 +140,7 @@ export const REFERENCE = {
     {name: 'Numba', version: '0.68.1', docs: 'https://numba.readthedocs.io/en/0.68.1/cuda/index.html'},
     {name: 'NumPy', version: '2.0.2', docs: 'https://numpy.org/doc/2.0/'},
     {name: 'Python', version: '3.12', docs: 'https://docs.python.org/3.12/'},
-    {name: 'This course', version: 'runtime-gpu v0.1.0-rc.5', docs: RUNTIME},
+    {name: 'This course', version: 'runtime-gpu v0.1.0-rc.6', docs: RUNTIME},
   ],
   limits: {title: 'Calls that do not work here', items: ['The Numba manual also describes calls that this simulated GPU does not have. The course does not use them.', 'Examples are cuda.mapped_array and cuda.managed_array.']},
   // A project lists the calls of all its steps: its goals name them.

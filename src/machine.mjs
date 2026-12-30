@@ -134,7 +134,7 @@ const SOURCES = {'runtime-gpu-source': 'The runtime\u2019s own source', 'BUILD.m
   'gpgpu-sim-files-removed.txt': 'The files taken out of GPGPU-Sim', 'numba-files-removed.txt': 'The files taken out of Numba',
   'gpgpu-sim': 'Source of the simulated GPU', numba: 'Source of Numba', numpy: 'Source of NumPy', llvmlite: 'Source of llvmlite, which Numba uses', llvm: 'Source of the compiler',
   cpython: 'Source of Python', pyodide: 'Source of Pyodide, which runs Python in a browser', hiwire: 'Source of hiwire, a part of Pyodide', libffi: 'Source of libffi, a part of Pyodide',
-  zlib: 'Source of zlib', bzip2: 'Source of bzip2', 'emscripten-4': 'Source of the compiler for the simulated GPU', emscripten: 'Source of the compiler for Pyodide'};
+  'gcc-and-glibc': 'Source of the parts of GCC and glibc in the library for Linux', zlib: 'Source of zlib', bzip2: 'Source of bzip2', 'emscripten-4': 'Source of the compiler for the simulated GPU', emscripten: 'Source of the compiler for Pyodide'};
 export const label = file => SOURCES[Object.keys(SOURCES).find(start => file.startsWith(start))];
 export const labels = () => Object.fromEntries([...document.querySelectorAll('.source-files a')].map(link => link.textContent.trim()).filter(label).map(file => [file, label(file)]));
 

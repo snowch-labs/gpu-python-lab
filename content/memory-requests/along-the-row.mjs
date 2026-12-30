@@ -59,8 +59,9 @@ print(out.copy_to_host().sum())
     {from: 15, to: 15, work: true, pieces: rows.map(r => [r, 0]), say: 'Thread <code>x</code> reads <code>m[x, 0]</code>, the first number of row <code>x</code>. The 32 threads read in 32 rows: 32 requests.'},
     {from: 16, to: 16, work: true, count: 32, say: 'The store goes to 32 rows of <code>out</code> too: 32 requests. The other 31 warps do the same, each in its own column.'},
   ],
-  after: `<p>In a 2D array the first number in the brackets is the row, and the second is the place in the row. The threads of a warp have neighbouring <code>x</code>. So <code>x</code> belongs in the second place: <code>m[y, x]</code>.</p>
-<p>Both kernels give the same Output. Only the requests to memory differ, and step 2 counts them in this model GPU.</p>
+  after: `<h3>Why does <code>x</code> belong in the second place?</h3>
+<p>In a 2D array the first number in the brackets is the row, and the second is the place in the row. The threads of a warp have neighbouring <code>x</code>. So <code>x</code> belongs in the second place: <code>m[y, x]</code>.</p>
+<p>Both kernels give the same Output. Only the requests to memory differ, and step 2 shows what the simulated GPU counted.</p>
 <p>NumPy stores the rows of an array one after the other. This is called <strong>row-major order</strong>.</p>
 <p class="takeaway"><strong>Remember:</strong> let <code>x</code> go along the row, as in <code>m[y, x]</code>.</p>`,
   tryIt: 'In <code>across</code>, change only line 16 to <code>out[y, x] = v</code>. Now the kernel turns the array: row <code>x</code> becomes column <code>x</code>. Which of its two lines still makes 32 requests for each warp?',

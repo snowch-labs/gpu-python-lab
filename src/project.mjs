@@ -9,6 +9,7 @@ import {COURSE} from '../content/course.mjs';
 import {TRIES, friendly, missed} from './answer.mjs';
 import {check, early} from './check.mjs';
 import {countsHtml} from './counts.mjs';
+import {timelineHtml} from './timeline.mjs';
 import {FILE, leave, warmUp, work as onGPU} from './machine.mjs';
 import {numbersIn, pixels} from './picture.mjs';
 import {forget, key, read, write} from './records.mjs';
@@ -162,7 +163,7 @@ export function mountProject(article, {canRun}) {
       await onGPU(client, async ask => {
         let reply;
         const shown = async text => {
-          const got = await ask(text, {counts: !reply && Boolean(fix.counts)});
+          const got = await ask(text, {counts: !reply && Boolean(fix.counts), timeline: Boolean(fix.timeline)});
           if (!reply) { reply = got; present(now, got, text); }
           return got;
         };
@@ -190,7 +191,7 @@ export function mountProject(article, {canRun}) {
     save();
     draw();
   }
-  function present(now, {output, error, late, problem, counts}, source) {
+  function present(now, {output, error, late, problem, counts, ...timed}, source) {
     const {line, text} = error ? friendly(error, FILE) : {};
     now.line = line;
     now.error = Boolean(error);
@@ -201,9 +202,10 @@ export function mountProject(article, {canRun}) {
     if (over) return;
     ui.output.textContent = now.output;
     ui.output.classList.toggle('has-output', Boolean(now.output));
-    // What the simulated GPU counted, below Output, when the step asks for it.
+    // What the simulated GPU counted, or the timeline in the model, below Output, when the step asks for it.
+    // A missing wait is an error, and the timeline is still worth seeing.
     if (ui.counts) {
-      const html = error ? '' : countsHtml(step().counts, counts, source);
+      const html = (error ? '' : countsHtml(step().counts, counts, source)) || (error && !/MissingWait/.test(error) ? '' : timelineHtml(step().timeline, timed, source));
       ui.counts.querySelector('[data-counts-body]').innerHTML = html;
       ui.counts.hidden = !html;
     }

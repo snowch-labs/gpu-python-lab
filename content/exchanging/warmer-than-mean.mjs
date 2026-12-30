@@ -84,5 +84,5 @@ export default {
       ['# 2. Add the other part sum to s0.\n', 'add[1, 1](s0, q0)\n']],
     pass: 'Both GPUs held the total after the all-reduce, so each one could compare its own values with the mean of all eight. Only the marks went back to the CPU.',
   },
-  done: 'This was the last page of this chapter. You can give each half a halo, trade edges between two GPUs, and share one total in an all-reduce.',
+  done: 'This was the last page of the chapter “Exchanging results between GPUs”. You can give each half a halo, trade edges between two GPUs, and share one total in an all-reduce.',
 };

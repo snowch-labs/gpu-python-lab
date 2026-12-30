@@ -52,5 +52,5 @@ export default {
     solution: [['        s += t[i, h]\n    # The mean is still\n    # missing.\n    out[i] = s', '        s += t[h, i]\n    out[i] = s / 8\n\n'], ['a = np.zeros((32, 8), np.float64)', 'a = np.zeros((8, 32), np.float32)'], ['        a[k, h] = k', '        a[h, k] = k'], ['zeros = np.zeros(32, np.float64)', 'zeros = np.zeros(32, np.float32)']],
     pass: 'In each step of the loop the warp now reads 32 neighbours of 4 bytes: 4 requests, where the first program made 32. Sensors, sales and pictures are often stored like this, one row for each moment.',
   },
-  done: 'This was the last page of the chapter "Fewer trips to memory". You can arrange data so that a warp reads it with few requests.',
+  done: 'This was the last page of the chapter “Fewer trips to memory”. You can arrange data so that a warp reads it with few requests.',
 };

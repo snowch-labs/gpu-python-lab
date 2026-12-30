@@ -7,7 +7,7 @@ export default {
   objective: 'Find the right place for a barrier in a program with an if.',
   topics: ['deadlock'],
   // The picture shows who has a number to add. Who waits is the question.
-  intro: `<p>A barrier is a line where the threads of a block wait for each other: <code>cuda.syncthreads()</code>. In this program it stands inside an <code>if</code>, so not every thread comes to it. The block runs on one SM, short for streaming multiprocessor, which is a group of cores.</p>
+  intro: `<p>A barrier is a line where the threads of a block wait for each other: <code>cuda.syncthreads()</code>. In this program it stands inside an <code>if</code>, so not every thread comes to it. The block runs on one SM, a group of cores.</p>
 <ul>
 <li>Line 7: only threads 0 to 3 have a number to add. The other 60 threads skip lines 8 to 10.</li>
 <li>Lines 8 and 9: <code>cuda.atomic.add</code> adds the number to the total, and no other thread can change the total in between.</li>
@@ -44,7 +44,7 @@ print(out.copy_to_host())
     C: '<strong>Yes, C.</strong> A thread waits only at a barrier that it comes to. Thread 63 skips the barrier, so it reads the total before the others have added.',
     '': '<strong>The answer is C.</strong> A thread waits only at a barrier that it comes to. Thread 63 skips the barrier, so it reads the total before the others have added.',
   },
-  mapIntro: 'Watch thread 63. The picture leaves out threads 4 to 62. SM is short for streaming multiprocessor, the group of cores that runs the block.',
+  mapIntro: 'Watch thread 63. The picture leaves out threads 4 to 62.',
   map,
   places: [
     {from: 7, to: 7, say: 'The test is true for threads 0 to 3. It is false for thread 63, so this thread skips the next three lines.'},

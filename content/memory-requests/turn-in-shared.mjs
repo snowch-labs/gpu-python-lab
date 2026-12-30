@@ -10,9 +10,9 @@ export default {
   id: 'turn-in-shared', title: 'Turn an array through shared memory',
   objective: 'Turn rows into columns with few requests, by going through shared memory.',
   topics: ['transpose'],
-  intro: `<p>To <strong>turn</strong> an array, row <code>y</code> becomes column <code>y</code>. The kernel <code>turn</code> reads along a row, which is good. But then it stores down a column, with a stride.</p>
+  intro: `<p>To turn an array, row <code>y</code> becomes column <code>y</code>. The kernel <code>turn</code> reads along a row, which is good. But then it stores down a column, with a stride.</p>
 ${turned}
-<p>The kernel <code>turn_shared</code> first copies the numbers into shared memory, the small memory of its block. Requests are only for the GPU's main memory, where <code>m</code> and <code>out</code> are. Reading shared memory needs none.</p>
+<p>The kernel <code>turn_shared</code> first copies the numbers into shared memory, the small memory of its block. Requests are only for the GPU’s memory, where <code>m</code> and <code>out</code> are. Reading shared memory needs none.</p>
 <p>Lines 15 and 16 are one call: they make a shared array of 32 rows of 32 numbers.</p>`,
   program: `from numba import cuda
 import numpy as np
@@ -44,12 +44,12 @@ turn_shared[1, (32, 32)](m, out)
 s = out.copy_to_host()
 print(r[5, 0], s[5, 0])
 `, look: [[9, 9], [19, 19]],
-  question: 'On line 9 the first warp stores with a stride: 32 requests. How many requests to main memory does the first warp make on line 19?',
+  question: 'On line 9 the first warp stores with a stride: 32 requests. How many requests to the GPU’s memory does the first warp make on line 19?',
   choices: {A: '32', B: '4', C: '0'}, right: 'B',
   why: {
     A: '<strong>Not quite: it is B.</strong> On line 19 the warp reads <code>t[x, y]</code> with a stride, but <code>t</code> is in shared memory, which needs no requests. It stores in <code>out[y, x]</code>, along one row: 4 requests.',
     B: '<strong>Yes, B.</strong> The read of <code>t[x, y]</code> is from shared memory and needs no requests. The store in <code>out[y, x]</code> goes along one row of <code>out</code>, so 4 pieces hold it.',
-    C: '<strong>Not quite: it is B.</strong> The read from <code>t</code> needs no requests, but the store in <code>out</code> goes to main memory. It goes along one row, so it needs 4 requests.',
+    C: '<strong>Not quite: it is B.</strong> The read from <code>t</code> needs no requests, but the store in <code>out</code> goes to the GPU’s memory. It goes along one row, so it needs 4 requests.',
     '': '<strong>The answer is B.</strong> The read of <code>t[x, y]</code> is from shared memory and needs no requests. The store in <code>out[y, x]</code> goes along one row of <code>out</code>, so 4 pieces hold it.',
   },
   counts: {
@@ -61,7 +61,7 @@ print(r[5, 0], s[5, 0])
     columns: ['requests'],
     shows: ['32 requests', '4 requests'],
   },
-  mapIntro: 'Watch the first warp in main memory. Shared memory is not in the picture, because it needs no requests.',
+  mapIntro: 'Watch the first warp in the GPU’s memory. Shared memory is not in the picture, because it needs no requests.',
   map,
   places: [
     {from: 8, to: 8, work: true, pieces: row0('m'), say: 'The first warp reads row 0 of <code>m</code>, side by side: 4 requests.'},
@@ -70,7 +70,8 @@ print(r[5, 0], s[5, 0])
     {from: 18, to: 18, work: false, say: 'All warps of the block wait here until every row of <code>t</code> is filled. Then a thread may read what another warp put there.'},
     {from: 19, to: 19, work: true, pieces: row0('out'), say: 'Thread <code>x</code> takes <code>t[x, 0]</code> from shared memory: no requests. It stores in <code>out[0, x]</code>, along row 0: 4 requests.'},
   ],
-  after: `<p>Both kernels give the same Output. The first warp of <code>turn</code> makes 4 + 32 requests. The first warp of <code>turn_shared</code> makes 4 + 4. The stride is still there, but in shared memory, where it needs no requests.</p>
+  after: `<h3>Where did the stride go?</h3>
+<p>Both kernels give the same Output. The first warp of <code>turn</code> makes 4 + 32 requests. The first warp of <code>turn_shared</code> makes 4 + 4. The stride is still there, but in shared memory, where it needs no requests.</p>
 <p>The barrier <code>cuda.syncthreads()</code> is needed, because a thread reads a value of <code>t</code> that another warp stored.</p>
 <p>Turning rows into columns is called a <strong>transpose</strong>.</p>
 <p class="takeaway"><strong>Remember:</strong> when a stride cannot be avoided, take it in shared memory.</p>`,

@@ -38,7 +38,7 @@ export default {
   id: 'before-and-after', kind: 'task', title: 'Before and after',
   objective: 'Improve a kernel, and show with a fair comparison that the new version is better.',
   intro: `<p>Each thread adds up the 8 readings of one sensor. The kernel <code>before</code> keeps its sum in <code>out[i]</code>, so it stores a new sum in memory in each round.</p>
-<p>The kernel <code>after</code> is still the same as <code>before</code>. The page counts the <strong>cycles</strong> of both launches in its model GPU, the ticks of the GPU’s clock.</p>`,
+<p>The kernel <code>after</code> is still the same as <code>before</code>. The page counts the cycles of both launches in the model GPU, the ticks of the GPU’s clock.</p>`,
   program,
   fix: {
     goal: `<p>Make <code>after</code> better, and make the comparison fair:</p>
@@ -76,5 +76,5 @@ export default {
     solution: [['    # Keep the sum in s.\n    out[i] = 0\n    for k in range(8):\n        out[i] += a[k, i]', '    s = 0\n    for k in range(8):\n        s += a[k, i]\n    out[i] = s'], ['n = 32', 'n = 1024'], ['# Copy v again here.', 'a = cuda.to_device(v)']],
     pass: 'Same result, same threads, same start, at the size of the real job. Now the cycles show that <code>after</code> is better in this model GPU.',
   },
-  done: 'This was the last page of the chapter "Comparing two programs fairly". You can find out what holds a kernel back, and show that a change makes it better.',
+  done: 'This was the last page of the chapter “Comparing two programs fairly”. You can find out what holds a kernel back, and show that a change makes it better.',
 };

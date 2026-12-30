@@ -55,5 +55,5 @@ export default {
     solution: [['    i = cuda.grid(1)\n    # Each warp should add\n    # up its 32 numbers\n    # with shuffles first.\n    # Then one thread of\n    # each warp adds the\n    # warp\'s total to\n    # out[0].\n    cuda.atomic.add(out, 0, a[i])', '    i = cuda.grid(1)\n    v = a[i]\n    step = 16\n    while step > 0:\n        v += cuda.shfl_down_sync(\n            ALL, v, step)\n        step //= 2\n    if cuda.threadIdx.x % 32 == 0:\n        cuda.atomic.add(out, 0, v)'], ['total[16, 16](a, out)', 'total[2, 128](a, out)']],
     pass: 'Full warps add up their numbers by passing values, and only 8 additions go to <code>out[0]</code>, where there were 256.',
   },
-  done: 'This was the last page of the chapter "Read once and fill the warps". You can let threads read a value once, fill their warps and pass values inside a warp.',
+  done: 'This was the last page of the chapter “Read once and fill the warps”. You can let threads read a value once, fill their warps and pass values inside a warp.',
 };

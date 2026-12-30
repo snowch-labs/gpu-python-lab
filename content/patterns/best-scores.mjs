@@ -70,5 +70,5 @@ export default {
       ['        # 2. Count the scores of 10\n        # or more before place i.\n\n', '        for j in range(i):\n            if a[j] >= 10:\n                p += 1\n']],
     pass: 'The first kernel multiplied a matrix with a list of points, and the second one kept the best scores in order. Many programs join small patterns like these.',
   },
-  done: 'This was the last page of chapter 5. You can pick values, work out running totals, keep values in order, and multiply matrices.',
+  done: 'This was the last page of the chapter “Patterns that programs share”. You can pick values, work out running totals, keep values in order, and multiply matrices.',
 };

@@ -498,8 +498,70 @@ test('a goal in time: met, missed, met by changing the model, and met by droppin
   assert.match((await check(unit, good, say([reply(250)]))).text, /takes 250 µs in the model/);
   const changed = await check(unit, good, say([reply(50, {...MODEL, copy_cost_us: 0, kernel_us: 1})]));
   assert.match(changed.text, /changes the model’s <code>copy_cost_us<\/code> and <code>kernel_us<\/code>/);
+  const three = await check(unit, good, say([reply(50, {...MODEL, copy_cost_us: 0, kernel_us: 1, disk_gbps: 70})]));
+  assert.match(three.text, /<code>copy_cost_us<\/code>, <code>kernel_us<\/code> and <code>disk_gbps<\/code>\./);
+  const unsaid = await check(unit, good, say([reply(50, null)]));
+  assert.match(unsaid.text, /did not say which numbers its model used/);
   const fewer = await check(unit, good, say([reply(100, MODEL, ops.filter(op => op.kind !== 'copy' || op.start < 30))]));
   assert.match(fewer.text, /asks for 4 copies to the GPU, and this run has 1/);
   const smaller = await check(unit, good, say([reply(100, MODEL, ops.map(op => op.kind === 'copy' ? {...op, bytes: 8} : op))]));
   assert.match(smaller.text, /needs at least 524,288 bytes copied to the GPU, and this run has 32/);
+});
+
+test('feeding the GPU from a disk: each answer passes its step, and each shortcut is refused', async () => {
+  const {steps} = COURSE.projects.find(({id}) => id === 'feed-from-disk'), {waits} = await import('../content/projects/feed-from-disk.mjs');
+  const file = 4 * (1 << 15), {MODEL} = await import('../content/timeline.mjs');
+  // The operations of a run, as the runtime reports them: four reads, four launches, and copies.
+  const run = ({pieces = 1, pinned = true, direct = false, read = file} = {}) => {
+    const ops = [];
+    for (let k = 0; k < 4; k++) {
+      ops.push({kind: 'read', bytes: read, route: direct ? 'direct' : 'cpu'});
+      if (!direct) for (let p = 0; p < pieces; p++) ops.push({kind: 'copy', direction: 'in', bytes: file / pieces, pinned});
+      ops.push({kind: 'kernel'}, {kind: 'copy', direction: 'out', bytes: 4, pinned});
+    }
+    return {timeline: {totalUs: 1, model: MODEL, ops}};
+  };
+  const [one, two, three, four] = steps, refused = (step, source, reply) => step.timeline.refuse(source, reply);
+  assert.equal(refused(one, one.answer, run({pinned: false})), '');
+  assert.match(refused(one, one.answer, run({pinned: false, read: file / 2})), /needs at least 524,288 bytes read from the disk/);
+  assert.match(refused(one, one.answer, run({pinned: false, direct: true})), /copied to the GPU/);
+  assert.equal(refused(two, two.answer, run()), '');
+  assert.match(refused(two, two.answer, run({pinned: false})), /pageable memory/);
+  // Filling the pinned buffer from a NumPy array skips the step's lesson, though the model does not time it.
+  const filled = two.answer.replace(/with open\(name, 'rb'\) as f:\n\s+f\.readinto\(h\)/, 'h[:] = np.fromfile(name, t)');
+  assert.notEqual(filled, two.answer);
+  assert.match(refused(two, filled, run()), /straight into the pinned buffer/);
+  assert.equal(refused(three, three.answer, run()), '');
+  assert.equal(refused(four, four.answer, run({direct: true})), '');
+  // Without the wait before the read into a pinned buffer, the model sees nothing wrong: the check does.
+  for (const [step, call] of [[three, 'readinto'], [four, 'read_into_gpu']]) {
+    const unwaited = step.answer.replace('    s.synchronize()\n', '');
+    assert.notEqual(unwaited, step.answer);
+    assert.match(waits(call)(unwaited), /s\.synchronize\(\)<\/code> before the read/);
+    assert.equal(waits(call)(step.answer), '');
+    // A wait in a comment, or for a stream that the loop's work does not use, does not count.
+    assert.match(waits(call)(step.answer.replace('    s.synchronize()', '    # s.synchronize()')), /before the read/);
+    assert.match(waits(call)(step.answer.replace('    s.synchronize()', '    ss[0].synchronize()')), /before the read/);
+    assert.match(waits(call)(step.answer.replace(`${call}(`, `x_${call}(`)), /Read each file/);
+  }
+  // A wait before the loop does not count: it must be in the loop that reads.
+  assert.match(waits('readinto')(three.answer.replace('    s.synchronize()\n', '').replace('two = range(2)', 'cuda.synchronize()\ntwo = range(2)')), /before the read/);
+  // Waiting for the whole GPU in the loop is slower, but right.
+  assert.equal(waits('readinto')(three.answer.replace('    s.synchronize()', '    cuda.synchronize()')), '');
+  // One pinned buffer for both streams: a copy in one stream may still read it while the CPU reads
+  // the next file into it, even with each stream waited for.
+  const shared = three.answer.replace('h = [cuda.pinned_array(n, t)\n     for j in two]', 'h = cuda.pinned_array(n, t)').replace('b = h[j]', 'b = h');
+  assert.notEqual(shared, three.answer);
+  assert.match(waits('readinto')(shared), /buffer of its own/);
+  assert.match(waits('readinto')(three.answer.replace('f.readinto(b)', 'f.readinto(h)')), /buffer of its own/);
+  assert.equal(waits('readinto')(three.answer.replace('f.readinto(b)', 'f.readinto(h[j])')), '');
+  // One buffer named by a fixed index is still shared by both streams.
+  assert.match(waits('readinto')(three.answer.replace('b = h[j]', 'b = h[0]')), /buffer of its own/);
+  assert.match(waits('readinto')(three.answer.replace('f.readinto(b)', 'f.readinto(h[0])')), /buffer of its own/);
+  // The same wait, written in other right ways, is not refused.
+  for (const [find, put] of [['    s.synchronize()', '    ss[j].synchronize()'], ['stream=s)', 'stream = s)'], ['g.copy_to_device(b, stream=s)', 'g.copy_to_device(b, s)']]) {
+    assert.notEqual(three.answer.replace(find, put), three.answer);
+    assert.equal(waits('readinto')(three.answer.replace(find, put)), '', put);
+  }
+  assert.equal(waits('read_into_gpu')(four.answer.replace('    s.synchronize()', '    ss[j].synchronize()')), '');
 });

@@ -28,12 +28,12 @@ ${box('chip', 1, 71, 318, 160, 12)}${text(12, 92, 'second launch', 't')}${text(3
 // 6.3: eight blocks, and the room on two SMs.
 export const blocksAndRoom = figure(194, 'Eight blocks of 1,024 threads in a row above, and two empty SMs below, each with room for 2,048 threads.',
   `${text(2, 16, '8 blocks of 1,024 threads', 't')}${Array.from({length: 8}, (_, k) => cell(2 + k * 40, 26, 36, 34, k)).join('')}
-${[0, 1].map(k => `${box('chip', 1 + k * 162, 82, 156, 110, 12)}${text(13 + k * 162, 104, `SM ${k + 1}`, 't')}<rect class="room" x="${11 + k * 162}" y="114" width="136" height="68" rx="6"/>${text(79 + k * 162, 144, 'room for', 's', 'middle')}${text(79 + k * 162, 164, '2,048 threads', 's', 'middle')}`).join('')}`,
+${[0, 1].map(k => `${box('chip', 1 + k * 162, 82, 156, 110, 12)}${text(13 + k * 162, 104, `SM ${k}`, 't')}<rect class="room" x="${11 + k * 162}" y="114" width="136" height="68" rx="6"/>${text(79 + k * 162, 144, 'room for', 's', 'middle')}${text(79 + k * 162, 164, '2,048 threads', 's', 'middle')}`).join('')}`,
   'The blocks of the launch, and the room on the two SMs of the model GPU. The sizes are not to scale.');
 
 // 6.4: where a copy of the numbers can stand.
 export const caches = (name, caption) => figure(262, `Two SMs, each with a small L1 cache. Below them is the L2 cache, which both share. Below that is the GPU’s memory with the array ${name}. All caches are empty.`,
-  `${box('chip', 1, 1, 318, 186, 12)}${[0, 1].map(k => `${box('unit', 9 + k * 154, 9, 148, 84)}${text(19 + k * 154, 28, `SM ${k + 1}`, 't')}${text(83 + k * 154, 48, 'L1 cache', 's', 'middle')}<rect class="room" x="${49 + k * 154}" y="56" width="68" height="28" rx="4"/>`).join('')}
+  `${box('chip', 1, 1, 318, 186, 12)}${[0, 1].map(k => `${box('unit', 9 + k * 154, 9, 148, 84)}${text(19 + k * 154, 28, `SM ${k}`, 't')}${text(83 + k * 154, 48, 'L1 cache', 's', 'middle')}<rect class="room" x="${49 + k * 154}" y="56" width="68" height="28" rx="4"/>`).join('')}
 ${box('unit', 9, 132, 302, 46)}${text(19, 160, 'L2 cache', 't')}<rect class="room" x="126" y="141" width="68" height="28" rx="4"/>
 ${box('memory', 1, 208, 318, 52, 10)}${text(12, 239, 'GPU memory', 't')}${cell(126, 220, 68, 28, name)}`, caption);
 

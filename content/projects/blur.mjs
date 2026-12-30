@@ -161,7 +161,7 @@ export default {
   objective: 'Write one program in five steps that blurs a picture and adds up how bright it is.',
   intro: `<p>A blur makes a picture soft. Each pixel becomes the mean of itself and the pixels around it, so a sharp edge turns into a soft one. Programs blur photos in this way, with one thread for each pixel.</p>
 <p>In this project you write one program in five steps. Each step begins with your program from the step before. The page checks each step. Hints and an outline open when you ask for them, and the answer comes after three wrong tries.</p>
-<p>The project is optional. It uses what chapters 1 to 5 showed.</p>`,
+<p>The project is optional. It uses what the chapters from “Your first GPU programs” to “Patterns that programs share” showed.</p>`,
   finished: {
     text: 'Your finished program blurs the letter F, and adds up how bright the blurred picture is, with only one addition to the GPU’s memory from each block.',
     pictures: [['The picture', PICTURE], ['After the blur', blur(PICTURE)]],

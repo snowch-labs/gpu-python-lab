@@ -12,7 +12,7 @@ export default {
 <li>All SMs share a larger one, the L2 cache. It is nearer than the memory, but not as near as the L1 cache.</li>
 </ul>
 ${caches('a', 'The places where a copy of <code>a</code> can stand. Before the first launch, all caches are empty.')}
-<p>Lines 12 and 13 start the same kernel on the same numbers. Each launch has 32 threads. That is one warp, a group that runs each instruction together. The page runs both launches in a model of a small GPU, and counts the <strong>cycles</strong>, the ticks of the GPU’s clock.</p>`,
+<p>Lines 12 and 13 start the same kernel on the same numbers. Each launch has 32 threads. That is one warp, a group that runs each instruction together. The page runs both launches in the model GPU, a timing model of a small GPU, and counts the cycles, the ticks of the GPU’s clock.</p>`,
   program: `from numba import cuda
 import numpy as np
 
@@ -49,12 +49,15 @@ print(out.copy_to_host().sum())
     {from: 10, to: 10, has: ['memory'], say: 'The copy puts the numbers of <code>a</code> in the GPU’s memory. The caches have nothing of them yet.'},
     {from: 12, to: 12, has: ['memory', 'L2', 0], way: [['memory', 'L2'], ['L2', 0]], say: 'The first launch reads <code>a[i]</code>. The L1 cache does not have it, and the L2 cache does not either. So the numbers come all the way from memory. Both caches keep a copy.'},
     {from: 13, to: 13, has: ['memory', 'L2'], more: true, say: 'A new launch begins. In this model GPU its L1 caches are empty, but the L2 cache still has the copy.'},
-    {from: 13, to: 13, has: ['memory', 'L2', 1], way: [['L2', 1]], say: 'The second launch reads the same numbers. They come from the L2 cache, so the warp waits about 250 cycles and not 480.'},
+    {from: 13, to: 13, has: ['memory', 'L2', 1], way: [['L2', 1]], say: 'The second launch reads the same numbers. They come from the L2 cache, so the warp waits about 250 cycles and not about 470.'},
   ],
   after: `<h3>How long does a cache keep a number?</h3>
 <p>A cache is small. When it is full, new numbers take the place of old ones. The L2 cache of this model GPU has room for about 65,000 numbers of 4 bytes. The memory of a GPU holds billions.</p>
 <p>So a copy helps when a program reads the same numbers again soon. It does not help when much else was read in between.</p>
 <p>You do not have to ask for this. The GPU fills its caches by itself, and Output is the same with them or without.</p>
+<h3>On your own machine (optional)</h3>
+<p>On a real GPU, NVIDIA’s profiler Nsight Compute reports, for each kernel, its time and why its warps waited.</p>
+<p><a href="https://docs.nvidia.com/nsight-compute/">NVIDIA’s documentation of Nsight Compute</a></p>
 <p class="takeaway"><strong>Remember:</strong> a cache keeps a copy of what was read last. Reading the same numbers again soon takes less time.</p>`,
   tryIt: 'Add a third launch below line 13, with the same line. The box shows two launches. Does the total for the second one change?',
   fix: {

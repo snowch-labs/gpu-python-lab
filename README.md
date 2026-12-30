@@ -11,7 +11,7 @@ release of the runtime, the course is online at
 
 This is an independent project. NVIDIA did not make, sponsor or endorse it. NVIDIA, CUDA,
 GPUDirect, RAPIDS and Nsight are trademarks or registered trademarks of NVIDIA Corporation or its
-affiliates in the U.S. and other countries. Other names of NVIDIA software, such as cuFile and KvikIO, may be
+affiliates in the U.S. and other countries. Other names of NVIDIA software, such as cuFile, KvikIO and NCCL, may be
 trademarks of NVIDIA too. The names are used here only to say what the course teaches and which
 programs run.
 

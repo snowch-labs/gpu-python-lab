@@ -7,9 +7,9 @@ const chart = (upto, say) => varyPicture({name: 'copy_cost_us', set: 0, values: 
 export default {
   id: 'how-small', title: 'How small is small enough?',
   objective: 'Change one number of the model, and see how the time of many copies follows it.',
-  topics: ['model of a machine'],
+  topics: ['performance model'],
   intro: `<p>The fixed cost of a copy is different on every machine. One run with one number cannot tell you what to do on yours.</p>
-<p>So the program sets the numbers of the <strong>model of a machine</strong> itself. Line 3 gives it the settings of the model, and line 11 sets the fixed cost of a copy to 0.</p>
+<p>So the program sets the numbers of the model of a machine itself: a <strong>performance model</strong>, a few numbers that stand for a machine. Line 3 gives it the settings of the model, and line 11 sets the fixed cost of a copy to 0.</p>
 <p>Lines 12 and 13 ask the model for the time of the whole run again, for the fixed costs 0, 5, 10, 15 and 20 µs. A chart below Output shows them.</p>`,
   program: `from numba import cuda
 import numpy as np
@@ -63,9 +63,11 @@ print(f'one copy: {us(a, b)} µs')
   after: `<h3>Where does the time go?</h3>
 <p>The line climbs by 101 times the fixed cost, once for each copy. So the number of copies decides how much a fixed cost matters, however small it is.</p>
 <p>With 100 copies a fixed cost of 0.3 µs already adds 30 µs, as much as all the bytes. With 10,000 copies it would add 3 ms.</p>
-<p>A model is a few numbers that stand for a machine. Changing one number and watching the time shows what decides it, on any machine with numbers like these.</p>
+<p>Changing one number of the model and watching the time shows what decides it, on any machine with numbers like these.</p>
+<h3>What removes it</h3>
+<p>Count the copies before you look for a faster link or a smaller fixed cost. Fewer copies make every fixed cost matter less, on any machine: join small arrays, as the lesson before did.</p>
 <h3>On your own machine (optional)</h3>
-<p>On a computer with an NVIDIA GPU, time the 100 copies of the last lesson with arrays of 1, 4 and 16 KB. The time that is left as the arrays get smaller, divided by 100, is about the fixed cost of a copy on your machine, with making room in GPU memory.</p>
+<p>On a computer with an NVIDIA GPU, time the 100 copies of the lesson before with arrays of 1, 4 and 16 KB. Divide by 100 the time that is left as the arrays get smaller. That is about the fixed cost of a copy on your machine, with making room in the GPU’s memory.</p>
 <p class="takeaway"><strong>Remember:</strong> multiply the fixed cost by the number of copies. Even a small fixed cost decides the time when the copies are many.</p>`,
   tryIt: 'Make the parts larger, <code>np.ones(16384, np.float32)</code> on line 16, and run again. Does the line climb faster, slower or the same?',
   fix: {

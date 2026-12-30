@@ -43,5 +43,5 @@ export default {
     solution: [['total = 0\nfor h in hours:\n    d = cuda.to_device(h)\n    double[3, 256](d)\n    total += d.copy_to_host().sum()', 'whole = np.concatenate(hours)\nd = cuda.to_device(whole)\ndouble[57, 256](d)\nout = d.copy_to_host()\ntotal = out.sum()']],
     pass: 'Two copies and one launch do the work of 48 copies and 24 launches. The run takes about 50 µs in the model instead of 970 µs.',
   },
-  done: 'This was the last page of the chapter "Where does the time go?". You can find where the time of a program goes in the model, and remove copies that are not needed.',
+  done: 'This was the last page of the chapter “Where does the time go?”. You can find where the time of a program goes in the model, and remove copies that are not needed.',
 };

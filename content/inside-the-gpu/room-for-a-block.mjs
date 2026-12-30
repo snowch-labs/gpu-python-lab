@@ -11,13 +11,13 @@ export default {
   objective: 'See which blocks of a launch run at the same time, and which wait for room on an SM.',
   topics: ['occupancy', 'register'],
   intro: `<p>The threads of a launch come in blocks. The GPU gives each block to an SM, a group of cores that runs all threads of the block. A block stays on its SM until its last thread has ended.</p>
-<p>An SM can hold several blocks at the same time, but it has room for only so many threads. This page runs the kernel in a model of a small GPU:</p>
+<p>An SM can hold several blocks at the same time, but it has room for only so many threads. This page runs the kernel in the model GPU, a timing model of a small GPU:</p>
 <ul>
 <li>The model GPU has 2 SMs, and each has room for 2,048 threads.</li>
 <li>Line 11 starts 8 blocks of 1,024 threads.</li>
 </ul>
 ${blocksAndRoom}
-<p>The model counts <strong>cycles</strong>, the ticks of the GPU’s clock.</p>`,
+<p>The model GPU counts cycles, the ticks of the GPU’s clock.</p>`,
   program: `from numba import cuda
 import numpy as np
 
@@ -48,8 +48,8 @@ print(a.copy_to_host().sum())
   places: [
     {from: 11, to: 11, at: 0, say: 'The launch has 8 blocks. No block has started yet. A dashed bar shows where a block will run.'},
     {from: 6, to: 7, at: 600, more: true, say: 'Blocks 0 to 3 have started, two on each SM. Now both SMs are full, and blocks 4 to 7 wait.'},
-    {from: 6, to: 7, at: 1350, more: true, say: 'Blocks 0 and 2 have ended, so SM 1 has room again. Blocks 4 and 5 start there at once. SM 2 still runs blocks 1 and 3.'},
-    {from: 6, to: 7, at: 2000, say: 'Blocks 1 and 3 have ended too. The last two blocks run on SM 2.'},
+    {from: 6, to: 7, at: 1350, more: true, say: 'Blocks 0 and 2 have ended, so SM 0 has room again. Blocks 4 and 5 start there at once. SM 1 still runs blocks 1 and 3.'},
+    {from: 6, to: 7, at: 2000, say: 'Blocks 1 and 3 have ended too. The last two blocks run on SM 1.'},
     {from: 12, to: 12, at: 2740, say: 'All blocks have ended. The launch took about twice as long as one block, because the blocks ran in two rounds.'},
   ],
   after: `<h3>What takes up room on an SM?</h3>
@@ -57,11 +57,14 @@ print(a.copy_to_host().sum())
 <ul>
 <li>places for its threads</li>
 <li><strong>registers</strong>, the small and fast places where each thread keeps the numbers it works with</li>
-<li><strong>shared memory</strong>, the small memory that the threads of one block share, if the kernel asks for it</li>
+<li>shared memory, the small memory that the threads of one block share, if the kernel asks for it</li>
 </ul>
 <p>When one of these is used up, the next block waits. A real GPU works like this too, but it has more SMs and other sizes.</p>
 <p>So the order of the blocks is not yours to choose. A block may start only after another one has ended. That is why a kernel must not let one block wait for another.</p>
 <p>The part of an SM’s places for threads that is in use is called its <strong>occupancy</strong>.</p>
+<h3>On your own machine (optional)</h3>
+<p>On a real GPU, NVIDIA’s profiler Nsight Compute reports, for each kernel, its time and why its warps waited.</p>
+<p><a href="https://docs.nvidia.com/nsight-compute/">NVIDIA’s documentation of Nsight Compute</a></p>
 <p class="takeaway"><strong>Remember:</strong> a block starts only when an SM has room for it, and it keeps that room until it ends.</p>`,
   tryIt: 'Change line 11 to <code>double[5, 1024](a)</code>. How long does the last block wait before it starts?',
   fix: {

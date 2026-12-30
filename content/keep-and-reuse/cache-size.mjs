@@ -32,7 +32,7 @@ export default {
   id: 'cache-size', title: 'How large the cache gets',
   objective: 'Count the bytes that each new word adds to the KV cache, and work out how many words fit.',
   topics: ['context length', 'layer'],
-  intro: `<p>A language model keeps two things for each word. The <strong>key</strong> says what the word offers, and the <strong>value</strong> is what the word passes on to others. The kept keys and values are the <strong>KV cache</strong>. A model works in <strong>layers</strong>, one after the other, and each layer has keys and values of its own.</p>
+  intro: `<p>A language model keeps two things for each word: its key, which says what the word offers, and its value, which the word passes on to others. The kept keys and values are the KV cache. A model works in <strong>layers</strong>, one after the other, and each layer has keys and values of its own.</p>
 <p>Here a small model has two layers, and a text of three words comes one word at a time. A key is one number, and so is a value.</p>
 <ul>
 <li>Line 11 makes room for 2 layers. Each layer has room for 3 words, with 2 numbers for each word. A number of the type <code>np.float32</code> takes 4 bytes.</li>

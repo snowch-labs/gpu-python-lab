@@ -11,7 +11,7 @@ const plain = text => `<pre class="code-block" tabindex="0"><code>${esc(text)}</
 // Both warnings are in the shared introduction, which opens at a learner's first run. They also begin the
 // Source and licences part of every page. Their words are fixed: runtime_pin.py looks for them.
 const WARNINGS = '<p>Use trusted code only. Keep secrets out of the guest, the simulated computer part that runs your programs here.</p>\n';
-const INDEPENDENT = '<p>This is an independent project. NVIDIA did not make, sponsor or endorse it. Your programs run on a simulator, GPGPU-Sim, not on an NVIDIA GPU. NVIDIA, CUDA, GPUDirect, RAPIDS and Nsight are trademarks or registered trademarks of NVIDIA Corporation or its affiliates in the U.S. and other countries. Other names of NVIDIA software, such as cuFile and KvikIO, may be trademarks of NVIDIA too. This course uses the names only to say what it teaches and which programs run here.</p>\n<p>This course is for learning. It may have mistakes, and it comes with no warranty: see the MIT licence. Check NVIDIA\'s documentation before you rely on anything it says about NVIDIA\'s products.</p>\n';
+const INDEPENDENT = '<p>This is an independent project. NVIDIA did not make, sponsor or endorse it. Your programs run on a simulator, GPGPU-Sim, not on an NVIDIA GPU. NVIDIA, CUDA, GPUDirect, RAPIDS and Nsight are trademarks or registered trademarks of NVIDIA Corporation or its affiliates in the U.S. and other countries. Other names of NVIDIA software, such as cuFile, KvikIO and NCCL, may be trademarks of NVIDIA too. This course uses the names only to say what it teaches and which programs run here.</p>\n<p>This course is for learning. It may have mistakes, and it comes with no warranty: see the MIT licence. Check NVIDIA\'s documentation before you rely on anything it says about NVIDIA\'s products.</p>\n';
 const SHELL = ['app-status.css', 'code-runner.css', 'manuals.css', 'runtime-recovery.css', 'course-parts.css'];
 const REPORT = 'https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern';
 
@@ -242,8 +242,8 @@ const runCard = ({picture, task, counts, cycles, timeline}) => `<section class="
 ${picture ? `<div data-compare hidden>${pictures([['Your picture', [], 'yours'], ['Wanted', picture]])}</div>
 ` : ''}${task ? '<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>\n' : ''}<h3 id="output-title">Output</h3>
 <pre class="output" data-output tabindex="0" aria-labelledby="output-title" data-empty="Output appears here after you run the program."></pre>
-${counts || cycles || timeline ? `<section class="counts" data-counts aria-labelledby="counts-title" hidden><h3 id="counts-title">${timeline ? 'The timeline in the model' : 'What the simulated GPU counted'}</h3><div data-counts-body></div>
-<p class="small counts-note">${cycles ? 'These are cycles of this model GPU, not times of a real GPU.' : 'These are counts in this model GPU, not times.'}</p></section>
+${counts || cycles || timeline ? `<section class="counts" data-counts aria-labelledby="counts-title" hidden><h3 id="counts-title">${timeline ? 'The timeline in the model' : cycles ? 'What the model GPU counted' : 'What the simulated GPU counted'}</h3><div data-counts-body></div>
+${timeline ? '' : `<p class="small counts-note">${cycles ? 'These are cycles of the model GPU, not times of a real GPU.' : 'These are counts of the simulated GPU, not times.'}</p>`}</section>
 ` : ''}</div>
 </section>`;
 
@@ -358,7 +358,7 @@ ${steps.map(step).join('\n')}
 <div class="lesson-card">
 ${editor(steps[0].program)}
 </div>
-${runCard({task: true, picture: project.pictures === false ? null : steps[0].wanted.slice(0, 64), counts: steps.some(step => step.counts)})}
+${runCard({task: true, picture: project.pictures === false ? null : steps[0].wanted.slice(0, 64), counts: steps.some(step => step.counts), timeline: steps.some(step => step.timeline)})}
 <p class="project-next"><button type="button" class="button primary" data-next-step hidden>Go to step 2</button></p>
 <div class="lesson-done" data-done hidden><p><strong>Project done.</strong> ${steps.at(-1).pass}</p><a class="button primary" href="${onward.href}">${esc(onward.text)}</a></div>
 </div>

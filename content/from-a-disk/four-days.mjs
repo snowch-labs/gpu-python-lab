@@ -42,7 +42,7 @@ export default {
 </ul>
 <p>The last four lines of Output show the first number of each day, doubled.</p>`,
     program, wanted: [0, 2, 4, 6], shows: '0\n2\n4\n6', lines: 4,
-    timeline: {cards: [{picture: 'rows'}, {picture: 'waited'}], most: 560, refuse: keep({readBytes: {min: 524288}}), hints: ['Each file stops in CPU memory, and is copied twice there before it crosses the link.', 'Turn on <code>model.direct_path</code> where line 17 says, and read each file into its part <code>g</code> with <code>read_into_gpu</code>.']},
+    timeline: {cards: [{picture: 'rows'}, {picture: 'waited'}], most: 560, refuse: keep({readBytes: {min: 524288}}), hints: ['Each file stops in the CPU’s memory, and is copied twice there before it crosses the link.', 'Turn on <code>model.direct_path</code> where line 17 says, and read each file into its part <code>g</code> with <code>read_into_gpu</code>.']},
     again: {find: /np\.full\(n, k, t\)/, put: 'np.full(n, k + 1, t)', wanted: [2, 4, 6, 8], words: 'Output shows the wanted numbers, but not from the files. The page added 1 to every number in the files, and Output was wrong.'},
     explain(got) {
       if (got.length !== 4) return 'The page looks for four numbers in the last four lines of Output, one for each day. Leave the printing as it is.';
@@ -53,5 +53,5 @@ export default {
     solution: [['# Choose the path of the reads.', 'model.direct_path = True'], ['    x = np.fromfile(name, t)\n    g.copy_to_device(x)', '    read_into_gpu(\n        name, g)']],
     pass: 'The four files go straight from the disk into their parts of <code>d</code>. The run takes about 535 µs in the model instead of 644 µs, and the disk’s fixed cost is most of what is left.',
   },
-  done: 'This was the last page of the chapter "From a disk", and of the part "Getting data to the GPU". You can follow data from a disk to the GPU, and choose the shorter path.',
+  done: 'This was the last page of the chapter “From a disk”, and of the part “Getting data to the GPU”. You can follow data from a disk to the GPU, and choose the shorter path.',
 };

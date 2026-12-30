@@ -5,7 +5,7 @@ import {RUNS} from './runs.mjs';
 const run = RUNS.pinned, [first, second] = run.rows.in;
 export default {
   id: 'pinned', title: 'Pinned memory',
-  objective: 'See why a copy from ordinary CPU memory takes longer than a copy from pinned memory.',
+  objective: 'See why a copy from the CPU’s ordinary memory takes longer than a copy from pinned memory.',
   topics: ['pinned memory', 'pageable memory'],
   intro: `<p>The CPU’s operating system may move an ordinary array to another place in memory, or out to the disk, at any time. Such memory is called <strong>pageable memory</strong>. NumPy arrays live there.</p>
 <p>The GPU cannot copy from memory that may move. So the driver first copies the array into a buffer of its own that stays in place, and the GPU copies from there.</p>
@@ -41,7 +41,7 @@ print(f'pinned: {us(a, b)} µs')
   why: {
     A: '<strong>Yes, A.</strong> The copy from pageable memory moves the bytes twice: first into the driver’s pinned buffer, then over the link.',
     B: '<strong>Not quite: it is A.</strong> Pinned memory is what the GPU copies from. Pageable memory must first be copied into the driver’s pinned buffer.',
-    C: '<strong>Not quite: it is A.</strong> The link is the same, but the copy from pageable memory has a step before it: a copy inside CPU memory.',
+    C: '<strong>Not quite: it is A.</strong> The link is the same, but the copy from pageable memory has a step before it: a copy inside the CPU’s memory.',
     '': '<strong>The answer is A.</strong> The copy from pageable memory moves the bytes twice: first into the driver’s pinned buffer, then over the link.',
   },
   timeline: {
@@ -54,18 +54,18 @@ print(f'pinned: {us(a, b)} µs')
     {from: 13, to: 15, until: first[0], say: 'Before any byte crosses the link, the CPU copies the 4 MB into the driver’s pinned buffer. In the model the CPU copies 20 GB/s, so that takes 210 µs.'},
     {from: 15, to: 17, until: first[1], say: 'Then the bytes cross the link: 10 µs of fixed cost and 133 µs for 4 MB at 31.5 GB/s. Output shows 353 µs in all.'},
     {from: 19, to: 21, until: first[1], say: 'This array is made in pinned memory. Filling it is ordinary work of the CPU, as for any array.'},
-    {from: 22, to: 25, until: second[1], say: 'The GPU copies straight from it. There is no copy inside CPU memory first, so this copy takes 143 µs.'},
+    {from: 22, to: 25, until: second[1], say: 'The GPU copies straight from it. There is no copy inside the CPU’s memory first, so this copy takes 143 µs.'},
   ],
   after: `<h3>Where does the time go?</h3>
-<p>A copy from pageable memory pays twice for its bytes: once inside CPU memory, and once over the link. Here the first step takes longer than the second.</p>
-<p>There is a second cost. During a copy from pageable memory the CPU is busy, so it cannot get the next piece of work ready. The next lesson shows why that matters.</p>
+<p>A copy from pageable memory pays twice for its bytes: once inside the CPU’s memory, and once over the link. Here the first step takes longer than the second.</p>
+<p>There is a second cost. During a copy from pageable memory the CPU is busy, so it cannot get the next piece of work ready. The chapter’s task shows why that matters.</p>
 <h3>What removes it</h3>
 <p>Keep data that crosses the link often in pinned memory, and fill it there. <code>cuda.pinned_array</code> works like <code>np.empty</code>, and the result is a NumPy array.</p>
 <p>Pinned memory cannot be moved, so the operating system has less memory to share out. Pin the buffers that cross the link, not every array.</p>
 <h3>On your own machine (optional)</h3>
 <p>With an NVIDIA GPU, time this program there. A real driver copies pageable memory in pieces, and sends each piece over the link while it copies the next. So the difference is smaller than the model’s two steps, but it is there. In Nsight Systems, a copy from pageable memory is marked as such.</p>
-<p class="takeaway"><strong>Remember:</strong> a copy from pageable memory first copies the bytes inside CPU memory. Copy from pinned memory to skip that step.</p>`,
-  tryIt: 'Set the speed of the copy inside CPU memory to 60 GB/s: add <code>from course import model</code> and <code>model.pageable_gbps = 60</code> after line 2. How much does pinned memory save now?',
+<p class="takeaway"><strong>Remember:</strong> a copy from pageable memory first copies the bytes inside the CPU’s memory. Copy from pinned memory to skip that step.</p>`,
+  tryIt: 'Set the speed of the copy inside the CPU’s memory to 60 GB/s: add <code>from course import model</code> and <code>model.pageable_gbps = 60</code> after line 2. How much does pinned memory save now?',
   fix: {
     goal: 'The program doubles an array and adds 1, four times, copying it to the GPU and back each time. Output should show <code>[31. 31.]</code>. Make it take less than 200 µs in the model. Keep the four copies each way.',
     program: `from numba import cuda
@@ -92,7 +92,7 @@ print(x[:2])
     solution: [['x = np.empty(', 'x = cuda.pinned_array(']],
     timeline: {cards: [{picture: 'rows'}], most: 200, refuse: keep({in: 4, out: 4, inBytes: {min: 524288}}), hints: ['Each copy still goes through the driver’s buffer first.', 'Make <code>x</code> with <code>cuda.pinned_array</code> in place of <code>np.empty</code>.']},
     again: {find: /x\[:\] = 1/, put: 'x[:] = 2', wanted: '[47. 47.]', words: 'Output shows the wanted numbers for an array of ones, but not for others. The page put 2 in every place, and Output was wrong.'},
-    pass: 'The eight copies now start from pinned memory, so none of them is copied inside CPU memory first.',
+    pass: 'The eight copies now start from pinned memory, so none of them is copied inside the CPU’s memory first.',
   },
   done: 'You can tell pageable from pinned memory, and copy from pinned memory.',
 };

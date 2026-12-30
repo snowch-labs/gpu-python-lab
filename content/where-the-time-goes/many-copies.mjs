@@ -9,13 +9,14 @@ export default {
   objective: 'Find out why 100 small copies take longer than one large copy of the same bytes.',
   topics: ['copy overhead'],
   intro: `<p>Before a kernel can use an array, the array travels from the CPU’s memory to the GPU’s memory, over the link between them. A result travels back the same way.</p>
-<p>In the model of this part, a copy over the link costs two things. Starting it takes a fixed time, whatever its size. Then each byte takes time, as fast as the link carries it.</p>
+<p>This part times programs in a model of a machine: copies, kernels and reads, from a few stated numbers. It is not the model GPU of the chapters “Inside the GPU” and “Comparing two programs fairly”, which counts the cycles of each instruction. Here a kernel takes a fixed 20 µs, whatever it does.</p>
+<p>In this model a copy over the link costs two things. Starting it takes a fixed time, whatever its size. Then each byte takes time, as fast as the link carries it. And from an ordinary NumPy array, the CPU first copies the bytes once itself. The chapter “Copy while the GPU works” shows why.</p>
 <ul>
 <li>Lines 14 to 17 copy 100 arrays of 4 KB, one by one.</li>
 <li>Lines 20 to 23 join them into one array of 400 KB, and copy that once.</li>
 </ul>
 <p>The program times both parts with <strong>events</strong>, marks that the GPU reaches when the work before them is done. Here the times come from the model, not from a GPU.</p>
-<figure class="intro-picture">${pathPicture('The path of an array: from the memory of the CPU, over the link, into the memory of the GPU, where a kernel uses it. A result goes back the same way.')}
+<figure class="intro-picture">${pathPicture('The path of an array: from the CPU’s memory, over the link, into the GPU’s memory, where a kernel uses it. A result goes back the same way.')}
 <figcaption>Every copy crosses the link between the two memories.</figcaption></figure>`,
   program: `from numba import cuda
 import numpy as np
@@ -63,12 +64,12 @@ print(f'one copy: {us(a, b)} µs')
     {from: 24, to: 24, until: run.total, say: 'Output shows the two times: about 1,030 µs and 43 µs, for the same bytes.'},
   ],
   after: `<h3>Where does the time go?</h3>
-<p>The time of a copy that does not depend on its size is called the <strong>copy overhead</strong>. On a real machine it is a few microseconds. Here the model takes 10 µs, a number chosen for teaching.</p>
+<p>The time of a copy that does not depend on its size is called the <strong>copy overhead</strong>. Here the model takes 10 µs, a number chosen for teaching. On a real machine it is usually smaller: step 4 shows how to time it there.</p>
 <p>So count the copies as well as the bytes. Many small copies can cost more than the bytes they move.</p>
 <h3>What removes it</h3>
 <p>Join small arrays into one on the CPU, and copy that once. The bytes still cross the link, but they cross together, and the fixed cost is paid once.</p>
 <h3>On your own machine (optional)</h3>
-<p>You need a computer with an NVIDIA GPU for this part. Time the two parts of this program there, with the same events. Run them once first, so that the start of the GPU is not counted. Each <code>cuda.to_device</code> also makes room in GPU memory, so the difference divided by 99 is that and the copy overhead together.</p>
+<p>You need a computer with an NVIDIA GPU for this part. Time the two parts of this program there, with the same events. Run them once first, so that the start of the GPU is not counted. Each <code>cuda.to_device</code> also makes room in the GPU’s memory, so the difference divided by 99 is that and the copy overhead together.</p>
 <p class="takeaway"><strong>Remember:</strong> each copy has a fixed cost. Join many small copies into one.</p>`,
   tryIt: 'Make the parts larger: <code>np.ones(65536, np.float32)</code> on line 12. Now the bytes count more than the fixed cost. How close are the two times?',
   fix: {

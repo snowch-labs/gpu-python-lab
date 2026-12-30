@@ -45,14 +45,15 @@ print(out.copy_to_host())
     {from: 8, to: 8, hold: found, reads: all.map(i => [i, 'a', i + 1]), stores: all.map(i => [i, 'out', i]), arrays: {a: stored, out: found}, say: 'Each thread reads the place on its right, and stores what it finds in <code>out</code>. The numbers of line 7 are all there. Thread 3 reads place 4, which still holds the 0 from the start.'},
     {from: 15, to: 15, arrays: {a: stored, out: found}, say: 'The array <code>out</code> is copied back to the CPU’s memory. Each thread found the number of its neighbour.'},
   ],
-  after: `<h3>A wait after every line</h3>
+  after: `<h3>Why are all numbers there before line 8?</h3>
 <p>Picture a wait after every line of the kernel. The threads of a warp wait there, until all of them have finished the line. Then the warp goes on to the next line together.</p>
 <p>So the order of the lines decides what a thread finds. A number stored on one line is there for every thread of the warp on the next line.</p>
 <p>The wait is inside one warp only. Other warps go on by themselves.</p>
 <h3>Why warps?</h3>
 <p>The threads of a warp run the same line, each with its own numbers. So the SM needs to read and start each line only once for 32 threads.</p>
-<p>How many cores an SM has depends on the GPU, often 64 or 128. An SM can hold more threads than it has cores, because its warps take turns.</p>
-<p>This is how to picture it. Some real GPUs let the threads of a warp go on by themselves. When a result depends on the wait, the program needs a real one, and chapter 3 shows it.</p>
+<p>How many cores an SM has depends on the GPU. An SM can hold more threads than it has cores, because its warps take turns.</p>
+<p><a href="https://docs.nvidia.com/cuda/cuda-programming-guide/">NVIDIA’s CUDA programming guide</a></p>
+<p>This is how to picture it. Some real GPUs let the threads of a warp go on by themselves. When a result depends on the wait, the program needs a real one, and the chapter “Threads that work together” shows it.</p>
 <p class="takeaway"><strong>Remember:</strong> picture a wait after every line, until all threads of the warp have finished it.</p>`,
   tryIt: 'Swap lines 7 and 8, so that each thread reads before it stores. What does each thread find now?',
   fix: {
@@ -78,7 +79,7 @@ print(out.copy_to_host())
     hints: ['Which line stores the squares, and which line reads them? In which order does the warp run these two lines?', 'Picture the wait after each line. All squares must be in <code>sq</code> before a thread reads the square of its neighbour.'],
     solution: [['    out[i] = sq[i] + sq[i + 1]\n    sq[i] = a[i] * a[i]', '    sq[i] = a[i] * a[i]\n    out[i] = sq[i] + sq[i + 1]']],
     again: {find: /\[1, 2, 3, 4\]/, put: '[2, 1, 5, 3]', wanted: '[ 5 26 34  9]', words: 'Output shows the wanted text, but the kernel did not add the squares. The page put other numbers in the array <code>a</code>, and Output was wrong.'},
-    pass: 'All four squares are stored on line 7. So on line 8 every thread finds the square of its neighbour. On a real GPU, this program would also need the real wait of chapter 3.',
+    pass: 'All four squares are stored on line 7. So on line 8 every thread finds the square of its neighbour. On a real GPU, this program would also need the real wait of the chapter “Threads that work together”.',
   },
   done: 'You can tell what each thread of a warp finds, line by line.',
 };

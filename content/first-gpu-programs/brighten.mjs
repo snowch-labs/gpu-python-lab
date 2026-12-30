@@ -51,5 +51,5 @@ export default {
     solution: [['        out[i] = a[i]', '        out[i] = min(4 * a[i], 255)'], ['brighten[2, 8](a, out)', 'brighten[8, 8](a, out)']],
     pass: 'Your kernel ran in one thread for each pixel, and all pixels were ready after one launch. Programs brighten real photos in the same way, with millions of pixels.',
   },
-  done: 'This was the last page of chapter 1. You can start threads in blocks, give each thread its own place, and work on a whole array.',
+  done: 'This was the last page of the chapter “Your first GPU programs”. You can start threads in blocks, give each thread its own place, and work on a whole array.',
 };

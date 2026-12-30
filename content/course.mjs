@@ -87,6 +87,7 @@ import blurPicture from './projects/blur.mjs';
 import blurOnTwo from './projects/blur-on-two.mjs';
 import slowKernel from './projects/slow-kernel.mjs';
 import nextCharacters from './projects/next-characters.mjs';
+import feedFromDisk from './projects/feed-from-disk.mjs';
 
 const course = {
   name: 'GPU Programming in Python',
@@ -153,11 +154,11 @@ const course = {
       lead: 'Keep the keys and values that the next word needs again, start with the whole prompt at once, and work out how many words fit in memory.',
       lessons: [sameKeys, promptFirst, eightBits, cacheSize], task: keptWords},
     {folder: 'again-and-again', title: 'Fewer kernel launches',
-      lead: 'Count the starts of each step, join small kernels, and group the words of each expert so that it starts once.',
+      lead: 'Count the launches of each step, join small kernels, and group the words of each expert so that it starts once.',
       lessons: [countStarts, joinKernels, experts], task: groupWords},
   ],
   // The optional project at the end of a part, in a row of its own. `part` is the place of the part in plan.mjs, from 0.
-  projects: [blurPicture, slowKernel, blurOnTwo, nextCharacters],
+  projects: [blurPicture, slowKernel, feedFromDisk, blurOnTwo, nextCharacters],
 };
 
 // A chapter's number is its place in the plan, and a lesson's number is its place in the chapter.

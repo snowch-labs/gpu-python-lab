@@ -7,7 +7,7 @@ export default {
   objective: 'Add up the numbers of each block in shared memory.',
   topics: ['reduction'],
   // The picture leaves the two totals open, because they are the question.
-  intro: `<p>Often a program needs one total for each group of numbers, such as one for each day. In this program the threads add their numbers to <code>s</code>. This place is in shared memory, the small memory that the threads of one block share. An SM, short for streaming multiprocessor, is a group of cores that runs a block.</p>
+  intro: `<p>Often a program needs one total for each group of numbers, such as one for each day. In this program the threads add their numbers to <code>s</code>. This place is in shared memory, the small memory that the threads of one block share. An SM is a group of cores that runs a block.</p>
 <ul>
 <li>Lines 10 and 11: one thread of each block sets the total to 0.</li>
 <li>Line 13: each thread adds its number. No other thread can change the place in between.</li>
@@ -48,7 +48,7 @@ print(out.copy_to_host())
     C: '<strong>Yes, C.</strong> Each block has a total of its own. Block 0 adds 1 and 2, and block 1 adds 3 and 4.',
     '': '<strong>The answer is C.</strong> Each block has a total of its own. Block 0 adds 1 and 2, and block 1 adds 3 and 4.',
   },
-  mapIntro: 'Watch the two totals in shared memory. SM is short for streaming multiprocessor, the group of cores that runs a block.',
+  mapIntro: 'Watch the two totals in shared memory.',
   map,
   places: [
     {from: 6, to: 7, shared: ['?', '?'], say: 'Each block gets one place in shared memory. The question mark means: nobody knows which number is there.'},

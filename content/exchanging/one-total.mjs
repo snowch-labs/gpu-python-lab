@@ -5,7 +5,7 @@ export default {
   id: 'one-total', title: 'Share one total',
   objective: 'Give both GPUs the total of all values, from the part sum of each GPU.',
   topics: ['all-reduce'],
-  intro: `<p>Two GPUs have added up eight values, each GPU its own half. The part sum of GPU 0 is 10, in <code>t0</code>, and the part sum of GPU 1 is 26, in <code>t1</code>. Now both GPUs need the total of all eight values. When every GPU ends with the same total, this is called an all-reduce.</p>
+  intro: `<p>Two GPUs have added up eight values, each GPU its own half. The part sum of GPU 0 is 10, in <code>t0</code>, and the part sum of GPU 1 is 26, in <code>t1</code>. Now both GPUs need the total of all eight values. When every GPU ends with the same total, this is called an <strong>all-reduce</strong>.</p>
 <p>Each GPU gets the part sum of the other GPU, straight with peer access, in a small array: <code>r0</code> on GPU 0 and <code>r1</code> on GPU 1. Then the kernel <code>add</code> adds that part sum to the part sum of its own GPU.</p>
 <figure class="intro-picture">${gpusPicture(map, {values: {t0: [10], t1: [26]}}, 'GPU 0 holds t0 with 10. GPU 1 holds t1 with 26.')}
 <figcaption>Each GPU has the part sum of its own half.</figcaption></figure>`,
@@ -56,7 +56,8 @@ print(t1.copy_to_host())
   after: `<h3>Why do both GPUs need the total?</h3>
 <p>Often each GPU goes on working with the total, for example to compare each of its own values with the mean. With the total on both GPUs, neither GPU has to wait for the CPU.</p>
 <p>The order matters. Both part sums crossed before either GPU added. If GPU 0 had added first and GPU 1 copied <code>t0</code> after that, GPU 1 would get 36 in place of 10, and add too much.</p>
-<p>With two GPUs, an all-reduce is two copies, one in each direction, and two additions. Real programs often use a library for this, and with more GPUs they pass the parts round in a ring. The idea stays the same: in the end, every GPU has the same total.</p>
+<p>With two GPUs, an all-reduce is two copies, one in each direction, and two additions. Real programs often use a library for this, such as NVIDIA’s NCCL. With more GPUs, it can pass the parts round in a ring. The idea stays the same: in the end, every GPU has the same total.</p>
+<p><a href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/">NVIDIA’s documentation of NCCL</a></p>
 <p class="takeaway"><strong>Remember:</strong> in an all-reduce each GPU gets the part sums of the others and adds them to its own. Let all part sums cross before any GPU adds.</p>`,
   tryIt: 'Change <code>np.array([26])</code> to <code>np.array([5])</code>. Which total do both GPUs get now?',
   fix: {

@@ -54,5 +54,5 @@ export default {
     solution: [['cm[i] // 2.54', 'cm[i] / 2.54'], ['inch[2, 4]', 'inch[2, 5]'], ['same = got == want', 'same = np.isclose(got, want)']],
     pass: 'You found a missing result, a wrong operator and a test that was too strict. You can use the same steps for any kernel: mark, run, compare.',
   },
-  done: 'This was the last page of chapter 4. You can find out where a kernel goes wrong, and tell a fault from rounding.',
+  done: 'This was the last page of the chapter “Finding faults in a kernel”. You can find out where a kernel goes wrong, and tell a fault from rounding.',
 };

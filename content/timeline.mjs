@@ -104,7 +104,9 @@ export function drawTimeline(box, map) {
 // The model's numbers as the runtime declares them (runtime-gpu, timeline.py). A goal in time is for
 // the program with these numbers: a program that changes them could meet any goal.
 export const MODEL = {link_gbps: 31.5, copy_cost_us: 10, pageable_gbps: 20, kernel_us: 20, clock_mhz: 1410, cpu_us_per_mb: 200, disk_gbps: 7, disk_latency_us: 100};
-export const changedNumbers = (model = {}) => Object.keys(MODEL).filter(name => model[name] !== MODEL[name]);
+export const changedNumbers = model => Object.keys(MODEL).filter(name => model[name] !== MODEL[name]);
+// Names in a sentence: a, b and c.
+export const listed = names => names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
 
 // What a goal keeps, counted in the operations of the run: copies to and from the GPU, launches,
 // calls of model.prepare, and the bytes of CPU work, of copies to the GPU and of reads from the disk.

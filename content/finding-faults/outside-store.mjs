@@ -47,7 +47,7 @@ print(room.copy_to_host())
     {from: 15, to: 15, arrays: {room: PUSHED}, say: 'Output shows two faults. The first place of <code>out</code> has no result, and the mark behind <code>out</code> is gone.'},
   ],
   after: `<h3>What happens without the room?</h3>
-<p>The simulated GPU of this course checks every store, so it would stop the program with an error message. A real GPU often says nothing. Then the 4 goes to a place behind the array. If another array of the program stands there, one of its numbers is now wrong.</p>
+<p>Then the 4 goes to the place just behind the array. The simulated GPU of this course notices a store so close to the end, and stops the program with an error message. It does not notice every store outside an array: one far from it can go unseen. A real GPU often says nothing, and stores the 4 there. If another array of the program stands in that place, one of its numbers is now wrong.</p>
 <p>So print the room on both sides while you test a kernel. When the marks at both ends are still there, no thread stored in the places next to the array.</p>
 <p>One mistake leaves both marks as they are. In a kernel <code>out[-1]</code> is the last place of <code>out</code>, as in every Python list. So with <code>out[i - 1]</code> the results stay inside the array, but they stand in the wrong places.</p>
 <p>A store or a read outside an array is also called <strong>out of bounds</strong>.</p>

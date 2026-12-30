@@ -66,8 +66,9 @@ print(out.copy_to_host().sum())
     {from: 18, to: 18, work: false, say: 'The block waits until every number is in shared memory, because a thread reads the numbers of its neighbours.'},
     {from: 20, to: 20, work: true, count: 0, say: 'Each thread reads three numbers from shared memory. This needs no requests.'},
   ],
-  after: `<p>When neighbouring threads need the same values, each read from main memory asks again. Read each value once into shared memory, and let the threads take their neighbours from there.</p>
-<p>Shared memory has room for only a few thousand numbers in each block, so this works for values that the threads of one block share.</p>
+  after: `<h3>Why does line 8 ask for the same pieces again?</h3>
+<p>When neighbouring threads need the same values, each read from the GPU’s memory asks again. Read each value once into shared memory, and let the threads take their neighbours from there.</p>
+<p>Shared memory is small: each block usually has some tens of thousands of bytes, about ten thousand numbers of 4 bytes. So this works for values that the threads of one block share.</p>
 <p class="takeaway"><strong>Remember:</strong> a value that several threads need is best read once into shared memory.</p>`,
   tryIt: 'In <code>smooth</code>, take out <code>a[i-1] + </code> on line 8. How many requests does line 8 make for both warps now?',
   fix: {

@@ -86,7 +86,7 @@ export function blocksPicture({blocks, sms = 2, cycles}, {at, label = ''} = {}) 
   const most = Math.max(1, ...lanes.map(own => own.length)), high = most > 8 ? 12 : 20, x = cycle => LEFT + WIDE * cycle / end;
   let body = '', y = 0;
   lanes.forEach((own, sm) => {
-    body += `<text x="${LEFT}" y="${y + 15}" class="t">SM ${sm + 1}</text>`;
+    body += `<text x="${LEFT}" y="${y + 15}" class="t">SM ${sm}</text>`;
     y += 21;
     for (const lane of own.length ? own : [[]]) {
       for (const {block, start, end: over} of lane) {
@@ -129,7 +129,7 @@ export function barsPicture(items, {unit = 'cycles', whole, label = ''} = {}) {
 export function cachePicture({name = 'a', has = ['memory'], way = []}, label = '') {
   const at = {memory: [160, 226], L2: [160, 146], 0: [81, 58], 1: [239, 58]};
   const slot = (place, new_) => { const [x, y] = at[place], on = has.includes(place); return `<g class="cell${new_ ? ' is-new' : ''}"><rect x="${x - 34}" y="${y}" width="68" height="28" rx="4"${on ? '' : ' class="is-empty"'}/>${on ? `<text x="${x}" y="${y + 19}">${name}</text>` : ''}</g>`; };
-  const sm = (k, x) => `<rect class="unit" x="${x}" y="8" width="146" height="88" rx="8"/><text class="t" x="${x + 10}" y="27">SM ${k + 1}</text><text class="s" x="${x + 73}" y="50" text-anchor="middle">L1 cache</text>`;
+  const sm = (k, x) => `<rect class="unit" x="${x}" y="8" width="146" height="88" rx="8"/><text class="t" x="${x + 10}" y="27">SM ${k}</text><text class="s" x="${x + 73}" y="50" text-anchor="middle">L1 cache</text>`;
   const arrows = way.map(([from, to]) => { const [x, y] = at[from], [u, v] = at[to]; return `<path class="move is-on" d="M${x} ${y - 3}L${u} ${v + 33}" marker-end="url(#cache-tip)"/>`; }).join('');
   return `<svg class="gpu-map cache-map" viewBox="0 0 320 266" role="img" aria-label="${esc(label)}"><defs><marker id="cache-tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
 <rect class="chip" x="1" y="1" width="318" height="190" rx="12"/>${sm(0, 8)}${sm(1, 166)}

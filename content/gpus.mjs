@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // The picture of the CPU and two GPUs, each with its own memory, for the lessons about two GPUs.
 // `map` has `gpus: 2`, `cpu`, the arrays in the CPU's memory, and `gpu`, two lists with the arrays
-// in the memory of GPU 0 and of GPU 1. An array is {name, length}, and it keeps its place in every
+// in GPU 0’s memory and in GPU 1’s memory. An array is {name, length}, and it keeps its place in every
 // picture of the lesson. A place in the lesson can hold:
 //   values  the values of the arrays, by name. An array without values is not there yet
 //   on      the number of the selected GPU

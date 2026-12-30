@@ -12,9 +12,9 @@ const mix = (vals, {all = false, scores = true, values = true, swap = false} = {
   return Math.round(e.reduce((s, x, j) => s + x / t * (values ? vals[j] : 1), 0));
 });
 const wanted = mix(VALS), row = numbers => `[${numbers.map(n => `${n}.`).join(' ')}]`, same = (a, b) => String(a) === String(b);
-const program = `from numba import cuda
+const program = `import math
+from numba import cuda
 import numpy as np
-import math
 
 @cuda.jit
 def look(q, k, v, out):
@@ -84,5 +84,5 @@ export default {
       ['    # 2. Add the part of word j to\n    # the mix of word w.\n', '    m = e / t[0] * v[j]\n    cuda.atomic.add(out, w, m)\n']],
     pass: 'Each block gave its word a mix of the values of the words up to it. A later word added 0, because its <code>e</code> stayed 0, so it took no part of the total. The rule that leaves out the later words is called a <strong>causal mask</strong>.',
   },
-  done: 'This was the last page of this chapter. You can turn scores into probabilities, keep softmax from numbers that are too large, and let words look at each other as attention does.',
+  done: 'This was the last page of the chapter “Attention”. You can turn scores into probabilities, keep softmax from numbers that are too large, and let words look at each other as attention does.',
 };

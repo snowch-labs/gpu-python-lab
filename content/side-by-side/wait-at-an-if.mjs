@@ -51,10 +51,10 @@ print(seen.copy_to_host())
     {from: 11, to: 11, hold: [12, 12, 12, 12], stores: all.map(i => [i, 'seen', i]), arrays: {done: [12], seen: [12, 12, 12, 12]}, say: 'Both sides are done, and the warp is together again. Each thread reads <code>done[0]</code>, finds 12, and stores it.'},
     {from: 18, to: 18, arrays: {done: [12], seen: [12, 12, 12, 12]}, say: 'The array <code>seen</code> is copied back to the CPU’s memory. The four numbers show that no thread ran ahead.'},
   ],
-  after: `<h3>Threads that skip a line wait</h3>
+  after: `<h3>Why does every thread find 12?</h3>
 <p>The warp runs one side of the <code>if</code> after the other, so it needs the time of both sides. Which side comes first is up to the GPU. Here the result is the same either way.</p>
 <p>When all threads of a warp take the same way, nobody waits, and the other side costs no time.</p>
-<p>This is how to picture it. Some real GPUs let the threads of a warp go on by themselves. When a result depends on the wait, the program needs a real one, and chapter 3 shows it.</p>
+<p>This is how to picture it. Some real GPUs let the threads of a warp go on by themselves. When a result depends on the wait, the program needs a real one, and the chapter “Threads that work together” shows it.</p>
 <p class="takeaway"><strong>Remember:</strong> when the threads of a warp take different ways, the threads that skip a line wait for the others.</p>`,
   tryIt: 'Change <code>i &lt; 2</code> to <code>i &lt; 4</code>. All four threads take the same way now. What does each thread find in <code>done[0]</code>?',
   fix: {

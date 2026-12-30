@@ -7,10 +7,10 @@ const run = RUNS.through_the_cpu, [read] = run.rows.disk, [, staged] = run.rows.
 export default {
   id: 'through-the-cpu', title: 'From a disk, through the CPU',
   objective: 'Follow a file from the disk to the GPU, and see what part of the time the read through the CPU takes.',
-  topics: ['read through the CPU', 'size of a read'],
-  intro: `<p>Data often starts on a disk. A program opens the file, reads its bytes into CPU memory, makes an array of them, and copies the array to the GPU.</p>
-<figure class="intro-picture">${pathPicture('The path of a file: from the disk into the memory of the CPU, then over the link into the memory of the GPU.', {disk: true})}
-<figcaption>Without help, every byte from the disk goes through the memory of the CPU.</figcaption></figure>
+  topics: ['page cache', 'read size'],
+  intro: `<p>Data often starts on a disk. A program opens the file, reads its bytes into the CPU’s memory, makes an array of them, and copies the array to the GPU.</p>
+<figure class="intro-picture">${pathPicture('The path of a file: from the disk into the CPU’s memory, then over the link into the GPU’s memory.', {disk: true})}
+<figcaption>Without help, every byte from the disk goes through the CPU’s memory.</figcaption></figure>
 <p>The runtime has a simulated disk, <code>/disk</code>, and the model times each read from it. In the model the disk reads 7 GB/s, what fast drives are sold as, and each read has a fixed cost of 100 µs.</p>`,
   program: `from numba import cuda
 import numpy as np
@@ -54,8 +54,8 @@ print(d[:3].copy_to_host())
     {from: 18, to: 19, until: run.total, say: 'The kernel takes 20 µs, and three numbers come back. The SMs waited 146 µs for the file.'},
   ],
   after: `<h3>Where does the time go?</h3>
-<p>A file that goes to the GPU <strong>through the CPU</strong> is copied in CPU memory before it crosses the link: out of the file’s buffer, and into the driver’s buffer. The read from the disk comes first and takes the longest.</p>
-<p>In the model, each read pays the fixed cost of the disk. So the <strong>size of a read</strong> matters as much as for a copy: a file read in many small parts pays it many times.</p>
+<p>A file that goes to the GPU through the CPU is copied in the CPU’s memory before it crosses the link: out of the file’s buffer, which the operating system calls the <strong>page cache</strong>, and into the driver’s buffer. The read from the disk comes first and takes the longest.</p>
+<p>In the model, each read pays the fixed cost of the disk. So the <strong>read size</strong> matters as much as for a copy: a file read in many small parts pays it many times.</p>
 <p>A real system softens this. Python and the operating system read ahead, so many small reads in a row seldom each wait for the disk. Reads that jump around the file still do.</p>
 <h3>What removes it</h3>
 <ul>
@@ -65,7 +65,7 @@ print(d[:3].copy_to_host())
 </ul>
 <h3>On your own machine (optional)</h3>
 <p>Time <code>f.read()</code> on a large file of your own. Read it twice: the second time the operating system usually has it in memory already, so it is much faster. A fair measure of a disk starts with the file not in memory.</p>
-<p class="takeaway"><strong>Remember:</strong> a file on its way to the GPU through the CPU is read, copied twice in CPU memory, then copied over the link. Read it in large parts.</p>`,
+<p class="takeaway"><strong>Remember:</strong> a file on its way to the GPU through the CPU is read, copied twice in the CPU’s memory, then copied over the link. Read it in large parts.</p>`,
   tryIt: 'Make the file 8 times larger, <code>n = 1 &lt;&lt; 18</code> on line 10, and 1024 blocks on line 18. Which part of the run grows the most?',
   fix: {
     goal: 'The program reads the file 4 KB at a time. Output should show <code>[2. 2. 2.]</code>. Make the run take less than 300 µs in the model, with the same file.',

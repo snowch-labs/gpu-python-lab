@@ -59,6 +59,7 @@ print(h[:2])
 <p>Putting both in the same stream works too. Use an event when the two must be in different streams, for example to overlap with other work.</p>
 <h3>On your own machine (optional)</h3>
 <p>A real GPU gives no error for a missing wait: it gives a wrong result, sometimes. NVIDIA’s Compute Sanitizer has a tool, racecheck, for races on shared memory inside a kernel. For the order of streams, the safest check is to read the program as this lesson does.</p>
+<p><a href="https://docs.nvidia.com/compute-sanitizer/">NVIDIA’s documentation of Compute Sanitizer</a></p>
 <p class="takeaway"><strong>Remember:</strong> work in two streams has no order. When one stream needs what another made, record an event in the first, and make the second wait for it.</p>`,
   tryIt: 'Put the kernel in stream <code>s</code>: <code>work[128, 256, s](d)</code> on line 17. Which missing wait does the runtime still report?',
   fix: {

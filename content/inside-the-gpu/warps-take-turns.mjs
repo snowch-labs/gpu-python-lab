@@ -8,7 +8,7 @@ export default {
   objective: 'Run one warp and then eight on the same SM, and compare their cycles.',
   topics: ['scheduler'],
   intro: `<p>An SM is a group of cores that runs the threads of a block. The threads run in groups of 32, called warps, and the threads of a warp run each instruction together. An instruction is one small step of the kernel, such as one multiplication.</p>
-<p>A <strong>cycle</strong> is one tick of the GPU’s clock. The model GPU on this page counts the cycles of each launch.</p>
+<p>A cycle is one tick of the GPU’s clock. The model GPU on this page counts the cycles of each launch.</p>
 <p>The kernel works out how much money is saved after 20 years, when it grows by 5% each year. So each thread multiplies 20 times, one after the other.</p>
 <ul>
 <li>Line 13 lets the loop go round twice: first with 32 savings, then with 256.</li>
@@ -62,6 +62,9 @@ for n in (32, 256):
   after: `<h3>Why does a GPU want so many threads?</h3>
 <p>One warp leaves an SM with nothing to do in most cycles. More warps fill these cycles. The SM keeps many warps at the same time and can change from one to another in each cycle.</p>
 <p>This goes well as long as there are free cycles. With very many warps, a warp that is ready has to wait for its turn, and the launch takes longer.</p>
+<h3>On your own machine (optional)</h3>
+<p>On a real GPU, NVIDIA’s profiler Nsight Compute reports, for each kernel, its time and why its warps waited.</p>
+<p><a href="https://docs.nvidia.com/nsight-compute/">NVIDIA’s documentation of Nsight Compute</a></p>
 <p class="takeaway"><strong>Remember:</strong> while one warp waits, another can work. So many warps take hardly longer than one.</p>`,
   tryIt: 'Change 256 in line 13 to 1024. That is 32 times the work of the first launch. How many times the cycles does it take?',
   fix: {
