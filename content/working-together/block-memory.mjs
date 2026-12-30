@@ -56,7 +56,7 @@ print(out.copy_to_host())
   ],
   after: `<h3>When does shared memory help?</h3>
 <p>Threads use it for numbers that only their own block needs, and only for a short time. The way to it is shorter than the way to the GPU’s memory. When an SM holds several blocks, each block gets a part of its own.</p>
-<p>It is small: a block can have some tens of thousands of bytes, about ten thousand numbers. When the block has ended, your program cannot read it any more. So store the results in the GPU’s memory.</p>
+<p>It is small: a block usually has some tens of thousands of bytes, about ten thousand numbers of 4 bytes. When the block has ended, your program cannot read it any more. So store the results in the GPU’s memory.</p>
 <p class="takeaway"><strong>Remember:</strong> each block has its own shared memory. Use <code>cuda.threadIdx.x</code> for a place in it, because this number starts at 0 in every block.</p>`,
   tryIt: 'Change <code>1 - t</code> to <code>t</code>. What does each thread find in shared memory now?',
   fix: {

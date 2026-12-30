@@ -53,9 +53,9 @@ test('every page has its own Source and licences: the two warnings first, then w
   }
 });
 // The names of NVIDIA and its products. content/README.md lists the same names.
-const OTHERS = /nvidia|cuda|gpudirect|cufile|kvikio|rapids|magnum|nsight/i;
+const OTHERS = /nvidia|cuda|gpudirect|cufile|kvikio|rapids|magnum|nsight|nccl/i;
 test('the pattern of the names of others catches each of them', () => {
-  for (const title of ['NVIDIA', 'CUDA streams', 'GPUDirect Storage', 'cuFile', 'KvikIO', 'RAPIDS', 'Magnum IO', 'Nsight Systems']) assert.match(title, OTHERS, title);
+  for (const title of ['NVIDIA', 'CUDA streams', 'GPUDirect Storage', 'cuFile', 'KvikIO', 'RAPIDS', 'Magnum IO', 'Nsight Systems', 'NCCL']) assert.match(title, OTHERS, title);
   assert.doesNotMatch('Getting data to the GPU', OTHERS);
 });
 test('the names of others stand only in plain text', () => {

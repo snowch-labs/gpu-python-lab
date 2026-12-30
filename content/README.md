@@ -60,11 +60,13 @@ of the modelled timeline is written "in the model", in µs or ms, and only as th
 
 ### The shape of a lesson that measures
 
-A lesson that measures time or cycles gives its `after` these `h3` steps, in this order: a question
-about where the time goes ("Where does the time go?", or a question of its own); "What removes it";
-and last "On your own machine (optional)", one or two true sentences on how to see the same on a real
-machine, with a link to the tool's documentation. It names no real speed. Other lessons open `after`
-with their question and end with the sentence to remember.
+A lesson that measures time in the model gives its `after` these `h3` steps, in this order: a
+question about where the time goes ("Where does the time go?", or a question of its own); "What
+removes it"; and last "On your own machine (optional)", one or two true sentences on how to see the
+same on a real machine, with a link to the tool's documentation. It names no real speed. A lesson
+that counts cycles in the model GPU has the first and the last of these, because what removes the
+wait is the subject of the lessons after it. `count-starts` counts launches, not time, and has
+neither. Other lessons open `after` with their question and end with the sentence to remember.
 
 ### Words
 
@@ -116,7 +118,7 @@ Rules of this course:
 - The answer to a program to mend is never the example of the same lesson.
 - Say what the simulated GPU shows, and never how fast a real GPU is.
 - The names of NVIDIA and its products ("NVIDIA", "CUDA", "GPUDirect", "cuFile", "KvikIO",
-  "RAPIDS", "Magnum IO", "Nsight") stand only in plain text, for what the course teaches and what
+  "RAPIDS", "Magnum IO", "Nsight", "NCCL") stand only in plain text, for what the course teaches and what
   a program works with: "what NVIDIA calls GPUDirect Storage". They are not in a name, an address,
   a file name, a title, a heading of Manuals or a picture. A new name of NVIDIA's goes into this
   list, into the notice in `layout.mjs` and the README, and into `OTHERS` in `tests/site.test.mjs`.

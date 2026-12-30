@@ -116,14 +116,25 @@ const FILES = keep({readBytes: {min: 4 * 4 * (1 << 15)}, kernel: 4});
 const pinned = reply => (reply?.timeline?.ops ?? []).some(op => op.kind === 'copy' && !op.pinned)
   ? 'A copy still goes to or from pageable memory. Make <code>h</code> and <code>r</code> with <code>cuda.pinned_array</code>.' : '';
 // A read into a buffer that a copy in a stream may still be reading is a missing wait. The runtime
-// sees it only for an array on the GPU, so for a pinned buffer the check reads the program: in the
-// loop, a synchronize comes before the read.
-export function waits(source) {
-  const read = source.search(/readinto\(|read_into_gpu\(/);
-  if (read < 0) return '';
-  const before = source.slice(0, read), loop = before.slice(before.lastIndexOf('\nfor '));
-  return /\.synchronize\(\)/.test(loop) ? '' : 'Before the CPU reads a file into a buffer, wait for the work of its stream that may still use that buffer: <code>s.synchronize()</code> before the read. The model does not see this mistake, so the time can look right while the program is wrong.';
-}
+// sees it only for an array on the GPU, so for a pinned buffer the check reads the program, without
+// its comments: the loop reads with the step's call, waits first for a stream that its work uses, and
+// reads into a buffer of its own stream, h[j], not one buffer that both streams copy from.
+// Step 2 teaches a read straight into the pinned buffer, with no NumPy array in between.
+export const readsInto = source => /(?<!\w)readinto\(/.test(source.replace(/#.*$/gm, '')) ? '' : 'Read each file straight into the pinned buffer, with <code>f.readinto(h)</code>, so that no copy on the CPU comes first.';
+const NO_WAIT = 'Before the CPU reads a file into a buffer, wait for the work of its stream that may still use that buffer: <code>s.synchronize()</code> before the read. The model does not see this mistake, so the time can look right while the program is wrong.';
+export const waits = call => source => {
+  const code = source.replace(/#.*$/gm, ''), read = code.search(new RegExp(`(?<!\\w)${call}\\(`));
+  if (read < 0) return call === 'readinto' ? 'Read each file with <code>f.readinto(b)</code> into the buffer of its stream, as in the step before.' : 'Read each file straight into its GPU array with <code>read_into_gpu(name, g)</code>.';
+  const before = code.slice(0, read), start = before.lastIndexOf('\nfor '), rest = code.slice(read).search(/\n(?=\S)/);
+  const loop = code.slice(start, rest < 0 ? code.length : read + rest), head = code.slice(start, read);
+  const waited = [...head.matchAll(/([\w.\[\]]+)\.synchronize\(\)/g)].map(m => m[1]);
+  const used = name => name === 'cuda' || loop.includes(`stream=${name})`) || loop.includes(`, ${name}](`);
+  if (!waited.some(used)) return NO_WAIT;
+  if (call !== 'readinto') return '';
+  const into = code.slice(read).match(/^readinto\(\s*(\w+)(\[)?/);
+  const own = into && (into[2] || new RegExp(`\\b${into[1]} = \\w+\\[`).test(head));
+  return own ? '' : 'Each stream needs a buffer of its own. Read file k into <code>h[j]</code>, not into one buffer that a copy in the other stream may still be reading.';
+};
 const timeline = (most, refuse, hints) => ({cards: [{picture: 'rows'}, {picture: 'waited'}], most, refuse, hints});
 
 export default {
@@ -134,7 +145,7 @@ export default {
   objective: 'Bring four files from a disk to the GPU in four steps, and shorten the run in the model at each one.',
   intro: `<p>Four files on the simulated disk hold 128 KB each. Every number of file k is k. The program reads each file, copies it to the GPU, doubles it with the kernel <code>scale</code>, and prints the first number of each file: 0, 2, 4 and 6.</p>
 <p>The program is right from the start, but slow. In this project you shorten it in four steps. Each step begins with your program from the step before. Below Output, the timeline shows where the time goes, and the goal of each step is a time.</p>
-<p>The project is optional. It uses what the chapters "Where does the time go?", "Copy while the GPU works" and "From a disk" showed. All times are times in the model, from its declared numbers. They are not times of a real machine.</p>`,
+<p>The project is optional. It uses what the chapters “Where does the time go?”, “Copy while the GPU works” and “From a disk” showed. All times are times in the model, from its declared numbers. They are not times of a real machine.</p>`,
   finished: {
     text: 'Your program reads the four files straight into the GPU, and the GPU works on one file while the disk reads the next. The run went from 1,304 µs to 505 µs in the model. The disk is now the slowest row, and most of its time is the fixed cost of each read.',
   },
@@ -162,7 +173,7 @@ export default {
     wanted: WANTED,
     explain,
     again,
-    timeline: timeline(690, (source, reply) => pinned(reply) || FILES(source, reply),
+    timeline: timeline(690, (source, reply) => readsInto(source) || pinned(reply) || FILES(source, reply),
       ['A copy still goes through the driver’s buffer: look for bars in the CPU’s row beside each copy.', 'Make <code>h</code> and <code>r</code> with <code>cuda.pinned_array</code>, and read each file into <code>h</code> with <code>f.readinto(h)</code>.']),
     answer: PINNED,
     why: 'A copy from pinned memory skips the copy into the driver’s buffer.',
@@ -171,12 +182,12 @@ export default {
     id: 'two-streams',
     title: 'Read while the GPU works',
     goal: '<p>The CPU waits for each file’s copies and kernel before it reads the next file. Give the work two streams, <code>ss</code>, each with its own buffer <code>h[j]</code> and GPU array <code>d[j]</code>, and let file k use stream <code>k % 2</code>. Pass <code>stream=s</code> to the copies and start the kernel as <code>scale[128, 256, s](g)</code>. Before the CPU reads a file into <code>h[j]</code>, wait for its stream with <code>s.synchronize()</code>: an earlier copy may still be reading that buffer. After the loop, <code>cuda.synchronize()</code> before the printing. Make the run take less than 600 µs in the model.</p>',
-    help: ['While stream 1 copies and works on file 0, what can the CPU do with file 1?', 'Make <code>ss</code>, <code>d</code> and <code>h</code> as lists of two. In the loop: <code>j = k % 2</code>, <code>s = ss[j]</code>, <code>s.synchronize()</code>, the read into <code>h[j]</code>, then the copy, the kernel and the copy back, each in <code>s</code>.'],
+    help: ['While stream 0 copies and works on file 0, what can the CPU do with file 1?', 'Make <code>ss</code>, <code>d</code> and <code>h</code> as lists of two. In the loop: <code>j = k % 2</code>, <code>s = ss[j]</code>, <code>s.synchronize()</code>, the read into <code>h[j]</code>, then the copy, the kernel and the copy back, each in <code>s</code>.'],
     outline: ['two streams, two buffers h and two arrays d', 'file k uses stream k % 2', 'wait for the stream before the read into its buffer', 'copies and kernel in that stream', 'cuda.synchronize() after the loop'],
     wanted: WANTED,
     explain,
     again,
-    timeline: timeline(600, (source, reply) => waits(source) || pinned(reply) || FILES(source, reply),
+    timeline: timeline(600, (source, reply) => waits('readinto')(source) || pinned(reply) || FILES(source, reply),
       ['The disk row and the SMs’ row still take turns. Look at what the CPU does while the GPU works.', 'Two streams, with <code>stream=s</code> on the copies and <code>scale[128, 256, s]</code>, and nothing that makes the CPU wait in the loop but <code>s.synchronize()</code>.']),
     answer: STREAMS,
     why: 'The GPU works on one file while the disk reads the next.',
@@ -184,13 +195,13 @@ export default {
   }, {
     id: 'direct',
     title: 'The direct path',
-    goal: '<p>Each file still stops in the CPU’s memory on its way to the GPU. Turn on the model’s direct path, <code>model.direct_path = True</code>, and read each file straight into its GPU array with <code>read_into_gpu(name, g)</code>. Import both from <code>course</code>, as in the chapter "From a disk". The buffers <code>h</code> and the copies to the GPU are then not needed. Make the run take less than 520 µs in the model.</p>',
+    goal: '<p>Each file still stops in the CPU’s memory on its way to the GPU. Turn on the model’s direct path, <code>model.direct_path = True</code>, and read each file straight into its GPU array with <code>read_into_gpu(name, g)</code>. Import both from <code>course</code>, as in the chapter “From a disk”. The buffers <code>h</code> and the copies to the GPU are then not needed. Make the run take less than 520 µs in the model.</p>',
     help: ['A read into the GPU is in no stream. What must it wait for before it writes into <code>d[j]</code>?', 'Add <code>from course import model</code> and <code>from course import read_into_gpu</code>, set <code>model.direct_path = True</code>, and in the loop, after <code>s.synchronize()</code>: <code>g = d[j]</code>, <code>read_into_gpu(name, g)</code>, then the kernel and the copy back in <code>s</code>.'],
     outline: ['import model and read_into_gpu from course', 'model.direct_path = True', 'wait for the stream, then read the file into d[j]', 'kernel and copy back in that stream'],
     wanted: WANTED,
     explain,
     again,
-    timeline: timeline(520, (source, reply) => waits(source) || FILES(source, reply),
+    timeline: timeline(520, (source, reply) => waits('read_into_gpu')(source) || FILES(source, reply),
       ['Each file still goes through the CPU’s memory: look at the CPU’s row beside each read.', 'Set <code>model.direct_path = True</code> and read each file with <code>read_into_gpu(name, g)</code>.']),
     answer: DIRECT,
     why: 'On the direct path the disk writes into the GPU’s memory, and the CPU copies nothing.',

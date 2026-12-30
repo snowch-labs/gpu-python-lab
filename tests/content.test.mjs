@@ -527,15 +527,32 @@ test('feeding the GPU from a disk: each answer passes its step, and each shortcu
   assert.match(refused(one, one.answer, run({pinned: false, direct: true})), /copied to the GPU/);
   assert.equal(refused(two, two.answer, run()), '');
   assert.match(refused(two, two.answer, run({pinned: false})), /pageable memory/);
+  // Filling the pinned buffer from a NumPy array skips the step's lesson, though the model does not time it.
+  const filled = two.answer.replace(/with open\(name, 'rb'\) as f:\n\s+f\.readinto\(h\)/, 'h[:] = np.fromfile(name, t)');
+  assert.notEqual(filled, two.answer);
+  assert.match(refused(two, filled, run()), /straight into the pinned buffer/);
   assert.equal(refused(three, three.answer, run()), '');
   assert.equal(refused(four, four.answer, run({direct: true})), '');
   // Without the wait before the read into a pinned buffer, the model sees nothing wrong: the check does.
-  for (const step of [three, four]) {
+  for (const [step, call] of [[three, 'readinto'], [four, 'read_into_gpu']]) {
     const unwaited = step.answer.replace('    s.synchronize()\n', '');
     assert.notEqual(unwaited, step.answer);
-    assert.match(waits(unwaited), /s\.synchronize\(\)<\/code> before the read/);
-    assert.equal(waits(step.answer), '');
+    assert.match(waits(call)(unwaited), /s\.synchronize\(\)<\/code> before the read/);
+    assert.equal(waits(call)(step.answer), '');
+    // A wait in a comment, or for a stream that the loop's work does not use, does not count.
+    assert.match(waits(call)(step.answer.replace('    s.synchronize()', '    # s.synchronize()')), /before the read/);
+    assert.match(waits(call)(step.answer.replace('    s.synchronize()', '    ss[0].synchronize()')), /before the read/);
+    assert.match(waits(call)(step.answer.replace(`${call}(`, `x_${call}(`)), /Read each file/);
   }
   // A wait before the loop does not count: it must be in the loop that reads.
-  assert.match(waits(three.answer.replace('    s.synchronize()\n', '').replace('two = range(2)', 'cuda.synchronize()\ntwo = range(2)')), /before the read/);
+  assert.match(waits('readinto')(three.answer.replace('    s.synchronize()\n', '').replace('two = range(2)', 'cuda.synchronize()\ntwo = range(2)')), /before the read/);
+  // Waiting for the whole GPU in the loop is slower, but right.
+  assert.equal(waits('readinto')(three.answer.replace('    s.synchronize()', '    cuda.synchronize()')), '');
+  // One pinned buffer for both streams: a copy in one stream may still read it while the CPU reads
+  // the next file into it, even with each stream waited for.
+  const shared = three.answer.replace('h = [cuda.pinned_array(n, t)\n     for j in two]', 'h = cuda.pinned_array(n, t)').replace('b = h[j]', 'b = h');
+  assert.notEqual(shared, three.answer);
+  assert.match(waits('readinto')(shared), /buffer of its own/);
+  assert.match(waits('readinto')(three.answer.replace('f.readinto(b)', 'f.readinto(h)')), /buffer of its own/);
+  assert.equal(waits('readinto')(three.answer.replace('f.readinto(b)', 'f.readinto(h[j])')), '');
 });

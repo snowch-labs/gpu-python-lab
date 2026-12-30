@@ -68,7 +68,7 @@ print(out.copy_to_host().sum())
   ],
   after: `<h3>Why does line 8 ask for the same pieces again?</h3>
 <p>When neighbouring threads need the same values, each read from the GPU’s memory asks again. Read each value once into shared memory, and let the threads take their neighbours from there.</p>
-<p>Shared memory is small: each block has some tens of thousands of bytes, about ten thousand numbers. So this works for values that the threads of one block share.</p>
+<p>Shared memory is small: each block usually has some tens of thousands of bytes, about ten thousand numbers of 4 bytes. So this works for values that the threads of one block share.</p>
 <p class="takeaway"><strong>Remember:</strong> a value that several threads need is best read once into shared memory.</p>`,
   tryIt: 'In <code>smooth</code>, take out <code>a[i-1] + </code> on line 8. How many requests does line 8 make for both warps now?',
   fix: {

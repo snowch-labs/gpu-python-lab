@@ -53,7 +53,7 @@ print(a.copy_to_host())
   after: `<h3>What did peer access change?</h3>
 <p>It changed the route of the copy, and nothing else. The values went straight from GPU 0’s memory into GPU 1’s memory. After the copy there are two arrays, one on each GPU, so doubling <code>b</code> did not change <code>a</code>.</p>
 <p>Without peer access the values take a longer route, through the CPU: one copy from GPU 0 to the CPU, and one from the CPU to GPU 1. That is two copies in place of one.</p>
-<p>In a real computer, two GPUs may be joined by a link of their own. Or they share the link to the CPU that the part “Getting data to the GPU” timed. Its model has one GPU, so this page counts copies instead of timing them.</p>
+<p>In a real computer, two GPUs may be joined by a link of their own, or share their link to the CPU. Here both GPUs are simulated, so a copy between them takes no real time. This page counts copies instead of timing them.</p>
 <p class="takeaway"><strong>Remember:</strong> with peer access, a copy goes straight from one GPU into the other. The copy is a new array: changing it does not change the first one.</p>`,
   tryIt: 'Put <code>#</code> at the start of line 15, so that Python skips it. What does Output say?',
   fix: {
