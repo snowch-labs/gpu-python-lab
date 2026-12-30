@@ -5,6 +5,8 @@
 import {friendly} from './answer.mjs';
 import {numbersIn} from './picture.mjs';
 import {number, totalOf} from './cycles.mjs';
+import {time} from './timeline.mjs';
+import {changedNumbers} from '../content/timeline.mjs';
 import {outsideShared} from '../content/shared-places.mjs';
 
 const RIGHT = 'Yes, that is it.', WRONG = 'Not yet.';
@@ -46,6 +48,20 @@ export async function check({fix, isTask}, source, ask, tries = 0) {
     }
     const fault = fix.cycles.refuse?.(source);
     if (fault) return no(`The launch is fast enough now. ${fault}`);
+  }
+  // Output is right, but the program may take too long in the modelled timeline.
+  if (fix.timeline?.most) {
+    const took = reply.timeline?.totalUs;
+    if (took === undefined) return no(reply.timeline?.tooLong ? 'The program made more than 5,000 copies, launches, reads, events and waits, so the model drew no timeline.' : 'The program made no timeline.');
+    // The goal is for the model as the lesson gives it. Changing its numbers would meet any goal.
+    const changed = changedNumbers(reply.timeline.model);
+    if (changed.length) return no(`The program changes the model’s ${changed.map(name => `<code>${name}</code>`).join(' and ')}. The goal is for the model as it is, so leave its numbers and change the program.`);
+    if (took >= fix.timeline.most) {
+      const {hints} = fix.timeline, hint = typeof hints === 'function' ? hints(reply.timeline, tries) : hints[Math.min(tries, hints.length - 1)];
+      return no(`Output is right, but the program takes ${time(took)} in the model. The goal is less than ${time(fix.timeline.most)}. ${hint}`);
+    }
+    const fault = fix.timeline.refuse?.(source, reply);
+    if (fault) return no(`The program is fast enough now. ${fault}`);
   }
   // The simulated GPU runs blocks one after another, so a race between blocks does not show.
   // With all threads in one block it does.

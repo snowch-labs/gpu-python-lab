@@ -7,6 +7,7 @@ import {drawMemory, drawWarps} from '../content/memory.mjs';
 import {drawBlock} from '../content/block-warps.mjs';
 import {drawCycles} from '../content/cycles.mjs';
 import {drawLayers} from '../content/layers.mjs';
+import {drawTimeline} from '../content/timeline.mjs';
 
 const cells = (x, y, w, h, count, values = []) => Array.from({length: count}, (_, i) =>
   `<g class="cell"><rect x="${x + i * w}" y="${y}" width="${w}" height="${h}"/><text x="${x + i * w + w / 2}" y="${y + h / 2 + 5}">${values[i] ?? 0}</text></g>`).join('');
@@ -118,7 +119,7 @@ export function mountWalk(box, {program, map, places}, step) {
   skipLine.append(skip);
   box.className = map.lanes ? 'map has-lanes' : 'map';
   box.replaceChildren(code, ...key ? [key] : [], controls, picture, say, skipLine, all, paper);
-  const draw = (map.cycles ? drawCycles : map.layers ? drawLayers : map.gpus ? drawGpus : map.sm ? drawBlock : map.memory ? drawMemory : map.warps ? drawWarps : map.arrays ? drawThreads : drawMap)(picture, map), walk = {changed() {}, ended() {}, now: places[0], go, wait(on) { through = !on; all.hidden = on; all.open = false; show(); }};
+  const draw = (map.timeline ? drawTimeline : map.cycles ? drawCycles : map.layers ? drawLayers : map.gpus ? drawGpus : map.sm ? drawBlock : map.memory ? drawMemory : map.warps ? drawWarps : map.arrays ? drawThreads : drawMap)(picture, map), walk = {changed() {}, ended() {}, now: places[0], go, wait(on) { through = !on; all.hidden = on; all.open = false; show(); }};
   let at = 0, through = false;
   function show() {
     step.classList.toggle('is-walking', !through);

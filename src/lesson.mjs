@@ -10,6 +10,7 @@ import {TRIES, answerTo, friendly, missed} from './answer.mjs';
 import {check, early} from './check.mjs';
 import {countsHtml} from './counts.mjs';
 import {cyclesHtml} from './cycles.mjs';
+import {timelineHtml} from './timeline.mjs';
 import {mountChapterEnd} from './shell/chapter-end.mjs';
 import {FILE, leave, warmUp, work as onGPU} from './machine.mjs';
 import {mountWalk} from './map.mjs';
@@ -187,7 +188,7 @@ export function mountLesson(article, {canRun}) {
             const first = await ask(text);
             if (first.problem || first.late || first.error) { if (!reply) { reply = first; present(now, first, text, mending); } return first; }
           }
-          const answer = await ask(text, mending ? {cycles: Boolean(unit.fix.cycles)} : {counts: Boolean(unit.counts), cycles: Boolean(unit.cycles)});
+          const answer = await ask(text, mending ? {cycles: Boolean(unit.fix.cycles), timeline: Boolean(unit.fix.timeline)} : {counts: Boolean(unit.counts), cycles: Boolean(unit.cycles), timeline: Boolean(unit.timeline)});
           if (!reply) { reply = answer; present(now, answer, text, mending); }
           return answer;
         };
@@ -200,7 +201,8 @@ export function mountLesson(article, {canRun}) {
     }
     busy = false;
     if (over) return;
-    if (!now.missed && mode === 'example' && !now.error && asGiven()) finished(now);
+    // A program that stops with a missing wait still ran to its end: its lesson is about that error.
+    if (!now.missed && mode === 'example' && (!now.error || now.missingWait) && asGiven()) finished(now);
     if (verdict && !now.missed) judged(verdict, source, now);
     showResult();
     // Saved first: the end of the chapter reads what is saved.
@@ -209,10 +211,11 @@ export function mountLesson(article, {canRun}) {
     steps?.changed();
   }
   // What a program printed, and what stopped it.
-  function present(now, {output, error, late, problem, counts, cycles}, source, mending) {
+  function present(now, {output, error, late, problem, counts, cycles, ...timed}, source, mending) {
     const {line, text} = error ? friendly(error, FILE) : {};
     now.line = line;
     now.error = Boolean(error);
+    now.missingWait = /MissingWait/.test(error ?? '');
     now.output = output + (error ? `${line ? `Line ${line}: ` : ''}${text}\n` : '');
     now.missed = Boolean(problem || late);
     now.status = problem ?? (late ? 'The program ran for 20 seconds and did not end, so it was stopped. Look for a loop that never ends.' :
@@ -222,7 +225,9 @@ export function mountLesson(article, {canRun}) {
     ui.output.classList.toggle('has-output', Boolean(now.output));
     // What the simulated GPU counted, below Output.
     if (ui.counts) {
-      const html = now.countsHtml = error ? '' : countsHtml(unit.counts, counts, source, unit.program) || (mending ? cyclesHtml(unit.fix.cycles, cycles, source) : cyclesHtml(unit.cycles, cycles, source, unit.program));
+      // A missing wait is an error, and the timeline is still worth seeing.
+      const html = now.countsHtml = (error ? '' : countsHtml(unit.counts, counts, source, unit.program) || (mending ? cyclesHtml(unit.fix.cycles, cycles, source) : cyclesHtml(unit.cycles, cycles, source, unit.program)))
+        || (error && !/MissingWait/.test(error) ? '' : mending ? timelineHtml(unit.fix.timeline, timed, source) : timelineHtml(unit.timeline, timed, source, unit.program));
       ui.counts.querySelector('[data-counts-body]').innerHTML = html;
       ui.counts.hidden = !html;
     }

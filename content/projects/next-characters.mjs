@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// The project of part 4. A tiny model of characters, made for this course from one sentence:
+// The project of part 5. A tiny model of characters, made for this course from one sentence:
 // it counts which character follows which, and writes a new text from those counts.
 // Each step begins with the program that passed the step before.
 
@@ -214,13 +214,13 @@ const COPY_ONCE = source => /^ +.*copy_to_host/m.test(source) ? 'Copy the charac
 
 export default {
   id: 'next-characters',
-  part: 3,
+  part: 4,
   pictures: false,
   title: 'The next characters',
   objective: 'Make a tiny model that writes a new text, one character at a time, with its table on the GPU.',
   intro: `<p>A language model writes a text one piece at a time. For each step it gives every possible next piece a probability, and then it chooses one. In this project the pieces are characters, and the model is tiny. It learns from one sentence, “${TEXT.trim()}”, which character follows which.</p>
 <p>The sentence uses 9 characters: a space and the letters a, e, h, n, o, s, t and u. So the model is a table of 9 × 9 = 81 counts, one for each pair of characters. In the last step it takes 81 bytes. The sentence and the table were made for this course, under the course’s licence.</p>
-<p>The project is optional. It uses what part 4 showed: probabilities, results kept in the GPU’s memory, one launch for each new word, and numbers in one byte. Each step begins with your program from the step before.</p>`,
+<p>The project is optional. It uses what part 5 showed: probabilities, results kept in the GPU’s memory, one launch for each new word, and numbers in one byte. Each step begins with your program from the step before.</p>`,
   finished: {
     text: `Your finished program counts the pairs of the sentence on the GPU, and keeps them in 81 bytes. Then it writes a new text, ${quote(KS)}, with one launch for each character.`,
   },

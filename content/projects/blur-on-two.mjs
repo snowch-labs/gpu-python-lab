@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// The project of part 3. One program goes through all its steps: each step begins with the
+// The project of part 4. One program goes through all its steps: each step begins with the
 // program that passed the step before. README.md in this folder's parent says what a project holds.
 
 // The picture: a letter P, 8 rows of 8 pixels. Rows 1 to 6 of its blur all differ, so a wrong
@@ -191,12 +191,12 @@ function blurTwice(source) {
 
 export default {
   id: 'blur-on-two-gpus',
-  part: 2,
+  part: 3,
   title: 'A blur on two GPUs',
   objective: 'Write one program in four steps that blurs one picture on two GPUs, and gives the same picture as one GPU.',
   intro: `<p>A blur makes a picture soft. Each pixel becomes the mean of itself and the pixels around it. A large photo takes a lot of work, so a program can give each GPU one half of the photo.</p>
 <p>The program in the editor blurs a picture on one GPU. In this project you change it in four steps, so that two GPUs blur the picture together. The page checks each step. Hints and an outline open when you ask for them, and the answer comes after three wrong tries.</p>
-<p>The project is optional. It uses what chapters 1 to 5, 11 and 12 showed.</p>`,
+<p>The project is optional. It uses what chapters 1 to 5, 13 and 14 showed.</p>`,
   finished: {
     text: 'Your finished program blurs the letter P twice. Each GPU blurs one half, the GPUs trade their edge rows, and the result is the same picture as on one GPU.',
     pictures: [['The picture', PICTURE], ['Blurred twice', twice(PICTURE)]],

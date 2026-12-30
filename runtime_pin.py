@@ -20,9 +20,10 @@ The course pins one runtime release (runtime release contract, section 5,
 5. the static HTML rules, read as shared's pipeline.py reads a page
    (see check_html);
 6. the course's site/ holds no forbidden file. One exception: a course
-   licence file named in COURSE_LICENCES may have the same bytes as a
-   runtime `licence` row (both are MIT). Each match is printed, and a
-   person confirms that the course serves it as a licence text.
+   licence file named in COURSE_LICENCES may have the same bytes as the
+   runtime rows named there, which hold the same MIT text (both are MIT).
+   Each match is printed, and a person confirms that the course serves it
+   as a licence text.
 
 It also writes the runtime part of the "Source and licences" block from
 runtime.json and the pinned inventory, so the block is static HTML that
@@ -82,7 +83,9 @@ FORBIDDEN_NAMES = re.compile(r'(\.(wasm|bin|cpio|gz|tgz|tar|o|a|so|img|iso|qcow2
 # Course files allowed to have the same bytes as a runtime `licence` row,
 # with the row's path inside the version folder. Check 6 allows no other
 # match, and none on a `notice` row.
-COURSE_LICENCES = {'LICENSE.txt': 'licences/MIT.txt'}
+# The rows of the runtime that may have the bytes of a course licence file: the MIT text, as
+# the runtime's licence and, since v0.1.0-rc.4, as the notice of its files for Linux.
+COURSE_LICENCES = {'LICENSE.txt': {('licences/MIT.txt', 'licence'), ('licences/linux/MIT.txt', 'notice')}}
 USER_AGENT = 'gpu-python-lab-runtime-check'
 # The token goes to this host only, never to Pages or a download.
 API_HOST = 'api.github.com'
@@ -308,9 +311,9 @@ def check_sources(rows, full=False):
 def check_site(rows, root=SITE):
     """Check 6: site/ holds no runtime file, by name, by content signature or by
     digest. One exception: a file named in COURSE_LICENCES may have the same
-    bytes as the runtime `licence` row named there, because the course and the
-    runtime are both MIT. Each such match is printed for a person to confirm.
-    Any other match fails, including every match on a `notice` row."""
+    bytes as the runtime rows named there, because the course and the runtime
+    are both MIT. Each such match is printed for a person to confirm. Any
+    other match fails, also when it comes with an allowed one."""
     digests = {}
     for path, size, digest, kind in rows['pages']:
         digests.setdefault(digest, []).append((path, kind))
@@ -330,8 +333,8 @@ def check_site(rows, root=SITE):
         if kind:
             failures.append(relative + ': ' + kind + ' content')
         matches = digests.get(sha256(data).hexdigest(), [])
-        if matches and matches == [(COURSE_LICENCES.get(relative), 'licence')]:
-            notes.append(f'site/{relative} has the same bytes as the runtime\'s licence row {matches[0][0]}')
+        if matches and set(matches) <= COURSE_LICENCES.get(relative, set()):
+            notes.extend(f'site/{relative} has the same bytes as the runtime\'s {kind} row {name}' for name, kind in matches)
         elif matches:
             failures.append(f'{relative}: same bytes as the runtime\'s ' +
                             ', '.join(f'{name} ({kind} row)' for name, kind in matches))

@@ -11,6 +11,11 @@ const STORE = START + '@cuda.jit\ndef store(out):\n    i = cuda.grid(1)\n    if 
 const SWAP = START + '@cuda.jit\ndef swap(out):\n    s = cuda.shared.array(4, np.int32)\n    t = cuda.threadIdx.x\n    s[t] = 10 * t\n    cuda.syncthreads()\n    out[t] = s[3 - t]\n\nout = cuda.to_device(np.zeros(4, np.int32))\nswap[1, 4](out)\nprint(out.copy_to_host())';
 const TWO = 'Use two GPUs', PAIR = START + 'cuda.select_device(0)\na = cuda.to_device(np.array([1, 2, 3]))\ng0 = cuda.current_context()\ncuda.select_device(1)\ng1 = cuda.current_context()\n';
 const KERNEL = 'Write and start a kernel', MOVE = 'Move data between CPU and GPU', ARRAY = 'Make and read arrays', SHARE = 'Share a place between threads';
+const TIME = 'Time the work and overlap it', DISK = 'Read files';
+// The runtime's own calls: the settings of its modelled timeline, and its read from the simulated disk.
+const RUNTIME = 'https://github.com/snowch-labs/runtime-gpu/blob/runtime-gpu-v0.1.0-rc.5/runtime/js/INTERFACE.md';
+const TIMED = START + 'a = cuda.event()\nb = cuda.event()\na.record()\nb.record()\nb.synchronize()\n';
+const FILE = START + "np.arange(4, dtype=np.float32).tofile('/disk/a.bin')\n";
 export const CALLS = [
   {id: 'jit', group: KERNEL, name: '@cuda.jit', find: /@cuda\.jit\b/, what: 'Makes the function below it a kernel, a function for the GPU.', example: '@cuda.jit\ndef store(out):\n    out[0] = 42', note: 'A kernel returns nothing. It stores its results in an array.',
     manual: 'Numba', docs: NUMBA + 'kernel.html#numba.cuda.jit', words: 'decorator compile translate', trial: START + '@cuda.jit\ndef store(out):\n    out[0] = 42\n\nout = cuda.to_device(np.zeros(4, np.int32))\nstore[1, 1](out)\nprint(out.copy_to_host())', shows: '[42  0  0  0]'},
@@ -72,6 +77,8 @@ export const CALLS = [
     manual: 'NumPy', docs: NUMPY + 'generated/numpy.isclose.html', words: 'compare equal rounding test', trial: START + 'got = np.array([0.1, 0.2], np.float32)\nwant = np.array([0.1, 0.3])\nprint(np.isclose(got, want))', shows: '[ True False]'},
   {id: 'round', group: ARRAY, name: 'array.round(digits)', find: /\.round\(/, what: 'Rounds every number to this many digits after the decimal point.', example: 'print(a.round(1))', note: 'The array itself stays as it is.',
     manual: 'NumPy', docs: NUMPY + 'generated/numpy.ndarray.round.html', words: 'decimal', trial: START + 'a = np.array([3.937, 9.843])\nprint(a.round(1))', shows: '[3.9 9.8]'},
+  {id: 'np-empty', group: ARRAY, name: 'np.empty(length, type)', find: /np\.empty\(/, what: 'Makes an array without setting its values. Set them before you read them.', example: 'x = np.empty(4, np.float32)\nx[:] = 1',
+    manual: 'NumPy', docs: NUMPY + 'generated/numpy.empty.html', words: 'new allocate', trial: START + 'x = np.empty(4, np.float32)\nx[:] = 1\nprint(x)', shows: '[1. 1. 1. 1.]'},
   {id: 'np-arange', group: ARRAY, name: 'np.arange(start, stop)', find: /np\.arange\(/, what: 'Makes an array of the whole numbers from start up to stop, without stop itself.', example: 'x = np.arange(1, 5)',
     manual: 'NumPy', docs: NUMPY + 'generated/numpy.arange.html', words: 'range numbers', trial: START + 'x = np.arange(1, 5)\nprint(x)', shows: '[1 2 3 4]'},
   {id: 'np-concatenate', group: ARRAY, name: 'np.concatenate((a, b))', find: /np\.concatenate\(/, what: 'Joins arrays into one: first the values of a, then those of b.', example: 'print(np.concatenate((y, z)))',
@@ -84,18 +91,56 @@ export const CALLS = [
     manual: 'Numba', docs: NUMBA + 'host.html#device-management', words: 'peer access copy between', trial: PAIR + 'g1.enable_peer_access(g0.handle)\nb = cuda.device_array_like(a)\nb.copy_to_device(a)\nprint(b.copy_to_host())', shows: '[1 2 3]'},
   {id: 'copy-to-device', group: TWO, name: 'array.copy_to_device(other)', find: /\.copy_to_device\(/, what: 'Copies the values of other into this GPU array. Other can be on the CPU or on a GPU.', example: 'b.copy_to_device(a)', note: 'From another GPU, the GPU of b needs peer access.',
     manual: 'Numba', docs: NUMBA + 'memory.html#numba.cuda.cudadrv.devicearray.DeviceNDArray.copy_to_device', words: 'copy peer move', trial: PAIR + 'g1.enable_peer_access(g0.handle)\nb = cuda.device_array_like(a)\nb.copy_to_device(a)\nprint(b.copy_to_host())', shows: '[1 2 3]'},
+  {id: 'device-array', group: MOVE, name: 'cuda.device_array(length, type)', find: /cuda\.device_array\(/, what: 'Makes a GPU array of this length and type, without copying any values.', example: 'd = cuda.device_array(4, np.float32)', note: 'The places are not set to 0.',
+    manual: 'Numba', docs: NUMBA + 'memory.html#numba.cuda.device_array', words: 'empty new allocate', trial: START + 'd = cuda.device_array(4, np.float32)\nprint(d.shape)', shows: '(4,)'},
+  {id: 'event', group: TIME, name: 'cuda.event()', find: /cuda\.event\(\)/, what: 'Makes an event: a mark that the GPU reaches when the work before it is done.', example: 'a = cuda.event()', note: 'Two events give the time of the work between them.',
+    manual: 'Numba', docs: NUMBA + 'host.html#events', words: 'time measure timer', trial: TIMED + 'print(type(a).__name__)', shows: 'Event'},
+  {id: 'record', group: TIME, name: 'event.record()', find: /\.record\(/, what: 'Puts the event in a stream. The GPU reaches it when the work before it is done.', example: 'a.record()', note: 'Without a stream, it goes in the default stream, after all work so far.',
+    manual: 'Numba', docs: NUMBA + 'host.html#numba.cuda.cudadrv.driver.Event.record', words: 'time mark', trial: TIMED + 'print("recorded")', shows: 'recorded'},
+  {id: 'synchronize', group: TIME, name: 'synchronize()', find: /\.synchronize\(\)/, what: 'The CPU waits until the work before it is done: of one event, one stream, or with cuda.synchronize() all of it.', example: 'b.synchronize()', note: 'Read a result only after its work is done.',
+    manual: 'Numba', docs: NUMBA + 'host.html#numba.cuda.synchronize', words: 'wait finish done', trial: TIMED + 'cuda.synchronize()\nprint("done")', shows: 'done'},
+  {id: 'elapsed', group: TIME, name: 'cuda.event_elapsed_time(a, b)', find: /cuda\.event_elapsed_time\(/, what: 'Gives the time from event a to event b, in milliseconds.', example: 'ms = cuda.event_elapsed_time(a, b)', note: 'Here the time comes from the model, not from a GPU. Synchronize b first.',
+    manual: 'Numba', docs: NUMBA + 'host.html#numba.cuda.event_elapsed_time', words: 'time measure milliseconds', trial: TIMED + 'ms = cuda.event_elapsed_time(a, b)\nprint(type(ms).__name__)', shows: 'float'},
+  {id: 'pinned-array', group: TIME, name: 'cuda.pinned_array(length, type)', find: /cuda\.pinned_array\(/, what: 'Makes an array in page-locked CPU memory, which the GPU can copy from directly.', example: 'h = cuda.pinned_array(4, np.float32)', note: 'Use it like a NumPy array. A copy from it needs no extra copy first.',
+    manual: 'Numba', docs: NUMBA + 'memory.html#numba.cuda.pinned_array', words: 'pinned page-locked host memory', trial: START + 'h = cuda.pinned_array(4, np.float32)\nh[:] = 2\nprint(h)', shows: '[2. 2. 2. 2.]'},
+  {id: 'stream', group: TIME, name: 'cuda.stream()', find: /cuda\.stream\(\)/, what: 'Makes a stream: a queue of copies and kernels that run in order.', example: 's = cuda.stream()', note: 'Work in two streams can run at the same time.',
+    manual: 'Numba', docs: NUMBA + 'host.html#stream-management', words: 'queue overlap async concurrent', trial: START + 's = cuda.stream()\nd = cuda.to_device(np.ones(4), stream=s)\ns.synchronize()\nprint(d.copy_to_host())', shows: '[1. 1. 1. 1.]'},
+  {id: 'to-host-into', group: TIME, name: 'array.copy_to_host(h)', find: /\.copy_to_host\(\w+/, what: 'Copies a GPU array into the CPU array h, which must have the same length. With stream=s, it goes in the stream s.', example: 'd.copy_to_host(h, stream=s)', note: 'In a stream the CPU does not wait. Synchronize before you read h.',
+    manual: 'Numba', docs: NUMBA + 'memory.html#numba.cuda.cudadrv.devicearray.DeviceNDArray.copy_to_host', words: 'download async', trial: START + 's = cuda.stream()\nh = cuda.pinned_array(2, np.float32)\nd = cuda.to_device(np.ones(2, np.float32))\nd.copy_to_host(h, stream=s)\ns.synchronize()\nprint(h)', shows: '[1. 1.]'},
+  {id: 'wait', group: TIME, name: 'event.wait(stream)', find: /\.wait\(/, what: 'The stream waits until the GPU reaches the event. The CPU goes on.', example: 'a.wait(s)', note: 'Use it when work in one stream needs the result of another.',
+    manual: 'Numba', docs: NUMBA + 'host.html#numba.cuda.cudadrv.driver.Event.wait', words: 'order dependency', trial: START + 's = cuda.stream()\na = cuda.event()\na.record()\na.wait(s)\ns.synchronize()\nprint("in order")', shows: 'in order'},
+  {id: 'model', group: TIME, name: 'from course import model', find: /from course import/, what: 'Gives the settings of the model that times copies, kernels and reads. Set one like this: model.kernel_us = 300.', example: 'from course import model', note: 'Each run starts with the settings of the model. This is the course’s own module.',
+    manual: 'This course', docs: RUNTIME + '#timeline', words: 'settings time model numbers', trial: 'from course import model\nprint(model.copy_cost_us)', shows: '10.0'},
+  {id: 'vary', group: TIME, name: 'model.vary(name, start, stop, steps=11)', find: /\.vary\(/, what: 'Asks for the time again for several values of one setting, from one run.', example: "model.vary('copy_cost_us', 0, 20, steps=5)", note: 'A chart below Output shows the time for each value.',
+    manual: 'This course', docs: RUNTIME + '#timeline', words: 'chart range change', trial: "from course import model\nmodel.vary('copy_cost_us', 0, 20, steps=5)\nprint(model.copy_cost_us)", shows: '10.0'},
+  {id: 'prepare', group: TIME, name: 'model.prepare(array)', find: /\.prepare\(/, what: 'Stands for the CPU’s own work on an array, such as reading and unpacking it. It gives the array back.', example: 'piece = model.prepare(piece)', note: 'It takes model.cpu_us_per_mb for each MB. A real program does real work here.',
+    manual: 'This course', docs: RUNTIME + '#timeline', words: 'cpu work load decode', trial: START + 'from course import model\npiece = np.ones(2)\npiece = model.prepare(piece)\nprint(piece)', shows: '[1. 1.]'},
+  {id: 'tofile', group: DISK, name: 'array.tofile(path)', find: /\.tofile\(/, what: 'Writes the bytes of an array to a file.', example: "np.arange(4, dtype=np.float32).tofile('/disk/a.bin')", note: 'Here /disk is the simulated disk.',
+    manual: 'NumPy', docs: NUMPY + 'generated/numpy.ndarray.tofile.html', words: 'write save file', trial: FILE + "import os\nprint(os.path.getsize('/disk/a.bin'))", shows: '16'},
+  {id: 'read', group: DISK, name: 'file.read(size)', find: /\.read\(/, what: 'Reads bytes from the file into CPU memory: size bytes, or without size the rest of the file.', example: "data = open('/disk/a.bin', 'rb').read()", note: 'Each read of a file of /disk is a read from the simulated disk.',
+    manual: 'Python', docs: 'https://docs.python.org/3.12/library/io.html#io.RawIOBase.read', words: 'file load open', trial: FILE + "data = open('/disk/a.bin', 'rb').read()\nprint(len(data))", shows: '16'},
+  {id: 'np-fromfile', group: DISK, name: 'np.fromfile(path, type)', find: /np\.fromfile\(/, what: 'Reads a whole file into a NumPy array of this type.', example: "a = np.fromfile('/disk/a.bin', np.float32)",
+    manual: 'NumPy', docs: NUMPY + 'generated/numpy.fromfile.html', words: 'read load file', trial: FILE + "a = np.fromfile('/disk/a.bin', np.float32)\nprint(a)", shows: '[0. 1. 2. 3.]'},
+  {id: 'frombuffer', group: DISK, name: 'np.frombuffer(data, type)', find: /np\.frombuffer\(/, what: 'Shows bytes as an array of numbers, without a copy.', example: 'a = np.frombuffer(data, np.float32)',
+    manual: 'NumPy', docs: NUMPY + 'generated/numpy.frombuffer.html', words: 'bytes decode', trial: FILE + "data = open('/disk/a.bin', 'rb').read()\na = np.frombuffer(data, np.float32)\nprint(a)", shows: '[0. 1. 2. 3.]'},
+  {id: 'read-into-gpu', group: DISK, name: 'read_into_gpu(path, array)', find: /read_into_gpu\(/, what: 'Reads a file of the simulated disk into a GPU array. With model.direct_path = True it takes the model’s direct path.', example: "read_into_gpu('/disk/a.bin', d)", note: 'The course’s own call. It stands for the read of a library such as KvikIO, which does not run here.',
+    manual: 'This course', docs: RUNTIME + '#the-simulated-disk', words: 'disk file direct storage load', trial: FILE + "from course import read_into_gpu\nd = cuda.device_array(4, np.float32)\nread_into_gpu('/disk/a.bin', d)\nprint(d.copy_to_host())", shows: '[0. 1. 2. 3.]'},
 ];
 const units = COURSE.chapters.flatMap(({units}) => units);
 // Not the solution: a list that has a call more than the page would give the answer away.
 const programs = ({program = '', fix}) => `${program}\n${fix.program}`;
 const usedIn = ({find}) => units.filter(unit => find.test(programs(unit)));
+// A call that a lesson teaches in its answer, such as event.wait, is first used there.
+const answers = ({fix}) => (fix.solution ?? []).map(([, to]) => to).join('\n');
+const first = call => usedIn(call)[0] ?? units.find(unit => call.find.test(answers(unit)));
 const place = unit => unit.isTask ? `the task of chapter ${unit.chapter.number}` : `lesson ${unit.number}`;
 export const REFERENCE = {
-  calls: CALLS.map(({find, trial, shows, ...call}) => ({...call, first: place(usedIn({find})[0])})),
+  calls: CALLS.map(({find, trial, shows, ...call}) => ({...call, first: place(first({find}))})),
   manuals: [
     {name: 'Numba', version: '0.68.1', docs: 'https://numba.readthedocs.io/en/0.68.1/cuda/index.html'},
     {name: 'NumPy', version: '2.0.2', docs: 'https://numpy.org/doc/2.0/'},
     {name: 'Python', version: '3.12', docs: 'https://docs.python.org/3.12/'},
+    {name: 'This course', version: 'runtime-gpu v0.1.0-rc.5', docs: RUNTIME},
   ],
   limits: {title: 'Calls that do not work here', items: ['The Numba manual also describes calls that this simulated GPU does not have. The course does not use them.', 'Examples are cuda.mapped_array and cuda.managed_array.']},
   // A project lists the calls of all its steps: its goals name them.

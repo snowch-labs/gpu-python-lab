@@ -23,7 +23,8 @@ const entries = await page.evaluate(async ([programs, faulty, counted]) => {
   const {available, modeOf} = await import(new URL('app/machine.mjs', document.baseURI)), {openRuntimeFrame} = await import(new URL('app/shell/runtime-frame.mjs', document.baseURI));
   const frame = openRuntimeFrame((await available()).runtime_url, {title: 'Runtime'});
   await frame.ready;
-  await frame.call('start', {compiler: 'early'});
+  // The name of the timeline's settings in the lessons, as src/machine.mjs gives it.
+  await frame.call('start', {compiler: 'early', config: {moduleAliases: {course: 'gpu_model'}}});
   const all = {};
   const runs = [...[...new Set(programs)].map(source => [source, false]), ...[...new Set(counted)].map(source => [source, true])];
   for (const [source, counts] of runs) {

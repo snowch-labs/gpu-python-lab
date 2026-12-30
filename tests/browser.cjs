@@ -348,6 +348,10 @@ const layout = () => {
             assert.equal(await page.locator('[data-counts] .cycles-map').count(), unit.cycles.cards.length, unit.id);
             totals.forEach((total, n) => assert.match(total, unit.cycles.shows[n], unit.id));
             assert.equal(await page.locator('[data-counts] .counts-say').count(), unit.cycles.cards.filter(({say}) => say).length, unit.id);
+          // A guess about time is answered by the modelled timeline, whose numbers are the same on every run.
+          } else if (unit.timeline) {
+            assert.deepEqual(await page.locator('[data-counts] .timeline-total').allTextContents(), unit.timeline.shows, unit.id);
+            assert.equal(await page.locator('[data-counts] .counts-say').count(), unit.timeline.cards.filter(({say}) => say).length, unit.id);
           } else assert.equal((await text(page, 'output')).trim(), unit.choices[unit.right], unit.id);
           assert.deepEqual(await main(page), ['Next: what happened'], unit.id);
           assert.match(await text(page, 'guess-feedback'), new RegExp(`^Yes, ${unit.right}\\.`));
@@ -385,6 +389,11 @@ const layout = () => {
           // A comparison says why it is not fair instead.
           if (fix.cycles.most) assert.match(await text(page, 'fix-feedback'), /^Not yet\.\s+Output is right, but the program takes [\d,]+ cycles in this model GPU\./, unit.id);
           assert.equal(await page.locator('[data-counts] .cycles-map').count(), fix.cycles.cards.length, unit.id);
+        }
+        // A program with a goal in time has the right output from the start, and shows its timeline.
+        if (fix.timeline?.most) {
+          assert.match(await text(page, 'fix-feedback'), /^Not yet\.\s+Output is right, but the program takes [\d.,]+ (µs|ms) in the model\./, unit.id);
+          assert.equal(await page.locator('[data-counts] .timeline-total').count(), fix.timeline.cards.length, unit.id);
         }
         // Printing the answer is not enough.
         if (!isTask) { await page.fill('[data-code]', `${fix.program}\nprint('${wanted}')\n`.replace(/^print\((?!').*\n/mg, '')); await run(page); assert.match(await text(page, 'fix-feedback'), /^Not yet\./, `${unit.id}: only printed`); }
@@ -451,7 +460,13 @@ const layout = () => {
         'warps-talk': ['v = a[t]\n    step = 16', 'v = a[t]\n    step = 8', '[16.]'],
         'another-result': ['total\n    if', 'total\n    cuda.syncthreads()\n    if', '[64]'], 'block-memory': ['1 - t', 't', '[10 20 30 40]'], 'block-total': ['s[0] = 0', 's[0] = 100', '[103 107]'], 'skipped-barrier': ['        cuda.syncthreads()', '    cuda.syncthreads()', '[12]'],
         'missing-values': ['np.full(6, -1)', 'np.zeros(6, np.int64)', '[ 6  0 10  4  0  0]'], 'outside-store': ['out[i + 1]', 'out[i]', '[-1  6  2 10  4 -1]'], 'rounding': ['got == want', 'np.isclose(got, want)', '[ True  True  True  True]'], 'small-numbers': ['[100000000, 2, 2, 2, 2]', '[2, 2, 2, 2, 100000000]', '100000008'],
-        'pick-values': ['[3, 0, 0, 2]', '[2, 2, 2, 2]', '[5 5 5 5]'], 'own-memory': ['double[1, 4](b)', 'double[1, 4](a)', /Line \d+: .*selected device/i], 'split-work': ['np.arange(1, 9)', 'np.arange(11, 19)', '[121 144 169 196 225 256 289 324]'], 'gpu-to-gpu': ['g1.enable_peer_access', '# g1.enable_peer_access', /Line \d+: .*peer access/i], 'edge-values': ['np.ones(8, np.int64)', 'np.arange(1, 9)', '[ 3  6  9  7 11 18 21 15]'], 'trade-edges': ['np.arange(1, 9)', 'np.arange(11, 19)', '[11 12 13 14 15]\n[14 15 16 17 18]'], 'one-total': ['np.array([26])', 'np.array([5])', '[15]\n[15]'], 'running-totals': ['[3, 1, 4, 2]', '[1, 2, 3, 4]', '[ 1  3  6 10]'], 'keep-in-order': [/>= 50/g, '< 50', '[35 18 -1 -1 -1]'], 'multiply-matrices': ['[[2, 0], [1, 3]]', '[[1, 0], [0, 1]]', '[[1 2]\n [3 1]]']};
+        'pick-values': ['[3, 0, 0, 2]', '[2, 2, 2, 2]', '[5 5 5 5]'], 'own-memory': ['double[1, 4](b)', 'double[1, 4](a)', /Line \d+: .*selected device/i], 'split-work': ['np.arange(1, 9)', 'np.arange(11, 19)', '[121 144 169 196 225 256 289 324]'], 'gpu-to-gpu': ['g1.enable_peer_access', '# g1.enable_peer_access', /Line \d+: .*peer access/i], 'edge-values': ['np.ones(8, np.int64)', 'np.arange(1, 9)', '[ 3  6  9  7 11 18 21 15]'], 'trade-edges': ['np.arange(1, 9)', 'np.arange(11, 19)', '[11 12 13 14 15]\n[14 15 16 17 18]'], 'one-total': ['np.array([26])', 'np.array([5])', '[15]\n[15]'], 'running-totals': ['[3, 1, 4, 2]', '[1, 2, 3, 4]', '[ 1  3  6 10]'], 'keep-in-order': [/>= 50/g, '< 50', '[35 18 -1 -1 -1]'], 'multiply-matrices': ['[[2, 0], [1, 3]]', '[[1, 0], [0, 1]]', '[[1 2]\n [3 1]]'],
+        // Part 3. An edit in two places is a pattern and a function. The times are the model's, the same on every run.
+        'many-copies': ['np.ones(1024, np.float32)', 'np.ones(65536, np.float32)', '100 copies: 3143 µs\none copy: 2153 µs'], 'how-small': ['np.ones(1024, np.float32)', 'np.ones(16384, np.float32)', '100 copies: 536 µs\none copy: 536 µs'],
+        'copy-once': [/1 << 15|step\[128/g, part => part === '1 << 15' ? '1 << 17' : 'step[512', '[8. 8. 8.]'], 'pinned': ['import numpy as np\n', 'import numpy as np\nfrom course import model\nmodel.pageable_gbps = 60\n', 'pageable: 213 µs\npinned: 143 µs'],
+        'two-streams': ['import numpy as np\n', 'import numpy as np\nfrom course import model\nmodel.kernel_us = 60\n', '393216.0'], 'missing-wait': ['work[128, 256, t](d)', 'work[128, 256, s](d)', /^\[3\. 3\.\]\nMissingWait: program\.py, lines 16 and 18: /],
+        'through-the-cpu': [/1 << 15|scale\[128/g, part => part === '1 << 15' ? '1 << 18' : 'scale[1024', '[2. 2. 2.]'], 'direct-path': [/model\.vary\('disk_gbps', 1, 15,\n.*\n/, "model.vary('disk_latency_us', 0, 140,\n           steps=8)\n", '[2. 2. 2.]'],
+        'read-the-file-once': ['    cuda.synchronize()\n', '', /^\[5\. 5\. 5\.\]\nMissingWait: program\.py, lines 23 and 21: /]};
       for (const lesson of lessons) {
         await go(`${lesson.key}/`); await step(page, 'run'); await run(page); await step(page, 'why'); await page.click('.map-skip button');
         const trial = page.locator('.lesson-try');
@@ -586,7 +601,7 @@ const layout = () => {
         if (i < steps.length - 1) await page.click('[data-next-step]');
       }
       await go('');
-      // Part 3 is closed on the home page, so its row's text is read without showing it.
+      // Part 4 is closed on the home page, so its row's text is read without showing it.
       assert.equal(await page.locator(`[data-project="${project.key}"] [data-state]`).textContent(), 'Done');
       assert.deepEqual(errors, []);
       await context.close();

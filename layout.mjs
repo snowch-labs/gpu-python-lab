@@ -11,7 +11,7 @@ const plain = text => `<pre class="code-block" tabindex="0"><code>${esc(text)}</
 // Both warnings are in the shared introduction, which opens at a learner's first run. They also begin the
 // Source and licences part of every page. Their words are fixed: runtime_pin.py looks for them.
 const WARNINGS = '<p>Use trusted code only. Keep secrets out of the guest, the simulated computer part that runs your programs here.</p>\n';
-const INDEPENDENT = '<p>This is an independent project. NVIDIA did not make, sponsor or endorse it. Your programs run on a simulator, GPGPU-Sim, not on an NVIDIA GPU. NVIDIA and CUDA are trademarks or registered trademarks of NVIDIA Corporation. This course uses the names only to say what it teaches and which programs run here.</p>\n';
+const INDEPENDENT = '<p>This is an independent project. NVIDIA did not make, sponsor or endorse it. Your programs run on a simulator, GPGPU-Sim, not on an NVIDIA GPU. NVIDIA, CUDA, GPUDirect, RAPIDS and Nsight are trademarks or registered trademarks of NVIDIA Corporation or its affiliates in the U.S. and other countries. Other names of NVIDIA software, such as cuFile and KvikIO, may be trademarks of NVIDIA too. This course uses the names only to say what it teaches and which programs run here.</p>\n<p>This course is for learning. It may have mistakes, and it comes with no warranty: see the MIT licence. Check NVIDIA\'s documentation before you rely on anything it says about NVIDIA\'s products.</p>\n';
 const SHELL = ['app-status.css', 'code-runner.css', 'manuals.css', 'runtime-recovery.css', 'course-parts.css'];
 const REPORT = 'https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern';
 
@@ -126,7 +126,7 @@ ${course.facts.map(fact => `<li>${esc(fact)}</li>`).join('\n')}
 ${parts.map((part, i) => partOf({...part, projects: course.projects.filter(project => project.part === i)}, i, i === open)).join('\n')}
 <p class="rules-link"><a href="${course.rules}/">Rules so far</a>: the rule of each lesson, in one place</p>
 <script type="application/json" data-course>${lessonData(course.chapters)}</script>
-<p class="small">This is an independent project. NVIDIA did not make, sponsor or endorse it. NVIDIA and CUDA are trademarks of NVIDIA Corporation.</p>
+<p class="small">This is an independent project. NVIDIA did not make, sponsor or endorse it. NVIDIA, CUDA and the other names of NVIDIA products in this course are trademarks or registered trademarks of NVIDIA Corporation or its affiliates.</p>
 <p class="place"><a href="/">All courses</a></p>`});
 }
 
@@ -233,7 +233,7 @@ const walk = ({places}) => `<ol class="map-list">
 ${places.map(({from, to, say}) => `<li>${from === to ? `Line ${from}` : `Lines ${from} to ${to}`}: ${say}</li>`).join('\n')}
 </ol>`;
 
-const runCard = ({picture, task, counts, cycles}) => `<section class="lesson-card lesson-run" aria-label="Run">
+const runCard = ({picture, task, counts, cycles, timeline}) => `<section class="lesson-card lesson-run" aria-label="Run">
 <p class="no-runtime">Programs cannot run here yet. You can still read what the program does.</p>
 <div class="needs-runtime">
 <div class="controls"><button type="button" class="primary" data-run>Run</button><button type="button" data-stop hidden>Stop</button><a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
@@ -242,7 +242,7 @@ const runCard = ({picture, task, counts, cycles}) => `<section class="lesson-car
 ${picture ? `<div data-compare hidden>${pictures([['Your picture', [], 'yours'], ['Wanted', picture]])}</div>
 ` : ''}${task ? '<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>\n' : ''}<h3 id="output-title">Output</h3>
 <pre class="output" data-output tabindex="0" aria-labelledby="output-title" data-empty="Output appears here after you run the program."></pre>
-${counts || cycles ? `<section class="counts" data-counts aria-labelledby="counts-title" hidden><h3 id="counts-title">What the simulated GPU counted</h3><div data-counts-body></div>
+${counts || cycles || timeline ? `<section class="counts" data-counts aria-labelledby="counts-title" hidden><h3 id="counts-title">${timeline ? 'The timeline in the model' : 'What the simulated GPU counted'}</h3><div data-counts-body></div>
 <p class="small counts-note">${cycles ? 'These are cycles of this model GPU, not times of a real GPU.' : 'These are counts in this model GPU, not times.'}</p></section>
 ` : ''}</div>
 </section>`;
@@ -267,7 +267,7 @@ ${step('read', 'Read the program and guess', `${editor(unit.program)}
 ${Object.entries(unit.choices).map(([letter, out]) => `<label class="lesson-choice"><input type="radio" name="guess" value="${letter}" autocomplete="off"><span class="lesson-letter">${letter}</span><code class="lesson-out">${esc(out)}</code></label>`).join('\n')}
 </fieldset>
 </div>`)}
-${step('run', 'Run the program', runCard({counts: Boolean(unit.counts), cycles: Boolean(unit.cycles || unit.fix.cycles)}))}
+${step('run', 'Run the program', runCard({counts: Boolean(unit.counts), cycles: Boolean(unit.cycles || unit.fix.cycles), timeline: Boolean(unit.timeline || unit.fix?.timeline)}))}
 ${step('why', 'What happened', `<div class="lesson-feedback" data-guess-feedback>${unit.why['']}</div>
 <div class="lesson-explain explain-box" data-explain>
 <p>${unit.mapIntro}</p>
@@ -301,7 +301,7 @@ ${fix.goal}
 ${fix.given ? pictures([['Now', fix.given], ['Wanted', fix.wanted]]) : `<div class="wanted-output"><p>Output should show:</p><pre>${esc(fix.shows)}</pre></div>`}
 ${editor(fix.program)}
 </div>
-${runCard({task: true, picture: fix.given && fix.wanted, cycles: Boolean(fix.cycles)})}
+${runCard({task: true, picture: fix.given && fix.wanted, cycles: Boolean(fix.cycles), timeline: Boolean(fix.timeline)})}
 ${done}
 </div>`;
   return page(course, {title: `${nameOf(unit)} · ${course.name}`, about: about(unit.objective, [unit]), up: '../../', body: `<p class="place" id="place"><a href="../">Chapter ${chapter.number}: ${esc(chapter.title)}</a> <span>${lesson ? `Lesson ${at + 1} of ${chapter.lessons.length}` : 'Chapter task'}</span></p>

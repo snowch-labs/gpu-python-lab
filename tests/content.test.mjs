@@ -396,7 +396,7 @@ test('a goal or a hint that names a line means a line with code, and a goal name
   }
 });
 
-test('chapter 13: the program to mend and its solution are not refused, and an added line or an if is', () => {
+test('chapter 16: the program to mend and its solution are not refused, and an added line or an if is', () => {
   const lessons = COURSE.chapters.find(({folder}) => folder === 'keep-and-reuse').lessons, by = id => lessons.find(unit => unit.id === id).fix;
   for (const {id, fix} of lessons) {
     assert.equal(fix.refuse(fix.program), '', id);
@@ -410,7 +410,7 @@ test('chapter 13: the program to mend and its solution are not refused, and an a
   assert.match(keys.refuse(keys.program.replace('    keys[1, n + 1]', '    if n == 3: keys[1, n + 1]')), /without an/);
 });
 
-test('chapter 13: a launch not in whole numbers is refused, and an old line kept as a comment is not', () => {
+test('chapter 16: a launch not in whole numbers is refused, and an old line kept as a comment is not', () => {
   const lessons = COURSE.chapters.find(({folder}) => folder === 'keep-and-reuse').lessons, by = id => lessons.find(unit => unit.id === id).fix;
   const prompt = by('prompt-first'), keys = by('same-keys'), bits = by('eight-bits');
   assert.match(prompt.refuse(prompt.program.replace('keep[1, 1](x, k, 0)', 'keep[1, len(text)](x, k, 0)')), /two whole numbers/);
@@ -419,7 +419,7 @@ test('chapter 13: a launch not in whole numbers is refused, and an old line kept
   assert.doesNotMatch(bits.refuse(bits.program.replace('print(', 'print(1, ')), /np\.int8/);
 });
 
-test('chapter 13: a spaced launch, a typo, a comment with if, and a launch that does not begin at n', () => {
+test('chapter 16: a spaced launch, a typo, a comment with if, and a launch that does not begin at n', () => {
   const lessons = COURSE.chapters.find(({folder}) => folder === 'keep-and-reuse').lessons, by = id => lessons.find(unit => unit.id === id).fix;
   const prompt = by('prompt-first'), keys = by('same-keys'), swap = (fix, line) => fix.program.replace(/^keep\[1, 1\]\(x, k, 0\)$/m, line);
   for (const line of ['keep[1, 7] (x, k, 0)', 'keep [1, 7](x, k, 0)']) assert.match(prompt.refuse(swap(prompt, line)), /larger launch/, line);
@@ -430,7 +430,7 @@ test('chapter 13: a spaced launch, a typo, a comment with if, and a launch that 
   assert.equal(keys.refuse(loop('    keys[1, 1](x, k, 0, made)')), '');
 });
 
-test('chapter 14: the program to mend and its solution are not refused', () => {
+test('chapter 17: the program to mend and its solution are not refused', () => {
   for (const {id, fix} of COURSE.chapters.find(({folder}) => folder === 'again-and-again').lessons) {
     assert.equal(fix.refuse(fix.program), '', id);
     assert.equal(fix.refuse(solved(fix)), '', id);
@@ -487,4 +487,19 @@ test('a store outside of shared memory is found before the program runs, and onl
     row.replace('turn[16, 32](a, at, out)', "'''\nturn[1, 512](a, at, out)\n'''\nturn[16, 32](a, at, out)")]) assert.equal(early(source), null, source);
   // Reading the number, or comparing it, is no new value.
   assert.ok(early(row.replace('turn[16, 32]', 'turn[1, 512]').replace('    s[t] = a[i]', '    if t == 0:\n        out[0] = t\n    s[t] = a[i]')));
+});
+test('a goal in time: met, missed, met by changing the model, and met by dropping what the goal keeps', async () => {
+  const unit = units.find(u => u.id === 'pinned'), {fix} = unit, good = solved(fix), {MODEL} = await import('../content/timeline.mjs');
+  const copy = (direction, start) => ({kind: 'copy', direction, bytes: 131072, start, end: start + 5});
+  const ops = [...[0, 1, 2, 3].flatMap(i => [copy('in', i * 30), {kind: 'kernel', start: i * 30 + 5, end: i * 30 + 25}, copy('out', i * 30 + 25)])];
+  const reply = (totalUs, model = MODEL, kept = ops) => ({output: fix.wanted + '\n', timeline: {totalUs, model, ops: kept}});
+  const again = {output: fix.again.wanted + '\n'};
+  assert.equal((await check(unit, good, say([reply(150), again]))).pass, true);
+  assert.match((await check(unit, good, say([reply(250)]))).text, /takes 250 µs in the model/);
+  const changed = await check(unit, good, say([reply(50, {...MODEL, copy_cost_us: 0, kernel_us: 1})]));
+  assert.match(changed.text, /changes the model’s <code>copy_cost_us<\/code> and <code>kernel_us<\/code>/);
+  const fewer = await check(unit, good, say([reply(100, MODEL, ops.filter(op => op.kind !== 'copy' || op.start < 30))]));
+  assert.match(fewer.text, /asks for 4 copies to the GPU, and this run has 1/);
+  const smaller = await check(unit, good, say([reply(100, MODEL, ops.map(op => op.kind === 'copy' ? {...op, bytes: 8} : op))]));
+  assert.match(smaller.text, /needs at least 524,288 bytes copied to the GPU, and this run has 32/);
 });

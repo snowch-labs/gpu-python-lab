@@ -50,6 +50,18 @@ import whatHoldsItBack from './comparing/what-holds-it-back.mjs';
 import theSameStart from './comparing/the-same-start.mjs';
 import theSizeOfTheJob from './comparing/the-size-of-the-job.mjs';
 import beforeAndAfter from './comparing/before-and-after.mjs';
+import manyCopies from './where-the-time-goes/many-copies.mjs';
+import howSmall from './where-the-time-goes/how-small.mjs';
+import copyOnce from './where-the-time-goes/copy-once.mjs';
+import joinThePieces from './where-the-time-goes/join-the-pieces.mjs';
+import pinned from './while-it-copies/pinned.mjs';
+import twoStreams from './while-it-copies/two-streams.mjs';
+import missingWait from './while-it-copies/missing-wait.mjs';
+import hideTheCopies from './while-it-copies/hide-the-copies.mjs';
+import throughTheCpu from './from-a-disk/through-the-cpu.mjs';
+import directPath from './from-a-disk/direct-path.mjs';
+import readTheFileOnce from './from-a-disk/read-the-file-once.mjs';
+import fourDays from './from-a-disk/four-days.mjs';
 import ownMemory from './two-gpus/own-memory.mjs';
 import splitWork from './two-gpus/split-work.mjs';
 import gpuToGpu from './two-gpus/gpu-to-gpu.mjs';
@@ -119,6 +131,15 @@ const course = {
     {folder: 'comparing', title: 'Comparing two programs fairly',
       lead: 'Find out what holds a kernel back, and give two versions the same start and the size of the real job.',
       lessons: [whatHoldsItBack, theSameStart, theSizeOfTheJob], task: beforeAndAfter},
+    {folder: 'where-the-time-goes', title: 'Where does the time go?',
+      lead: 'Find where a program waits for its data in a model of a machine, count the copies, and keep data on the GPU.',
+      lessons: [manyCopies, howSmall, copyOnce], task: joinThePieces},
+    {folder: 'while-it-copies', title: 'Copy while the GPU works',
+      lead: 'Copy from pinned memory, let copies and kernels overlap in streams, and order the streams with events.',
+      lessons: [pinned, twoStreams, missingWait], task: hideTheCopies},
+    {folder: 'from-a-disk', title: 'From a disk',
+      lead: 'Follow a file from the disk to the GPU, through the CPU or along the direct path, and read it once.',
+      lessons: [throughTheCpu, directPath, readTheFileOnce], task: fourDays},
     {folder: 'two-gpus', title: 'Two GPUs, two memories',
       lead: 'Split the work, join the results, and copy from one GPU to the other.',
       lessons: [ownMemory, splitWork, gpuToGpu], task: joinOnOne},
