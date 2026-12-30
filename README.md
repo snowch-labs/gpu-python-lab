@@ -130,6 +130,8 @@ never shows a new page with old styles. `course-files.json` lists every file for
 | `src/header.mjs`, `src/kept.mjs`, `src/save-words.mjs` | Put the shared header and Settings on every page. Settings saves the course for use without a connection, and writes the learner's work to a file and reads it back |
 | `src/gpu.css` | The looks of the parts that only this course has. A check on every pull request keeps the rest shared |
 | `runtime_pin.py`, `deploy.py` | The checks of the pinned release, and of a deploy |
+| `served-files.json` | Every file of the built site, with its licence and where it comes from. Shared's licence check reads it |
+| `CONFORMANCE.json` | The course's answers to the shared project's rules, at the shared revision it names |
 
 ## Take the course offline
 
@@ -163,6 +165,10 @@ up. If the concern is about the runtime,
 ## Licence
 
 The course is under the [MIT licence](LICENSE).
+
+Every pull request and every push to `main` runs the shared project's
+[licence check](https://github.com/snowch-labs/course-and-lab-shared/blob/main/platform/licence-check/README.md)
+on the built site, and a deploy waits for it. A file that the site serves must be in `served-files.json`.
 
 Report a licence concern through the
 [shared compliance and remediation policy](https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern).

@@ -63,4 +63,3 @@ jobs:
     with:
       artifact: site
       site: .
-      conformance: ''
