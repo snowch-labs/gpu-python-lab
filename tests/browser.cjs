@@ -596,9 +596,9 @@ const layout = () => {
       await run(page);
       assert.match(await hint(), /^Not right yet\.\s+Output is right, but the program takes 1\.3 ms in the model\. The goal is less than 800 µs\./);
       for (const [i, {answer}] of steps.entries()) {
-        // In steps 3 and 4 a read without its wait, or into one buffer that both streams use, stops the run with
-        // MissingWait from the runtime: the step is not done, and the timeline still shows.
-        const racy = i === 2 ? [answer.replace('    s.synchronize()\n', ''), answer.replace('b = h[j]', 'b = h[0]')]
+        // In steps 3 and 4 a read without its wait, after a wait for the other stream, or into one buffer that both
+        // streams use, stops the run with MissingWait from the runtime: the step is not done, and the timeline still shows.
+        const racy = i === 2 ? [answer.replace('    s.synchronize()\n', ''), answer.replace('b = h[j]', 'b = h[0]'), answer.replace('    s.synchronize()', '    ss[0].synchronize()')]
           : i === 3 ? [answer.replace('    s.synchronize()\n', '')] : [];
         for (const source of racy) {
           assert.notEqual(source, answer, `step ${i + 1}`);
