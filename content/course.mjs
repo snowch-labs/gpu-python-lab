@@ -83,6 +83,10 @@ import countStarts from './again-and-again/count-starts.mjs';
 import joinKernels from './again-and-again/join-kernels.mjs';
 import experts from './again-and-again/experts.mjs';
 import groupWords from './again-and-again/group-words.mjs';
+import busiestPart from './whole-program/busiest-part.mjs';
+import timeOnePart from './whole-program/time-one-part.mjs';
+import thePartThatDecides from './whole-program/the-part-that-decides.mjs';
+import profileAndFix from './whole-program/profile-and-fix.mjs';
 import blurPicture from './projects/blur.mjs';
 import blurOnTwo from './projects/blur-on-two.mjs';
 import slowKernel from './projects/slow-kernel.mjs';
@@ -156,6 +160,9 @@ const course = {
     {folder: 'again-and-again', title: 'Fewer kernel launches',
       lead: 'Count the launches of each step, join small kernels, and group the words of each expert so that it starts once.',
       lessons: [countStarts, joinKernels, experts], task: groupWords},
+    {folder: 'whole-program', title: 'Profiling a whole program',
+      lead: 'Find the part of the machine that decides the time, time each part with events, and speed up the part that counts.',
+      lessons: [busiestPart, timeOnePart, thePartThatDecides], task: profileAndFix},
   ],
   // The optional project at the end of a part, in a row of its own. `part` is the place of the part in plan.mjs, from 0.
   projects: [blurPicture, slowKernel, feedFromDisk, blurOnTwo, nextCharacters],

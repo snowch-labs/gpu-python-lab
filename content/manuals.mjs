@@ -77,6 +77,8 @@ export const CALLS = [
     manual: 'NumPy', docs: NUMPY + 'generated/numpy.isclose.html', words: 'compare equal rounding test', trial: START + 'got = np.array([0.1, 0.2], np.float32)\nwant = np.array([0.1, 0.3])\nprint(np.isclose(got, want))', shows: '[ True False]'},
   {id: 'round', group: ARRAY, name: 'array.round(digits)', find: /\.round\(/, what: 'Rounds every number to this many digits after the decimal point.', example: 'print(a.round(1))', note: 'The array itself stays as it is.',
     manual: 'NumPy', docs: NUMPY + 'generated/numpy.ndarray.round.html', words: 'decimal', trial: START + 'a = np.array([3.937, 9.843])\nprint(a.round(1))', shows: '[3.9 9.8]'},
+  {id: 'astype', group: ARRAY, name: 'array.astype(type)', find: /\.astype\(/, what: 'Gives a copy of the array with its numbers in another type.', example: 'b = a.astype(np.float32)', note: 'The array itself stays as it is.',
+    manual: 'NumPy', docs: NUMPY + 'generated/numpy.ndarray.astype.html', words: 'convert type float32', trial: START + 'a = np.ones(3)\nb = a.astype(np.float32)\nprint(a.dtype, b.dtype, b)', shows: 'float64 float32 [1. 1. 1.]'},
   {id: 'np-empty', group: ARRAY, name: 'np.empty(length, type)', find: /np\.empty\(/, what: 'Makes an array without setting its values. Set them before you read them.', example: 'x = np.empty(4, np.float32)\nx[:] = 1',
     manual: 'NumPy', docs: NUMPY + 'generated/numpy.empty.html', words: 'new allocate', trial: START + 'x = np.empty(4, np.float32)\nx[:] = 1\nprint(x)', shows: '[1. 1. 1. 1.]'},
   {id: 'np-arange', group: ARRAY, name: 'np.arange(start, stop)', find: /np\.arange\(/, what: 'Makes an array of the whole numbers from start up to stop, without stop itself.', example: 'x = np.arange(1, 5)',

@@ -471,7 +471,10 @@ const layout = () => {
         'copy-once': [/1 << 15|step\[128/g, part => part === '1 << 15' ? '1 << 17' : 'step[512', '[8. 8. 8.]'], 'pinned': ['import numpy as np\n', 'import numpy as np\nfrom course import model\nmodel.pageable_gbps = 60\n', 'pageable: 213 µs\npinned: 143 µs'],
         'two-streams': ['import numpy as np\n', 'import numpy as np\nfrom course import model\nmodel.kernel_us = 60\n', '393216.0'], 'missing-wait': ['work[128, 256, t](d)', 'work[128, 256, s](d)', /^\[3\. 3\.\]\nMissingWait: program\.py, lines 16 and 18: /],
         'through-the-cpu': [/1 << 15|scale\[128/g, part => part === '1 << 15' ? '1 << 18' : 'scale[1024', '[2. 2. 2.]'], 'direct-path': [/model\.vary\('disk_gbps', 1, 15,\n.*\n/, "model.vary('disk_latency_us', 0, 140,\n           steps=8)\n", '[2. 2. 2.]'],
-        'read-the-file-once': ['    cuda.synchronize()\n', '', /^\[5\. 5\. 5\.\]\nMissingWait: program\.py, lines 23 and 21: /]};
+        'read-the-file-once': ['    cuda.synchronize()\n', '', /^\[5\. 5\. 5\.\]\nMissingWait: program\.py, lines 23 and 21: /],
+        // Part 6. The Output of a change to the profile or to model.vary is the same: the browser checks that the program still runs.
+        'busiest-part': ['    model.prepare(h)\n', '', '[1.9960938 1.9960938]'], 'time-one-part': ['h = np.ones(n, np.float32)', 'h = cuda.pinned_array(\n    n, np.float32)\nh[:] = 1', '[200, 113, 160, 113]'],
+        'the-part-that-decides': ["model.vary('kernel_us', 0, 40,\n           steps=5)", "model.vary('cpu_us_per_mb', 0,\n           400, steps=5)", '[1.9960938 1.9960938]']};
       for (const lesson of lessons) {
         await go(`${lesson.key}/`); await step(page, 'run'); await run(page); await step(page, 'why'); await page.click('.map-skip button');
         const trial = page.locator('.lesson-try');
