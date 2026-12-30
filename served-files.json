@@ -1,0 +1,156 @@
+{
+  "schema": 1,
+  "notices": [
+    "LICENSE.txt",
+    "app/shell/header-controls.LICENSE.txt",
+    "content/NOTICE.txt"
+  ],
+  "files": {
+    "LICENSE.txt": {
+      "licence": "MIT",
+      "origin": "course",
+      "note": "build.mjs copies LICENSE here"
+    },
+    "**/*.html": {
+      "licence": "MIT",
+      "origin": "generated",
+      "inputs": [
+        "build.mjs",
+        "layout.mjs",
+        "content",
+        "runtime-block.html"
+      ],
+      "note": "runtime-block.html is the pinned runtime release's list of its source files; the runtime's files are served from the runtime's own site, not from here"
+    },
+    "course.json": {
+      "licence": "MIT",
+      "origin": "generated",
+      "inputs": [
+        "build.mjs",
+        "content"
+      ]
+    },
+    "course-files.json": {
+      "licence": "MIT",
+      "origin": "generated",
+      "inputs": [
+        "build.mjs",
+        "src/shell/course-files.mjs"
+      ]
+    },
+    "runtime.json": {
+      "licence": "MIT",
+      "origin": "generated",
+      "inputs": [
+        "build.mjs",
+        "runtime.json"
+      ]
+    },
+    "sw.js": {
+      "licence": "MIT",
+      "origin": "generated",
+      "inputs": [
+        "build.mjs"
+      ]
+    },
+    "app/*.mjs": {
+      "licence": "MIT",
+      "origin": "course"
+    },
+    "app/*.js": {
+      "licence": "MIT",
+      "origin": "course"
+    },
+    "app/*.css": {
+      "licence": "MIT",
+      "origin": "course"
+    },
+    "app/icon.svg": {
+      "licence": "MIT",
+      "origin": "course"
+    },
+    "app/shell/README.txt": {
+      "licence": "MIT",
+      "origin": "course",
+      "note": "Written by shell.mjs import: where the shared files come from"
+    },
+    "app/shell/": {
+      "licence": "MIT",
+      "origin": "upstream",
+      "upstream": {
+        "name": "course-and-lab-shared platform/shell/src",
+        "revision": "e0f8a8fd91887ea1b0f9c7a7278b61728201c3fe",
+        "url": "https://github.com/snowch-labs/course-and-lab-shared/tree/e0f8a8fd91887ea1b0f9c7a7278b61728201c3fe/platform/shell/src"
+      },
+      "note": "Copied unchanged; shell.json pins each file's SHA-256 and CI checks them"
+    },
+    "app/shell/header-controls.mjs": {
+      "licence": "MIT AND Apache-2.0",
+      "origin": "upstream",
+      "sha256": "2f0e10abf2bdc22aa09919ab6886c4de3383957d7574c4d13b82efc5ddb4cf44",
+      "upstream": {
+        "name": "course-and-lab-shared platform/shell/src",
+        "revision": "e0f8a8fd91887ea1b0f9c7a7278b61728201c3fe",
+        "url": "https://github.com/snowch-labs/course-and-lab-shared/tree/e0f8a8fd91887ea1b0f9c7a7278b61728201c3fe/platform/shell/src"
+      },
+      "note": "Shared's header, MIT, with icons from Material Symbols Rounded by Google under Apache-2.0; the licence text is header-controls.LICENSE.txt"
+    },
+    "app/shell/header-controls.LICENSE.txt": {
+      "licence": "Apache-2.0",
+      "origin": "licence-text"
+    },
+    "content/": {
+      "licence": "MIT",
+      "origin": "course",
+      "note": "The lessons as data, copied by build.mjs without the .md files"
+    },
+    "content/ready.json": {
+      "origin": "generated",
+      "inputs": [
+        "tools/ready.mjs",
+        "content"
+      ],
+      "sha256": "e3d4a63dbec2ae495ce221795f1f76d3fe4e5409a903f1fc9243ed87e16d1f37",
+      "parts": [
+        {
+          "name": "The course's kernels, compiled to LLVM IR and PTX by the pinned runtime-gpu v0.1.0-rc.7",
+          "licence": "MIT"
+        },
+        {
+          "name": "Numba 0.68.1 (https://pypi.org/project/numba/0.68.1/): its ___numba_atomic_float_max IR helper, and compiled min, max, shfl_down_sync and remainder functions, in 18 of the 214 modules",
+          "licence": "BSD-2-Clause",
+          "note": "Numba's own code (numba/cuda/cudadrv/nvvm.py, numba/cuda/intrinsic_wrapper.py, numba/cpython/builtins.py and numbers.py), not a part that Numba's LICENSES.third-party names."
+        },
+        {
+          "name": "LLVM libc 23.1.0 (https://github.com/llvm/llvm-project/tree/llvmorg-23.1.0/libc), built by runtime-gpu's runtime/recipes/libm: expf, exp, floor and llrint, with their constants, inlined in 12 of the 214 modules",
+          "licence": "Apache-2.0 WITH LLVM-exception"
+        },
+        {
+          "name": "runtime-gpu v0.1.0-rc.7 (https://github.com/snowch-labs/runtime-gpu): its warp_shuffle helper (runtime/python/numba-runtime.py) and the __nv_ entry points of its maths library (runtime/recipes/libm/nv_math.cpp), in 18 of the 214 modules",
+          "licence": "MIT"
+        }
+      ],
+      "note": "Made by tools/ready.mjs with the pinned runtime, and committed. 27 of its 214 modules hold code that is not the course's; tools/ready_origins.py lists it by origin and fails on a name it cannot place, and content/NOTICE.txt names it with each licence. The SHA-256 is of the bytes reviewed: after making the file again, run tools/ready_origins.py, bring the notice up to date and update the SHA-256 (README.md, The compiled kernels). The check does not allow \"notice\" on a generated entry, so content/NOTICE.txt is listed under notices and every page links it."
+    },
+    "content/NOTICE.txt": {
+      "licence": "BSD-2-Clause AND Apache-2.0 WITH LLVM-exception AND MIT",
+      "origin": "licence-text",
+      "note": "The notice for content/ready.json: what in it is not the course's, the licence texts of Numba, LLVM libc and runtime-gpu, and the reporting route. The rest of the file is the course's MIT text."
+    },
+    "content/first-gpu-programs/share-work.mjs": {
+      "licence": "MIT",
+      "origin": "course",
+      "note": "Written for the course; long lines hold an inline SVG picture or measured data, not minified code"
+    },
+    "content/first-gpu-programs/read-and-write.mjs": {
+      "licence": "MIT",
+      "origin": "course",
+      "note": "Written for the course; long lines hold an inline SVG picture or measured data, not minified code"
+    },
+    "content/where-the-time-goes/runs.mjs": {
+      "licence": "MIT",
+      "origin": "course",
+      "note": "Written for the course; long lines hold an inline SVG picture or measured data, not minified code"
+    }
+  }
+}

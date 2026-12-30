@@ -87,6 +87,12 @@ node tools/ready.mjs http://127.0.0.1:8000/gpu-python-lab/
 
 Use the address that the first command prints.
 
+Then run `python3 -B tools/ready_origins.py`. It lists which modules hold code of Numba, LLVM libc
+and runtime-gpu, and fails on a function or global that it cannot place. Say what it finds in
+`content/NOTICE.txt` and in the file's entry in `served-files.json`. Put the file's new SHA-256
+(`sha256sum content/ready.json`) in its entry in `served-files.json`. The licence check fails
+until the entry names the bytes that were checked.
+
 ## One window for all lessons
 
 The simulated GPU takes some seconds to start, so it stays when the learner goes to another
@@ -130,6 +136,9 @@ never shows a new page with old styles. `course-files.json` lists every file for
 | `src/header.mjs`, `src/kept.mjs`, `src/save-words.mjs` | Put the shared header and Settings on every page. Settings saves the course for use without a connection, and writes the learner's work to a file and reads it back |
 | `src/gpu.css` | The looks of the parts that only this course has. A check on every pull request keeps the rest shared |
 | `runtime_pin.py`, `deploy.py` | The checks of the pinned release, and of a deploy |
+| `served-files.json` | Every file of the built site, with its licence and where it comes from. Shared's licence check reads it |
+| `served-files-offline.json` | The same for the page that stands in for the course while it is offline |
+| `CONFORMANCE.json` | The course's answers to the shared project's rules, at the shared revision it names |
 
 ## Take the course offline
 
@@ -163,6 +172,15 @@ up. If the concern is about the runtime,
 ## Licence
 
 The course is under the [MIT licence](LICENSE).
+
+Every pull request and every push to `main` runs the shared project's
+[licence check](https://github.com/snowch-labs/course-and-lab-shared/blob/main/platform/licence-check/README.md)
+on the built site and on the offline page, and a deploy waits for both. A file that the site serves must be in
+`served-files.json`, and a file of the offline page in `served-files-offline.json`.
+
+The compiled kernels in `content/ready.json` hold small parts of Numba, LLVM libc and runtime-gpu,
+which the compiler puts in. `content/NOTICE.txt` names them and carries their licences, and every page
+links it.
 
 Report a licence concern through the
 [shared compliance and remediation policy](https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern).
