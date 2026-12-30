@@ -35,7 +35,8 @@ jobs:
         run: node --test tests/*.test.mjs
       - name: Build the site
         run: node build.mjs
-      # The licence job checks these bytes, the site that the deploy builds with the same command.
+      # The licence job checks these bytes. The deploy builds the site again with the same command
+      # at the same commit, and the build gives the same bytes; it does not publish this artifact.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: site
@@ -52,6 +53,17 @@ jobs:
           export CHROMIUM="$(command -v google-chrome)"
           export NODE_PATH="$PWD/.work/shared/templates/minimal-lab/tests/node_modules"
           node tests/browser.cjs
+      # While runtime.json pins no release, the deploy publishes this page instead of the course.
+      # The licence-offline job checks it on every run, so it is checked before it is needed.
+      - name: Build the page that stands in for the course while it is offline
+        run: node build.mjs offline
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: offline-site
+          path: out/site
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
   # Shared's licence check (LC-27): every served file is in served-files.json with its licence and
   # origin, every page links the notices and the reporting route, and CONFORMANCE.json validates.
   # The deploy starts only when this workflow passed, so it waits for this job.
@@ -59,7 +71,17 @@ jobs:
     needs: course
     permissions:
       contents: read
-    uses: snowch-labs/course-and-lab-shared/.github/workflows/course-licence-check.yml@a5c4d26ee105d5709aac52c100dde83e6c2b6988
+    uses: snowch-labs/course-and-lab-shared/.github/workflows/course-licence-check.yml@5c592c3203b780a92cd124c715d201206cff48d7
     with:
       artifact: site
       site: .
+  # The same check of the offline page, with its own inventory.
+  licence-offline:
+    needs: course
+    permissions:
+      contents: read
+    uses: snowch-labs/course-and-lab-shared/.github/workflows/course-licence-check.yml@5c592c3203b780a92cd124c715d201206cff48d7
+    with:
+      artifact: offline-site
+      site: .
+      inventory: served-files-offline.json

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // node build.mjs            writes the site to out/site
-// node build.mjs offline    writes the one page that stands there while the course is offline
+// node build.mjs offline    writes the one page that stands there while the course is offline, and its licence
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import fs from 'node:fs';
@@ -79,6 +79,8 @@ export function offline(out) {
   fs.rmSync(out, {recursive: true, force: true});
   fs.mkdirSync(out, {recursive: true});
   for (const name of ['index.html', '404.html']) fs.writeFileSync(path.join(out, name), offlinePage(COURSE));
+  // The page links the course's licence, a notice that the licence check asks for.
+  fs.writeFileSync(path.join(out, 'LICENSE.txt'), fs.readFileSync(path.join(root, 'LICENSE')));
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

@@ -64,14 +64,14 @@ test('the names of others stand only in plain text', () => {
   for (const name of files.filter(name => name.endsWith('.html'))) for (const [part] of fs.readFileSync(name, 'utf8').matchAll(/<title>.*?<\/title>|<h1.*?<\/h1>|<header[^]*?<\/header>/g)) assert.doesNotMatch(part, OTHERS, name);
   assert.match(fs.readFileSync(path.join(out, 'index.html'), 'utf8'), /<main[^]*NVIDIA did not make, sponsor or endorse it[^]*<\/main>/);
 });
-test('with an empty pin the course goes offline: one page, at every address, that needs no other file', () => {
+test('with an empty pin the course goes offline: one page, at every address, that needs no other file, and its licence', () => {
   const folder = path.join(out, 'offline');
   offline(folder);
-  assert.deepEqual(fs.readdirSync(folder).sort(), ['404.html', 'index.html']);
+  assert.deepEqual(fs.readdirSync(folder).sort(), ['404.html', 'LICENSE.txt', 'index.html']);
   const [missing, text] = ['404.html', 'index.html'].map(name => fs.readFileSync(path.join(folder, name), 'utf8'));
   assert.equal(missing, text);
   assert.match(text, /<h1>GPU Programming in Python is not available now<\/h1>/);
-  assert.ok(!/<script|<link| src=|href="(?!https:)/.test(text));
+  assert.ok(!/<script|<link| src=|href="(?!https:|\/gpu-python-lab\/LICENSE\.txt")/.test(text));
   // Emptying runtime.json is enough. The block of the last release may still be there.
   fs.writeFileSync(path.join(folder, 'runtime.json'), '{"runtimes": []}');
   fs.writeFileSync(path.join(folder, 'runtime-block.html'), '<div data-runtime="a-release"></div>');

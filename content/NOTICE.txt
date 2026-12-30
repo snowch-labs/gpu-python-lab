@@ -1,0 +1,49 @@
+Notice for content/ready.json
+
+content/ready.json holds the course's GPU kernels, compiled to LLVM IR and PTX by the
+runtime that the course pins (runtime-gpu v0.1.0-rc.7, with Numba 0.68.1 and llvmlite
+0.50.0). The kernels are the course's own work, under the course's MIT licence
+(LICENSE.txt at the top of this site).
+
+18 of its 214 modules also hold code of Numba 0.68.1, which the compiler puts into them:
+- warp_shuffle and ___numba_atomic_float_max, helpers that Numba writes as LLVM IR
+  (numba/cuda/nvvmutils.py), with their comments;
+- compiled forms of Numba's own library functions: min and max
+  (numba/cpython/builtins.py), shfl_down_sync (numba/cuda/intrinsic_wrapper.py) and the
+  remainder of a division (numba/cpython/numbers.py).
+
+Numba is under the BSD 2-Clause licence below. Its source is at
+https://pypi.org/project/numba/0.68.1/ (numba-0.68.1.tar.gz, SHA-256
+9de461812470173a14eeb7e0bbd27c897dffe835402a33861166842fc5f6ea57).
+
+To report a licence concern:
+https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern
+
+------------------------------------------------------------------------------
+Numba 0.68.1, LICENSE
+------------------------------------------------------------------------------
+
+Copyright (c) 2012, Anaconda, Inc.
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+Redistributions of source code must retain the above copyright notice,
+this list of conditions and the following disclaimer.
+
+Redistributions in binary form must reproduce the above copyright
+notice, this list of conditions and the following disclaimer in the
+documentation and/or other materials provided with the distribution.
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.

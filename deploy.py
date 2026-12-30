@@ -25,8 +25,8 @@ SHARED = 'snowch-labs/course-and-lab-shared'
 ROOT = 'https://snowch-labs.github.io/gpu-python-lab/'
 SITE = Path('out/site')
 # The jobs of the verify workflow that must have passed: the course's own checks, and shared's
-# licence check (LC-27), which a deploy started by hand must wait for too.
-CHECKS = ('course', 'licence / check')
+# licence check (LC-27) of the site and of the offline page, which a deploy started by hand must wait for too.
+CHECKS = ('course', 'licence / check', 'licence-offline / check')
 # Pages can serve old files for some minutes: up to about 15 minutes in all.
 WAITS = (0, 15, 30, 60, 120, 240, 420)
 

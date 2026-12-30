@@ -40,7 +40,7 @@ ${body}
 <details class="source-details">
 <summary><h2 id="source-title">Source and licences</h2></summary>
 <section id="source-and-licences" tabindex="-1" aria-labelledby="source-title">
-${course.block && WARNINGS}${INDEPENDENT}${course.block}<p>You may use, change and share this course under the <a href="${up}LICENSE.txt">MIT licence</a>. The source of the course is in the <a href="${course.repository}">course repository</a>. The header and the code runner are from the <a href="https://github.com/snowch-labs/course-and-lab-shared">shared course project</a>, under the same licence. The header's icons are Material Symbols by Google, under the <a href="${up}app/shell/header-controls.LICENSE.txt">Apache License 2.0</a>.</p>
+${course.block && WARNINGS}${INDEPENDENT}${course.block}<p>You may use, change and share this course under the <a href="${up}LICENSE.txt">MIT licence</a>. The source of the course is in the <a href="${course.repository}">course repository</a>. The header and the code runner are from the <a href="https://github.com/snowch-labs/course-and-lab-shared">shared course project</a>, under the same licence. The header's icons are Material Symbols by Google, under the <a href="${up}app/shell/header-controls.LICENSE.txt">Apache License 2.0</a>. The compiled kernels that the course keeps ready hold small parts of Numba, under the <a href="${up}content/NOTICE.txt">BSD 2-Clause licence</a>.</p>
 ${course.block ? '' : `<p><a href="${REPORT}">Report a licence concern</a></p>
 `}</section>
 </details>
@@ -63,7 +63,7 @@ export const offlinePage = course => `<!doctype html>
 <h1>${esc(course.name)} is not available now</h1>
 <p>The course is not online now. Nothing is wrong with your device.</p>
 <p>If you did lessons here before, your work is still kept in this browser, unless you clear its data.</p>
-<p><a href="${course.repository}">The course repository</a><br><a href="${REPORT}">Report a licence concern</a></p>
+<p><a href="${course.repository}">The course repository</a><br><a href="/${course.repository.split('/').pop()}/LICENSE.txt">The course's MIT licence</a><br><a href="${REPORT}">Report a licence concern</a></p>
 </main>
 </html>
 `;
