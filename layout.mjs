@@ -358,7 +358,7 @@ ${steps.map(step).join('\n')}
 <div class="lesson-card">
 ${editor(steps[0].program)}
 </div>
-${runCard({task: true, picture: project.pictures === false ? null : steps[0].wanted.slice(0, 64), counts: steps.some(step => step.counts)})}
+${runCard({task: true, picture: project.pictures === false ? null : steps[0].wanted.slice(0, 64), counts: steps.some(step => step.counts), timeline: steps.some(step => step.timeline)})}
 <p class="project-next"><button type="button" class="button primary" data-next-step hidden>Go to step 2</button></p>
 <div class="lesson-done" data-done hidden><p><strong>Project done.</strong> ${steps.at(-1).pass}</p><a class="button primary" href="${onward.href}">${esc(onward.text)}</a></div>
 </div>

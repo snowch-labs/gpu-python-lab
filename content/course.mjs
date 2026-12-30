@@ -87,6 +87,7 @@ import blurPicture from './projects/blur.mjs';
 import blurOnTwo from './projects/blur-on-two.mjs';
 import slowKernel from './projects/slow-kernel.mjs';
 import nextCharacters from './projects/next-characters.mjs';
+import feedFromDisk from './projects/feed-from-disk.mjs';
 
 const course = {
   name: 'GPU Programming in Python',
@@ -157,7 +158,7 @@ const course = {
       lessons: [countStarts, joinKernels, experts], task: groupWords},
   ],
   // The optional project at the end of a part, in a row of its own. `part` is the place of the part in plan.mjs, from 0.
-  projects: [blurPicture, slowKernel, blurOnTwo, nextCharacters],
+  projects: [blurPicture, slowKernel, feedFromDisk, blurOnTwo, nextCharacters],
 };
 
 // A chapter's number is its place in the plan, and a lesson's number is its place in the chapter.

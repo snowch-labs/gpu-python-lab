@@ -507,3 +507,35 @@ test('a goal in time: met, missed, met by changing the model, and met by droppin
   const smaller = await check(unit, good, say([reply(100, MODEL, ops.map(op => op.kind === 'copy' ? {...op, bytes: 8} : op))]));
   assert.match(smaller.text, /needs at least 524,288 bytes copied to the GPU, and this run has 32/);
 });
+
+test('feeding the GPU from a disk: each answer passes its step, and each shortcut is refused', async () => {
+  const {steps} = COURSE.projects.find(({id}) => id === 'feed-from-disk'), {waits} = await import('../content/projects/feed-from-disk.mjs');
+  const file = 4 * (1 << 15), {MODEL} = await import('../content/timeline.mjs');
+  // The operations of a run, as the runtime reports them: four reads, four launches, and copies.
+  const run = ({pieces = 1, pinned = true, direct = false, read = file} = {}) => {
+    const ops = [];
+    for (let k = 0; k < 4; k++) {
+      ops.push({kind: 'read', bytes: read, route: direct ? 'direct' : 'cpu'});
+      if (!direct) for (let p = 0; p < pieces; p++) ops.push({kind: 'copy', direction: 'in', bytes: file / pieces, pinned});
+      ops.push({kind: 'kernel'}, {kind: 'copy', direction: 'out', bytes: 4, pinned});
+    }
+    return {timeline: {totalUs: 1, model: MODEL, ops}};
+  };
+  const [one, two, three, four] = steps, refused = (step, source, reply) => step.timeline.refuse(source, reply);
+  assert.equal(refused(one, one.answer, run({pinned: false})), '');
+  assert.match(refused(one, one.answer, run({pinned: false, read: file / 2})), /needs at least 524,288 bytes read from the disk/);
+  assert.match(refused(one, one.answer, run({pinned: false, direct: true})), /copied to the GPU/);
+  assert.equal(refused(two, two.answer, run()), '');
+  assert.match(refused(two, two.answer, run({pinned: false})), /pageable memory/);
+  assert.equal(refused(three, three.answer, run()), '');
+  assert.equal(refused(four, four.answer, run({direct: true})), '');
+  // Without the wait before the read into a pinned buffer, the model sees nothing wrong: the check does.
+  for (const step of [three, four]) {
+    const unwaited = step.answer.replace('    s.synchronize()\n', '');
+    assert.notEqual(unwaited, step.answer);
+    assert.match(waits(unwaited), /s\.synchronize\(\)<\/code> before the read/);
+    assert.equal(waits(step.answer), '');
+  }
+  // A wait before the loop does not count: it must be in the loop that reads.
+  assert.match(waits(three.answer.replace('    s.synchronize()\n', '').replace('two = range(2)', 'cuda.synchronize()\ntwo = range(2)')), /before the read/);
+});

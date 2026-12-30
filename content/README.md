@@ -73,6 +73,10 @@ the place of the part in `plan.mjs` counted from 0. `projects/blur.mjs` is the m
 - A step may have `counts`, as a lesson has: then the first run of each step shows the table of
   counts below Output (no cards). `pictures: false` on the project leaves out the picture of the
   wanted output, for a project whose output is one number.
+- A step may have `timeline`, as a task's `fix.timeline` has: the timeline in the model below
+  Output, and with `most` a goal in time. Its `refuse` says what the step keeps, counted in the
+  run's operations, so a shorter run that drops work does not pass. `projects/feed-from-disk.mjs`
+  is the model.
 - A step uses only what the chapters of its part and the parts before it have shown. Something
   small and new, such as `range` with two numbers, is explained in the goal.
 - Break each step's answer in many small ways, and read the hint that each broken program gets.

@@ -589,6 +589,23 @@ const layout = () => {
       assert.deepEqual(errors, []);
       await context.close();
     });
+    await check('feeding the GPU from a disk: the given program is too slow, every answer passes, and the timeline below Output shows each run', async () => {
+      const {page, context, go, errors} = await open(live), project = COURSE.projects.find(({id}) => id === 'feed-from-disk'), {steps} = project;
+      const hint = () => page.locator('[data-fix-feedback]').innerText();
+      await go(`${project.key}/`);
+      await run(page);
+      assert.match(await hint(), /^Not right yet\.\s+Output is right, but the program takes 1\.3 ms in the model\. The goal is less than 800 µs\./);
+      for (const [i, {answer}] of steps.entries()) {
+        await page.fill('[data-code]', answer); await run(page);
+        assert.match(await hint(), i < steps.length - 1 ? new RegExp(`^Step ${i + 1} done\\.`) : /^Your program is right\./);
+        // The timeline in the model, with its total, below Output.
+        assert.equal(await page.locator('[data-counts]').isVisible(), true, `step ${i + 1}`);
+        assert.match(await page.locator('[data-counts] .timeline-total').first().innerText(), / in the model$/, `step ${i + 1}`);
+        if (i < steps.length - 1) await page.click('[data-next-step]');
+      }
+      assert.deepEqual(errors, []);
+      await context.close();
+    });
     await check('the project on two GPUs: the given program asks for GPU 1, every answer passes, and the home row says Done', async () => {
       const {page, context, go, errors} = await open(live), project = COURSE.projects.find(({id}) => id === 'blur-on-two-gpus'), {steps} = project;
       const hint = () => page.locator('[data-fix-feedback]').innerText();
