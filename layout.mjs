@@ -233,7 +233,7 @@ const walk = ({places}) => `<ol class="map-list">
 ${places.map(({from, to, say}) => `<li>${from === to ? `Line ${from}` : `Lines ${from} to ${to}`}: ${say}</li>`).join('\n')}
 </ol>`;
 
-const runCard = ({picture, task, counts, cycles}) => `<section class="lesson-card lesson-run" aria-label="Run">
+const runCard = ({picture, task, counts, cycles, timeline}) => `<section class="lesson-card lesson-run" aria-label="Run">
 <p class="no-runtime">Programs cannot run here yet. You can still read what the program does.</p>
 <div class="needs-runtime">
 <div class="controls"><button type="button" class="primary" data-run>Run</button><button type="button" data-stop hidden>Stop</button><a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
@@ -242,7 +242,7 @@ const runCard = ({picture, task, counts, cycles}) => `<section class="lesson-car
 ${picture ? `<div data-compare hidden>${pictures([['Your picture', [], 'yours'], ['Wanted', picture]])}</div>
 ` : ''}${task ? '<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>\n' : ''}<h3 id="output-title">Output</h3>
 <pre class="output" data-output tabindex="0" aria-labelledby="output-title" data-empty="Output appears here after you run the program."></pre>
-${counts || cycles ? `<section class="counts" data-counts aria-labelledby="counts-title" hidden><h3 id="counts-title">What the simulated GPU counted</h3><div data-counts-body></div>
+${counts || cycles || timeline ? `<section class="counts" data-counts aria-labelledby="counts-title" hidden><h3 id="counts-title">${timeline ? 'The timeline in the model' : 'What the simulated GPU counted'}</h3><div data-counts-body></div>
 <p class="small counts-note">${cycles ? 'These are cycles of this model GPU, not times of a real GPU.' : 'These are counts in this model GPU, not times.'}</p></section>
 ` : ''}</div>
 </section>`;
@@ -267,7 +267,7 @@ ${step('read', 'Read the program and guess', `${editor(unit.program)}
 ${Object.entries(unit.choices).map(([letter, out]) => `<label class="lesson-choice"><input type="radio" name="guess" value="${letter}" autocomplete="off"><span class="lesson-letter">${letter}</span><code class="lesson-out">${esc(out)}</code></label>`).join('\n')}
 </fieldset>
 </div>`)}
-${step('run', 'Run the program', runCard({counts: Boolean(unit.counts), cycles: Boolean(unit.cycles || unit.fix.cycles)}))}
+${step('run', 'Run the program', runCard({counts: Boolean(unit.counts), cycles: Boolean(unit.cycles || unit.fix.cycles), timeline: Boolean(unit.timeline || unit.fix?.timeline)}))}
 ${step('why', 'What happened', `<div class="lesson-feedback" data-guess-feedback>${unit.why['']}</div>
 <div class="lesson-explain explain-box" data-explain>
 <p>${unit.mapIntro}</p>
@@ -301,7 +301,7 @@ ${fix.goal}
 ${fix.given ? pictures([['Now', fix.given], ['Wanted', fix.wanted]]) : `<div class="wanted-output"><p>Output should show:</p><pre>${esc(fix.shows)}</pre></div>`}
 ${editor(fix.program)}
 </div>
-${runCard({task: true, picture: fix.given && fix.wanted, cycles: Boolean(fix.cycles)})}
+${runCard({task: true, picture: fix.given && fix.wanted, cycles: Boolean(fix.cycles), timeline: Boolean(fix.timeline)})}
 ${done}
 </div>`;
   return page(course, {title: `${nameOf(unit)} · ${course.name}`, about: about(unit.objective, [unit]), up: '../../', body: `<p class="place" id="place"><a href="../">Chapter ${chapter.number}: ${esc(chapter.title)}</a> <span>${lesson ? `Lesson ${at + 1} of ${chapter.lessons.length}` : 'Chapter task'}</span></p>

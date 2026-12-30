@@ -348,6 +348,10 @@ const layout = () => {
             assert.equal(await page.locator('[data-counts] .cycles-map').count(), unit.cycles.cards.length, unit.id);
             totals.forEach((total, n) => assert.match(total, unit.cycles.shows[n], unit.id));
             assert.equal(await page.locator('[data-counts] .counts-say').count(), unit.cycles.cards.filter(({say}) => say).length, unit.id);
+          // A guess about time is answered by the modelled timeline, whose numbers are the same on every run.
+          } else if (unit.timeline) {
+            assert.deepEqual(await page.locator('[data-counts] .timeline-total').allTextContents(), unit.timeline.shows, unit.id);
+            assert.equal(await page.locator('[data-counts] .counts-say').count(), unit.timeline.cards.filter(({say}) => say).length, unit.id);
           } else assert.equal((await text(page, 'output')).trim(), unit.choices[unit.right], unit.id);
           assert.deepEqual(await main(page), ['Next: what happened'], unit.id);
           assert.match(await text(page, 'guess-feedback'), new RegExp(`^Yes, ${unit.right}\\.`));
@@ -385,6 +389,11 @@ const layout = () => {
           // A comparison says why it is not fair instead.
           if (fix.cycles.most) assert.match(await text(page, 'fix-feedback'), /^Not yet\.\s+Output is right, but the program takes [\d,]+ cycles in this model GPU\./, unit.id);
           assert.equal(await page.locator('[data-counts] .cycles-map').count(), fix.cycles.cards.length, unit.id);
+        }
+        // A program with a goal in time has the right output from the start, and shows its timeline.
+        if (fix.timeline?.most) {
+          assert.match(await text(page, 'fix-feedback'), /^Not yet\.\s+Output is right, but the program takes [\d.,]+ (µs|ms) in the model\./, unit.id);
+          assert.equal(await page.locator('[data-counts] .timeline-total').count(), fix.timeline.cards.length, unit.id);
         }
         // Printing the answer is not enough.
         if (!isTask) { await page.fill('[data-code]', `${fix.program}\nprint('${wanted}')\n`.replace(/^print\((?!').*\n/mg, '')); await run(page); assert.match(await text(page, 'fix-feedback'), /^Not yet\./, `${unit.id}: only printed`); }

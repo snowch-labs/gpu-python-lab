@@ -65,7 +65,8 @@ export function machine(open, {ready = readyMade, warm = () => null} = {}) {
       if (!lost.length) crash(Error(WORDS[code] ?? WORDS.crash));
     });
     asked = true;
-    const reply = await frame.call('start', {ready: await ready()}, (done, all) => stage(`${READY} ${Math.min(99, Math.round(done / all * 100))}%`, 'starting'));
+    // `course` is the name in the lessons for the settings of the runtime's modelled timeline (src/timeline.mjs).
+    const reply = await frame.call('start', {ready: await ready(), config: {moduleAliases: {course: 'gpu_model'}}}, (done, all) => stage(`${READY} ${Math.min(99, Math.round(done / all * 100))}%`, 'starting'));
     bytes = reply.memory ?? null;
     running = true;
     // Started while the learner reads: a run that nobody sees makes the first real one quick.
@@ -78,19 +79,21 @@ export function machine(open, {ready = readyMade, warm = () => null} = {}) {
     async exec({task}, context) {
       tell = context.stage;
       // With {counts: true} the runtime counts each line, when it can: see src/counts.mjs. With {cycles: true}
-      // it runs in the timing model, which is slower: see src/cycles.mjs.
-      const ask = async (source, {counts = false, cycles = false} = {}) => {
+      // it runs in the timing model, which is slower: see src/cycles.mjs. With {timeline: true} the runtime
+      // works out the modelled timeline: see src/timeline.mjs.
+      const ask = async (source, {counts = false, cycles = false, timeline = false} = {}) => {
         if (!running) await start(context);
         lost.push(1);
         try {
           const counting = counts;
-          const reply = await frame.call('run', {source, filename: FILE, limit: LIMIT, mode: modeOf(source), ...(counting ? {counts: true} : {}), ...(cycles ? {cycles: true} : {})});
+          const reply = await frame.call('run', {source, filename: FILE, limit: LIMIT, mode: modeOf(source), ...(counting ? {counts: true} : {}), ...(cycles ? {cycles: true} : {}), ...(timeline ? {timeline: true} : {})});
           if (reply.memory) bytes = reply.memory;
           // Python cannot be interrupted, so a program that ran too long took the runtime with it.
           if (reply.ended) running = false;
           const timed = cycles ? (reply.launchReport?.launches ?? []).map(launch => launch.cycles).filter(Boolean) : [];
           const launches = counting ? (reply.launchReport?.launches ?? []).map(launch => launch.counts).filter(Boolean) : [];
-          return {output: reply.stdout ?? '', error: reply.programError ? reply.error ?? 'The program failed.' : '', late: Boolean(reply.timeout), counts: launches, cycles: timed};
+          return {output: reply.stdout ?? '', error: reply.programError ? reply.error ?? 'The program failed.' : '', late: Boolean(reply.timeout), counts: launches, cycles: timed,
+            ...(timeline ? {timeline: reply.timelineReport, copies: reply.copyReport, disk: reply.diskReport} : {})};
         } catch (error) {
           const words = COMPILER[error.detail?.frameCode ?? error.code];
           if (words && running) return {output: '', error: '', problem: words};
