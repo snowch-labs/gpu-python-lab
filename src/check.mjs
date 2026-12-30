@@ -2,7 +2,7 @@
 // Whether a mended program is right. ask(source) runs a program. The check runs the learner's
 // program, and then the same program with other numbers, so that a printed answer does not pass.
 // It gives {pass, head, text, reply}. No page code, so tests can use it.
-import {friendly} from './answer.mjs';
+import {friendly, missingWait} from './answer.mjs';
 import {numbersIn} from './picture.mjs';
 import {number, totalOf} from './cycles.mjs';
 import {time} from './timeline.mjs';
@@ -20,6 +20,14 @@ export function early(source) {
   const text = outsideShared(source);
   return text ? {pass: false, head: WRONG, text} : null;
 }
+// The hint for a run with a missing wait, from the two lines that the runtime names.
+export function waitHint({first, second}) {
+  const head = 'The program ran to its end, but the runtime found a missing wait, not an error in Python.', tail = 'Output has the whole message.';
+  const real = 'On a real machine the two may run at the same time, so the result may be wrong on some runs.';
+  if (!first) return `${head} Two uses of one array have nothing to order them. On a real machine they may run at the same time, so the result may be wrong on some runs. Add a wait between them. ${tail}`;
+  if (first === second) return `${head} Line ${first} uses the same array in two turns of the loop, and nothing makes the later turn wait for the earlier one. ${real} Add a wait between the turns, or give each stream an array of its own. ${tail}`;
+  return `${head} Lines ${first} and ${second} use the same array, and nothing makes line ${second} wait for line ${first}. ${real} Add a wait so that line ${second} starts only after line ${first} has ended. ${tail}`;
+}
 export async function check({fix, isTask}, source, ask, tries = 0) {
   // With `lines` only the last lines of Output count, so a learner can print more above them to look at.
   const shown = output => fix.lines ? output.trim().split('\n').slice(-fix.lines).join('\n') : output;
@@ -29,6 +37,9 @@ export async function check({fix, isTask}, source, ask, tries = 0) {
   if (reply.late) return no('The program ran for 20 seconds and did not end, so it was stopped. Look for a loop that never ends.');
   const refused = fix.refuse?.(source);
   if (refused) return no(refused);
+  // The program ran to its end, and the runtime found streams or the CPU using an array with nothing to order them.
+  const waits = reply.error && missingWait(reply.error);
+  if (waits) return no(waitHint(waits));
   if (reply.error) {
     const {line} = friendly(reply.error);
     return no(`Python stopped with an error${line ? ` at line ${line}` : ''}. The error message is in Output.`);
