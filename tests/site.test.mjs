@@ -159,7 +159,10 @@ test('the part of Settings that saves the course has this course\'s words, and n
   look(all, '');
   assert.deepEqual(found, []);
 });
-test('every page names its styles and scripts with one version, and the list for saving names every file', () => {
+// While runtime.json pins no release the course is offline: the deploy publishes only the offline page,
+// and the build has no list for saving and Manuals no runtime to name.
+const offlineNow = !pinned().pin.runtimes.length && 'runtime.json pins no release, so the course is offline';
+test('every page names its styles and scripts with one version, and the list for saving names every file', {skip: offlineNow}, () => {
   const marks = new Set();
   for (const name of files.filter(name => name.endsWith('.html'))) {
     const rows = [...fs.readFileSync(name, 'utf8').matchAll(/<(?:link rel="stylesheet" href|script(?: type="module")? src)="([^"]+)"/g)];
@@ -175,7 +178,7 @@ test('every page names its styles and scripts with one version, and the list for
 });
 
 // Manuals names the pinned runtime and links its interface at that tag, so a new pin moves it too.
-test('Manuals names the pinned runtime', async () => {
+test('Manuals names the pinned runtime', {skip: offlineNow}, async () => {
   const pin = JSON.parse(fs.readFileSync(new URL('../runtime.json', import.meta.url), 'utf8')).runtimes[0];
   const {REFERENCE} = await import('../content/manuals.mjs');
   const course = REFERENCE.manuals.find(manual => manual.name === 'This course');
