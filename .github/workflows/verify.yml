@@ -35,6 +35,14 @@ jobs:
         run: node --test tests/*.test.mjs
       - name: Build the site
         run: node build.mjs
+      # The licence job checks these bytes, the site that the deploy builds with the same command.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: out/site
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
       - name: Check that the pages keep the shared course style
         run: node .work/shared/platform/shell/scripts/course-style.mjs --own app/gpu.css out/site
       - name: Install the shared project's locked browser harness
@@ -44,3 +52,15 @@ jobs:
           export CHROMIUM="$(command -v google-chrome)"
           export NODE_PATH="$PWD/.work/shared/templates/minimal-lab/tests/node_modules"
           node tests/browser.cjs
+  # Shared's licence check (LC-27): every served file is in served-files.json with its licence and
+  # origin, every page links the notices and the reporting route, and CONFORMANCE.json validates.
+  # The deploy starts only when this workflow passed, so it waits for this job.
+  licence:
+    needs: course
+    permissions:
+      contents: read
+    uses: snowch-labs/course-and-lab-shared/.github/workflows/course-licence-check.yml@0806a3f4668777bc4b1b03f15798f84dad270838
+    with:
+      artifact: site
+      site: .
+      conformance: ''

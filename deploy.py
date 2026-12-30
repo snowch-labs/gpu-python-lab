@@ -4,7 +4,7 @@
 They follow C Foundry's deploy.py. Merging a pull request is the approval, and
 reverting it is the way back. README.md says how to take the course offline.
 
-  deploy.py gate   only main's head, protected, with its check passed, and with
+  deploy.py gate   only main's head, protected, with its checks passed, and with
                    the shared project's files from a revision on that project's main
   deploy.py live   Pages serves exactly the files of out/site
 """
@@ -24,7 +24,9 @@ REPO = 'snowch-labs/gpu-python-lab'
 SHARED = 'snowch-labs/course-and-lab-shared'
 ROOT = 'https://snowch-labs.github.io/gpu-python-lab/'
 SITE = Path('out/site')
-CHECK = 'course'
+# The jobs of the verify workflow that must have passed: the course's own checks, and shared's
+# licence check (LC-27), which a deploy started by hand must wait for too.
+CHECKS = ('course', 'licence / check')
 # Pages can serve old files for some minutes: up to about 15 minutes in all.
 WAITS = (0, 15, 30, 60, 120, 240, 420)
 
@@ -44,9 +46,10 @@ def gate(env):
     require(env.get('GITHUB_REF_PROTECTED') == 'true', 'main has no ruleset yet')
     # A re-run of an old run never deploys.
     require(api(f'repos/{REPO}/git/ref/heads/main')['object']['sha'] == commit, 'this commit is no longer the head of main')
-    runs = [run for run in api(f'repos/{REPO}/commits/{commit}/check-runs?check_name={CHECK}&filter=latest')['check_runs']
-            if run['app']['slug'] == 'github-actions']
-    require(runs and all(run['conclusion'] == 'success' for run in runs), f'the {CHECK} check has not passed for this commit')
+    for check in CHECKS:
+        runs = [run for run in api(f'repos/{REPO}/commits/{commit}/check-runs?check_name={urllib.parse.quote(check)}&filter=latest')['check_runs']
+                if run['app']['slug'] == 'github-actions']
+        require(runs and all(run['conclusion'] == 'success' for run in runs), f'the {check} check has not passed for this commit')
     revision = json.loads(Path('shell.json').read_text())['revision']
     require(api(f'repos/{SHARED}/compare/main...{revision}')['status'] in ('behind', 'identical'),
             'shell.json names a revision that is not on main of ' + SHARED)
