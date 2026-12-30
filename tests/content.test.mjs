@@ -509,7 +509,7 @@ test('a goal in time: met, missed, met by changing the model, and met by droppin
 });
 
 test('feeding the GPU from a disk: each answer passes its step, and each shortcut is refused', async () => {
-  const {steps} = COURSE.projects.find(({id}) => id === 'feed-from-disk'), {waits} = await import('../content/projects/feed-from-disk.mjs');
+  const {steps} = COURSE.projects.find(({id}) => id === 'feed-from-disk');
   const file = 4 * (1 << 15), {MODEL} = await import('../content/timeline.mjs');
   // The operations of a run, as the runtime reports them: four reads, four launches, and copies.
   const run = ({pieces = 1, pinned = true, direct = false, read = file} = {}) => {
@@ -533,35 +533,9 @@ test('feeding the GPU from a disk: each answer passes its step, and each shortcu
   assert.match(refused(two, filled, run()), /straight into the pinned buffer/);
   assert.equal(refused(three, three.answer, run()), '');
   assert.equal(refused(four, four.answer, run({direct: true})), '');
-  // Without the wait before the read into a pinned buffer, the model sees nothing wrong: the check does.
-  for (const [step, call] of [[three, 'readinto'], [four, 'read_into_gpu']]) {
-    const unwaited = step.answer.replace('    s.synchronize()\n', '');
-    assert.notEqual(unwaited, step.answer);
-    assert.match(waits(call)(unwaited), /s\.synchronize\(\)<\/code> before the read/);
-    assert.equal(waits(call)(step.answer), '');
-    // A wait in a comment, or for a stream that the loop's work does not use, does not count.
-    assert.match(waits(call)(step.answer.replace('    s.synchronize()', '    # s.synchronize()')), /before the read/);
-    assert.match(waits(call)(step.answer.replace('    s.synchronize()', '    ss[0].synchronize()')), /before the read/);
-    assert.match(waits(call)(step.answer.replace(`${call}(`, `x_${call}(`)), /Read each file/);
-  }
-  // A wait before the loop does not count: it must be in the loop that reads.
-  assert.match(waits('readinto')(three.answer.replace('    s.synchronize()\n', '').replace('two = range(2)', 'cuda.synchronize()\ntwo = range(2)')), /before the read/);
-  // Waiting for the whole GPU in the loop is slower, but right.
-  assert.equal(waits('readinto')(three.answer.replace('    s.synchronize()', '    cuda.synchronize()')), '');
-  // One pinned buffer for both streams: a copy in one stream may still read it while the CPU reads
-  // the next file into it, even with each stream waited for.
-  const shared = three.answer.replace('h = [cuda.pinned_array(n, t)\n     for j in two]', 'h = cuda.pinned_array(n, t)').replace('b = h[j]', 'b = h');
-  assert.notEqual(shared, three.answer);
-  assert.match(waits('readinto')(shared), /buffer of its own/);
-  assert.match(waits('readinto')(three.answer.replace('f.readinto(b)', 'f.readinto(h)')), /buffer of its own/);
-  assert.equal(waits('readinto')(three.answer.replace('f.readinto(b)', 'f.readinto(h[j])')), '');
-  // One buffer named by a fixed index is still shared by both streams.
-  assert.match(waits('readinto')(three.answer.replace('b = h[j]', 'b = h[0]')), /buffer of its own/);
-  assert.match(waits('readinto')(three.answer.replace('f.readinto(b)', 'f.readinto(h[0])')), /buffer of its own/);
-  // The same wait, written in other right ways, is not refused.
-  for (const [find, put] of [['    s.synchronize()', '    ss[j].synchronize()'], ['stream=s)', 'stream = s)'], ['g.copy_to_device(b, stream=s)', 'g.copy_to_device(b, s)']]) {
-    assert.notEqual(three.answer.replace(find, put), three.answer);
-    assert.equal(waits('readinto')(three.answer.replace(find, put)), '', put);
-  }
-  assert.equal(waits('read_into_gpu')(four.answer.replace('    s.synchronize()', '    ss[j].synchronize()')), '');
+  // A missing wait is the runtime's to find (tests/browser.cjs). Here: step 3 still reads straight into the
+  // pinned buffers, and step 4 reads every file straight into the GPU.
+  assert.match(refused(three, three.answer.replace('f.readinto(b)', 'b[:] = np.fromfile(name, t)'), run()), /straight into the pinned buffer/);
+  assert.match(refused(four, four.answer, run({direct: false})), /read_into_gpu/);
+  assert.match(refused(four, four.answer, run({direct: true, read: file / 2})), /needs at least 524,288 bytes read from the disk/);
 });

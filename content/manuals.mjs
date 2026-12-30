@@ -13,7 +13,7 @@ const TWO = 'Use two GPUs', PAIR = START + 'cuda.select_device(0)\na = cuda.to_d
 const KERNEL = 'Write and start a kernel', MOVE = 'Move data between CPU and GPU', ARRAY = 'Make and read arrays', SHARE = 'Share a place between threads';
 const TIME = 'Time the work and overlap it', DISK = 'Read files';
 // The runtime's own calls: the settings of its modelled timeline, and its read from the simulated disk.
-const RUNTIME = 'https://github.com/snowch-labs/runtime-gpu/blob/runtime-gpu-v0.1.0-rc.6/runtime/js/INTERFACE.md';
+const RUNTIME = 'https://github.com/snowch-labs/runtime-gpu/blob/runtime-gpu-v0.1.0-rc.7/runtime/js/INTERFACE.md';
 const TIMED = START + 'a = cuda.event()\nb = cuda.event()\na.record()\nb.record()\nb.synchronize()\n';
 const FILE = START + "np.arange(4, dtype=np.float32).tofile('/disk/a.bin')\n";
 export const CALLS = [
@@ -140,7 +140,7 @@ export const REFERENCE = {
     {name: 'Numba', version: '0.68.1', docs: 'https://numba.readthedocs.io/en/0.68.1/cuda/index.html'},
     {name: 'NumPy', version: '2.0.2', docs: 'https://numpy.org/doc/2.0/'},
     {name: 'Python', version: '3.12', docs: 'https://docs.python.org/3.12/'},
-    {name: 'This course', version: 'runtime-gpu v0.1.0-rc.6', docs: RUNTIME},
+    {name: 'This course', version: 'runtime-gpu v0.1.0-rc.7', docs: RUNTIME},
   ],
   limits: {title: 'Calls that do not work here', items: ['The Numba manual also describes calls that this simulated GPU does not have. The course does not use them.', 'Examples are cuda.mapped_array and cuda.managed_array.']},
   // A project lists the calls of all its steps: its goals name them.
