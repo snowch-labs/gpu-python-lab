@@ -603,7 +603,7 @@ const layout = () => {
         for (const source of racy) {
           assert.notEqual(source, answer, `step ${i + 1}`);
           await page.fill('[data-code]', source); await run(page);
-          assert.match(await text(page, 'output'), /MissingWait: main\.py, lines \d+ and \d+: /, `step ${i + 1}`);
+          assert.match(await text(page, 'output'), /MissingWait: program\.py, lines \d+ and \d+: /, `step ${i + 1}`);
           assert.doesNotMatch(await hint(), /done\.|right\./, `step ${i + 1}`);
           assert.equal(await page.locator('[data-counts]').isVisible(), true, `step ${i + 1}`);
         }
