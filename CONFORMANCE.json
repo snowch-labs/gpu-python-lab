@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "shared_revision": "5c592c3203b780a92cd124c715d201206cff48d7",
+ "shared_revision": "f5872ec01cd70eba0784598d1ecb4143b902467d",
  "profile": {
   "managed-environment": true,
   "browser-guest": false,
@@ -810,7 +810,7 @@
   },
   "LA-1": {
    "verdict": "partly",
-   "evidence": "This CONFORMANCE.json names the shared revision (5c592c3) and the profile, but the course has no review record that names the commit, the browsers and the reviewer",
+   "evidence": "This CONFORMANCE.json names the shared revision (f5872ec) and the profile, but the course has no review record that names the commit, the browsers and the reviewer",
    "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
   },
   "LA-2": {
@@ -854,7 +854,7 @@
   },
   "LA-10": {
    "verdict": "meets",
-   "evidence": "This file answers every rule that applies at shared 5c592c3. The licence job in verify.yml validates it with that revision's validator on every pull request and push to main."
+   "evidence": "This file answers every rule that applies at shared f5872ec. The licence job in verify.yml validates it with that revision's validator on every pull request and push to main."
   },
   "LC-1": {
    "verdict": "meets",
@@ -871,7 +871,7 @@
   },
   "LC-12": {
    "verdict": "meets",
-   "evidence": "Shared's own rule: rules.json at 5c592c3 gives every licensing rule a check or a reason (conformance/check.py in shared's CI). Nothing for the course to do."
+   "evidence": "Shared's own rule: rules.json at f5872ec gives every licensing rule a check or a reason (conformance/check.py in shared's CI). Nothing for the course to do."
   },
   "LC-15": {
    "verdict": "needs-person",
@@ -893,7 +893,7 @@
   },
   "LC-27": {
    "verdict": "meets",
-   "evidence": "verify.yml calls shared's course-licence-check.yml at 5c592c3203b780a92cd124c715d201206cff48d7 on every pull request and push to main, twice. The licence job checks what the deploy would publish: the built site with served-files.json, or, while runtime.json pins no release, the offline page with served-files-offline.json. The licence-offline job checks the offline page on every run. deploy.yml runs only after Verify passed (workflow_run conclusion success), and deploy.py gate needs both licence check runs too, for a deploy started by hand. callers.py passes, with its note on workflow_dispatch. A scratch run with an empty pin passed both checks (see #53). The deploy builds the site again at the same commit with the same command rather than publishing the checked artifact; the build is deterministic, and the reviewer confirms this. Issue #61 tracks publishing the artifact itself."
+   "evidence": "verify.yml calls shared's course-licence-check.yml at f5872ec01cd70eba0784598d1ecb4143b902467d on every pull request and push to main, twice. The licence job checks what the deploy would publish: the built site with served-files.json, or, while runtime.json pins no release, the offline page with served-files-offline.json. The licence-offline job checks the offline page on every run. deploy.yml runs only after Verify passed (workflow_run conclusion success), and deploy.py gate needs both licence check runs too, for a deploy started by hand. callers.py passes, with its note on workflow_dispatch. A scratch run with an empty pin passed both checks (see #53). The deploy builds the site again at the same commit with the same command rather than publishing the checked artifact; the build is deterministic, and the reviewer confirms this. Issue #61 tracks publishing the artifact itself. At f5872ec the check also reads every file given as the course's own for others' licence marks and copied text; served-files.json names one exception, the header icon credit."
   },
   "LCR-1": {
    "verdict": "meets",

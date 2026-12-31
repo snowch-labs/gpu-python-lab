@@ -3,12 +3,13 @@
   "notices": [
     "LICENSE.txt",
     "app/shell/header-controls.LICENSE.txt",
-    "content/NOTICE.txt"
+    "content/NOTICE.txt",
+    "app/shell/README.txt"
   ],
   "files": {
     "LICENSE.txt": {
       "licence": "MIT",
-      "origin": "course",
+      "origin": "licence-text",
       "note": "build.mjs copies LICENSE here"
     },
     "**/*.html": {
@@ -71,7 +72,7 @@
     },
     "app/shell/README.txt": {
       "licence": "MIT",
-      "origin": "course",
+      "origin": "licence-text",
       "note": "Written by shell.mjs import: where the shared files come from"
     },
     "app/shell/": {
@@ -152,5 +153,13 @@
       "origin": "course",
       "note": "Written for the course; long lines hold an inline SVG picture or measured data, not minified code"
     }
+  },
+  "others_text": {
+    "**/*.html": [
+      {
+        "text": "The header's icons are Material Symbols by Google, under the Apache License 2.0.",
+        "reason": "The credit line for the header icons, which the build puts on every page"
+      }
+    ]
   }
 }
