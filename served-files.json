@@ -110,27 +110,27 @@
         "tools/ready.mjs",
         "content"
       ],
-      "sha256": "e3d4a63dbec2ae495ce221795f1f76d3fe4e5409a903f1fc9243ed87e16d1f37",
+      "sha256": "5700e3478c319a606847bbd75a5153a17d782e8f3ad7b13349de764992b271d2",
       "parts": [
         {
           "name": "The course's kernels, compiled to LLVM IR and PTX by the pinned runtime-gpu v0.1.0-rc.7",
           "licence": "MIT"
         },
         {
-          "name": "Numba 0.68.1 (https://pypi.org/project/numba/0.68.1/): its ___numba_atomic_float_max IR helper, and compiled min, max, shfl_down_sync and remainder functions, in 18 of the 214 modules",
+          "name": "Numba 0.68.1 (https://pypi.org/project/numba/0.68.1/): its ___numba_atomic_float_max IR helper, and compiled min, max, shfl_down_sync and remainder functions, in 18 of the 227 modules",
           "licence": "BSD-2-Clause",
           "note": "Numba's own code (numba/cuda/cudadrv/nvvm.py, numba/cuda/intrinsic_wrapper.py, numba/cpython/builtins.py and numbers.py), not a part that Numba's LICENSES.third-party names."
         },
         {
-          "name": "LLVM libc 23.1.0 (https://github.com/llvm/llvm-project/tree/llvmorg-23.1.0/libc), built by runtime-gpu's runtime/recipes/libm: expf, exp, floor and llrint, with their constants, inlined in 12 of the 214 modules",
+          "name": "LLVM libc 23.1.0 (https://github.com/llvm/llvm-project/tree/llvmorg-23.1.0/libc), built by runtime-gpu's runtime/recipes/libm: expf, exp, floor and llrint, with their constants, inlined in 12 of the 227 modules",
           "licence": "Apache-2.0 WITH LLVM-exception"
         },
         {
-          "name": "runtime-gpu v0.1.0-rc.7 (https://github.com/snowch-labs/runtime-gpu): its warp_shuffle helper (runtime/python/numba-runtime.py) and the __nv_ entry points of its maths library (runtime/recipes/libm/nv_math.cpp), in 18 of the 214 modules",
+          "name": "runtime-gpu v0.1.0-rc.7 (https://github.com/snowch-labs/runtime-gpu): its warp_shuffle helper (runtime/python/numba-runtime.py) and the __nv_ entry points of its maths library (runtime/recipes/libm/nv_math.cpp), in 18 of the 227 modules",
           "licence": "MIT"
         }
       ],
-      "note": "Made by tools/ready.mjs with the pinned runtime, and committed. 27 of its 214 modules hold code that is not the course's; tools/ready_origins.py lists it by origin and fails on a name it cannot place, and content/NOTICE.txt names it with each licence. The SHA-256 is of the bytes reviewed: after making the file again, run tools/ready_origins.py, bring the notice up to date and update the SHA-256 (README.md, The compiled kernels). The check does not allow \"notice\" on a generated entry, so content/NOTICE.txt is listed under notices and every page links it."
+      "note": "Made by tools/ready.mjs with the pinned runtime, and committed. 27 of its 227 modules hold code that is not the course's; tools/ready_origins.py lists it by origin and fails on a name it cannot place, and content/NOTICE.txt names it with each licence. The SHA-256 is of the bytes reviewed: after making the file again, run tools/ready_origins.py, bring the notice up to date and update the SHA-256 (README.md, The compiled kernels). The check does not allow \"notice\" on a generated entry, so content/NOTICE.txt is listed under notices and every page links it."
     },
     "content/NOTICE.txt": {
       "licence": "BSD-2-Clause AND Apache-2.0 WITH LLVM-exception AND MIT",
