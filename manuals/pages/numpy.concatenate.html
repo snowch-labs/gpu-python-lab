@@ -1,0 +1,155 @@
+<article class="man-page doc-page" data-page="numpy.concatenate" lang="en">
+<section id="numpy-concatenate">
+<h1>numpy.concatenate</h1>
+<dl class="py function">
+<dt class="sig sig-object py" id="numpy.concatenate">
+<span class="sig-prename descclassname"><span class="pre">numpy.</span></span><span class="sig-name descname"><span class="pre">concatenate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">(a1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">a2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">...)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">axis=0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">out=None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dtype=None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">casting=&quot;same_kind&quot;</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p>Join a sequence of arrays along an existing axis.</p>
+<dl class="field-list">
+<dt class="field-odd" id="Parameters">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl>
+<dt id="a1"><strong>a1, a2, …</strong><span class="classifier">sequence of array_like</span></dt><dd><p>The arrays must have the same shape, except in the dimension
+corresponding to <em class="xref py py-obj">axis</em> (the first, by default).</p>
+</dd>
+<dt id="axisint"><strong>axis</strong><span class="classifier">int, optional</span></dt><dd><p>The axis along which the arrays will be joined.  If axis is None,
+arrays are flattened before use.  Default is 0.</p>
+</dd>
+<dt id="outndarray"><strong>out</strong><span class="classifier">ndarray, optional</span></dt><dd><p>If provided, the destination to place the result. The shape must be
+correct, matching that of what concatenate would have returned if no
+out argument were specified.</p>
+</dd>
+<dt id="dtypestr"><strong>dtype</strong><span class="classifier">str or dtype</span></dt><dd><p>If provided, the destination array will have this dtype. Cannot be
+provided together with <em class="xref py py-obj">out</em>.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">New in version 1.20.0.</span></p>
+</div>
+</dd>
+<dt id="casting"><strong>casting</strong><span class="classifier">{‘no’, ‘equiv’, ‘safe’, ‘same_kind’, ‘unsafe’}, optional</span></dt><dd><p>Controls what kind of data casting may occur. Defaults to ‘same_kind’.
+For a description of the options, please see <span class="xref std std-term">casting</span>.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">New in version 1.20.0.</span></p>
+</div>
+</dd>
+</dl>
+</dd>
+<dt class="field-even" id="Returns">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt id="resndarray"><strong>res</strong><span class="classifier">ndarray</span></dt><dd><p>The concatenated array.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<dl class="simple">
+<dt id="ma.concatenate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ma.concatenate</span></code></dt><dd><p>Concatenate function that preserves input masks.</p>
+</dd>
+<dt id="array_split"><code class="xref py py-obj docutils literal notranslate"><span class="pre">array_split</span></code></dt><dd><p>Split an array into multiple sub-arrays of equal or near-equal size.</p>
+</dd>
+<dt id="split"><code class="xref py py-obj docutils literal notranslate"><span class="pre">split</span></code></dt><dd><p>Split array into a list of multiple sub-arrays of equal size.</p>
+</dd>
+<dt id="hsplit"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hsplit</span></code></dt><dd><p>Split array into multiple sub-arrays horizontally (column wise).</p>
+</dd>
+<dt id="vsplit"><code class="xref py py-obj docutils literal notranslate"><span class="pre">vsplit</span></code></dt><dd><p>Split array into multiple sub-arrays vertically (row wise).</p>
+</dd>
+<dt id="dsplit"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dsplit</span></code></dt><dd><p>Split array into multiple sub-arrays along the 3rd axis (depth).</p>
+</dd>
+<dt id="stack"><code class="xref py py-obj docutils literal notranslate"><span class="pre">stack</span></code></dt><dd><p>Stack a sequence of arrays along a new axis.</p>
+</dd>
+<dt id="block"><code class="xref py py-obj docutils literal notranslate"><span class="pre">block</span></code></dt><dd><p>Assemble arrays from blocks.</p>
+</dd>
+<dt id="hstack"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hstack</span></code></dt><dd><p>Stack arrays in sequence horizontally (column wise).</p>
+</dd>
+<dt id="vstack"><code class="xref py py-obj docutils literal notranslate"><span class="pre">vstack</span></code></dt><dd><p>Stack arrays in sequence vertically (row wise).</p>
+</dd>
+<dt id="dstack"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dstack</span></code></dt><dd><p>Stack arrays in sequence depth wise (along third dimension).</p>
+</dd>
+<dt id="column_stack"><code class="xref py py-obj docutils literal notranslate"><span class="pre">column_stack</span></code></dt><dd><p>Stack 1-D arrays as columns into a 2-D array.</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">Notes</p>
+<p>When one or more of the arrays to be concatenated is a MaskedArray,
+this function will return a MaskedArray object instead of an ndarray,
+but the input masks are <em>not</em> preserved. In cases where a MaskedArray
+is expected as input, use the ma.concatenate function from the masked
+array module instead.</p>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">a</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">b</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">6</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">((</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">),</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="go">array([[1, 2],</span>
+<span class="go">       [3, 4],</span>
+<span class="go">       [5, 6]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">((</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="o">.</span><span class="n">T</span><span class="p">),</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="go">array([[1, 2, 5],</span>
+<span class="go">       [3, 4, 6]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">((</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">),</span> <span class="n">axis</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<span class="go">array([1, 2, 3, 4, 5, 6])</span>
+</pre></div>
+</div>
+<p>This function will not preserve masking of MaskedArray inputs.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">a</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ma</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">a</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ma</span><span class="o">.</span><span class="n">masked</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">b</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">a</span>
+<span class="go">masked_array(data=[0, --, 2],</span>
+<span class="go">             mask=[False,  True, False],</span>
+<span class="go">       fill_value=999999)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">b</span>
+<span class="go">array([2, 3, 4])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">])</span>
+<span class="go">masked_array(data=[0, 1, 2, 2, 3, 4],</span>
+<span class="go">             mask=False,</span>
+<span class="go">       fill_value=999999)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">np</span><span class="o">.</span><span class="n">ma</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">])</span>
+<span class="go">masked_array(data=[0, --, 2, 2, 3, 4],</span>
+<span class="go">             mask=[False,  True, False, False, False, False],</span>
+<span class="go">       fill_value=999999)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+</section>
+<footer class="man-notice" id="licence-notice">
+<h2 class="notice-title">Licence and source</h2>
+<p>From <cite>NumPy reference, release 2.0.2</cite>, by NumPy Developers. Repository: NumPy, version 2.0.2 (commit <code>854252ded83e6b9c21c4ee80558d354d8a72484c</code>).</p>
+<p>Copyright: Copyright (c) 2005-2024, NumPy Developers. (LICENSE.txt); documentation: 2008-2024, NumPy Developers (doc/source/conf.py)</p>
+<p>Licence: <a class="licence" href="../licences/numpy-LICENSE.txt">BSD 3-Clause &quot;New&quot; or &quot;Revised&quot; License</a> (SPDX: <code>BSD-3-Clause</code>), as stated in LICENSE.txt at the repository root; doc/source/license.rst includes it; doc/source/conf.py `copyright`. Licence URL: <a href="https://spdx.org/licenses/BSD-3-Clause.html">https://spdx.org/licenses/BSD-3-Clause.html</a>.</p>
+<p>The licence, reproduced verbatim:</p>
+<pre class="notice-licence">Copyright (c) 2005-2024, NumPy Developers.
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+    * Redistributions of source code must retain the above copyright
+       notice, this list of conditions and the following disclaimer.
+
+    * Redistributions in binary form must reproduce the above
+       copyright notice, this list of conditions and the following
+       disclaimer in the documentation and/or other materials provided
+       with the distribution.
+
+    * Neither the name of the NumPy Developers nor the names of any
+       contributors may be used to endorse or promote products derived
+       from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+&quot;AS IS&quot; AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.</pre>
+<p>Source of this page, unmodified: <a class="source" href="../source/numpy-854252ded83e/numpy/_core/multiarray.py">numpy/_core/multiarray.py</a>; <a class="source" href="../source/numpy-854252ded83e/numpy/__init__.py">numpy/__init__.py</a>; <a class="source" href="../source/numpy-854252ded83e/doc/source/conf.py">doc/source/conf.py</a>; <a class="source" href="../source/numpy-854252ded83e/doc/source/_templates/autosummary/base.rst">doc/source/_templates/autosummary/base.rst</a> (from https://github.com/numpy/numpy at commit <code>854252ded83e6b9c21c4ee80558d354d8a72484c</code>). Online: <a href="https://github.com/numpy/numpy/blob/854252ded83e6b9c21c4ee80558d354d8a72484c/numpy/_core/multiarray.py">github.com/numpy/numpy/blob/854252ded83e/numpy/_core/multiarray.py</a>.</p>
+<p>The course's own file used to build it: <a class="source" href="../source/course/sphinx/numpy-conf.py">sphinx/numpy-conf.py</a>.</p>
+<p class="notice-modified">Converted from the original Python docstrings (through Sphinx&#x27;s autosummary) to HTML with Sphinx 7.2.6 on 2026-12-31: anchors and links added; text unchanged. Taken: the reference page numpy.concatenate, whole: the autosummary page that doc/source/reference/routines.array-manipulation.rst generates from doc/source/_templates/autosummary/base.rst, with the docstring of numpy.concatenate from numpy/_core/multiarray.py. Converted by the GPU Programming in Python course (<a href="https://github.com/snowch-labs/gpu-python-lab">github.com/snowch-labs/gpu-python-lab</a>, course-and-lab-shared platform/manuals/render.py).</p>
+<p>Rendering notes (formatting only; no text was removed):</p><ul class="notice-changes"><li>sphinx: [91m/o/work/venv/numpy/lib/python3.12/site-packages/numpy/__init__.py:docstring of numpy.concatenate:27: WARNING: term not in glossary: &#x27;casting&#x27;[39;49;00m</li><li>built with the course&#x27;s Sphinx configuration sphinx/numpy-conf.py (SHA-256 72e6d7cc461096b90559db6ba7fe64020fdb8c592b2b03296a932b90af679e80) in place of the project&#x27;s doc/source/conf.py</li></ul>
+</footer>
+</article>

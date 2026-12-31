@@ -1,0 +1,134 @@
+<article class="man-page doc-page" data-page="numpy.isclose" lang="en">
+<section id="numpy-isclose">
+<h1>numpy.isclose</h1>
+<dl class="py function">
+<dt class="sig sig-object py" id="numpy.isclose">
+<span class="sig-prename descclassname"><span class="pre">numpy.</span></span><span class="sig-name descname"><span class="pre">isclose</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">b</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rtol</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1e-05</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">atol</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1e-08</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">equal_nan</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p>Returns a boolean array where two arrays are element-wise equal within a
+tolerance.</p>
+<p>The tolerance values are positive, typically very small numbers.  The
+relative difference (<em class="xref py py-obj">rtol</em> * abs(<em class="xref py py-obj">b</em>)) and the absolute difference
+<em class="xref py py-obj">atol</em> are added together to compare against the absolute difference
+between <em class="xref py py-obj">a</em> and <em class="xref py py-obj">b</em>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>The default <em class="xref py py-obj">atol</em> is not appropriate for comparing numbers
+with magnitudes much smaller than one (see Notes).</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd" id="Parameters">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt id="a"><strong>a, b</strong><span class="classifier">array_like</span></dt><dd><p>Input arrays to compare.</p>
+</dd>
+<dt id="rtolarray_like"><strong>rtol</strong><span class="classifier">array_like</span></dt><dd><p>The relative tolerance parameter (see Notes).</p>
+</dd>
+<dt id="atolarray_like"><strong>atol</strong><span class="classifier">array_like</span></dt><dd><p>The absolute tolerance parameter (see Notes).</p>
+</dd>
+<dt id="equal_nanbool"><strong>equal_nan</strong><span class="classifier">bool</span></dt><dd><p>Whether to compare NaN’s as equal.  If True, NaN’s in <em class="xref py py-obj">a</em> will be
+considered equal to NaN’s in <em class="xref py py-obj">b</em> in the output array.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even" id="Returns">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt id="yarray_like"><strong>y</strong><span class="classifier">array_like</span></dt><dd><p>Returns a boolean array of where <em class="xref py py-obj">a</em> and <em class="xref py py-obj">b</em> are equal within the
+given tolerance. If both <em class="xref py py-obj">a</em> and <em class="xref py py-obj">b</em> are scalars, returns a single
+boolean value.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<dl class="simple">
+<dt id="allclose"><code class="xref py py-obj docutils literal notranslate"><span class="pre">allclose</span></code></dt><dd></dd>
+<dt id="math.isclose"><code class="xref py py-obj docutils literal notranslate"><span class="pre">math.isclose</span></code></dt><dd></dd>
+</dl>
+</div>
+<p class="rubric">Notes</p>
+<div class="versionadded">
+<p><span class="versionmodified added">New in version 1.7.0.</span></p>
+</div>
+<p>For finite values, isclose uses the following equation to test whether
+two floating point values are equivalent.:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">absolute</span><span class="p">(</span><span class="n">a</span> <span class="o">-</span> <span class="n">b</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="p">(</span><span class="n">atol</span> <span class="o">+</span> <span class="n">rtol</span> <span class="o">*</span> <span class="n">absolute</span><span class="p">(</span><span class="n">b</span><span class="p">))</span>
+</pre></div>
+</div>
+<p>Unlike the built-in <code class="xref py py-obj docutils literal notranslate"><span class="pre">math.isclose</span></code>, the above equation is not symmetric
+in <em class="xref py py-obj">a</em> and <em class="xref py py-obj">b</em> – it assumes <em class="xref py py-obj">b</em> is the reference value – so that
+<em class="xref py py-obj">isclose(a, b)</em> might be different from <em class="xref py py-obj">isclose(b, a)</em>.</p>
+<p>The default value of <em class="xref py py-obj">atol</em> is not appropriate when the reference value
+<em class="xref py py-obj">b</em> has magnitude smaller than one. For example, it is unlikely that
+<code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">=</span> <span class="pre">1e-9</span></code> and <code class="docutils literal notranslate"><span class="pre">b</span> <span class="pre">=</span> <span class="pre">2e-9</span></code> should be considered “close”, yet
+<code class="docutils literal notranslate"><span class="pre">isclose(1e-9,</span> <span class="pre">2e-9)</span></code> is <code class="docutils literal notranslate"><span class="pre">True</span></code> with default settings. Be sure
+to select <em class="xref py py-obj">atol</em> for the use case at hand, especially for defining the
+threshold below which a non-zero value in <em class="xref py py-obj">a</em> will be considered “close”
+to a very small or zero value in <em class="xref py py-obj">b</em>.</p>
+<p><a class="reference internal" href="#numpy.isclose" title="numpy.isclose"><code class="xref py py-obj docutils literal notranslate"><span class="pre">isclose</span></code></a> is not defined for non-numeric data types.
+<code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code> is considered a numeric data-type for this purpose.</p>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">([</span><span class="mf">1e10</span><span class="p">,</span><span class="mf">1e-7</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.00001e10</span><span class="p">,</span><span class="mf">1e-8</span><span class="p">])</span>
+<span class="go">array([ True, False])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">([</span><span class="mf">1e10</span><span class="p">,</span><span class="mf">1e-8</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.00001e10</span><span class="p">,</span><span class="mf">1e-9</span><span class="p">])</span>
+<span class="go">array([ True, True])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">([</span><span class="mf">1e10</span><span class="p">,</span><span class="mf">1e-8</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0001e10</span><span class="p">,</span><span class="mf">1e-9</span><span class="p">])</span>
+<span class="go">array([False,  True])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">])</span>
+<span class="go">array([ True, False])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">],</span> <span class="n">equal_nan</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="go">array([ True, True])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">([</span><span class="mf">1e-8</span><span class="p">,</span> <span class="mf">1e-7</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">])</span>
+<span class="go">array([ True, False])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">([</span><span class="mf">1e-100</span><span class="p">,</span> <span class="mf">1e-7</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="n">atol</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
+<span class="go">array([False, False])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">([</span><span class="mf">1e-10</span><span class="p">,</span> <span class="mf">1e-10</span><span class="p">],</span> <span class="p">[</span><span class="mf">1e-20</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">])</span>
+<span class="go">array([ True,  True])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">np</span><span class="o">.</span><span class="n">isclose</span><span class="p">([</span><span class="mf">1e-10</span><span class="p">,</span> <span class="mf">1e-10</span><span class="p">],</span> <span class="p">[</span><span class="mf">1e-20</span><span class="p">,</span> <span class="mf">0.999999e-10</span><span class="p">],</span> <span class="n">atol</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
+<span class="go">array([False,  True])</span>
+</pre></div>
+</div>
+</dd></dl>
+
+</section>
+<footer class="man-notice" id="licence-notice">
+<h2 class="notice-title">Licence and source</h2>
+<p>From <cite>NumPy reference, release 2.0.2</cite>, by NumPy Developers. Repository: NumPy, version 2.0.2 (commit <code>854252ded83e6b9c21c4ee80558d354d8a72484c</code>).</p>
+<p>Copyright: Copyright (c) 2005-2024, NumPy Developers. (LICENSE.txt); documentation: 2008-2024, NumPy Developers (doc/source/conf.py)</p>
+<p>Licence: <a class="licence" href="../licences/numpy-LICENSE.txt">BSD 3-Clause &quot;New&quot; or &quot;Revised&quot; License</a> (SPDX: <code>BSD-3-Clause</code>), as stated in LICENSE.txt at the repository root; doc/source/license.rst includes it; doc/source/conf.py `copyright`. Licence URL: <a href="https://spdx.org/licenses/BSD-3-Clause.html">https://spdx.org/licenses/BSD-3-Clause.html</a>.</p>
+<p>The licence, reproduced verbatim:</p>
+<pre class="notice-licence">Copyright (c) 2005-2024, NumPy Developers.
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+    * Redistributions of source code must retain the above copyright
+       notice, this list of conditions and the following disclaimer.
+
+    * Redistributions in binary form must reproduce the above
+       copyright notice, this list of conditions and the following
+       disclaimer in the documentation and/or other materials provided
+       with the distribution.
+
+    * Neither the name of the NumPy Developers nor the names of any
+       contributors may be used to endorse or promote products derived
+       from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+&quot;AS IS&quot; AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.</pre>
+<p>Source of this page, unmodified: <a class="source" href="../source/numpy-854252ded83e/numpy/_core/numeric.py">numpy/_core/numeric.py</a>; <a class="source" href="../source/numpy-854252ded83e/numpy/__init__.py">numpy/__init__.py</a>; <a class="source" href="../source/numpy-854252ded83e/doc/source/conf.py">doc/source/conf.py</a>; <a class="source" href="../source/numpy-854252ded83e/doc/source/_templates/autosummary/base.rst">doc/source/_templates/autosummary/base.rst</a> (from https://github.com/numpy/numpy at commit <code>854252ded83e6b9c21c4ee80558d354d8a72484c</code>). Online: <a href="https://github.com/numpy/numpy/blob/854252ded83e6b9c21c4ee80558d354d8a72484c/numpy/_core/numeric.py">github.com/numpy/numpy/blob/854252ded83e/numpy/_core/numeric.py</a>.</p>
+<p>The course's own file used to build it: <a class="source" href="../source/course/sphinx/numpy-conf.py">sphinx/numpy-conf.py</a>.</p>
+<p class="notice-modified">Converted from the original Python docstrings (through Sphinx&#x27;s autosummary) to HTML with Sphinx 7.2.6 on 2026-12-31: anchors and links added; text unchanged. Taken: the reference page numpy.isclose, whole: the autosummary page that doc/source/reference/routines.logic.rst generates from doc/source/_templates/autosummary/base.rst, with the docstring of numpy.isclose from numpy/_core/numeric.py. Converted by the GPU Programming in Python course (<a href="https://github.com/snowch-labs/gpu-python-lab">github.com/snowch-labs/gpu-python-lab</a>, course-and-lab-shared platform/manuals/render.py).</p>
+<p>Rendering notes (formatting only; no text was removed):</p><ul class="notice-changes"><li>built with the course&#x27;s Sphinx configuration sphinx/numpy-conf.py (SHA-256 72e6d7cc461096b90559db6ba7fe64020fdb8c592b2b03296a932b90af679e80) in place of the project&#x27;s doc/source/conf.py</li></ul>
+</footer>
+</article>

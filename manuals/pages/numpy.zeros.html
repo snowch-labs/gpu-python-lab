@@ -1,0 +1,120 @@
+<article class="man-page doc-page" data-page="numpy.zeros" lang="en">
+<section id="numpy-zeros">
+<h1>numpy.zeros</h1>
+<dl class="py function">
+<dt class="sig sig-object py" id="numpy.zeros">
+<span class="sig-prename descclassname"><span class="pre">numpy.</span></span><span class="sig-name descname"><span class="pre">zeros</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">shape</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dtype</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'C'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">like</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p>Return a new array of given shape and type, filled with zeros.</p>
+<dl class="field-list">
+<dt class="field-odd" id="Parameters">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl>
+<dt id="shapeint"><strong>shape</strong><span class="classifier">int or tuple of ints</span></dt><dd><p>Shape of the new array, e.g., <code class="docutils literal notranslate"><span class="pre">(2,</span> <span class="pre">3)</span></code> or <code class="docutils literal notranslate"><span class="pre">2</span></code>.</p>
+</dd>
+<dt id="dtypedata-type"><strong>dtype</strong><span class="classifier">data-type, optional</span></dt><dd><p>The desired data-type for the array, e.g., <code class="xref py py-obj docutils literal notranslate"><span class="pre">numpy.int8</span></code>.  Default is
+<code class="xref py py-obj docutils literal notranslate"><span class="pre">numpy.float64</span></code>.</p>
+</dd>
+<dt id="order"><strong>order</strong><span class="classifier">{‘C’, ‘F’}, optional, default: ‘C’</span></dt><dd><p>Whether to store multi-dimensional data in row-major
+(C-style) or column-major (Fortran-style) order in
+memory.</p>
+</dd>
+<dt id="likearray_like"><strong>like</strong><span class="classifier">array_like, optional</span></dt><dd><p>Reference object to allow the creation of arrays which are not
+NumPy arrays. If an array-like passed in as <code class="docutils literal notranslate"><span class="pre">like</span></code> supports
+the <code class="docutils literal notranslate"><span class="pre">__array_function__</span></code> protocol, the result will be defined
+by it. In this case, it ensures the creation of an array object
+compatible with that passed in via this argument.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">New in version 1.20.0.</span></p>
+</div>
+</dd>
+</dl>
+</dd>
+<dt class="field-even" id="Returns">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt id="outndarray"><strong>out</strong><span class="classifier">ndarray</span></dt><dd><p>Array of zeros with the given shape, dtype, and order.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<dl class="simple">
+<dt id="zeros_like"><code class="xref py py-obj docutils literal notranslate"><span class="pre">zeros_like</span></code></dt><dd><p>Return an array of zeros with shape and type of input.</p>
+</dd>
+<dt id="empty"><code class="xref py py-obj docutils literal notranslate"><span class="pre">empty</span></code></dt><dd><p>Return a new uninitialized array.</p>
+</dd>
+<dt id="ones"><a class="reference internal" href="numpy.ones.html#numpy.ones" title="numpy.ones"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ones</span></code></a></dt><dd><p>Return a new array setting values to one.</p>
+</dd>
+<dt id="full"><a class="reference internal" href="numpy.full.html#numpy.full" title="numpy.full"><code class="xref py py-obj docutils literal notranslate"><span class="pre">full</span></code></a></dt><dd><p>Return a new array of given shape filled with value.</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+<span class="go">array([ 0.,  0.,  0.,  0.,  0.])</span>
+</pre></div>
+</div>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">5</span><span class="p">,),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
+<span class="go">array([0, 0, 0, 0, 0])</span>
+</pre></div>
+</div>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+<span class="go">array([[ 0.],</span>
+<span class="go">       [ 0.]])</span>
+</pre></div>
+</div>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">s</span> <span class="o">=</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
+<span class="go">array([[ 0.,  0.],</span>
+<span class="go">       [ 0.,  0.]])</span>
+</pre></div>
+</div>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">2</span><span class="p">,),</span> <span class="n">dtype</span><span class="o">=</span><span class="p">[(</span><span class="s1">'x'</span><span class="p">,</span> <span class="s1">'i4'</span><span class="p">),</span> <span class="p">(</span><span class="s1">'y'</span><span class="p">,</span> <span class="s1">'i4'</span><span class="p">)])</span> <span class="c1"># custom dtype</span>
+<span class="go">array([(0, 0), (0, 0)],</span>
+<span class="go">      dtype=[('x', '&lt;i4'), ('y', '&lt;i4')])</span>
+</pre></div>
+</div>
+</dd></dl>
+
+</section>
+<footer class="man-notice" id="licence-notice">
+<h2 class="notice-title">Licence and source</h2>
+<p>From <cite>NumPy reference, release 2.0.2</cite>, by NumPy Developers. Repository: NumPy, version 2.0.2 (commit <code>854252ded83e6b9c21c4ee80558d354d8a72484c</code>).</p>
+<p>Copyright: Copyright (c) 2005-2024, NumPy Developers. (LICENSE.txt); documentation: 2008-2024, NumPy Developers (doc/source/conf.py)</p>
+<p>Licence: <a class="licence" href="../licences/numpy-LICENSE.txt">BSD 3-Clause &quot;New&quot; or &quot;Revised&quot; License</a> (SPDX: <code>BSD-3-Clause</code>), as stated in LICENSE.txt at the repository root; doc/source/license.rst includes it; doc/source/conf.py `copyright`. Licence URL: <a href="https://spdx.org/licenses/BSD-3-Clause.html">https://spdx.org/licenses/BSD-3-Clause.html</a>.</p>
+<p>The licence, reproduced verbatim:</p>
+<pre class="notice-licence">Copyright (c) 2005-2024, NumPy Developers.
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+    * Redistributions of source code must retain the above copyright
+       notice, this list of conditions and the following disclaimer.
+
+    * Redistributions in binary form must reproduce the above
+       copyright notice, this list of conditions and the following
+       disclaimer in the documentation and/or other materials provided
+       with the distribution.
+
+    * Neither the name of the NumPy Developers nor the names of any
+       contributors may be used to endorse or promote products derived
+       from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+&quot;AS IS&quot; AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.</pre>
+<p>Source of this page, unmodified: <a class="source" href="../source/numpy-854252ded83e/numpy/_core/_add_newdocs.py">numpy/_core/_add_newdocs.py</a>; <a class="source" href="../source/numpy-854252ded83e/numpy/__init__.py">numpy/__init__.py</a>; <a class="source" href="../source/numpy-854252ded83e/doc/source/conf.py">doc/source/conf.py</a>; <a class="source" href="../source/numpy-854252ded83e/numpy/_core/overrides.py">numpy/_core/overrides.py</a>; <a class="source" href="../source/numpy-854252ded83e/doc/source/_templates/autosummary/base.rst">doc/source/_templates/autosummary/base.rst</a> (from https://github.com/numpy/numpy at commit <code>854252ded83e6b9c21c4ee80558d354d8a72484c</code>). Online: <a href="https://github.com/numpy/numpy/blob/854252ded83e6b9c21c4ee80558d354d8a72484c/numpy/_core/_add_newdocs.py">github.com/numpy/numpy/blob/854252ded83e/numpy/_core/_add_newdocs.py</a>.</p>
+<p>The course's own file used to build it: <a class="source" href="../source/course/sphinx/numpy-conf.py">sphinx/numpy-conf.py</a>.</p>
+<p class="notice-modified">Converted from the original Python docstrings (through Sphinx&#x27;s autosummary) to HTML with Sphinx 7.2.6 on 2026-12-31: anchors and links added; text unchanged. Taken: the reference page numpy.zeros, whole: the autosummary page that doc/source/reference/routines.array-creation.rst generates from doc/source/_templates/autosummary/base.rst, with the docstring of numpy.zeros from numpy/_core/_add_newdocs.py. Converted by the GPU Programming in Python course (<a href="https://github.com/snowch-labs/gpu-python-lab">github.com/snowch-labs/gpu-python-lab</a>, course-and-lab-shared platform/manuals/render.py).</p>
+<p>Rendering notes (formatting only; no text was removed):</p><ul class="notice-changes"><li>built with the course&#x27;s Sphinx configuration sphinx/numpy-conf.py (SHA-256 72e6d7cc461096b90559db6ba7fe64020fdb8c592b2b03296a932b90af679e80) in place of the project&#x27;s doc/source/conf.py</li></ul>
+</footer>
+</article>
