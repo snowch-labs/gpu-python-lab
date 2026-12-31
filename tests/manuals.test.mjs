@@ -29,6 +29,11 @@ test('NVIDIA\'s documentation and Numba\'s kernel and host pages stay links', ()
   // host.html is left out too: it needs Numba's driver.py, whose docstrings follow NVIDIA's text in places.
   assert.equal(REFERENCE.calls.filter(call => call.docs?.includes('/cuda-reference/host.html')).length, 9);
   assert.ok(!pages.has('numba-host'));
-  assert.ok(!Object.keys(JSON.parse(read('checksums.json')).sha256).some(name => name.endsWith('cudadrv/driver.py')), 'driver.py is not served');
+  const served = Object.keys(JSON.parse(read('checksums.json')).sha256);
+  // The sources only host.html used are gone with it.
+  for (const name of ['cuda-reference/host.rst', 'cuda_compilation.rst', 'envvars.rst', 'cuda/compiler.py',
+    'cudadrv/devices.py', 'cudadrv/driver.py', 'cudadrv/runtime.py', 'cuda/device_init.py']) {
+    assert.ok(!served.some(file => file.endsWith(name)), `${name} is not served`);
+  }
   assert.match(read('LICENCES.md'), /kernel\.html/);
 });

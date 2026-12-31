@@ -98,7 +98,7 @@ const LESSON = 'first-gpu-programs/end-of-array/';
         assert.deepEqual(kept.filter(id => !own.has(id)), [], 'only the lesson\'s own pages are kept');
         // Every page and part that an entry names opens there.
         const pairs = [...new Set(REFERENCE.calls.filter(item => item.page).map(item => `${item.page}#${item.anchor ?? ''}`))];
-        assert.ok(pairs.length >= 15, `${pairs.length} pages and parts`);
+        assert.ok(pairs.length >= 19, `${pairs.length} pages and parts`);
         for (const pair of pairs) {
           const [id, anchor] = pair.split('#');
           await page.evaluate(([id, anchor]) => {
