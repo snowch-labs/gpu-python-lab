@@ -152,11 +152,6 @@
       "origin": "course",
       "note": "Written for the course; long lines hold an inline SVG picture or measured data, not minified code"
     },
-    "content/where-the-time-goes/runs.mjs": {
-      "licence": "MIT",
-      "origin": "course",
-      "note": "Written for the course; long lines hold an inline SVG picture or measured data, not minified code"
-    },
     "manuals/checksums.json": {
       "licence": "MIT",
       "origin": "generated",
