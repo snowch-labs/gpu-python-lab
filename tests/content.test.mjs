@@ -615,3 +615,26 @@ test('managed memory: a print after a launch with no wait is refused, also in th
   assert.match(one.fix.refuse(solved(one.fix).replace('work[128, 256](h)', 'd = cuda.to_device(h)\nwork[128, 256](d)')), /still has a copy/);
   assert.match(one.fix.refuse(solved(one.fix).replace('cuda.synchronize()', 'pass')), /Line 17 prints/);
 });
+
+test('a managed array that finds no room after many runs gets it after one fresh start, and other errors are left as they are', async () => {
+  const {machine} = await import('../src/machine.mjs');
+  const room = 'Traceback (most recent call last):\n  File "program.py", line 11, in <module>\nCudaAPIError: [2] Call to cuMemAllocManaged results in CUDA_ERROR_OUT_OF_MEMORY\n';
+  const runWith = async errors => {
+    const calls = [];
+    const frame = {onEvent: () => () => {}, call: async name => {
+      calls.push(name);
+      if (name !== 'run') return {};
+      const error = errors.shift();
+      return error ? {programError: true, error} : {stdout: '[3.]\n'};
+    }};
+    const {outcome} = await machine(async () => frame, {ready: async () => undefined}).exec({task: ask => ask('m = cuda.managed_array(4, np.float32)\n')}, {stage: () => {}, crash: () => {}});
+    return {outcome, calls: calls.join(' ')};
+  };
+  const once = await runWith([room]);
+  assert.deepEqual([once.outcome.output, once.outcome.error, once.calls], ['[3.]\n', '', 'start run stop start run']);
+  // Only once: a second failure is the program's answer, as the runtime gave it.
+  const twice = await runWith([room, room]);
+  assert.deepEqual([twice.outcome.error, twice.calls], [room, 'start run stop start run']);
+  const other = await runWith(['NameError: x\n']);
+  assert.deepEqual([other.outcome.error, other.calls], ['NameError: x\n', 'start run']);
+});
