@@ -38,6 +38,11 @@ jobs:
       # live site.
       - name: Check the lessons
         run: node --test tests/*.test.mjs
+      # LC-14: the manual set in manuals/ is checked with shared's tool at the shell's revision: each page's
+      # notice, licence text and unmodified source, its rows in NOTICE.md and LICENCES.md, the left-out
+      # pages, and each committed file against checksums.json.
+      - name: Check the manual set
+        run: python3 -B .work/shared/platform/manuals/check.py manuals
       - name: Check that content/ready.json holds no code of an origin that its notice does not name
         run: python3 -B tools/ready_origins.py
       - name: Build the site
@@ -84,6 +89,26 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 1
+  # A Sphinx page's text cannot be converted again without its pinned build, so the check above compares it
+  # with the digest the build stored. This job builds the whole set again from the pins in
+  # manuals/packages.lock, in Docker, and compares it file by file with the committed set.
+  manuals-rebuild:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - id: shell
+        run: echo "revision=$(node -p 'require("./shell.json").revision')" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: snowch-labs/course-and-lab-shared
+          ref: ${{ steps.shell.outputs.revision }}
+          path: .work/shared
+          persist-credentials: false
+      - name: Build the manual set again and compare it with the committed one
+        run: .work/shared/platform/manuals/build.sh manuals --verify
   # Shared's licence check (LC-27): every served file is in served-files.json with its licence and
   # origin, every page links the notices and the reporting route, and CONFORMANCE.json validates.
   # The deploy starts only when this workflow passed, so it waits for this job. It checks what the

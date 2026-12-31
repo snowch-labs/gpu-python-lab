@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
-// The Manuals panel: every call of Numba and NumPy that the lessons use, in our own words, with a link to its page in
-// the official manual. `find` finds the call in a program. The lessons' programs decide in which
+// The Manuals panel: every call of Numba and NumPy that the lessons use, in our own words, with its page in the
+// official manual. Where the course ships that page (manuals/, built with shared's platform/manuals), it opens
+// whole in the panel, with its licence at the end; otherwise the entry links to it online. `find` finds the call in a program. The lessons' programs decide in which
 // lessons a call shows and where it is used first, so those lists cannot go out of date.
 // `trial` is a whole program that holds the example, and `shows` is its output. The browser tests run it.
 import {COURSE} from './course.mjs';
@@ -40,7 +41,7 @@ export const CALLS = [
   {id: 'thread-index', group: KERNEL, name: 'cuda.threadIdx.x', find: /cuda\.threadIdx\.x/, what: 'The number of the thread inside its own block.', example: 't = cuda.threadIdx.x', note: 'It starts at 0 in every block.',
     manual: 'Numba', docs: NUMBA + 'kernel.html#numba.cuda.threadIdx', words: 'index', trial: START + '@cuda.jit\ndef store(out):\n    i = cuda.grid(1)\n    t = cuda.threadIdx.x\n    out[i] = t\n\nout = cuda.to_device(np.zeros(8, np.int32))\nstore[2, 4](out)\nprint(out.copy_to_host())', shows: '[0 1 2 3 0 1 2 3]'},
   {id: 'shuffle-down', group: SHARE, name: 'cuda.shfl_down_sync(mask, value, step)', find: /cuda\.shfl_down_sync\(/, what: 'Gives each thread of a warp the value of the thread step places further on in the same warp.', example: 'w = cuda.shfl_down_sync(0xffffffff, v, 1)', note: 'The mask 0xffffffff says that all 32 threads of the warp take part. A thread near the end of the warp gets its own value back.',
-    manual: 'Numba', docs: NUMBA + 'intrinsics.html#warp-intrinsics', words: 'warp pass exchange shuffle', trial: START + '@cuda.jit\ndef next_one(a, out):\n    t = cuda.threadIdx.x\n    v = a[t]\n    w = cuda.shfl_down_sync(0xffffffff, v, 1)\n    out[t] = w\n\na = cuda.to_device(np.arange(32, dtype=np.int32))\nout = cuda.device_array_like(a)\nnext_one[1, 32](a, out)\nprint(out.copy_to_host()[28:])', shows: '[29 30 31 31]'},
+    manual: 'Numba', docs: NUMBA + 'kernel.html#warp-intrinsics', words: 'warp pass exchange shuffle', trial: START + '@cuda.jit\ndef next_one(a, out):\n    t = cuda.threadIdx.x\n    v = a[t]\n    w = cuda.shfl_down_sync(0xffffffff, v, 1)\n    out[t] = w\n\na = cuda.to_device(np.arange(32, dtype=np.int32))\nout = cuda.device_array_like(a)\nnext_one[1, 32](a, out)\nprint(out.copy_to_host()[28:])', shows: '[29 30 31 31]'},
   {id: 'thread-index-y', group: KERNEL, name: 'cuda.threadIdx.y', find: /cuda\.threadIdx\.y/, what: 'The second number of the thread inside its block, when the block has two numbers for its size.', example: 'y = cuda.threadIdx.y', note: 'A launch such as [1, (4, 2)] gives blocks of 4 × 2 threads. The threads are numbered x first, then y, and each 32 in turn make one warp. When the width is a multiple of 32, each warp holds one y.',
     manual: 'Numba', docs: NUMBA + 'kernel.html#numba.cuda.threadIdx', words: 'index two 2D rows', trial: START + '@cuda.jit\ndef store(out):\n    x = cuda.threadIdx.x\n    y = cuda.threadIdx.y\n    out[y, x] = 10 * y + x\n\nout = cuda.to_device(np.zeros((2, 4), np.int32))\nstore[1, (4, 2)](out)\nprint(out.copy_to_host())', shows: '[[ 0  1  2  3]\n [10 11 12 13]]'},
   {id: 'block-index', group: KERNEL, name: 'cuda.blockIdx.x', find: /cuda\.blockIdx\.x/, what: 'The number of the block that the thread belongs to.', example: 'b = cuda.blockIdx.x', note: 'All threads of a block have the same number here.',
@@ -138,12 +139,23 @@ const usedIn = ({find}) => units.filter(unit => find.test(programs(unit)));
 const answers = ({fix}) => (fix.solution ?? []).map(([, to]) => to).join('\n');
 const first = call => usedIn(call)[0] ?? units.find(unit => call.find.test(answers(unit)));
 const place = unit => unit.isTask ? `the task of chapter ${unit.chapter.number}` : `lesson ${unit.number}`;
+// The pages of the manual set (manuals/index.json), by their address online. An entry whose page is here
+// opens it, at the part its link names, and leaves the link out: the page here is the version the runtime runs.
+// Numba's kernel.html is not shipped: it holds text from NVIDIA's documentation (manuals/LICENCES.md).
+const SHIPPED = {[NUMBA + 'memory.html']: 'numba-memory', [NUMBA + 'host.html']: 'numba-host',
+  'https://docs.python.org/3.12/library/math.html': 'python-math',
+  ...Object.fromEntries(['ones', 'array', 'zeros', 'full', 'arange', 'isclose', 'concatenate', 'ndarray.size', 'ndarray.sum', 'ndarray.reshape', 'ndarray.round']
+    .map(name => [`${NUMPY}generated/numpy.${name}.html`, `numpy.${name}`]))};
+export const shipped = ({docs, ...call}) => {
+  const [address, anchor] = docs.split('#'), page = SHIPPED[address];
+  return page ? {...call, page, ...(anchor ? {anchor} : {})} : {...call, docs};
+};
 export const REFERENCE = {
-  calls: CALLS.map(({find, trial, shows, ...call}) => ({...call, first: place(first({find}))})),
+  calls: CALLS.map(({find, trial, shows, ...call}) => shipped({...call, first: place(first({find}))})),
   manuals: [
     {name: 'Numba', version: '0.68.1', docs: 'https://numba.readthedocs.io/en/0.68.1/cuda/index.html'},
     {name: 'NumPy', version: '2.0.2', docs: 'https://numpy.org/doc/2.0/'},
-    {name: 'Python', version: '3.12', docs: 'https://docs.python.org/3.12/'},
+    {name: 'Python', version: '3.12.7', docs: 'https://docs.python.org/3.12/'},
     {name: 'This course', version: 'runtime-gpu v0.1.0-rc.7', docs: RUNTIME},
   ],
   limits: {title: 'Calls that do not work here', items: ['The Numba manual also describes calls that this simulated GPU does not have. The course does not use them.', 'Examples are cuda.mapped_array and cuda.managed_array.']},

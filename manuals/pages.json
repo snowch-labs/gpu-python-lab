@@ -89,7 +89,7 @@
   {
    "kind": "document",
    "converter": "sphinx",
-   "id": "numba-cuda-memory",
+   "id": "numba-memory",
    "repository": "numba",
    "path": "docs/source/cuda-reference/memory.rst",
    "title": "Memory Management",
@@ -138,7 +138,7 @@
   {
    "kind": "document",
    "converter": "sphinx",
-   "id": "numba-cuda-host",
+   "id": "numba-host",
    "repository": "numba",
    "path": "docs/source/cuda-reference/host.rst",
    "title": "CUDA Host API",

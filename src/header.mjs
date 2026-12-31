@@ -9,7 +9,12 @@ import {isWork} from './records.mjs';
 import {REFERENCE} from '../content/manuals.mjs';
 
 mountHeaderControls({themeKey: 'gpu-python:theme'});
-mountManuals({appId: 'gpu-python-lab', reference: REFERENCE, headerTargets: ['.header-actions'], getRoute: () => document.querySelector('article[data-lesson]')?.dataset.lesson ?? ''});
+// The Numba, NumPy and Python pages the course ships (manuals/): an entry with a page opens it whole in the
+// panel, with its licence at the end. A lesson keeps the pages its entries name for use without a
+// connection; the other pages are read when they are opened (keepAll is off).
+mountManuals({appId: 'gpu-python-lab', reference: REFERENCE, headerTargets: ['.header-actions'], getRoute: () => document.querySelector('article[data-lesson]')?.dataset.lesson ?? '',
+  set: {url: new URL('../manuals/', import.meta.url), keepAll: false, groups: [
+    ['Numba', page => page.package === 'numba'], ['NumPy', page => page.package === 'numpy'], ['Python', page => page.package === 'cpython']]}});
 // Shown only while the part that saves the course cannot be loaded.
 const missing = document.createElement('p');
 missing.id = 'course-status';
