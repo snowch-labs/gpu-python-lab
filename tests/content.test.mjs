@@ -128,6 +128,9 @@ test('a missing wait that the runtime found is not called a Python error, and th
   const unit = units.find(item => item.id === 'missing-wait'), odd = await check(unit, solved(unit.fix), say([{error: 'MissingWait: something new'}]));
   assert.deepEqual([odd.pass, /missing wait/.test(odd.text), /Python stopped|error at line|the two/.test(odd.text)], [false, true, false]);
 });
+test('the second check of every program to mend changes one place of it', () => {
+  for (const {key, fix} of units) if (!fix.again.find.global) assert.equal(fix.program.match(new RegExp(fix.again.find.source, fix.again.find.flags + 'g'))?.length, 1, key);
+});
 test('the check: right, wrong, refused, an error, too long, no compiler, and an answer that only prints', async () => {
   const [unit] = lessons, {fix} = unit, good = solved(fix), wanted = {output: fix.wanted + '\n'}, again = {output: fix.again.wanted + '\n'};
   assert.equal((await check(unit, good, say([wanted, again]))).pass, true);
@@ -614,6 +617,9 @@ test('managed memory: a print after a launch with no wait is refused, also in th
   const made = 'm = cuda.managed_array(4, np.float32)\nwork[1, 4](m)\n';
   assert.equal(unwaited(made + 'print(k)\ncuda.synchronize()\nprint(m)\n'), '');
   assert.match(unwaited(made + 'print(m[:2])\n'), /^Line 3 prints/);
+  // A write alone is a use, and a launch over two lines is no use.
+  assert.match(unwaited(made + 'm[:] = 2\n'), /^Line 3 uses/);
+  assert.equal(unwaited('m = cuda.managed_array(4, np.float32)\nwork[1, 4](\n    m, m)\ncuda.synchronize()\nprint(m)\n'), '');
   // The refusals of the lessons: a copy, an ordinary array, and a missing wait.
   const one = chapter.units.find(({id}) => id === 'one-array');
   // The given program waits too late: the CPU reads m on line 15 while the first kernel may still run.

@@ -111,6 +111,8 @@ print(out.copy_to_host())
     hints: ['Which samples does <code>d</code> hold when the kernel starts?', 'Put each picked row of <code>x</code> into <code>h</code>, and copy all of <code>h</code> to <code>d</code> before the kernel.'],
     solution: [['    d[j].copy_to_device(x[k])\n# Collate into h, get it\n# ready, and copy it once.', '    h[j] = x[k]\nmodel.prepare(h)\nd.copy_to_device(h)']],
     timeline: {cards: [{picture: 'rows'}], most: 100, refuse: (source, reply) => keep({in: 2, kernel: 1, cpuBytes: {min: 32768}})(source, reply)
+      // The goal keeps the loop over pick: each row goes into its place in h there.
+      || (/x\[pick\]/.test(source.replace(/#.*$/gm, '')) ? 'The goal keeps the loop over <code>pick</code>. Put each picked row into its place in <code>h</code> there, one row at a time.' : '')
       || ((reply?.timeline?.ops ?? []).some(op => op.kind === 'copy' && op.direction === 'in' && op.bytes >= 4096 && !op.pinned) ? 'The batch still crosses from pageable memory. Collate it into the pinned array <code>h</code>, and copy <code>h</code> to the GPU.' : ''), hints: ['How many copies cross the link, and what does each one pay before its bytes?', 'In the loop, put row <code>k</code> of <code>x</code> into row <code>j</code> of <code>h</code>. After the loop, one copy of <code>h</code> to <code>d</code>.']},
     again: {find: /L % 7/, put: 'L % 5', wanted: '[3072]', words: 'Output shows the wanted total for these tokens, but not for others. The page made the tokens 0 to 4 in place of 0 to 6, and Output was wrong.'},
     pass: 'The batch crosses the link in one copy of 32 KB, after the CPU collates it row by row. The run takes 57 µs in the model in place of 363 µs.',

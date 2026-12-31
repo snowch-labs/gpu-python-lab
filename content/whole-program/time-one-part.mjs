@@ -127,11 +127,11 @@ for k in range(6):
 print([round(x) for x in t])
 `,
     wanted: '[75, 72, 120, 120, 72]',
-    hints: ['What does line 43 keep of the time of the steps before?', 'Each sum should grow by the time of its part in every step, not be set again.'],
+    hints: ['What does line 44 keep of the time of the steps before?', 'Each sum should grow by the time of its part in every step, not be set again.'],
     solution: [['        t[p] = us(e[p], e[p + 1])', '        t[p] += us(e[p], e[p + 1])']],
     timeline: {cards: [{picture: 'rows'}]},
-    again: {find: /range\(6\)/, put: 'range(4)', wanted: '[50, 48, 80, 80, 48]', words: 'Output shows the wanted numbers for 6 steps, but not for others. The page made it 4 steps, and Output was wrong.'},
-    pass: 'Each sum now adds up its part over the 6 steps. In the model the CPU’s work takes 75 µs, each kernel 120 µs and each copy 72 µs. <code>h</code> is pinned, so no copy waits for the CPU to fill the driver’s buffer first.',
+    again: {find: /for k in range\(6\)/, put: 'for k in range(4)', wanted: '[50, 48, 80, 80, 48]', words: 'Output shows the wanted numbers for 6 steps, but not for others. The page made it 4 steps, and Output was wrong.'},
+    pass: 'Each sum now adds up its part over the 6 steps. In the model the CPU’s work takes 75 µs, each kernel 120 µs and each copy 72 µs. With an ordinary NumPy array <code>h</code> each copy would take 92 µs, because the CPU first copies the bytes once itself.',
   },
   done: 'You can time each part of a step with events, and add the times up over the whole run.',
 };

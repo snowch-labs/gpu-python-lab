@@ -19,10 +19,14 @@ export function unwaited(source) {
   const said = number => PRINT.test(lines[number - 1])
     ? `Line ${number} prints on the CPU while a kernel may still use the managed array. The runtime does not find this, and Output looks right here. On a real GPU the CPU may read old values. Let the CPU wait for the GPU first.`
     : `Line ${number} uses the managed array on the CPU while a kernel may still use it. The runtime does not find this, and Output looks right here. On a real GPU the CPU and the kernel may see each other’s values half done. Let the CPU wait for the GPU first.`;
+  // A launch may go on over more lines, until its brackets close. Those lines are part of the launch.
+  const open = line => (line.match(/[([]/g) ?? []).length - (line.match(/[)\]]/g) ?? []).length;
+  let depth = 0;
+  const launches = lines.map(line => { const part = depth > 0 || LAUNCH.test(line); depth = part ? Math.max(0, depth + open(line)) : 0; return part; });
   // In the order of the lines.
   let busy = false;
   for (const [i, line] of lines.entries()) {
-    if (LAUNCH.test(line)) busy = true;
+    if (launches[i]) busy = true;
     else if (WAIT.test(line) && !PRINT.test(line)) busy = false;
     else if (uses(line) && busy && !WAIT.test(line)) return said(i + 1);
   }
@@ -31,7 +35,7 @@ export function unwaited(source) {
     if (!/^\s*(for|while) .*:\s*$/.test(line)) continue;
     const body = [];
     for (const [j, inner] of lines.entries()) if (j > i) { if (inner.trim() && indent(inner) <= indent(line)) break; body.push([j, inner]); }
-    const launch = body.findIndex(([, inner]) => LAUNCH.test(inner)), print = body.findIndex(([, inner]) => uses(inner));
+    const launch = body.findIndex(([j]) => launches[j]), print = body.findIndex(([j, inner]) => !launches[j] && uses(inner));
     if (launch >= 0 && print >= 0 && print < launch && !body.some(([, inner]) => WAIT.test(inner))) return said(body[print][0] + 1);
   }
   return '';
