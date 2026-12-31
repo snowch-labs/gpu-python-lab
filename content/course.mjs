@@ -83,11 +83,24 @@ import countStarts from './again-and-again/count-starts.mjs';
 import joinKernels from './again-and-again/join-kernels.mjs';
 import experts from './again-and-again/experts.mjs';
 import groupWords from './again-and-again/group-words.mjs';
+import busiestPart from './whole-program/busiest-part.mjs';
+import timeOnePart from './whole-program/time-one-part.mjs';
+import thePartThatDecides from './whole-program/the-part-that-decides.mjs';
+import profileAndFix from './whole-program/profile-and-fix.mjs';
+import batchSize from './batches/batch-size.mjs';
+import lastBatch from './batches/last-batch.mjs';
+import collateABatch from './batches/collate-a-batch.mjs';
+import batchesForAModel from './batches/batches-for-a-model.mjs';
+import oneArray from './managed-memory/one-array.mjs';
+import pagesThatMove from './managed-memory/pages-that-move.mjs';
+import waitOnce from './managed-memory/wait-once.mjs';
+import managedBatches from './managed-memory/managed-batches.mjs';
 import blurPicture from './projects/blur.mjs';
 import blurOnTwo from './projects/blur-on-two.mjs';
 import slowKernel from './projects/slow-kernel.mjs';
 import nextCharacters from './projects/next-characters.mjs';
 import feedFromDisk from './projects/feed-from-disk.mjs';
+import batchLoader from './projects/batch-loader.mjs';
 
 const course = {
   name: 'GPU Programming in Python',
@@ -156,9 +169,18 @@ const course = {
     {folder: 'again-and-again', title: 'Fewer kernel launches',
       lead: 'Count the launches of each step, join small kernels, and group the words of each expert so that it starts once.',
       lessons: [countStarts, joinKernels, experts], task: groupWords},
+    {folder: 'whole-program', title: 'Profiling a whole program',
+      lead: 'Find the busiest part of the machine, time each part with events, and speed up the part that counts.',
+      lessons: [busiestPart, timeOnePart, thePartThatDecides], task: profileAndFix},
+    {folder: 'batches', title: 'Batches',
+      lead: 'Choose the size of a batch, handle a short last batch, and collate a batch before one copy.',
+      lessons: [batchSize, lastBatch, collateABatch], task: batchesForAModel},
+    {folder: 'managed-memory', title: 'Managed memory',
+      lead: 'Use one array on the CPU and the GPU, see its pages move, and wait once instead of every step.',
+      lessons: [oneArray, pagesThatMove, waitOnce], task: managedBatches},
   ],
   // The optional project at the end of a part, in a row of its own. `part` is the place of the part in plan.mjs, from 0.
-  projects: [blurPicture, slowKernel, feedFromDisk, blurOnTwo, nextCharacters],
+  projects: [blurPicture, slowKernel, feedFromDisk, blurOnTwo, nextCharacters, batchLoader],
 };
 
 // A chapter's number is its place in the plan, and a lesson's number is its place in the chapter.

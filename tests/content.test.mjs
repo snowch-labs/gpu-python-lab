@@ -557,3 +557,92 @@ test('feeding the GPU from a disk: each answer passes its step, and each shortcu
   assert.match(refused(four, four.answer, run({direct: false})), /read_into_gpu/);
   assert.match(refused(four, four.answer, run({direct: true, read: file / 2})), /needs at least 524,288 bytes read from the disk/);
 });
+
+test('a loader for a model: each answer passes its step, and each shortcut and missing wait is refused', async () => {
+  const {steps} = COURSE.projects.find(({id}) => id === 'batch-loader'), {waitsBeforeWrite} = await import('../content/projects/batch-loader.mjs');
+  const {MODEL} = await import('../content/timeline.mjs'), sizes = [65536, 65536, 65536, 53392];
+  // The operations of a run, as the runtime reports them: for each batch the CPU's work, a copy in and a launch.
+  const run = ({pinned = true, back = 1, batches = sizes, prepared = batches} = {}) => {
+    const ops = [];
+    // The total starts as one number copied from a NumPy array.
+    ops.push({kind: 'copy', direction: 'in', bytes: 4, pinned: false});
+    batches.forEach((size, k) => ops.push({kind: 'cpu', bytes: 4 * prepared[k]}, {kind: 'copy', direction: 'in', bytes: 4 * size, pinned}, {kind: 'kernel'}));
+    for (let k = 0; k < back; k++) ops.push({kind: 'copy', direction: 'out', bytes: 4, pinned: false});
+    return {timeline: {totalUs: 1, model: MODEL, ops}};
+  };
+  const [one, two, three, four] = steps, refused = (step, source, reply) => step.timeline.refuse(source, reply);
+  assert.equal(refused(one, one.answer, run({pinned: false, back: 4})), '');
+  assert.match(refused(one, one.answer, run({pinned: false, batches: [131072, 118928]})), /asks for 4 launches, and this run has 2/);
+  assert.match(refused(one, one.answer, run({pinned: false, prepared: [65536, 65536, 65536, 0]})), /needs at least 1,000,000 bytes of CPU work/);
+  assert.equal(refused(two, two.answer, run({pinned: false})), '');
+  assert.match(refused(two, two.answer, run({pinned: false, back: 4})), /asks for 1 copy from the GPU, and this run has 4/);
+  assert.equal(refused(three, three.answer, run()), '');
+  assert.match(refused(three, three.answer, run({pinned: false})), /pageable memory/);
+  assert.equal(refused(four, four.answer, run()), '');
+  // The runtime does not see the CPU write into pinned memory while a copy may still read it: the page looks for the wait.
+  const unwaited = four.answer.replace('    s.synchronize()\n', '');
+  assert.notEqual(unwaited, four.answer);
+  assert.match(refused(four, unwaited, run()), /wait for its stream/);
+  // The wait comes before the write. With none before it, a write by copyto, to a renamed buffer or in a renamed loop is found too.
+  assert.match(waitsBeforeWrite(four.answer.replace('    s.synchronize()\n    h[j][:c] = x[k:k + c]', '    h[j][:c] = x[k:k + c]\n    s.synchronize()')), /wait for its stream/);
+  assert.match(waitsBeforeWrite(unwaited.replace(/\bh\b/g, 'buf')), /wait for its stream/);
+  assert.match(waitsBeforeWrite(unwaited.replace('h[j][:c] = x[k:k + c]', 'np.copyto(h[j][:c], x[k:k + c])')), /wait for its stream/);
+  assert.match(waitsBeforeWrite(unwaited.replace(/\bk\b/g, 'i')), /wait for its stream/);
+  assert.equal(waitsBeforeWrite(four.answer.replace('    s.synchronize()', '    ss[j].synchronize()  # wait')), '');
+  // A program that does not write into a buffer h is not judged by this check.
+  assert.equal(waitsBeforeWrite(steps[0].answer), '');
+});
+test('managed memory: a print after a launch with no wait is refused, also in the next round of a loop', async () => {
+  const {unwaited} = await import('../content/managed-memory/waits.mjs');
+  const chapter = COURSE.chapters.find(({folder}) => folder === 'managed-memory');
+  for (const unit of chapter.units) {
+    assert.equal(unwaited(solved(unit.fix)), '', unit.key);
+    if (!unit.isTask) assert.equal(unwaited(unit.program), '', unit.key);
+  }
+  const task = chapter.units.find(({isTask}) => isTask), given = task.fix.program;
+  // The wait taken out of the loop, but the print kept in it.
+  assert.match(unwaited(given.replace('    cuda.synchronize()\n', '')), /^Line 19 prints on the CPU while a kernel may still use/);
+  // No wait at all before the last print.
+  assert.match(unwaited(solved(task.fix).replace('cuda.synchronize()\n', '')), /^Line 20 prints/);
+  // A print before the launch, in a loop with no wait: the next round reads what the last launch may still use.
+  assert.match(unwaited(given.replace('    update[128, 256](w, g)\n    cuda.synchronize()\n    print(k, w[0])', '    print(k, w[0])\n    update[128, 256](w, g)\ncuda.synchronize()')), /^Line 18 prints/);
+  // A wait in a comment is no wait, and a copy back to the CPU waits.
+  assert.match(unwaited('work[1, 4](m)\n# cuda.synchronize()\nprint(m)\n'), /^Line 3 prints/);
+  assert.equal(unwaited('twice[256, 256](x, y)\nprint(y.copy_to_host()[:3])\n'), '');
+  assert.match(unwaited('for k in range(4):  # steps\n    print(m)\n    work[1, 4](m)\n'), /^Line 2 prints/);
+  // Only a print that names a managed array counts, when the program makes one.
+  const made = 'm = cuda.managed_array(4, np.float32)\nwork[1, 4](m)\n';
+  assert.equal(unwaited(made + 'print(k)\ncuda.synchronize()\nprint(m)\n'), '');
+  assert.match(unwaited(made + 'print(m[:2])\n'), /^Line 3 prints/);
+  // The refusals of the lessons: a copy, an ordinary array, and a missing wait.
+  const one = chapter.units.find(({id}) => id === 'one-array');
+  assert.match(one.fix.refuse(one.fix.program), /still an ordinary NumPy array/);
+  assert.match(one.fix.refuse(solved(one.fix).replace('work[128, 256](h)', 'd = cuda.to_device(h)\nwork[128, 256](d)')), /still has a copy/);
+  assert.match(one.fix.refuse(solved(one.fix).replace('cuda.synchronize()', 'pass')), /Line 17 prints/);
+});
+
+test('a managed array that finds no room after many runs gets it after one fresh start, and other errors are left as they are', async () => {
+  const {machine} = await import('../src/machine.mjs');
+  const room = 'Traceback (most recent call last):\n  File "program.py", line 11, in <module>\nCudaAPIError: [2] Call to cuMemAllocManaged results in CUDA_ERROR_OUT_OF_MEMORY\n';
+  const runWith = async (errors, memory = 9e8) => {
+    const calls = [];
+    const frame = {onEvent: () => () => {}, call: async name => {
+      calls.push(name);
+      if (name !== 'run') return {};
+      const error = errors.shift();
+      return error ? {programError: true, error, memory} : {stdout: '[3.]\n'};
+    }};
+    const {outcome} = await machine(async () => frame, {ready: async () => undefined}).exec({task: ask => ask('m = cuda.managed_array(4, np.float32)\n')}, {stage: () => {}, crash: () => {}});
+    return {outcome, calls: calls.join(' ')};
+  };
+  const once = await runWith([room]);
+  assert.deepEqual([once.outcome.output, once.outcome.error, once.calls], ['[3.]\n', '', 'start run stop start run']);
+  // Only once: a second failure is the program's answer, as the runtime gave it.
+  const twice = await runWith([room, room]);
+  assert.deepEqual([twice.outcome.error, twice.calls], [room, 'start run stop start run']);
+  // In a tab with little memory used, the program itself asked for too much: no fresh start.
+  const small = await runWith([room], 1e8);
+  assert.deepEqual([small.outcome.error, small.calls], [room, 'start run']);
+  const other = await runWith(['NameError: x\n']);
+  assert.deepEqual([other.outcome.error, other.calls], ['NameError: x\n', 'start run']);
+});

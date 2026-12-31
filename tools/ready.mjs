@@ -24,11 +24,19 @@ const entries = await page.evaluate(async ([programs, faulty, counted]) => {
   const frame = openRuntimeFrame((await available()).runtime_url, {title: 'Runtime'});
   await frame.ready;
   // The name of the timeline's settings in the lessons, as src/machine.mjs gives it.
-  await frame.call('start', {compiler: 'early', config: {moduleAliases: {course: 'gpu_model'}}});
+  const begin = () => frame.call('start', {compiler: 'early', config: {moduleAliases: {course: 'gpu_model'}}});
+  await begin();
   const all = {};
   const runs = [...[...new Set(programs)].map(source => [source, false]), ...[...new Set(counted)].map(source => [source, true])];
   for (const [source, counts] of runs) {
-    const reply = await frame.call('run', {source, filename: 'program.py', entries: true, mode: modeOf(source), ...(counts ? {counts} : {})});
+    const asked = {source, filename: 'program.py', entries: true, mode: modeOf(source), ...(counts ? {counts} : {})};
+    let reply = await frame.call('run', asked);
+    // A managed array that finds no room after many runs gets it after a fresh start, as on the page (src/machine.mjs).
+    if (reply.programError && /cuMemAllocManaged[\s\S]*CUDA_ERROR_OUT_OF_MEMORY/.test(reply.error ?? '')) {
+      await frame.call('stop').catch(() => {});
+      await begin();
+      reply = await frame.call('run', asked);
+    }
     if (reply.programError && !faulty.includes(source)) throw Error(reply.error);
     Object.assign(all, reply.entries ?? {});
   }

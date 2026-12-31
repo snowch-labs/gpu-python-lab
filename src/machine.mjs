@@ -39,6 +39,8 @@ const COMPILER = {
   network: 'The compiler for the changed kernel did not arrive. Check your connection, and then run the program again.',
   compiler: 'The compiler for the changed kernel stopped. Run the program again.',
 };
+// The error of a managed array that found no room in the runtime's memory.
+export const ROOM = /cuMemAllocManaged[\s\S]*CUDA_ERROR_OUT_OF_MEMORY/, FULL = 300e6;
 const READY = 'Getting the simulated GPU ready\u2026', BUILDING = 'Getting the compiler ready for your changed kernel\u2026';
 
 // Made with the pinned runtime by tools/ready.mjs, so that the course's own kernels need no
@@ -85,8 +87,18 @@ export function machine(open, {ready = readyMade, warm = () => null} = {}) {
         if (!running) await start(context);
         lost.push(1);
         try {
-          const counting = counts;
-          const reply = await frame.call('run', {source, filename: FILE, limit: LIMIT, mode: modeOf(source), ...(counting ? {counts: true} : {}), ...(cycles ? {cycles: true} : {}), ...(timeline ? {timeline: true} : {})});
+          const counting = counts, request = {source, filename: FILE, limit: LIMIT, mode: modeOf(source), ...(counting ? {counts: true} : {}), ...(cycles ? {cycles: true} : {}), ...(timeline ? {timeline: true} : {})};
+          let reply = await frame.call('run', request);
+          // Managed memory needs room that the runtime takes at the first managed array, below a fixed
+          // address. After many runs in one window the runtime's memory has grown past it. A fresh start
+          // gives the room back, so the program runs once more after one. The learner sees only the wait.
+          // A tab that uses little memory has the room: there a program asked for too much itself.
+          if (reply.programError && ROOM.test(reply.error ?? '') && !(reply.memory < FULL)) {
+            running = false;
+            await frame.call('stop').catch(() => { /* It has ended already. */ });
+            await start(context);
+            reply = await frame.call('run', request);
+          }
           if (reply.memory) bytes = reply.memory;
           // Python cannot be interrupted, so a program that ran too long took the runtime with it.
           if (reply.ended) running = false;

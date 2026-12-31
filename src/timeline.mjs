@@ -6,9 +6,10 @@
 //   vary     the total time for each value of one number, from model.vary in the program
 //   waited   what the SMs did, and why they waited
 //   copies   the copies between the CPU and the GPU, and how many were from pageable memory
+//   engines  how long the CPU, the disk, the copies and the SMs each worked, as a share of the run
 // `shows` holds the total that each card's head shows, which the browser tests check. The times are
 // those of the runtime's model with declared numbers, not of a real machine.
-import {barsOf, time, timelinePicture, varyPicture, waitedPicture} from '../content/timeline.mjs';
+import {barsOf, enginesPicture, time, timelinePicture, varyPicture, waitedPicture} from '../content/timeline.mjs';
 import {same} from './counts.mjs';
 export {time};
 
@@ -23,6 +24,7 @@ const PICTURES = {
   rows: ({timeline}, card, words) => timelinePicture(barsOf(timeline), {label: words, keep: card.keep ?? []}),
   vary: ({timeline}, card, words) => timeline.vary ? varyPicture(timeline.vary, {label: words, unit: card.unit}) : '',
   waited: ({timeline}, card, words) => waitedPicture(timeline, words),
+  engines: ({timeline}, card, words) => enginesPicture(timeline, {label: words, keep: card.keep ?? []}),
   copies: ({copies}) => copies ? copiesTable(copies) : '',
 };
 // The number in a card's head.
@@ -36,7 +38,7 @@ export function timelineHtml(spec, reply, source, given = source) {
   if (!spec || !reply?.timeline || reply.timeline.tooLong) return reply?.timeline?.tooLong ? '<p class="small">The program made more than 5,000 copies, launches, reads, events and waits, so the model drew no timeline.</p>' : '';
   const told = same(source, given);
   const cards = spec.cards.map(card => {
-    const say = told ? card.say : '', title = told && card.title ? card.title : {rows: 'The timeline', vary: 'For each value', waited: 'What the SMs did', copies: 'The copies'}[card.picture];
+    const say = told ? card.say : '', title = told && card.title ? card.title : {rows: 'The timeline', vary: 'For each value', waited: 'What the SMs did', copies: 'The copies', engines: 'How busy each part was'}[card.picture];
     const total = head(reply, card), picture = PICTURES[card.picture](reply, card, `${title}: ${total}. ${say ?? ''}`);
     return picture && `<div class="counts-card"><p class="counts-head"><strong>${title}</strong> <span class="timeline-total">${total}</span></p>
 ${picture}${say ? `<p class="counts-say">${say}</p>` : ''}</div>`;

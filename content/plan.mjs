@@ -32,4 +32,9 @@ export const PLAN = [
     {folder: 'keep-and-reuse'},
     {folder: 'again-and-again'},
   ]},
+  {title: 'Batching data for a model', summary: 'Feed a model batch after batch: profile the whole program, choose the size of a batch, and let managed memory move the data.', chapters: [
+    {folder: 'whole-program'},
+    {folder: 'batches'},
+    {folder: 'managed-memory'},
+  ]},
 ];

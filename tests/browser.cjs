@@ -355,7 +355,8 @@ const layout = () => {
           } else if (unit.timeline) {
             assert.deepEqual(await page.locator('[data-counts] .timeline-total').allTextContents(), unit.timeline.shows, unit.id);
             assert.equal(await page.locator('[data-counts] .counts-say').count(), unit.timeline.cards.filter(({say}) => say).length, unit.id);
-          } else assert.equal((await text(page, 'output')).trim(), unit.choices[unit.right], unit.id);
+          // A guess about Output has it as its answer. "The last batch is short" asks where a wrong Output comes from.
+          } else assert.equal((await text(page, 'output')).trim(), {'last-batch': '[70.]'}[unit.id] ?? unit.choices[unit.right], unit.id);
           assert.deepEqual(await main(page), ['Next: what happened'], unit.id);
           assert.match(await text(page, 'guess-feedback'), new RegExp(`^Yes, ${unit.right}\\.`));
           assert.equal(await page.locator('[data-guess-feedback]').isVisible(), true, 'the result stands below Output');
@@ -471,7 +472,16 @@ const layout = () => {
         'copy-once': [/1 << 15|step\[128/g, part => part === '1 << 15' ? '1 << 17' : 'step[512', '[8. 8. 8.]'], 'pinned': ['import numpy as np\n', 'import numpy as np\nfrom course import model\nmodel.pageable_gbps = 60\n', 'pageable: 213 µs\npinned: 143 µs'],
         'two-streams': ['import numpy as np\n', 'import numpy as np\nfrom course import model\nmodel.kernel_us = 60\n', '393216.0'], 'missing-wait': ['work[128, 256, t](d)', 'work[128, 256, s](d)', /^\[3\. 3\.\]\nMissingWait: program\.py, lines 16 and 18: /],
         'through-the-cpu': [/1 << 15|scale\[128/g, part => part === '1 << 15' ? '1 << 18' : 'scale[1024', '[2. 2. 2.]'], 'direct-path': [/model\.vary\('disk_gbps', 1, 15,\n.*\n/, "model.vary('disk_latency_us', 0, 140,\n           steps=8)\n", '[2. 2. 2.]'],
-        'read-the-file-once': ['    cuda.synchronize()\n', '', /^\[5\. 5\. 5\.\]\nMissingWait: program\.py, lines 23 and 21: /]};
+        'read-the-file-once': ['    cuda.synchronize()\n', '', /^\[5\. 5\. 5\.\]\nMissingWait: program\.py, lines 23 and 21: /],
+        // Part 6. The Output of a change to the profile or to model.vary is the same: the browser checks that the program still runs.
+        'busiest-part': ['    model.prepare(h)\n', '', '[1.9960938 1.9960938]'], 'time-one-part': ['h = np.ones(n, np.float32)', 'h = cuda.pinned_array(\n    n, np.float32)\nh[:] = 1', '[200, 113, 160, 113]'],
+        'the-part-that-decides': ["model.vary('kernel_us', 0, 40,\n           steps=5)", "model.vary('cpu_us_per_mb', 0,\n           400, steps=5)", '[1.9960938 1.9960938]'],
+        // Part 6, "Batches". The times are the model's, the same on every run.
+        'batch-size': ['from course import model\n', 'from course import model\nmodel.kernel_us = 2\n', '1024 777 µs\n4096 233 µs\n16384 113 µs\n65536 83 µs'], 'last-batch': ['B = 4\n', 'B = 5\n', '[55.]'],
+        'collate-a-batch': ['from course import model\n', 'from course import model\nmodel.copy_cost_us = 2\n', '16 copies: 37 µs\none copy: 17 µs'],
+        // Managed memory. The pages that move change the time, not Output.
+        'one-array': [/1 << 16|work\[256/g, part => part === '1 << 16' ? '1 << 17' : 'work[512', '[3. 3. 3.]'], 'pages-that-move': [/1 << 16|work\[256/g, part => part === '1 << 16' ? '1 << 14' : 'work[64', '[2. 2. 2.]'],
+        'wait-once': ['range(3)', 'range(6)', '[127. 127. 127.]']};
       for (const lesson of lessons) {
         await go(`${lesson.key}/`); await step(page, 'run'); await run(page); await step(page, 'why'); await page.click('.map-skip button');
         const trial = page.locator('.lesson-try');
@@ -618,6 +628,27 @@ const layout = () => {
         // The timeline in the model, with its total, below Output.
         assert.equal(await page.locator('[data-counts]').isVisible(), true, `step ${i + 1}`);
         assert.match(await page.locator('[data-counts] .timeline-total').first().innerText(), / in the model$/, `step ${i + 1}`);
+        if (i < steps.length - 1) await page.click('[data-next-step]');
+      }
+      assert.deepEqual(errors, []);
+      await context.close();
+    });
+    await check('a loader for a model: the given program is too slow, every answer passes, a write without its wait is refused, and both pictures show each run', async () => {
+      const {page, context, go, errors} = await open(live), project = COURSE.projects.find(({id}) => id === 'batch-loader'), {steps} = project;
+      const hint = () => page.locator('[data-fix-feedback]').innerText();
+      await go(`${project.key}/`);
+      await run(page);
+      assert.match(await hint(), /^Not right yet\.\s+Output is right, but the program takes 1\.07 ms in the model\. The goal is less than 600 µs\./);
+      for (const [i, {answer}] of steps.entries()) {
+        if (i === steps.length - 1) {
+          // The runtime does not see the CPU write into a pinned buffer that a copy may still read, so the page looks for the wait.
+          await page.fill('[data-code]', answer.replace('    s.synchronize()\n', '')); await run(page);
+          assert.match(await hint(), /^Not right yet\.\s+The program is fast enough now\. Before the CPU writes the next batch into h\[j\], wait for its stream/);
+        }
+        await page.fill('[data-code]', answer); await run(page);
+        assert.match(await hint(), i < steps.length - 1 ? new RegExp(`^Step ${i + 1} done\\.`) : /^Your program is right\./);
+        // The timeline in the model and how busy each part was, with their totals, below Output.
+        assert.deepEqual(await page.locator('[data-counts] .timeline-total').allTextContents(), Array(2).fill(['472 µs', '352 µs', '302 µs', '248 µs'][i] + ' in the model'), `step ${i + 1}`);
         if (i < steps.length - 1) await page.click('[data-next-step]');
       }
       assert.deepEqual(errors, []);
