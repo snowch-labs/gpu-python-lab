@@ -41,7 +41,8 @@
  "licence_files": {
   "numba-LICENSE.txt": "git:numba:LICENSE",
   "numpy-LICENSE.txt": "git:numpy:LICENSE.txt",
-  "cpython-LICENSE.txt": "git:cpython:LICENSE"
+  "cpython-LICENSE.txt": "git:cpython:LICENSE",
+  "numba-gpu-target-LICENSE.txt": "course:course-licences/numba-gpu-target-v0.30.4-LICENSE"
  },
  "sphinx_builds": {
   "numba": {
@@ -108,12 +109,12 @@
    "attribution": {
     "title": "Numba documentation, release 0.68.1",
     "authors": "Anaconda, Inc. and others (docs/source/conf.py)",
-    "copyright": "Copyright (c) 2012, Anaconda, Inc. (LICENSE); documentation: 2012-2020, Anaconda, Inc. and others (docs/source/conf.py)"
+    "copyright": "Copyright (c) 2012, Anaconda, Inc. (LICENSE); documentation: 2012-2020, Anaconda, Inc. and others (docs/source/conf.py); the text of numba.cuda.managed_array (numba/cuda/api.py) that matches NVIDIA's documentation, as NVIDIA publishes it in NVIDIA/numba-cuda: Copyright (c) 2024, NVIDIA CORPORATION. (BSD-2-Clause, numba-gpu-target-LICENSE.txt)"
    },
    "licence": {
     "spdx": "BSD-2-Clause",
-    "read_from": "LICENSE at the repository root; docs/source/conf.py `copyright`",
-    "note": "Numba's documentation sources (docs/) and the Python files whose docstrings the page includes have no licence header of their own, so the repository's LICENSE covers them. Its text is the BSD 2-Clause licence (two conditions, no endorsement clause). LICENSES.third-party lists vendored code (appdirs, NetworkX, CPython, NumPy and others); none of it is in the files this page uses. Record (2026-12-31): the attach_global parameter of numba.cuda.managed_array (numba/cuda/api.py) has a 10-word run and a 7-word run in common with NVIDIA's documentation (the Driver API and Runtime API memory pages and the CUDA 12.6 Programming Guide): 17 of its 90 words, about 19%. It is kept because its longest run is 10 words, one word below the 11-word run measured in Python's math page (a control with no NVIDIA origin), with about 19% of its words in shared runs. That is against numba-host's 17-word run and its two docstrings with 59% and 86% of their words in shared runs, and kernel.html's 21-word and 12-word runs. No general threshold has been adopted (gpu-python-lab#68).",
+    "read_from": "LICENSE at the repository root; docs/source/conf.py `copyright`; LICENSES.third-party, numba-cuda section; NVIDIA/numba-cuda LICENSE at v0.30.4",
+    "note": "Numba's documentation sources (docs/) and the Python files whose docstrings the page includes have no licence header of their own, so the repository's LICENSE covers them. Its text is the BSD 2-Clause licence (two conditions, no endorsement clause). LICENSES.third-party lists vendored code (appdirs, NetworkX, CPython, NumPy and others); none of it is in the files this page uses. Its numba-cuda section gives NVIDIA's copyright line, which this page also carries. Record under LC-28 (2026-12-31): the attach_global parameter of numba.cuda.managed_array (numba/cuda/api.py) has a 10-word run and a 7-word run that match NVIDIA's documentation (the Driver API and Runtime API memory pages and the CUDA 12.6 Programming Guide). Both are found word for word in NVIDIA/numba-cuda numba_cuda/numba/cuda/api.py at tag v0.30.4 (commit 152868224df441cf7250c63b6e0545bb99f16c5d, SHA-256 e077fcdea5b64fd9fd6df027d81f3a653a8455121f779a93b0c09d9bfa42b056), a file headed with NVIDIA's copyright and SPDX BSD-2-Clause, and in that file at every numba-cuda tag checked. So the page also carries NVIDIA's copyright line and numba-cuda's licence: licences/numba-gpu-target-LICENSE.txt is numba-cuda's LICENSE at the same commit (SHA-256 a9e4bc20eb44a09978a8787d4bd2c83cf266efb19094995dd9173744d321824f), committed as a course file. The build checks the NVIDIA line in Numba's LICENSES.third-party, which repeats it. These are the page's only NVIDIA-matching runs recorded by the reviews of gpu-python-lab#68 and of 2026-12-31. No legal judgement is made.",
     "url": "https://spdx.org/licenses/BSD-2-Clause.html",
     "evidence": [
      [
@@ -127,9 +128,16 @@
      [
       "docs/source/conf.py",
       "copyright = u'2012-2020, Anaconda, Inc. and others'"
+     ],
+     [
+      "LICENSES.third-party",
+      "Copyright (c) 2024, NVIDIA CORPORATION."
      ]
     ],
-    "file": "numba-LICENSE.txt"
+    "file": "numba-LICENSE.txt",
+    "extra_files": [
+     "numba-gpu-target-LICENSE.txt"
+    ]
    },
    "copyright": {
     "inline_licence": true

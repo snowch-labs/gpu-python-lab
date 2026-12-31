@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "shared_revision": "d43ae67b0a442c0de85523f2dce8d0b2d4633568",
+ "shared_revision": "d4b113433e47c1d5993a78ac976dd3c9317a6a22",
  "profile": {
   "managed-environment": true,
   "browser-guest": false,
@@ -814,7 +814,7 @@
   },
   "LA-1": {
    "verdict": "partly",
-   "evidence": "This CONFORMANCE.json names the shared revision (d43ae67) and the profile, but the course has no review record that names the commit, the browsers and the reviewer",
+   "evidence": "This CONFORMANCE.json names the shared revision (d4b1134) and the profile, but the course has no review record that names the commit, the browsers and the reviewer",
    "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
   },
   "LA-2": {
@@ -858,7 +858,7 @@
   },
   "LA-10": {
    "verdict": "meets",
-   "evidence": "This file answers every rule that applies at shared d43ae67, the licence check's pin. The licence job in verify.yml validates it with that revision's validator on every pull request and push to main."
+   "evidence": "This file answers every rule that applies at shared d4b1134, the licence check's pin. The licence job in verify.yml validates it with that revision's validator on every pull request and push to main."
   },
   "LC-1": {
    "verdict": "meets",
@@ -875,7 +875,7 @@
   },
   "LC-12": {
    "verdict": "meets",
-   "evidence": "Shared's own rule: rules.json at d43ae67 gives every licensing rule a check or a reason (conformance/check.py in shared's CI). Nothing for the course to do."
+   "evidence": "Shared's own rule: rules.json at d4b1134 gives every licensing rule a check or a reason (conformance/check.py in shared's CI). Nothing for the course to do."
   },
   "LC-15": {
    "verdict": "needs-person",
@@ -897,11 +897,11 @@
   },
   "LC-27": {
    "verdict": "meets",
-   "evidence": "verify.yml calls shared's course-licence-check.yml at d43ae67b0a442c0de85523f2dce8d0b2d4633568 (shared#175, which adds LC-28) on every pull request and push to main, twice. The licence job checks what the deploy would publish: the built site with served-files.json, or, while runtime.json pins no release, the offline page with served-files-offline.json. The licence-offline job checks the offline page on every run. deploy.yml runs only after Verify passed (workflow_run conclusion success), and deploy.py gate needs both licence check runs too, for a deploy started by hand. callers.py passes, with its note on workflow_dispatch. A scratch run with an empty pin passed both checks (see #53). The deploy builds the site again at the same commit with the same command rather than publishing the checked artifact; the build is deterministic, and the reviewer confirms this. Issue #61 tracks publishing the artifact itself. Since f5872ec the check also reads every file given as the course's own for others' licence marks and copied text; served-files.json names one exception, the header icon credit. At 41291ef a run made only of numbers (the editor's line numbers, the tables of zeros in content/ready.json) no longer fails (shared #169, #174). d43ae67 changes the check only by adding LC-28. The shell stays at f5872ec (shell.json, LC-14, CAL-1); only the licence check moved."
+   "evidence": "verify.yml calls shared's course-licence-check.yml at d4b113433e47c1d5993a78ac976dd3c9317a6a22 (shared#175, which adds LC-28) on every pull request and push to main, twice. The licence job checks what the deploy would publish: the built site with served-files.json, or, while runtime.json pins no release, the offline page with served-files-offline.json. The licence-offline job checks the offline page on every run. deploy.yml runs only after Verify passed (workflow_run conclusion success), and deploy.py gate needs both licence check runs too, for a deploy started by hand. callers.py passes, with its note on workflow_dispatch. A scratch run with an empty pin passed both checks (see #53). The deploy builds the site again at the same commit with the same command rather than publishing the checked artifact; the build is deterministic, and the reviewer confirms this. Issue #61 tracks publishing the artifact itself. Since f5872ec the check also reads every file given as the course's own for others' licence marks and copied text; served-files.json names one exception, the header icon credit. At 41291ef a run made only of numbers (the editor's line numbers, the tables of zeros in content/ready.json) no longer fails (shared #169, #174). d4b1134 changes the check only by adding LC-28. The shell stays at f5872ec (shell.json, LC-14, CAL-1); only the licence check moved."
   },
   "LC-28": {
-   "verdict": "needs-person",
-   "evidence": "LC-28 (the owner's rule of 2026-12-31, shared#175) applies to all text the course ships and to the text of the runtime it pins. Numba's kernel.html and host.html, and the five Numba docstrings and the enums.py and drvapi.py comments that runtime-gpu v0.1.0-rc.7 distributes, hold runs that match NVIDIA's documentation (longest 76 words). Every such run of 11 or more words, and every run of 6 or more on the two pages, is found word for word in NVIDIA/numba-cuda, in files headed with NVIDIA's copyright and SPDX BSD-2-Clause, at tag v0.30.4 (152868224df4…) or, for enums.py, v0.20.0 (ed5d280b96d0…). Each run's length, its NVIDIA page, and its file and SHA-256 are listed in the licence review of gpu-python-lab#70. Two 8-word runs in runtime docstrings (hlog, hsqrt) are not found and are kept, like other short runs. The runtime carries NVIDIA's notice: Numba's LICENSES.third-party has a numba-cuda section with NVIDIA's copyright. NVIDIA's documentation sites stay linked only. No legal judgement is made. Open: numba-memory ships managed_array's 10- and 7-word runs, which are found in numba-cuda's api.py at every tag checked, but the page carries Numba's notice only, not NVIDIA's copyright line and licence text, which LC-28 asks of a copy. The kernel and host pages do not ship (LC-9). Until NVIDIA's notice is added to numba-memory, or the owner decides how LC-28 applies to it, this answer needs a person."
+   "verdict": "meets",
+   "evidence": "LC-28 (the owner's rule of 2026-12-31, shared#175) applies to all text the course ships and to the text of the runtime it pins. Numba's kernel.html and host.html, and the five Numba docstrings and the enums.py and drvapi.py comments that runtime-gpu v0.1.0-rc.7 distributes, hold runs that match NVIDIA's documentation (longest 76 words). Every such run of 11 or more words, and every run of 6 or more on the two pages, is found word for word in NVIDIA/numba-cuda, in files headed with NVIDIA's copyright and SPDX BSD-2-Clause, at tag v0.30.4 (152868224df4…) or, for enums.py, v0.20.0 (ed5d280b96d0…). Each run's length, its NVIDIA page, and its file and SHA-256 are listed in the licence review of gpu-python-lab#70. Two 8-word runs in runtime docstrings (hlog, hsqrt) are not found and are kept, like other short runs. The runtime carries NVIDIA's notice: Numba's LICENSES.third-party has a numba-cuda section with NVIDIA's copyright. NVIDIA's documentation sites stay linked only. No legal judgement is made. numba-memory ships managed_array's 10- and 7-word runs, found word for word in numba-cuda's numba_cuda/numba/cuda/api.py at v0.30.4 (SHA-256 e077fcde…b056) and at every tag checked. The page carries NVIDIA's copyright line and numba-cuda's LICENSE at v0.30.4 (manuals/licences/numba-gpu-target-LICENSE.txt, a course file, SHA-256 a9e4bc20…824f) beside Numba's notice, and its licence.note records both runs, their NVIDIA pages, and the file, commit and SHA-256 that hold them. The build checks the NVIDIA line in Numba's LICENSES.third-party. The kernel and host pages do not ship (LC-9)."
   },
   "LCR-1": {
    "verdict": "meets",
@@ -1328,7 +1328,7 @@
   },
   "LC-8": {
    "verdict": "meets",
-   "evidence": "manuals/licences/ holds Numba's, NumPy's and CPython's licence files; NOTICE.md lists every page with its licence, and LICENCES.md is the review, with the pages left out. Served under manual_sets in served-files.json, and NOTICE.md is among the notices."
+   "evidence": "manuals/licences/ holds Numba's, NumPy's and CPython's licence files, and numba-cuda's LICENSE for NVIDIA's copyright on numba-memory (LC-28); NOTICE.md lists every page with its licence, and LICENCES.md is the review, with the pages left out. Served under manual_sets in served-files.json, and NOTICE.md is among the notices."
   },
   "LC-9": {
    "verdict": "meets",
@@ -1368,7 +1368,7 @@
   },
   "LC-23": {
    "verdict": "meets",
-   "evidence": "No NVIDIA document ships; NVIDIA's documentation sites are linked only. Text that matches NVIDIA's documentation is governed by LC-28; see its answer. Numba's kernel.html and host.html were left out under the owner's earlier policy that NVIDIA text is never copied (#48, #68) and stay links until they are built and reviewed under LC-28 (LC-9). No legal judgement is made. Recorded and kept: numba.cuda.managed_array's attach_global parameter on numba-memory has a 10-word run and a 7-word run in common with NVIDIA's documentation, 17 of its 90 words (about 19%). It was kept because its longest run is 10 words, one word below the 11-word run measured in Python's math page (a control with no NVIDIA origin), against host.html's 17-word run (59% and 86% in its two docstrings) and kernel.html's 50-, 21- and 10-word runs (the independent review of 2026-12-31 found no 12-word run by its method). Both runs are also in NVIDIA/numba-cuda's api.py; LC-28 records what that means for the page. No general threshold has been adopted (manuals/LICENCES.md). tests/manuals.test.mjs checks that no entry links nvidia.com, that the kernel entries and the 9 host entries stay links, that no numba-host page is built, and that driver.py and the other host-only sources are not served by the course or its manual set. The course's entries are in its own words."
+   "evidence": "No NVIDIA document ships; NVIDIA's documentation sites are linked only. Text that matches NVIDIA's documentation is governed by LC-28; see its answer. Numba's kernel.html and host.html were left out under the owner's earlier policy that NVIDIA text is never copied (#48, #68) and stay links until they are built and reviewed under LC-28 (LC-9). No legal judgement is made. Recorded: numba.cuda.managed_array's attach_global parameter on numba-memory has a 10-word run and a 7-word run in common with NVIDIA's documentation, 17 of its 90 words (about 19%). It was first kept because its longest run is 10 words, one word below the 11-word run measured in Python's math page (a control with no NVIDIA origin), against host.html's 17-word run (59% and 86% in its two docstrings) and kernel.html's 50-, 21- and 10-word runs (the independent review of 2026-12-31 found no 12-word run by its method). Both runs are also in NVIDIA/numba-cuda's api.py; LC-28 records what that means for the page. No general threshold has been adopted (manuals/LICENCES.md). tests/manuals.test.mjs checks that no entry links nvidia.com, that the kernel entries and the 9 host entries stay links, that no numba-host page is built, and that driver.py and the other host-only sources are not served by the course or its manual set. The course's entries are in its own words."
   },
   "LC-24": {
    "verdict": "meets",
