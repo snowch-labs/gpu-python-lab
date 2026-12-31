@@ -1,0 +1,1298 @@
+{
+ "schema": 1,
+ "shared_revision": "5c592c3203b780a92cd124c715d201206cff48d7",
+ "profile": {
+  "managed-environment": true,
+  "browser-guest": false,
+  "snapshot": false,
+  "multi-document": true,
+  "offline-copy": true,
+  "tool-references": true,
+  "teaches-tool": true,
+  "terminal": false,
+  "typed-input": false,
+  "migration": false,
+  "pinned-runtime": true,
+  "release-pipeline": false,
+  "rc4-guest": false,
+  "several-files": false,
+  "part-projects": true,
+  "write-it-yourself": false,
+  "ships-references": false
+ },
+ "answers": {
+  "CAL-1": {
+   "verdict": "partly",
+   "evidence": "The course's shell (shell.json) is shared e0f8a8f of 2026-12-26. Shared's main at 5c592c3 has newer shell changes, among them the quiet start (#122), several files (#104) and the offline panel (#140); they are not compared or ported yet",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/55"
+  },
+  "CDG-1": {
+   "verdict": "needs-person",
+   "evidence": "A teaching review of every lesson, which this adoption did not do",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-2": {
+   "verdict": "needs-person",
+   "evidence": "A teaching review of every lesson, which this adoption did not do",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-3": {
+   "verdict": "needs-person",
+   "evidence": "A teaching review of every lesson, which this adoption did not do",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-4": {
+   "verdict": "needs-person",
+   "evidence": "A teaching review of every lesson, which this adoption did not do",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-5": {
+   "verdict": "needs-person",
+   "evidence": "A teaching review of every lesson, which this adoption did not do",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-6": {
+   "verdict": "not-applicable",
+   "evidence": "No lesson was moved from an earlier course; the course was written new"
+  },
+  "CDG-7": {
+   "verdict": "needs-person",
+   "evidence": "A teaching review of every lesson, which this adoption did not do",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-8": {
+   "verdict": "needs-person",
+   "evidence": "A teaching review of every lesson, which this adoption did not do",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-9": {
+   "verdict": "needs-person",
+   "evidence": "A teaching review of every lesson, which this adoption did not do",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-10": {
+   "verdict": "needs-person",
+   "evidence": "A teaching review of every lesson, which this adoption did not do",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-11": {
+   "verdict": "needs-person",
+   "evidence": "A teaching review of every lesson, which this adoption did not do",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-12": {
+   "verdict": "needs-person",
+   "evidence": "A teaching review of every lesson, which this adoption did not do",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-13": {
+   "verdict": "needs-person",
+   "evidence": "A teaching review of every lesson, which this adoption did not do",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-14": {
+   "verdict": "not-applicable",
+   "evidence": "Not a migration: nothing was simplified from an earlier lab"
+  },
+  "CDG-15": {
+   "verdict": "needs-person",
+   "evidence": "A teaching review of every lesson, which this adoption did not do",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-16": {
+   "verdict": "needs-person",
+   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-17": {
+   "verdict": "needs-person",
+   "evidence": "A teaching review of every lesson, which this adoption did not do",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-18": {
+   "verdict": "needs-person",
+   "evidence": "A teaching review of every lesson, which this adoption did not do",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-19": {
+   "verdict": "needs-person",
+   "evidence": "A teaching review of every lesson, which this adoption did not do",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-20": {
+   "verdict": "needs-person",
+   "evidence": "A teaching review of every lesson, which this adoption did not do",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-21": {
+   "verdict": "needs-person",
+   "evidence": "A teaching review of every lesson, which this adoption did not do",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-22": {
+   "verdict": "does-not-meet",
+   "evidence": "No test or build step checks inline code. The lessons write <code> in HTML, and tests/content.test.mjs only leaves it out of its sentence checks",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/56"
+  },
+  "CDG-23": {
+   "verdict": "needs-person",
+   "evidence": "A teaching review of every lesson, which this adoption did not do",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-24": {
+   "verdict": "meets",
+   "evidence": "tests/browser.cjs in CI (verify.yml, without a runtime): \"every page, no runtime, light\"; \"every page, no runtime, dark\" passed. tests/content.test.mjs \"a phone shows every program line whole\"."
+  },
+  "CDG-25": {
+   "verdict": "needs-person",
+   "evidence": "A teaching review of every lesson, which this adoption did not do",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-26": {
+   "verdict": "needs-person",
+   "evidence": "A teaching review of every lesson, which this adoption did not do",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-27": {
+   "verdict": "needs-person",
+   "evidence": "A teaching review of every lesson, which this adoption did not do",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-28": {
+   "verdict": "needs-person",
+   "evidence": "A teaching review of every lesson, which this adoption did not do",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-29": {
+   "verdict": "needs-person",
+   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-30": {
+   "verdict": "needs-person",
+   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-31": {
+   "verdict": "needs-person",
+   "evidence": "A teaching review of every lesson, which this adoption did not do",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-32": {
+   "verdict": "needs-person",
+   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-33": {
+   "verdict": "needs-person",
+   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-34": {
+   "verdict": "needs-person",
+   "evidence": "A teaching review of every lesson, which this adoption did not do",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-35": {
+   "verdict": "needs-person",
+   "evidence": "A teaching review of every lesson, which this adoption did not do",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-36": {
+   "verdict": "needs-person",
+   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-37": {
+   "verdict": "needs-person",
+   "evidence": "Covered only in part, so a reviewer confirms the rest. The simulated GPU starts on first use and stays across lessons in one window (src/app.mjs). tests/browser.cjs \"a link changes the page in the same window\" passed in CI.",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-40": {
+   "verdict": "needs-person",
+   "evidence": "served-files.json lists every served file with its licence and origin, and shared's licence check runs on every pull request. Provenance of the course's own text was not reviewed further",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-41": {
+   "verdict": "needs-person",
+   "evidence": "A teaching review of every lesson, which this adoption did not do",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-42": {
+   "verdict": "needs-person",
+   "evidence": "how-it-works/index.html says what is real and what is different; lessons were not read one by one",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-43": {
+   "verdict": "needs-person",
+   "evidence": "A teaching review of every lesson, which this adoption did not do",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-44": {
+   "verdict": "needs-person",
+   "evidence": "A teaching review of every lesson, which this adoption did not do",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-45": {
+   "verdict": "needs-person",
+   "evidence": "A teaching review of every lesson, which this adoption did not do",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-47": {
+   "verdict": "needs-person",
+   "evidence": "The course ships no manual; content/manuals.mjs holds the course's own words and links. Whether any quoted text needs a licence check was not reviewed",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-48": {
+   "verdict": "needs-person",
+   "evidence": "A teaching review of every lesson, which this adoption did not do",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-49": {
+   "verdict": "needs-person",
+   "evidence": "A teaching review of every lesson, which this adoption did not do",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-50": {
+   "verdict": "meets",
+   "evidence": "Shared's header check (platform/shell/tests/header-controls.cjs at e0f8a8f, the course's shell revision) passed on the live site on 2026-12-30, run by hand: Code runner, Manuals and Settings are in the header."
+  },
+  "CDG-51": {
+   "verdict": "needs-person",
+   "evidence": "A teaching review of every lesson, which this adoption did not do",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-52": {
+   "verdict": "meets",
+   "evidence": "tests/browser.cjs in CI (verify.yml, without a runtime): \"every page, no runtime, light\"; \"every page, no runtime, dark\" passed. They check that nothing overflows at 320 to 1280 px, targets and names."
+  },
+  "CDG-53": {
+   "verdict": "needs-person",
+   "evidence": "tests/browser.cjs checks phone, tablet and desktop widths, both themes and text at 200%; zoom was not checked",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-54": {
+   "verdict": "needs-person",
+   "evidence": "The course uses the shared shell's markup for the header and panels; the lesson parts are the course's own. Not reviewed part by part",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-55": {
+   "verdict": "needs-person",
+   "evidence": "A teaching review of every lesson, which this adoption did not do",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-56": {
+   "verdict": "needs-person",
+   "evidence": "No humanisation record was found for the existing lessons; this pull request records its own",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-57": {
+   "verdict": "needs-person",
+   "evidence": "No learning review worksheet was found for the course",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-58": {
+   "verdict": "needs-person",
+   "evidence": "No record of rendered screenshots of the full path in both themes was found",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-59": {
+   "verdict": "needs-person",
+   "evidence": "A teaching review of every lesson, which this adoption did not do",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-60": {
+   "verdict": "needs-person",
+   "evidence": "README.md links the shared project; whether review instructions link the shared standard was not checked",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-61": {
+   "verdict": "meets",
+   "evidence": "Settings saves the lessons and the runtime for use without a connection. tests/offline.cjs passed in the live job of the last successful deploy (run 52751090889, e5bac2f: \"the course without a connection, 105 pages\")."
+  },
+  "CDG-62": {
+   "verdict": "meets",
+   "evidence": "tests/browser.cjs in CI (verify.yml, without a runtime): \"without scripts every lesson can be read whole\" passed. build.mjs writes one page per lesson."
+  },
+  "CDG-63": {
+   "verdict": "needs-person",
+   "evidence": "Covered only in part, so a reviewer confirms the rest. tests/browser.cjs in CI (verify.yml, without a runtime): \"every link leads somewhere\"; \"a link changes the page in the same window, Back returns to the same place, and a page that does not come loads as usual\" passed. Each lesson has its own index.html; opening from the offline copy is checked by tests/offline.cjs in the deploy.",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-64": {
+   "verdict": "needs-person",
+   "evidence": "Covered only in part, so a reviewer confirms the rest. tests/browser.cjs in CI (verify.yml, without a runtime): \"the home page: Start, then Continue, the count of a chapter, and the end of what is there\" passed",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-65": {
+   "verdict": "needs-person",
+   "evidence": "Lesson pages show \"Chapter N: … Lesson N of M\" and Next (seen in the built pages); previous and the last lesson's link were not checked on every page",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-66": {
+   "verdict": "needs-person",
+   "evidence": "Covered only in part, so a reviewer confirms the rest. tests/browser.cjs in CI (verify.yml, without a runtime): \"a link changes the page in the same window, Back returns to the same place, and a page that does not come loads as usual\" passed. src/app.mjs swaps the lesson content in one document.",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-67": {
+   "verdict": "needs-person",
+   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-68": {
+   "verdict": "meets",
+   "evidence": "index.html opens with what the course teaches, who it is for, \"Nothing to install\" and \"No sign-up\"."
+  },
+  "CDG-69": {
+   "verdict": "meets",
+   "evidence": "tests/browser.cjs in CI (verify.yml, without a runtime): \"the home page: Start, then Continue, the count of a chapter, and the end of what is there\" passed"
+  },
+  "CDG-70": {
+   "verdict": "needs-person",
+   "evidence": "The home page lists every chapter with a one-line summary (tests/site.test.mjs checks the order), but its lessons and task are on the chapter pages, not on the home page; whether that meets the rule is for the reviewer",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-71": {
+   "verdict": "meets",
+   "evidence": "index.html: \"Your progress is kept in this browser.\""
+  },
+  "CDG-72": {
+   "verdict": "meets",
+   "evidence": "The home page carries the Source and licences block with both warnings first (tests/site.test.mjs, runtime_pin.py html in runtime.yml)."
+  },
+  "CDG-73": {
+   "verdict": "needs-person",
+   "evidence": "The home page has the course mark and text only (built index.html); a reviewer confirms no picture is decorative",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-74": {
+   "verdict": "meets",
+   "evidence": "tests/browser.cjs in CI (verify.yml, without a runtime): \"every page, no runtime, light\"; \"every page, no runtime, dark\" passed. They include the home page at 390 px."
+  },
+  "CDG-75": {
+   "verdict": "needs-person",
+   "evidence": "Covered only in part, so a reviewer confirms the rest. tests/browser.cjs in CI (verify.yml, without a runtime): \"the home page: Start, then Continue, the count of a chapter, and the end of what is there\" passed",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-76": {
+   "verdict": "needs-person",
+   "evidence": "A teaching review of every lesson, which this adoption did not do",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-77": {
+   "verdict": "needs-person",
+   "evidence": "Lessons offer the guess as two to four choices (content/; tests/content.test.mjs checks each lesson's parts); each choice was not reviewed",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-78": {
+   "verdict": "needs-person",
+   "evidence": "A teaching review of every lesson, which this adoption did not do",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-79": {
+   "verdict": "needs-person",
+   "evidence": "A teaching review of every lesson, which this adoption did not do",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-80": {
+   "verdict": "meets",
+   "evidence": "The deploy's live check of 58deef4 (run 52844833869) passed every lesson at 390 px and 820 px, including that with no choice made the button that goes on says \"Skip the guess\". 58deef4 fixed the wait that failed the check of 9ddda96 (#59)."
+  },
+  "CDG-81": {
+   "verdict": "needs-person",
+   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-82": {
+   "verdict": "needs-person",
+   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-83": {
+   "verdict": "needs-person",
+   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-84": {
+   "verdict": "meets",
+   "evidence": "tests/browser.cjs on the live site with the pinned runtime (run locally on 2026-12-30 with HOSTED set, or in the deploy's live job): \"three wrong tries offer the answer, it changes no program, and Start again clears the lesson\" passed. tests/content.test.mjs \"every lesson has all its parts\" checks each lesson has a fix step with a goal and hints."
+  },
+  "CDG-85": {
+   "verdict": "needs-person",
+   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-86": {
+   "verdict": "needs-person",
+   "evidence": "Covered only in part, so a reviewer confirms the rest. tests/browser.cjs in CI (verify.yml, without a runtime): \"every page, no runtime, light\" passed. Announcements were not checked with a screen reader.",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-88": {
+   "verdict": "needs-person",
+   "evidence": "Covered only in part, so a reviewer confirms the rest. tests/browser.cjs in CI (verify.yml, without a runtime): \"without scripts every lesson can be read whole\" passed",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-89": {
+   "verdict": "needs-person",
+   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-90": {
+   "verdict": "needs-person",
+   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-91": {
+   "verdict": "needs-person",
+   "evidence": "A teaching review of every lesson, which this adoption did not do",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-92": {
+   "verdict": "partly",
+   "evidence": "tests/content.test.mjs checks that the solved program to fix is not the example, but no test tries each line of the example in place of each line of the program to fix",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/56"
+  },
+  "CDG-93": {
+   "verdict": "needs-person",
+   "evidence": "tests/browser.cjs \"errors: a word that Python does not know, and a line that it cannot read\" covers part of it; not checked against the rule",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-94": {
+   "verdict": "needs-person",
+   "evidence": "tests/browser.cjs \"three wrong tries offer the answer, it changes no program, and Start again clears the lesson\" covers part of it; not checked on every task",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-95": {
+   "verdict": "needs-person",
+   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-96": {
+   "verdict": "needs-person",
+   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-163": {
+   "verdict": "needs-person",
+   "evidence": "A teaching review of every lesson, which this adoption did not do",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-164": {
+   "verdict": "needs-person",
+   "evidence": "A teaching review of every lesson, which this adoption did not do",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-165": {
+   "verdict": "needs-person",
+   "evidence": "The chapter plans in content/plan.mjs were not checked for a picture decision per lesson in this review",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-166": {
+   "verdict": "does-not-meet",
+   "evidence": "The home page does not say that a goal is to use the manuals of the tools without the course (index.html, read 2026-12-30)",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/57"
+  },
+  "CDG-167": {
+   "verdict": "needs-person",
+   "evidence": "The Manuals panel (content/manuals.mjs) has an entry in the course's own words with a link to the official manual for each call; whether the first chapters have it as a short reference was not reviewed",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-168": {
+   "verdict": "needs-person",
+   "evidence": "A teaching review of every lesson, which this adoption did not do",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-169": {
+   "verdict": "needs-person",
+   "evidence": "A teaching review of every lesson, which this adoption did not do",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-170": {
+   "verdict": "needs-person",
+   "evidence": "A teaching review of every lesson, which this adoption did not do",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-171": {
+   "verdict": "needs-person",
+   "evidence": "Covered only in part, so a reviewer confirms the rest. tests/browser.cjs in CI (verify.yml, without a runtime): \"without scripts every lesson can be read whole\" passed. The step text of each picture was not read against the rule.",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-172": {
+   "verdict": "needs-person",
+   "evidence": "tests/browser.cjs \"the last page of each chapter asks what was unclear, and for a star once every part is done\" failed twice when run by hand on the live site on 2026-12-30: first on a 429 from Pages after a long run, then waiting 30 s for the chapter end. The CI and deploy runs do not include it. Not settled either way",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-173": {
+   "verdict": "needs-person",
+   "evidence": "A teaching review of every lesson, which this adoption did not do",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-174": {
+   "verdict": "needs-person",
+   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-175": {
+   "verdict": "needs-person",
+   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-176": {
+   "verdict": "meets",
+   "evidence": "tests/site.test.mjs \"the home page answers the first question of a new learner with a link to its own page\" (CI). how-it-works/index.html shows what happens after Run, what is real and what is different, names GPGPU-Sim and Numba, and says where the work is kept."
+  },
+  "CDG-177": {
+   "verdict": "meets",
+   "evidence": "tests/browser.cjs on the live site with the pinned runtime (run locally on 2026-12-30 with HOSTED set, or in the deploy's live job): \"the text above the steps is one closed line in the step to fix, and open in the others\" passed"
+  },
+  "CDG-178": {
+   "verdict": "not-applicable",
+   "evidence": "No lesson lets the learner step through the program"
+  },
+  "CDG-179": {
+   "verdict": "needs-person",
+   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-180": {
+   "verdict": "needs-person",
+   "evidence": "A teaching review of every lesson, which this adoption did not do",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-182": {
+   "verdict": "needs-person",
+   "evidence": "Covered only in part, so a reviewer confirms the rest. tests/browser.cjs in CI (verify.yml, without a runtime): \"the home page: Start, then Continue, the count of a chapter, and the end of what is there\" passed",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-183": {
+   "verdict": "does-not-meet",
+   "evidence": "No test finds calls or language features used before their first lesson",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/56"
+  },
+  "CDG-184": {
+   "verdict": "needs-person",
+   "evidence": "A teaching review of every lesson, which this adoption did not do",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-189": {
+   "verdict": "needs-person",
+   "evidence": "A teaching review of every lesson, which this adoption did not do",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-190": {
+   "verdict": "needs-person",
+   "evidence": "build.mjs generates every page, course.json and course-files.json from content/; whether any hand-kept list remains was not reviewed",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-191": {
+   "verdict": "meets",
+   "evidence": "Every page links the complete corresponding source of the pinned runtime, with sizes and SHA-256, in its Source and licences block (runtime-block.html, checked by runtime_pin.py html)."
+  },
+  "CDG-192": {
+   "verdict": "needs-person",
+   "evidence": "This review opened issues for its follow-ups; earlier changes were not checked",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-193": {
+   "verdict": "needs-person",
+   "evidence": "A rule for the way of working; not something a review of the course can check",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-194": {
+   "verdict": "needs-person",
+   "evidence": "A teaching review of every lesson, which this adoption did not do",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-195": {
+   "verdict": "needs-person",
+   "evidence": "A teaching review of every lesson, which this adoption did not do",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-196": {
+   "verdict": "needs-person",
+   "evidence": "The course keeps no break reports; whether it should was not reviewed",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-197": {
+   "verdict": "needs-person",
+   "evidence": "A teaching review of every lesson, which this adoption did not do",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-198": {
+   "verdict": "needs-person",
+   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-199": {
+   "verdict": "needs-person",
+   "evidence": "The course keeps no break reports; whether it should was not reviewed",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-200": {
+   "verdict": "needs-person",
+   "evidence": "The chapter plans (content/plan.mjs) exist; whether each chapter followed them was not checked",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-201": {
+   "verdict": "needs-person",
+   "evidence": "A rule for the way of working; not something a review of the course can check",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "CDG-202": {
+   "verdict": "needs-person",
+   "evidence": "A rule for the way of working; not something a review of the course can check",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "HC-1": {
+   "verdict": "meets",
+   "evidence": "Shared's header check (platform/shell/tests/header-controls.cjs at e0f8a8f, the course's shell revision) passed on the live site on 2026-12-30, run by hand; it checks the home link and the one-row header from 320 px. layout.mjs puts the mark and \"GPU Programming in Python\" in the home link on every page."
+  },
+  "HC-2": {
+   "verdict": "does-not-meet",
+   "evidence": "The header has only the mark and the name, with no subject subtitle: none in layout.mjs or the built pages, and none on the live site at 1280 px (seen 2026-12-30)",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/57"
+  },
+  "HC-3": {
+   "verdict": "meets",
+   "evidence": "Shared's header check (platform/shell/tests/header-controls.cjs at e0f8a8f, the course's shell revision) passed on the live site on 2026-12-30, run by hand: Code runner control with its terminal icon. The shared header-controls.mjs at e0f8a8f."
+  },
+  "HC-4": {
+   "verdict": "meets",
+   "evidence": "Shared's header check (platform/shell/tests/header-controls.cjs at e0f8a8f, the course's shell revision) passed on the live site on 2026-12-30, run by hand. src/header.mjs mounts the shared Manuals control in the header."
+  },
+  "HC-5": {
+   "verdict": "meets",
+   "evidence": "Shared's header check (platform/shell/tests/header-controls.cjs at e0f8a8f, the course's shell revision) passed on the live site on 2026-12-30, run by hand: one Settings control with a gear icon; no separate Offline, App status or Theme control."
+  },
+  "HC-6": {
+   "verdict": "meets",
+   "evidence": "tests/browser.cjs in CI (verify.yml, without a runtime): \"Settings keeps a theme, and offers to save the course\" passed. Shared's header check (platform/shell/tests/header-controls.cjs at e0f8a8f, the course's shell revision) passed on the live site on 2026-12-30, run by hand."
+  },
+  "HC-7": {
+   "verdict": "meets",
+   "evidence": "Order read from the live page on 2026-12-30 at 1280 and 390 px: Code runner, Manuals, Settings (no Calculator)."
+  },
+  "HC-8": {
+   "verdict": "meets",
+   "evidence": "The header holds Code runner, Manuals and Settings (seen on the live site on 2026-12-30), and the course provides each."
+  },
+  "HC-9": {
+   "verdict": "needs-person",
+   "evidence": "The course offers a complete copy (Settings saves the lessons and the runtime); the Settings text was not read against the rule in this review",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "HC-10": {
+   "verdict": "needs-person",
+   "evidence": "Lesson pages put the chapter, \"Lesson N of M\" and the contents link in a row of their own below the header (seen in the built pages); not checked at every width",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "HC-11": {
+   "verdict": "needs-person",
+   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "HC-12": {
+   "verdict": "meets",
+   "evidence": "Shared's header check (platform/shell/tests/header-controls.cjs at e0f8a8f, the course's shell revision) passed on the live site on 2026-12-30, run by hand: icons, targets and labels. The icons are the bundled Material Symbols Rounded in header-controls.mjs."
+  },
+  "HC-13": {
+   "verdict": "needs-person",
+   "evidence": "Shared's header check (platform/shell/tests/header-controls.cjs at e0f8a8f, the course's shell revision) passed on the live site on 2026-12-30, run by hand at 320, 390, 820 and 1440 px; the label rule at 900 px was not checked separately",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "HC-14": {
+   "verdict": "meets",
+   "evidence": "Shared's header check (platform/shell/tests/header-controls.cjs at e0f8a8f, the course's shell revision) passed on the live site on 2026-12-30, run by hand: 48 px targets. every page check of tests/browser.cjs checks targets at 320, 390, 820 and 1280 px."
+  },
+  "HC-15": {
+   "verdict": "needs-person",
+   "evidence": "Shared's header check (platform/shell/tests/header-controls.cjs at e0f8a8f, the course's shell revision) passed on the live site on 2026-12-30, run by hand checks names; the Settings name with its badge status was not checked in each state",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "HC-16": {
+   "verdict": "needs-person",
+   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "HC-17": {
+   "verdict": "needs-person",
+   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "HC-18": {
+   "verdict": "needs-person",
+   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "HC-19": {
+   "verdict": "needs-person",
+   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "HC-20": {
+   "verdict": "needs-person",
+   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "HC-21": {
+   "verdict": "needs-person",
+   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "HC-22": {
+   "verdict": "meets",
+   "evidence": "tests/browser.cjs in CI (verify.yml, without a runtime): \"text at 200% still fits, at 320, 390 and 1280 px\" passed. Shared's header check (platform/shell/tests/header-controls.cjs at e0f8a8f, the course's shell revision) passed on the live site on 2026-12-30, run by hand: one-row header at every width."
+  },
+  "HC-23": {
+   "verdict": "needs-person",
+   "evidence": "Covered only in part, so a reviewer confirms the rest. tests/browser.cjs in CI (verify.yml, without a runtime): \"every page, no runtime, light\"; \"every page, no runtime, dark\" passed. Each checks contrast in that theme.",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "HC-24": {
+   "verdict": "meets",
+   "evidence": "Seen on the live site on 2026-12-30: the panel says how the runner starts, Memory in use, Last successful run, Keep ready between runs, Start code runner, and Stop run and Free memory once started."
+  },
+  "HC-25": {
+   "verdict": "meets",
+   "evidence": "Shared's header check (platform/shell/tests/header-controls.cjs at e0f8a8f, the course's shell revision) passed on the live site on 2026-12-30, run by hand: opening the runner panel does not start the environment."
+  },
+  "HC-26": {
+   "verdict": "needs-person",
+   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "HC-27": {
+   "verdict": "needs-person",
+   "evidence": "Covered only in part, so a reviewer confirms the rest. tests/browser.cjs on the live site with the pinned runtime (run locally on 2026-12-30 with HOSTED set, or in the deploy's live job): \"nothing of the runtime loads before the introduction is closed, and the introduction has every warning and link\" passed. The order of its lines was not read against the rule.",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "HC-28": {
+   "verdict": "needs-person",
+   "evidence": "Covered only in part, so a reviewer confirms the rest. tests/browser.cjs on the live site with the pinned runtime (run locally on 2026-12-30 with HOSTED set, or in the deploy's live job): \"a runtime that does not arrive is not the learner's mistake, and the next try works\" passed",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "HC-29": {
+   "verdict": "needs-person",
+   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "HC-30": {
+   "verdict": "needs-person",
+   "evidence": "Covered only in part, so a reviewer confirms the rest. tests/browser.cjs on the live site with the pinned runtime (run locally on 2026-12-30 with HOSTED set, or in the deploy's live job): \"Manuals: the calls of the lesson, all calls, the button in step 4, and every example runs as it says\" passed. tests/content.test.mjs checks that every entry is whole.",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "HC-31": {
+   "verdict": "needs-person",
+   "evidence": "tests/browser.cjs \"the keyboard alone does a lesson, and focus always shows\" covers a lesson; the keyboard and focus table was not checked form by form",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "HC-32": {
+   "verdict": "needs-person",
+   "evidence": "tests/browser.cjs checks both themes at 320, 390, 820 and 1280 px and text at 200%; reduced motion and 1440 px were not checked",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "HC-33": {
+   "verdict": "meets",
+   "evidence": "tests/browser.cjs in CI (verify.yml, without a runtime): \"Settings keeps a theme, and offers to save the course\" passed. Shared's header check (platform/shell/tests/header-controls.cjs at e0f8a8f, the course's shell revision) passed on the live site on 2026-12-30, run by hand: persistence across a reload."
+  },
+  "HC-34": {
+   "verdict": "meets",
+   "evidence": "Shared's header check (platform/shell/tests/header-controls.cjs at e0f8a8f, the course's shell revision) passed on the live site on 2026-12-30, run by hand. It printed PASS. The course's CI does not run it yet."
+  },
+  "HC-40": {
+   "verdict": "needs-person",
+   "evidence": "Covered only in part, so a reviewer confirms the rest. tests/browser.cjs on the live site with the pinned runtime (run locally on 2026-12-30 with HOSTED set, or in the deploy's live job): \"Code runner in the header stops the simulated GPU, and the next run starts it again\" passed. The phases of the introduction's status line were not checked one by one.",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "HC-41": {
+   "verdict": "not-applicable",
+   "evidence": "The course has one compiler, Numba, and no choice of compiler"
+  },
+  "LA-1": {
+   "verdict": "partly",
+   "evidence": "This CONFORMANCE.json names the shared revision (5c592c3) and the profile, but the course has no review record that names the commit, the browsers and the reviewer",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "LA-2": {
+   "verdict": "meets",
+   "evidence": "verify.yml passed on main (run 52827884069, 9ddda96), and on this pull request."
+  },
+  "LA-3": {
+   "verdict": "needs-person",
+   "evidence": "The lesson tests run every program only with a runtime release set; CI runs them without one. Recovery paths are in tests/browser.cjs",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "LA-4": {
+   "verdict": "needs-person",
+   "evidence": "No such review of the course was found",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "LA-5": {
+   "verdict": "needs-person",
+   "evidence": "No such review of the course was found",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "LA-6": {
+   "verdict": "needs-person",
+   "evidence": "No such review of the course was found",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "LA-7": {
+   "verdict": "needs-person",
+   "evidence": "No such review of the course was found",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "LA-8": {
+   "verdict": "needs-person",
+   "evidence": "This pull request adds the licence check and the inventory. Links, rollback (README.md, \"Take the course offline\") and the maintenance owner were not reviewed",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "LA-9": {
+   "verdict": "needs-person",
+   "evidence": "This review marks what it did not check as needs-person and does not declare the course ready",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "LA-10": {
+   "verdict": "meets",
+   "evidence": "This file answers every rule that applies at shared 5c592c3. The licence job in verify.yml validates it with that revision's validator on every pull request and push to main."
+  },
+  "LC-1": {
+   "verdict": "meets",
+   "evidence": "served-files.json lists every served file with origin and licence, and served-files-offline.json the offline page's. content/ready.json, the compiled kernels, is pinned by SHA-256 with its parts: the course's kernels (MIT), Numba 0.68.1 (BSD-2-Clause, 18 of 214 modules), LLVM libc 23.1.0 (Apache-2.0 WITH LLVM-exception, 12) and runtime-gpu's own helpers (MIT, 18). tools/ready_origins.py, run in CI, sorts every function and global in it by origin and fails on one it cannot place. content/NOTICE.txt names them with their licence texts, and every page links it. shell.json pins each shared file's SHA-256 at e0f8a8f; runtime.json pins the runtime release, commit and inventory SHA-256."
+  },
+  "LC-2": {
+   "verdict": "meets",
+   "evidence": "Shared's licence check runs on the built site in the licence job of verify.yml; runtime_pin.py site checks that no runtime file is served."
+  },
+  "LC-3": {
+   "verdict": "needs-person",
+   "evidence": "Each pull request records its own review; this one records its scope and evidence. Earlier pull requests were not checked",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "LC-12": {
+   "verdict": "meets",
+   "evidence": "Shared's own rule: rules.json at 5c592c3 gives every licensing rule a check or a reason (conformance/check.py in shared's CI). Nothing for the course to do."
+  },
+  "LC-15": {
+   "verdict": "needs-person",
+   "evidence": "No secret and no binary of others is served (served-files.json). The one generated binary-like file is content/ready.json, the course's kernels compiled by the pinned runtime. 27 of its 214 modules also hold code that the compiler puts in: Numba 0.68.1's ___numba_atomic_float_max helper (numba/cuda/cudadrv/nvvm.py) and compiled min, max, shfl_down_sync and remainder functions; LLVM libc 23.1.0's expf, exp, floor and llrint, inlined; and runtime-gpu's warp_shuffle helper and __nv_ entry points. tools/ready_origins.py found nothing else. Its entry names every part and pins the SHA-256, and content/NOTICE.txt carries the licences. No NVIDIA libdevice code, CUDA header or interface is in it. Earlier imports were not reviewed",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "LC-17": {
+   "verdict": "not-applicable",
+   "evidence": "The course publishes no source archive with files taken out; the runtime's source is the runtime's"
+  },
+  "LC-18": {
+   "verdict": "not-applicable",
+   "evidence": "The course has no release candidates; the runtime's are reviewed in its own repository"
+  },
+  "LC-25": {
+   "verdict": "needs-person",
+   "evidence": "This pull request changes the inventory and the licence checks, so it needs an independent review before merging",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "LC-27": {
+   "verdict": "meets",
+   "evidence": "verify.yml calls shared's course-licence-check.yml at 5c592c3203b780a92cd124c715d201206cff48d7 on every pull request and push to main, twice. The licence job checks what the deploy would publish: the built site with served-files.json, or, while runtime.json pins no release, the offline page with served-files-offline.json. The licence-offline job checks the offline page on every run. deploy.yml runs only after Verify passed (workflow_run conclusion success), and deploy.py gate needs both licence check runs too, for a deploy started by hand. callers.py passes, with its note on workflow_dispatch. A scratch run with an empty pin passed both checks (see #53). The deploy builds the site again at the same commit with the same command rather than publishing the checked artifact; the build is deterministic, and the reviewer confirms this. Issue #61 tracks publishing the artifact itself."
+  },
+  "LCR-1": {
+   "verdict": "meets",
+   "evidence": "Shared's licence check passes: every page links \"Report missing source or a licence concern\" to shared's policy, whose route the owner monitors (docs/licence-compliance-and-remediation.md)."
+  },
+  "LCR-4": {
+   "verdict": "needs-person",
+   "evidence": "served-files.json and shared's licence check cover the served files; the runtime's binaries are the runtime's. Not reviewed further here",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "LCR-5": {
+   "verdict": "needs-person",
+   "evidence": "served-files.json and shared's licence check cover the served files; the runtime's binaries are the runtime's. Not reviewed further here",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "LCR-6": {
+   "verdict": "needs-person",
+   "evidence": "served-files.json and shared's licence check cover the served files; the runtime's binaries are the runtime's. Not reviewed further here",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "LCR-13": {
+   "verdict": "needs-person",
+   "evidence": "A step of the remediation process when a report comes; the maintainer follows it. Nothing to check in the course",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "LCR-14": {
+   "verdict": "needs-person",
+   "evidence": "A step of the remediation process when a report comes; the maintainer follows it. Nothing to check in the course",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "LCR-15": {
+   "verdict": "needs-person",
+   "evidence": "A step of the remediation process when a report comes; the maintainer follows it. Nothing to check in the course",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "LCR-16": {
+   "verdict": "needs-person",
+   "evidence": "A step of the remediation process when a report comes; the maintainer follows it. Nothing to check in the course",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "LCR-17": {
+   "verdict": "needs-person",
+   "evidence": "A step of the remediation process when a report comes; the maintainer follows it. Nothing to check in the course",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "LCR-18": {
+   "verdict": "needs-person",
+   "evidence": "A step of the remediation process when a report comes; the maintainer follows it. Nothing to check in the course",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "LR-1": {
+   "verdict": "needs-person",
+   "evidence": "No learning review of the course was found",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "LR-2": {
+   "verdict": "needs-person",
+   "evidence": "No learning review of the course was found",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "LR-3": {
+   "verdict": "needs-person",
+   "evidence": "No learning review of the course was found",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "LR-4": {
+   "verdict": "needs-person",
+   "evidence": "No learning review of the course was found",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "LR-5": {
+   "verdict": "needs-person",
+   "evidence": "No validation with real learners was found",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "LR-6": {
+   "verdict": "needs-person",
+   "evidence": "No learning review of the course was found",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "OU-1": {
+   "verdict": "needs-person",
+   "evidence": "Covered only in part, so a reviewer confirms the rest. tests/browser.cjs on the live site with the pinned runtime (run locally on 2026-12-30 with HOSTED set, or in the deploy's live job): \"only a learner who saved the course with an older version is offered the new one after a run\" passed. The shared course-copy.mjs at e0f8a8f handles a course of small pages.",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "OU-2": {
+   "verdict": "needs-person",
+   "evidence": "tests/offline.cjs runs in the deploy's live check: the saved course opens with no connection. Its completeness for every file execution needs was not checked in this review",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "OU-3": {
+   "verdict": "meets",
+   "evidence": "build.mjs writes course-files.json: schema 1, every file with bytes and SHA-256, and the pinned runtime version (v0.1.0-rc.7). The deploy publishes one version only. tests/site.test.mjs \"the list for saving names every file\" (CI)."
+  },
+  "OU-4": {
+   "verdict": "needs-person",
+   "evidence": "The shared shell's course-copy.mjs and course-worker.js at e0f8a8f; not checked against this course in this review",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "OU-5": {
+   "verdict": "needs-person",
+   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "OU-6": {
+   "verdict": "needs-person",
+   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "OU-7": {
+   "verdict": "needs-person",
+   "evidence": "Verification items 1 to 9 were not run as a list in this review",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "OU-8": {
+   "verdict": "meets",
+   "evidence": "The course offers a complete copy, the lessons and the pinned runtime, in Settings. tests/offline.cjs passed in the live job of the last successful deploy (run 52751090889, e5bac2f: \"the course without a connection, 105 pages\")."
+  },
+  "OU-9": {
+   "verdict": "needs-person",
+   "evidence": "src/header.mjs mounts the shared Export work and Import work (work-file.mjs); not checked in a browser in this review",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "OU-10": {
+   "verdict": "meets",
+   "evidence": "Settings on the live site (2026-12-30): \"Clearing this site’s data in the browser removes your work and every downloaded file, in every course. Export your work to keep a copy.\""
+  },
+  "OU-11": {
+   "verdict": "needs-person",
+   "evidence": "The shared course-copy.mjs at e0f8a8f; not checked against this course",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "OU-12": {
+   "verdict": "needs-person",
+   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "OU-13": {
+   "verdict": "needs-person",
+   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "OU-14": {
+   "verdict": "needs-person",
+   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "OU-15": {
+   "verdict": "needs-person",
+   "evidence": "tests/browser.cjs \"only a learner who saved the course with an older version is offered the new one after a run\"; the offer's size and source link were not checked",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "OU-16": {
+   "verdict": "needs-person",
+   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "OU-17": {
+   "verdict": "needs-person",
+   "evidence": "tests/browser.cjs checks part of it: \"Settings shows the files that the browser keeps, and removes them\". The panel was not read item by item against the rule",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "OU-18": {
+   "verdict": "not-applicable",
+   "evidence": "The runtime has no add-on sets"
+  },
+  "OU-19": {
+   "verdict": "meets",
+   "evidence": "tests/browser.cjs on the live site with the pinned runtime (run locally on 2026-12-30 with HOSTED set, or in the deploy's live job): \"only a learner who saved the course with an older version is offered the new one after a run\" passed"
+  },
+  "RP-3": {
+   "verdict": "partly",
+   "evidence": "Launch, readiness and first useful result are not recorded for the course",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/58"
+  },
+  "RP-4": {
+   "verdict": "needs-person",
+   "evidence": "The course uses the shared header, Code runner and offline parts at e0f8a8f",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "RP-5": {
+   "verdict": "needs-person",
+   "evidence": "The course offers the full offline control; whether the copy is complete and repairable was not checked",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "RRC-1": {
+   "verdict": "meets",
+   "evidence": "The site holds lessons only: served-files.json lists no runtime file, and runtime_pin.py site checks it. runtime.json pins runtime-gpu v0.1.0-rc.7."
+  },
+  "RRC-2": {
+   "verdict": "meets",
+   "evidence": "runtime_pin.py html (runtime.yml, every pull request) and tests/site.test.mjs check one static block per page with name, version, notices, source files with size and SHA-256, release page and route, and both warnings first."
+  },
+  "RRC-3": {
+   "verdict": "needs-person",
+   "evidence": "The service worker is the shared course-worker.js at e0f8a8f; not checked here that it passes runtime and source requests through without storing them",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "RRC-4": {
+   "verdict": "meets",
+   "evidence": "runtime.yml: pins and attestation (checks 1 to 3), Pages rows and every source file (check 4: size on pull requests, full download weekly and before every deploy, which calls it), and the HTML and served files (checks 5 and 6)."
+  },
+  "RRC-5": {
+   "verdict": "meets",
+   "evidence": "runtime_pin.py site (runtime.yml) and tests/site.test.mjs \"no runtime file is in the site or the repository\" (CI)."
+  },
+  "RRC-6": {
+   "verdict": "needs-person",
+   "evidence": "The course starts the runtime through the shared runtime-frame.mjs; not checked in a browser here",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "RRC-7": {
+   "verdict": "meets",
+   "evidence": "The pages read the runtime's address only from runtime_url in runtime.json (src/machine.mjs openFrame, src/shell/runtime-frame.mjs). A search of src, layout.mjs, build.mjs and content finds no other runtime address: build.mjs's rehearsal() writes runtime_url into a test pin for an unpublished release, and content/manuals.mjs links the runtime's documentation on GitHub."
+  },
+  "RRC-8": {
+   "verdict": "needs-person",
+   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "RRC-9": {
+   "verdict": "needs-person",
+   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "RRC-10": {
+   "verdict": "meets",
+   "evidence": "tests/browser.cjs on the live site with the pinned runtime (run locally on 2026-12-30 with HOSTED set, or in the deploy's live job): \"at 320 px the link to Source and licences stands beside Run and leaves the lesson as it is\"; \"at 390 px the link to Source and licences stands beside Run and leaves the lesson as it is\" passed"
+  },
+  "RRC-11": {
+   "verdict": "meets",
+   "evidence": "tests/browser.cjs on the live site with the pinned runtime (run locally on 2026-12-30 with HOSTED set, or in the deploy's live job): \"nothing of the runtime loads before the introduction is closed, and the introduction has every warning and link\" passed"
+  },
+  "RRC-12": {
+   "verdict": "needs-person",
+   "evidence": "A step when a gap is found; runtime_pin.py html checks every page has its block on every pull request",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "RRC-13": {
+   "verdict": "needs-person",
+   "evidence": "Covered only in part, so a reviewer confirms the rest. tests/browser.cjs on the live site with the pinned runtime (run locally on 2026-12-30 with HOSTED set, or in the deploy's live job): \"Settings shows the files that the browser keeps, and removes them\" passed",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "RRC-14": {
+   "verdict": "needs-person",
+   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "RRC-15": {
+   "verdict": "needs-person",
+   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "RRC-16": {
+   "verdict": "meets",
+   "evidence": "tests/browser.cjs in CI (verify.yml, without a runtime): \"Source and licences is one closed line, and no link to it is in the header\"; \"without scripts every lesson can be read whole\" passed"
+  },
+  "RRC-17": {
+   "verdict": "meets",
+   "evidence": "runtime_pin.py html (runtime.yml) refuses a page whose block does not start with both warnings; tests/site.test.mjs \"the two warnings first\" (CI)."
+  },
+  "RRC-18": {
+   "verdict": "meets",
+   "evidence": "runtime_pin.py site allows a match only on a licence row and prints it (runtime.yml); the course's LICENSE.txt is served as a licence text."
+  },
+  "SE-3": {
+   "verdict": "needs-person",
+   "evidence": "src/app.mjs keeps one window and swaps the lesson content, so the simulated GPU stays (README.md, \"One window for all lessons\"); not checked in a browser in this review",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "SE-4": {
+   "verdict": "needs-person",
+   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "SE-5": {
+   "verdict": "needs-person",
+   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "SE-6": {
+   "verdict": "needs-person",
+   "evidence": "The shared shell (code-runner-host.mjs) drops messages of a stopped environment; not checked against this course",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "SE-7": {
+   "verdict": "needs-person",
+   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "SE-8": {
+   "verdict": "meets",
+   "evidence": "The course keeps the environment between pages: src/app.mjs swaps the lesson content in one window, and README.md records the choice (\"One window for all lessons\"). tests/browser.cjs \"a link changes the page in the same window, Back returns to the same place\" passed in CI."
+  },
+  "SE-9": {
+   "verdict": "needs-person",
+   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "SE-10": {
+   "verdict": "needs-person",
+   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "SE-11": {
+   "verdict": "meets",
+   "evidence": "tests/browser.cjs on the live site with the pinned runtime (run locally on 2026-12-30 with HOSTED set, or in the deploy's live job): \"the simulated GPU gets ready while the learner reads, and then Run answers at once\" passed"
+  },
+  "SE-12": {
+   "verdict": "needs-person",
+   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "SE-13": {
+   "verdict": "needs-person",
+   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "SE-15": {
+   "verdict": "needs-person",
+   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "SE-16": {
+   "verdict": "needs-person",
+   "evidence": "Covered only in part, so a reviewer confirms the rest. tests/browser.cjs on the live site with the pinned runtime (run locally on 2026-12-30 with HOSTED set, or in the deploy's live job): \"a program that never ends is stopped after 20 seconds, and the next run works\" passed. Whether the message names the limit was not read.",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "SE-17": {
+   "verdict": "meets",
+   "evidence": "Seen on the live site on 2026-12-30: Keep ready between runs with 5, 15, 30 and 60 minutes, 30 chosen, \"Your choice is saved in this browser\". The shared code-runner.mjs never releases during a job."
+  },
+  "SE-18": {
+   "verdict": "needs-person",
+   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "SE-20": {
+   "verdict": "needs-person",
+   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "SE-21": {
+   "verdict": "needs-person",
+   "evidence": "The panel says \"The time is from Run to the result. It says nothing about the speed of a real GPU.\" (seen 2026-12-30). What it leaves out is not said; a reviewer decides whether that is enough",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "SE-22": {
+   "verdict": "meets",
+   "evidence": "No CPU percentage in the Code runner panel (seen on the live site on 2026-12-30)."
+  },
+  "SE-23": {
+   "verdict": "needs-person",
+   "evidence": "Covered only in part, so a reviewer confirms the rest. tests/browser.cjs on the live site with the pinned runtime (run locally on 2026-12-30 with HOSTED set, or in the deploy's live job): \"nothing of the runtime loads before the introduction is closed, and the introduction has every warning and link\" passed",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "SE-24": {
+   "verdict": "needs-person",
+   "evidence": "Covered only in part, so a reviewer confirms the rest. tests/browser.cjs on the live site with the pinned runtime (run locally on 2026-12-30 with HOSTED set, or in the deploy's live job): \"a runtime that does not arrive is not the learner's mistake, and the next try works\" passed. Reload after saving and \"nothing auto-runs\" were not checked separately.",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "SE-25": {
+   "verdict": "needs-person",
+   "evidence": "Covered only in part, so a reviewer confirms the rest. tests/browser.cjs in CI (verify.yml, without a runtime): \"Start the course again clears the lessons, and Undo brings the work back\" passed. Freeing memory with kept results was not checked.",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "SE-26": {
+   "verdict": "needs-person",
+   "evidence": "The course supplies these to the shared shell (src/machine.mjs); not checked item by item in this review",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "SE-27": {
+   "verdict": "needs-person",
+   "evidence": "Verification items 1 to 10 were not run as a list in this review. The deploy's live check of 58deef4 (run 52844833869) did every lesson in Chromium at 390 px and 820 px and the course without a connection, and passed.",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "SE-28": {
+   "verdict": "needs-person",
+   "evidence": "Covered only in part, so a reviewer confirms the rest. tests/browser.cjs on the live site with the pinned runtime (run locally on 2026-12-30 with HOSTED set, or in the deploy's live job): \"a link changes the page in the same window, Back returns to the same place, and a page that does not come loads as usual\" passed. Later runs reuse the simulated GPU.",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "SE-29": {
+   "verdict": "partly",
+   "evidence": "The times after a page change are not recorded yet",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/58"
+  },
+  "SE-31": {
+   "verdict": "not-applicable",
+   "evidence": "The course keeps one window and one running environment; it does not start a fresh machine on each lesson page"
+  },
+  "SE-32": {
+   "verdict": "needs-person",
+   "evidence": "tests/browser.cjs \"the simulated GPU gets ready while the learner reads\" covers part of it. The quiet start of shared's shell (shared #122) is newer than the course's shell (e0f8a8f); Save-Data was not checked",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/55"
+  },
+  "SE-33": {
+   "verdict": "needs-person",
+   "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  }
+ }
+}
