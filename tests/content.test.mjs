@@ -184,6 +184,35 @@ test('Manuals: every call is whole, its example is in its trial program, and a l
   }
 });
 
+test('help(): the Manuals entries\' own words for the runtime, on from the pin of runtime-gpu v0.1.0-rc.8', async () => {
+  const {CALLS, HELP, HELP_DOCS, REFERENCE, helpHint} = await import('../content/manuals.mjs');
+  // Every entry on Numba's kernel and host pages has words for help(), except the launch, which is no object.
+  const numba = CALLS.filter(({docs}) => /\/cuda-reference\/(kernel|host)\.html/.test(docs));
+  assert.deepEqual(numba.filter(({inHelp}) => !inHelp).map(({id}) => id), ['launch']);
+  assert.equal(numba.length, 21);
+  const objects = Object.keys(HELP_DOCS);
+  assert.equal(objects.length, 19, 'threadIdx.x and threadIdx.y share one object');
+  for (const call of CALLS.filter(({inHelp}) => inHelp)) {
+    const object = call.object ?? `numba.${call.inHelp}`;
+    assert.ok(/^numba(\.\w+)+$/.test(object) && object.endsWith(`.${call.inHelp.split('.').at(-1)}`), call.id);
+    assert.ok(HELP_DOCS[object].includes(`${call.what} ${call.note}\n\nFor example:\n\n`), call.id);
+    assert.ok(HELP_DOCS[object].includes((call.helpExample ?? call.example).replace(/^/gm, '    ')), call.id);
+    // A method of the learner's own object: the hint makes one, so it works as typed in any program.
+    if (call.helpAs) {
+      assert.ok(/^cuda\.(event|current_context)\(\)\.\w+$/.test(call.helpAs) && call.helpAs.endsWith(`.${call.inHelp.split('.').at(-1)}`), call.id);
+      assert.match(helpHint(call), /^In your program, help\(cuda\.\w+\(\)\.\w+\) shows this too\.$/, call.id);
+    } else assert.ok(call.inHelp.startsWith('cuda.'), `${call.id}: needs helpAs`);
+    if (call.helpExample) assert.ok(call.trial.includes(call.helpExample), call.id);
+  }
+  for (const text of Object.values(HELP_DOCS)) assert.doesNotMatch(text, /https?:/);
+  // The hint in Manuals comes with the words: only with HELP.
+  const hinted = REFERENCE.calls.filter(({note = ''}) => / help\(/.test(note)).map(({id}) => id);
+  assert.deepEqual(hinted, HELP ? CALLS.filter(({inHelp}) => inHelp).map(({id}) => id) : []);
+  // runtime-gpu takes docs from v0.1.0-rc.8 on: HELP goes on with that pin.
+  const tag = JSON.parse(readFileSync(new URL('../runtime.json', import.meta.url))).runtimes[0]?.tag ?? '';
+  if (tag) assert.equal(HELP, !/^runtime-gpu-v0\.1\.0-rc\.[1-7]$/.test(tag), `runtime.json pins ${tag}: set HELP in content/manuals.mjs`);
+});
+
 test('chapter 3 refuses a barrier in the wrong place, and takes right programs in other forms', () => {
   const unit = id => units.find(item => item.id === id).fix, bar = '    cuda.syncthreads()\n';
   const says = (id, change) => { const before = solved(unit(id)), after = change(before); assert.notEqual(after, before, id); return unit(id).refuse(after); };
