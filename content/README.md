@@ -82,6 +82,11 @@ under about 10,000 cycles and 8,192 threads, so that a phone shows it in a few s
 for the first time needs an entry there, and a test stops the change without one. The programs
 of the lessons decide in which lessons a call shows. Each entry has a whole program, `trial`,
 and its output, `shows`. The browser tests run it.
+An entry for a Numba object has `inHelp`, what a learner types in `help()`, such as `cuda.jit`,
+and `object` when its full name is not `numba.` and that. The runtime shows the entry's `what`, `note`
+and `example` first when a program calls `help()`, and Numba's own description below them. Manuals
+then adds one sentence to the entry: "In your program, help(cuda.jit) shows this too." This waits for
+runtime-gpu v0.1.0-rc.8: `HELP` in `content/manuals.mjs` turns both on, and a test says when.
 
 The first hint asks a question. When a call is missing in the program to mend, the second hint
 names the group of calls in Manuals, and not the call.
