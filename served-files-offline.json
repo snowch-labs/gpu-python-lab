@@ -2,7 +2,7 @@
   "schema": 1,
   "notices": ["LICENSE.txt"],
   "files": {
-    "LICENSE.txt": {"licence": "MIT", "origin": "course"},
+    "LICENSE.txt": {"licence": "MIT", "origin": "licence-text"},
     "index.html": {"licence": "MIT", "origin": "generated", "inputs": ["build.mjs", "layout.mjs", "content/course.mjs"],
                    "note": "The one page that stands in for the course while runtime.json pins no release (node build.mjs offline)"},
     "404.html": {"licence": "MIT", "origin": "generated", "inputs": ["build.mjs", "layout.mjs", "content/course.mjs"],

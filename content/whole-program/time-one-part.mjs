@@ -79,7 +79,7 @@ print([round(x) for x in t])
 <p class="takeaway"><strong>Remember:</strong> time each part of a step with events, and add the times up over the run. The largest sum is where to start.</p>`,
   tryIt: 'Make <code>h</code> pinned memory on line 17: <code>h = cuda.pinned_array(n, np.float32)</code>, and then <code>h[:] = 1</code>. Which sums change?',
   fix: {
-    goal: 'The program times the four parts of each step, but the copy to the GPU shows 0 µs. Move one event so that each pair stands around one part. Output should show <code>[75, 92, 120, 92]</code>.',
+    goal: 'Another program times the five parts of each step: the CPU’s work, the copy to the GPU, two kernels and the copy back. <code>h</code> is pinned here. Output should show the sum of each part over all 6 steps, <code>[75, 72, 120, 120, 72]</code>, but it shows the times of one step only.',
     program: `from numba import cuda
 import numpy as np
 from course import model
@@ -90,38 +90,48 @@ def scale(a):
     if i < a.size:
         a[i] = a[i] * 0.5 + 1
 
+@cuda.jit
+def shift(a):
+    i = cuda.grid(1)
+    if i < a.size:
+        a[i] -= 1
+
 def us(a, b):
     ms = cuda.event_elapsed_time(
         a, b)
     return ms * 1000
 
 n = 1 << 14
-h = np.ones(n, np.float32)
+h = cuda.pinned_array(
+    n, np.float32)
+h[:] = 1
 d = cuda.device_array_like(h)
 e = [cuda.event()
-     for p in range(5)]
-t = [0.0, 0.0, 0.0, 0.0]
+     for p in range(6)]
+t = [0.0] * 5
 for k in range(6):
     e[0].record()
     model.prepare(h)
-    d.copy_to_device(h)
     e[1].record()
+    d.copy_to_device(h)
     e[2].record()
     scale[64, 256](d)
     e[3].record()
-    d.copy_to_host(h)
+    shift[64, 256](d)
     e[4].record()
-    e[4].synchronize()
-    for p in range(4):
-        t[p] += us(e[p], e[p + 1])
+    d.copy_to_host(h)
+    e[5].record()
+    e[5].synchronize()
+    for p in range(5):
+        t[p] = us(e[p], e[p + 1])
 print([round(x) for x in t])
 `,
-    wanted: '[75, 92, 120, 92]',
-    hints: ['Which two events stand around the copy to the GPU on line 25?', 'The event <code>e[1]</code> should mark the end of the CPU’s work, before the copy starts.'],
-    solution: [['    d.copy_to_device(h)\n    e[1].record()', '    e[1].record()\n    d.copy_to_device(h)']],
+    wanted: '[75, 72, 120, 120, 72]',
+    hints: ['What does line 44 keep of the time of the steps before?', 'Each sum should grow by the time of its part in every step, not be set again.'],
+    solution: [['        t[p] = us(e[p], e[p + 1])', '        t[p] += us(e[p], e[p + 1])']],
     timeline: {cards: [{picture: 'rows'}]},
-    again: {find: /range\(6\)/, put: 'range(4)', wanted: '[50, 61, 80, 61]', words: 'Output shows the wanted numbers for 6 steps, but not for others. The page made it 4 steps, and Output was wrong.'},
-    pass: 'Each pair of events now stands around one part. Over 6 steps the CPU’s work takes 75 µs, each copy 92 µs and the kernel 120 µs in the model.',
+    again: {find: /for k in range\(6\)/, put: 'for k in range(4)', wanted: '[50, 48, 80, 80, 48]', words: 'Output shows the wanted numbers for 6 steps, but not for others. The page made it 4 steps, and Output was wrong.'},
+    pass: 'Each sum now adds up its part over the 6 steps. In the model the CPU’s work takes 75 µs, each kernel 120 µs and each copy 72 µs. With an ordinary NumPy array <code>h</code> each copy would take 92 µs, because the CPU first copies the bytes once itself.',
   },
   done: 'You can time each part of a step with events, and add the times up over the whole run.',
 };
