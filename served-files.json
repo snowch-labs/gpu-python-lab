@@ -163,7 +163,8 @@
       "inputs": [
         "manuals/pages.json",
         "manuals/packages.lock",
-        "manuals/sphinx"
+        "manuals/sphinx",
+        "manuals/course-licences"
       ],
       "note": "The SHA-256 of every file of the manual set, written by shared's platform/manuals. The set's pages, licences and sources are under manual_sets; NOTICE.md lists each page with its licence"
     }
