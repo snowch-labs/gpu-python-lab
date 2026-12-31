@@ -62,27 +62,30 @@ print(m[:3])
 <p class="takeaway"><strong>Remember:</strong> managed memory saves the copies in the program, not the bytes on the link. Let the CPU wait for the GPU before it uses the array.</p>`,
   tryIt: 'Make the array twice as large, <code>n = 1 &lt;&lt; 17</code> on line 10, and 512 blocks on line 14. How many pages move now, and how long does the run take?',
   fix: {
-    goal: 'The program copies <code>h</code> to the GPU and back. Make <code>h</code> a managed array instead, and let the kernel use it with no copy. Output should still show <code>[5. 5. 5.]</code>.',
+    goal: 'The program runs the kernel twice on the managed array <code>m</code>. Between the two, the CPU adds up 3 numbers of <code>m</code> and fills it with 2. Output shows <code>9.0 [5. 5. 5.]</code>, but the CPU waits for the first kernel too late. Move the wait so that the CPU uses <code>m</code> only after the kernel is done.',
     program: HEAD + `n = 1 << 15
-h = np.zeros(
+m = cuda.managed_array(
     n, np.float32)
-h[:] = 2
-d = cuda.to_device(h)
-work[128, 256](d)
-d.copy_to_host(h)
-print(h[:3])
+m[:] = 1
+work[128, 256](m)
+s = m[:3].sum()
+m[:] = 2
+cuda.synchronize()
+work[128, 256](m)
+cuda.synchronize()
+print(s, m[:3])
 `,
-    wanted: '[5. 5. 5.]',
-    hints: ['Does the kernel get <code>h</code> itself, filled with 2?', 'Pass <code>h</code> to the kernel, and let the CPU wait for the GPU before the print.'],
+    wanted: '9.0 [5. 5. 5.]',
+    hints: ['Which lines use <code>m</code> on the CPU while the first kernel may still run?', 'The CPU should wait for the first kernel before line 15 reads <code>m</code>.'],
     refuse(source) {
-      if (!/cuda\.managed_array\(/.test(source)) return '<code>h</code> is still an ordinary NumPy array, copied to the GPU and back. Which call makes an array that the CPU and the GPU both use? Manuals has it, in the group “Move data between CPU and GPU”.';
-      if (/cuda\.to_device\(|\.copy_to_host\(|\.copy_to_device\(/.test(source)) return 'The program still has a copy. A managed array needs none: pass it to the kernel as it is.';
+      if (!/cuda\.managed_array\(/.test(source)) return '<code>m</code> should stay a managed array, used by the CPU and the GPU with no copy.';
+      if (/cuda\.to_device\(|\.copy_to_host\(|\.copy_to_device\(/.test(source)) return 'The program needs no copy. A managed array reaches the GPU without one: move the wait instead.';
       return unwaited(source);
     },
-    solution: [['h = np.zeros(', 'h = cuda.managed_array('], ['d = cuda.to_device(h)\nwork[128, 256](d)\nd.copy_to_host(h)', 'work[128, 256](h)\ncuda.synchronize()\n']],
+    solution: [['work[128, 256](m)\ns = m[:3].sum()\nm[:] = 2\ncuda.synchronize()', 'work[128, 256](m)\ncuda.synchronize()\ns = m[:3].sum()\nm[:] = 2']],
     timeline: {cards: [{picture: 'rows'}]},
-    again: {find: /h\[:\] = 2/, put: 'h[:] = 4', wanted: '[9. 9. 9.]', words: 'Output shows the wanted numbers for an array of 2s, but not for others. The page put 4 in every place, and Output was wrong.'},
-    pass: 'The program has no copy now, and the kernel works on <code>h</code> itself. In the model it takes 108 µs, against 61 µs with the two copies. The next lesson shows why.',
+    again: {find: /m\[:\] = 2/, put: 'm[:] = 4', wanted: '9.0 [9. 9. 9.]', words: 'Output shows the wanted numbers when the CPU fills <code>m</code> with 2, but not for other numbers. The page made it 4, and Output was wrong.'},
+    pass: 'The CPU now reads and fills <code>m</code> only after the first kernel is done, and the second kernel starts after that. The simulated GPU gave the same Output either way, so only the order of the lines shows the difference.',
   },
   done: 'You can make a managed array, use it on the CPU and the GPU with no copy, and wait before the CPU reads it.',
 };

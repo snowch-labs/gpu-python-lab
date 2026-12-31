@@ -858,7 +858,7 @@
   },
   "LC-1": {
    "verdict": "meets",
-   "evidence": "served-files.json lists every served file with origin and licence, and served-files-offline.json the offline page's. content/ready.json, the compiled kernels, is pinned by SHA-256 with its parts: the course's kernels (MIT), Numba 0.68.1 (BSD-2-Clause, 18 of 227 modules), LLVM libc 23.1.0 (Apache-2.0 WITH LLVM-exception, 12) and runtime-gpu's own helpers (MIT, 18). tools/ready_origins.py, run in CI, sorts every function and global in it by origin and fails on one it cannot place. content/NOTICE.txt names them with their licence texts, and every page links it. shell.json pins each shared file's SHA-256 at e0f8a8f; runtime.json pins the runtime release, commit and inventory SHA-256."
+   "evidence": "served-files.json lists every served file with origin and licence, and served-files-offline.json the offline page's. content/ready.json, the compiled kernels, is pinned by SHA-256 with its parts: the course's kernels (MIT), Numba 0.68.1 (BSD-2-Clause, 18 of 228 modules), LLVM libc 23.1.0 (Apache-2.0 WITH LLVM-exception, 12) and runtime-gpu's own helpers (MIT, 18). tools/ready_origins.py, run in CI, sorts every function and global in it by origin and fails on one it cannot place. content/NOTICE.txt names them with their licence texts, and every page links it. shell.json pins each shared file's SHA-256 at e0f8a8f; runtime.json pins the runtime release, commit and inventory SHA-256."
   },
   "LC-2": {
    "verdict": "meets",
@@ -875,7 +875,7 @@
   },
   "LC-15": {
    "verdict": "needs-person",
-   "evidence": "No secret and no binary of others is served (served-files.json). The one generated binary-like file is content/ready.json, the course's kernels compiled by the pinned runtime. 27 of its 227 modules also hold code that the compiler puts in: Numba 0.68.1's ___numba_atomic_float_max helper (numba/cuda/cudadrv/nvvm.py) and compiled min, max, shfl_down_sync and remainder functions; LLVM libc 23.1.0's expf, exp, floor and llrint, inlined; and runtime-gpu's warp_shuffle helper and __nv_ entry points. tools/ready_origins.py found nothing else. Its entry names every part and pins the SHA-256, and content/NOTICE.txt carries the licences. No NVIDIA libdevice code, CUDA header or interface is in it. Earlier imports were not reviewed",
+   "evidence": "No secret and no binary of others is served (served-files.json). The one generated binary-like file is content/ready.json, the course's kernels compiled by the pinned runtime. 27 of its 228 modules also hold code that the compiler puts in: Numba 0.68.1's ___numba_atomic_float_max helper (numba/cuda/cudadrv/nvvm.py) and compiled min, max, shfl_down_sync and remainder functions; LLVM libc 23.1.0's expf, exp, floor and llrint, inlined; and runtime-gpu's warp_shuffle helper and __nv_ entry points. tools/ready_origins.py found nothing else. Its entry names every part and pins the SHA-256, and content/NOTICE.txt carries the licences. No NVIDIA libdevice code, CUDA header or interface is in it. Earlier imports were not reviewed",
    "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
   },
   "LC-17": {
