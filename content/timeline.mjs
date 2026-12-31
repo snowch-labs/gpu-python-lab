@@ -7,7 +7,12 @@
 // A row is one part of the machine that works: the CPU, the disk, the copies to the GPU, the copies
 // back, and the SMs. A bar is one piece of work on it.
 const WIDTH = 320, LEFT = 8, NAMES = 92, RIGHT = WIDTH - 8, HIGH = 30, BAR = 16;
-export const esc = text => String(text).replace(/<[^>]+>/g, '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
+// Words for a label: the tags of the lesson's HTML left out, until none is left, and the rest escaped.
+export function esc(text) {
+  let words = String(text), before;
+  do { before = words; words = words.replace(/<[^<>]*>/g, ''); } while (words !== before);
+  return words.replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
+}
 const n = x => Math.round(x * 100) / 100;
 export const ROWS = [
   {row: 'cpu', name: 'CPU'},
