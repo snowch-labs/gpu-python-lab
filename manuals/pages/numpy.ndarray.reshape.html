@@ -1,0 +1,66 @@
+<article class="man-page doc-page" data-page="numpy.ndarray.reshape" lang="en">
+<section id="numpy-ndarray-reshape">
+<h1>numpy.ndarray.reshape</h1>
+<p>method</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="numpy.ndarray.reshape">
+<span class="sig-prename descclassname"><span class="pre">ndarray.</span></span><span class="sig-name descname"><span class="pre">reshape</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">shape</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">/</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'C'</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p>Returns an array containing the same data with a new shape.</p>
+<p>Refer to <code class="xref py py-obj docutils literal notranslate"><span class="pre">numpy.reshape</span></code> for full documentation.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<dl class="simple">
+<dt id="numpy.reshape"><code class="xref py py-obj docutils literal notranslate"><span class="pre">numpy.reshape</span></code></dt><dd><p>equivalent function</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">Notes</p>
+<p>Unlike the free function <code class="xref py py-obj docutils literal notranslate"><span class="pre">numpy.reshape</span></code>, this method on <code class="xref py py-obj docutils literal notranslate"><span class="pre">ndarray</span></code> allows
+the elements of the shape parameter to be passed in as separate arguments.
+For example, <code class="docutils literal notranslate"><span class="pre">a.reshape(10,</span> <span class="pre">11)</span></code> is equivalent to
+<code class="docutils literal notranslate"><span class="pre">a.reshape((10,</span> <span class="pre">11))</span></code>.</p>
+</dd></dl>
+
+</section>
+<footer class="man-notice" id="licence-notice">
+<h2 class="notice-title">Licence and source</h2>
+<p>From <cite>NumPy reference, release 2.0.2</cite>, by NumPy Developers. Repository: NumPy, version 2.0.2 (commit <code>854252ded83e6b9c21c4ee80558d354d8a72484c</code>).</p>
+<p>Copyright: Copyright (c) 2005-2024, NumPy Developers. (LICENSE.txt); documentation: 2008-2024, NumPy Developers (doc/source/conf.py)</p>
+<p>Licence: <a class="licence" href="../licences/numpy-LICENSE.txt">BSD 3-Clause &quot;New&quot; or &quot;Revised&quot; License</a> (SPDX: <code>BSD-3-Clause</code>), as stated in LICENSE.txt at the repository root; doc/source/license.rst includes it; doc/source/conf.py `copyright`. Licence URL: <a href="https://spdx.org/licenses/BSD-3-Clause.html">https://spdx.org/licenses/BSD-3-Clause.html</a>.</p>
+<p>The licence, reproduced verbatim:</p>
+<pre class="notice-licence">Copyright (c) 2005-2024, NumPy Developers.
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+    * Redistributions of source code must retain the above copyright
+       notice, this list of conditions and the following disclaimer.
+
+    * Redistributions in binary form must reproduce the above
+       copyright notice, this list of conditions and the following
+       disclaimer in the documentation and/or other materials provided
+       with the distribution.
+
+    * Neither the name of the NumPy Developers nor the names of any
+       contributors may be used to endorse or promote products derived
+       from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+&quot;AS IS&quot; AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.</pre>
+<p>Source of this page, unmodified: <a class="source" href="../source/numpy-854252ded83e/numpy/_core/_add_newdocs.py">numpy/_core/_add_newdocs.py</a>; <a class="source" href="../source/numpy-854252ded83e/numpy/__init__.py">numpy/__init__.py</a>; <a class="source" href="../source/numpy-854252ded83e/doc/source/conf.py">doc/source/conf.py</a>; <a class="source" href="../source/numpy-854252ded83e/doc/source/_templates/autosummary/method.rst">doc/source/_templates/autosummary/method.rst</a> (from https://github.com/numpy/numpy at commit <code>854252ded83e6b9c21c4ee80558d354d8a72484c</code>). Online: <a href="https://github.com/numpy/numpy/blob/854252ded83e6b9c21c4ee80558d354d8a72484c/numpy/_core/_add_newdocs.py">github.com/numpy/numpy/blob/854252ded83e/numpy/_core/_add_newdocs.py</a>.</p>
+<p>The course's own file used to build it: <a class="source" href="../source/course/sphinx/numpy-conf.py">sphinx/numpy-conf.py</a>.</p>
+<p class="notice-modified">Converted from the original Python docstrings (through Sphinx&#x27;s autosummary) to HTML with Sphinx 7.2.6 on 2026-12-31: anchors and links added; text unchanged. Taken: the reference page numpy.ndarray.reshape, whole: the autosummary page that doc/source/reference/arrays.ndarray.rst generates from doc/source/_templates/autosummary/method.rst, with the docstring of numpy.ndarray.reshape from numpy/_core/_add_newdocs.py. Converted by the GPU Programming in Python course (<a href="https://github.com/snowch-labs/gpu-python-lab">github.com/snowch-labs/gpu-python-lab</a>, course-and-lab-shared platform/manuals/render.py).</p>
+<p>Rendering notes (formatting only; no text was removed):</p><ul class="notice-changes"><li>built with the course&#x27;s Sphinx configuration sphinx/numpy-conf.py (SHA-256 72e6d7cc461096b90559db6ba7fe64020fdb8c592b2b03296a932b90af679e80) in place of the project&#x27;s doc/source/conf.py</li></ul>
+</footer>
+</article>

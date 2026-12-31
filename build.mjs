@@ -47,6 +47,9 @@ export async function build(out, {pin, block} = pinned()) {
   fs.cpSync(path.join(root, 'src'), path.join(out, 'app'), {recursive: true});
   // The pages read the lessons' checks and pictures from the same files.
   fs.cpSync(path.join(root, 'content'), path.join(out, 'content'), {recursive: true, filter: name => !name.endsWith('.md')});
+  // The manual set as shared's platform/manuals built it: the files its checksums.json lists, and that file.
+  const set = path.join(root, 'manuals'), listed = JSON.parse(fs.readFileSync(path.join(set, 'checksums.json')));
+  for (const name of [...Object.keys(listed.sha256), 'checksums.json']) write(`manuals/${name}`, fs.readFileSync(path.join(set, name)));
   write('runtime.json', JSON.stringify(pin, null, 2) + '\n');
   write('LICENSE.txt', fs.readFileSync(path.join(root, 'LICENSE')));
   write('index.html', homePage(course));
@@ -61,13 +64,14 @@ export async function build(out, {pin, block} = pinned()) {
     for (const unit of chapter.units) write(`${chapter.folder}/${unit.folder}/index.html`, lessonPage(course, chapter, unit));
   }
   for (const project of course.projects) write(`${project.key}/index.html`, projectPage(course, project));
-  // Each page names its styles and scripts with the version of all of them. Without that, a browser
+  // Each page names its styles and scripts with the version of all of them. The manual set's pages are
+  // fragments that the reader shows, with no styles or scripts, and stay as the set has them. Without that, a browser
   // may show a new page with styles that it still has from before.
   const names = () => fs.readdirSync(out, {recursive: true}).filter(name => fs.statSync(path.join(out, name)).isFile()).sort(), read = name => fs.readFileSync(path.join(out, name));
   const sums = createHash('sha256');
   for (const name of names()) if (/\.(css|m?js)$/.test(name)) sums.update(name).update(createHash('sha256').update(read(name)).digest());
   const mark = sums.digest('hex').slice(0, 12);
-  for (const name of names()) if (name.endsWith('.html')) write(name, String(read(name)).replace(/(<link rel="stylesheet" href="|<script(?: type="module")? src=")([^"?]+)"/g, `$1$2?v=${mark}"`));
+  for (const name of names()) if (name.endsWith('.html') && !name.startsWith('manuals/')) write(name, String(read(name)).replace(/(<link rel="stylesheet" href="|<script(?: type="module")? src=")([^"?]+)"/g, `$1$2?v=${mark}"`));
   // For the course without a connection: the worker, which serves only its own folder, and the list
   // of every file with its SHA-256. An empty or test pin has no list, because nothing can be saved then.
   write('sw.js', "self.COURSE_ID = 'gpu-python-lab';\nimportScripts('app/shell/course-worker.js');\n");

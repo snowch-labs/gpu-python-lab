@@ -38,6 +38,11 @@ jobs:
       # live site.
       - name: Check the lessons
         run: node --test tests/*.test.mjs
+      # LC-14: the manual set in manuals/ is checked with shared's tool at the shell's revision: each page's
+      # notice, licence text and unmodified source, its rows in NOTICE.md and LICENCES.md, the left-out
+      # pages, and each committed file against checksums.json.
+      - name: Check the manual set
+        run: python3 -B .work/shared/platform/manuals/check.py manuals
       - name: Check that content/ready.json holds no code of an origin that its notice does not name
         run: python3 -B tools/ready_origins.py
       - name: Build the site
@@ -65,6 +70,13 @@ jobs:
           export CHROMIUM="$(command -v google-chrome)"
           export NODE_PATH="$PWD/.work/shared/templates/minimal-lab/tests/node_modules"
           node tests/browser.cjs
+      # HC-42 and OU-20: the shipped pages open whole in Manuals with their notice, and a lesson keeps its own.
+      - name: Open the manual pages in a browser
+        if: steps.pin.outputs.pinned == 'true'
+        run: |
+          export CHROMIUM="$(command -v google-chrome)"
+          export NODE_PATH="$PWD/.work/shared/templates/minimal-lab/tests/node_modules"
+          node tests/manuals-browser.cjs
       # While runtime.json pins no release, the deploy publishes this page instead of the course.
       # The licence-offline job checks it on every run, so it is checked before it is needed.
       - name: Build the page that stands in for the course while it is offline
@@ -84,6 +96,30 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 1
+  # A Sphinx page's text cannot be converted again without its pinned build, so the check above compares it
+  # with the digest the build stored. This job builds the whole set again from the pins in
+  # manuals/packages.lock, in Docker, and compares it file by file with the committed set.
+  manuals-rebuild:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - id: shell
+        run: echo "revision=$(node -p 'require("./shell.json").revision')" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: snowch-labs/course-and-lab-shared
+          ref: ${{ steps.shell.outputs.revision }}
+          path: .work/shared
+          persist-credentials: false
+      # The tool always writes licences/debian/, empty for a set with no Debian package, and Git keeps
+      # no empty folder (course-and-lab-shared#171).
+      - name: Build the manual set again and compare it with the committed one
+        run: |
+          mkdir -p manuals/licences/debian
+          .work/shared/platform/manuals/build.sh manuals --verify
   # Shared's licence check (LC-27): every served file is in served-files.json with its licence and
   # origin, every page links the notices and the reporting route, and CONFORMANCE.json validates.
   # The deploy starts only when this workflow passed, so it waits for this job. It checks what the
@@ -92,7 +128,7 @@ jobs:
     needs: course
     permissions:
       contents: read
-    uses: snowch-labs/course-and-lab-shared/.github/workflows/course-licence-check.yml@f5872ec01cd70eba0784598d1ecb4143b902467d
+    uses: snowch-labs/course-and-lab-shared/.github/workflows/course-licence-check.yml@41291ef778c0ff5b090371c974c13fd9957cf9cc
     with:
       artifact: site
       site: .
@@ -102,7 +138,7 @@ jobs:
     needs: course
     permissions:
       contents: read
-    uses: snowch-labs/course-and-lab-shared/.github/workflows/course-licence-check.yml@f5872ec01cd70eba0784598d1ecb4143b902467d
+    uses: snowch-labs/course-and-lab-shared/.github/workflows/course-licence-check.yml@41291ef778c0ff5b090371c974c13fd9957cf9cc
     with:
       artifact: offline-site
       site: .

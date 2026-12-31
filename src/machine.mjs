@@ -164,11 +164,13 @@ function openEarly() {
 }
 // Starts the simulated GPU while the learner still reads, once in a window. A run that comes
 // meanwhile waits for it. After a failure, or when the learner stopped it, only Run starts it.
+// The start is quiet (shared's "Start while the learner reads"): a failure opens no dialog, and the
+// next Run tries again and says why. With Save-Data on, nothing starts before Run.
 let first = null;
 export function warmUp(source) {
-  if (!introduced() || !runner || runner.boots || runner.busy) return;
+  if (!introduced() || !runner || runner.boots || runner.busy || navigator.connection?.saveData) return;
   first = source;
-  runner.start();
+  runner.start({quiet: true});
 }
 
 const AGAIN = 'Run starts the simulated GPU again.';

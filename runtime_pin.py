@@ -374,8 +374,10 @@ def block(pin, rows):
 
 def site_pages():
     """Every page. Each lesson, and any other page that comes to have a program,
-    starts the runtime by itself. So none is left out by what its HTML looks like."""
-    pages = sorted(SITE.rglob('*.html'))
+    starts the runtime by itself. So none is left out by what its HTML looks like.
+    The manual set's pages (site/manuals/) are other people's reference text, which the
+    Manuals panel shows inside a course page: they are fragments that run nothing."""
+    pages = sorted(page for page in SITE.rglob('*.html') if page.relative_to(SITE).parts[0] != 'manuals')
     require(len(pages) > 1, 'site/ holds no page')
     return pages
 

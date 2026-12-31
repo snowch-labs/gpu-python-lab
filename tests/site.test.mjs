@@ -20,6 +20,9 @@ const out = fs.mkdtempSync(path.join(os.tmpdir(), 'gpu-site-test-'));
 await build(out);
 const files = fs.readdirSync(out, {recursive: true, withFileTypes: true}).filter(item => item.isFile()).map(item => path.join(item.parentPath, item.name));
 test.after(() => fs.rmSync(out, {recursive: true, force: true}));
+// The course's own pages. manuals/ holds the manual set's pages: other people's text, as fragments that the
+// reader shows, which shared's platform/manuals checks (manuals.test.mjs).
+const own = name => name.endsWith('.html') && !/(^|\/)manuals\//.test(path.relative(out, name));
 
 test('no runtime file is in the site or the repository', () => {
   const root = new URL('..', import.meta.url).pathname;
@@ -27,7 +30,7 @@ test('no runtime file is in the site or the repository', () => {
   for (const name of [...files, ...kept]) assert.ok(!/\.(wasm|gz|zip|whl|bin|o)$|(^|\/)worker\.mjs$/.test(name), name);
 });
 test('every page says that programs cannot run yet, and asks nothing of other sites', () => {
-  const pages = files.filter(name => name.endsWith('.html'));
+  const pages = files.filter(own);
   assert.equal(pages.length, PAGES);
   for (const name of pages) {
     const text = fs.readFileSync(name, 'utf8');
@@ -39,7 +42,7 @@ test('every page says that programs cannot run yet, and asks nothing of other si
 test('every page has its own Source and licences: the two warnings first, then who made it, then the runtime\'s block', async () => {
   const site = path.join(out, 'pinned'), block = '<div data-runtime="a-release">The files of a release</div>\n';
   await build(site, {pin: {runtimes: [{tag: 'a-release'}]}, block});
-  const pages = fs.readdirSync(site, {recursive: true}).filter(name => name.endsWith('.html'));
+  const pages = fs.readdirSync(site, {recursive: true}).filter(name => name.endsWith('.html') && !name.startsWith('manuals/'));
   assert.equal(pages.length, PAGES);
   for (const name of pages) {
     const text = fs.readFileSync(path.join(site, name), 'utf8'), [section] = /(?<=<section id="source-and-licences"[^>]*>\n)[^]*?(?=<\/section>)/.exec(text) ?? [''];
@@ -60,8 +63,9 @@ test('the pattern of the names of others catches each of them', () => {
 });
 test('the names of others stand only in plain text', () => {
   // The course, its address, its files and its header carry its own name.
-  for (const name of files) assert.doesNotMatch(path.relative(out, name), OTHERS);
-  for (const name of files.filter(name => name.endsWith('.html'))) for (const [part] of fs.readFileSync(name, 'utf8').matchAll(/<title>.*?<\/title>|<h1.*?<\/h1>|<header[^]*?<\/header>/g)) assert.doesNotMatch(part, OTHERS, name);
+  // The manual set's sources keep their projects' own paths, such as numba/cuda/api.py (manuals/source/).
+  for (const name of files) if (!path.relative(out, name).startsWith('manuals/source/')) assert.doesNotMatch(path.relative(out, name), OTHERS);
+  for (const name of files.filter(own)) for (const [part] of fs.readFileSync(name, 'utf8').matchAll(/<title>.*?<\/title>|<h1.*?<\/h1>|<header[^]*?<\/header>/g)) assert.doesNotMatch(part, OTHERS, name);
   assert.match(fs.readFileSync(path.join(out, 'index.html'), 'utf8'), /<main[^]*NVIDIA did not make, sponsor or endorse it[^]*<\/main>/);
 });
 test('with an empty pin the course goes offline: one page, at every address, that needs no other file, and its licence', () => {
@@ -164,7 +168,7 @@ test('the part of Settings that saves the course has this course\'s words, and n
 const offlineNow = !pinned().pin.runtimes.length && 'runtime.json pins no release, so the course is offline';
 test('every page names its styles and scripts with one version, and the list for saving names every file', {skip: offlineNow}, () => {
   const marks = new Set();
-  for (const name of files.filter(name => name.endsWith('.html'))) {
+  for (const name of files.filter(own)) {
     const rows = [...fs.readFileSync(name, 'utf8').matchAll(/<(?:link rel="stylesheet" href|script(?: type="module")? src)="([^"]+)"/g)];
     assert.ok(rows.length >= 7, name);
     for (const [, address] of rows) marks.add(/\?v=([0-9a-f]{12})$/.exec(address)?.[1]);

@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "shared_revision": "f5872ec01cd70eba0784598d1ecb4143b902467d",
+ "shared_revision": "41291ef778c0ff5b090371c974c13fd9957cf9cc",
  "profile": {
   "managed-environment": true,
   "browser-guest": false,
@@ -18,13 +18,12 @@
   "several-files": false,
   "part-projects": true,
   "write-it-yourself": false,
-  "ships-references": false
+  "ships-references": true
  },
  "answers": {
   "CAL-1": {
-   "verdict": "partly",
-   "evidence": "The course's shell (shell.json) is shared e0f8a8f of 2026-12-26. Shared's main at 5c592c3 has newer shell changes, among them the quiet start (#122), several files (#104) and the offline panel (#140); they are not compared or ported yet",
-   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/55"
+   "verdict": "meets",
+   "evidence": "shell.json takes the shared shell from f5872ec (2026-12-31); its 25 files match f5872ec byte for byte, and platform/shell is the same at 5c592c3. Ported since e0f8a8f: the manual reader (manual-reader.mjs and .css, used by Manuals), the quiet start (src/machine.mjs warmUp calls runner.start({quiet: true})), the offline size count and the worker's reading of a lesson's saved copy, in the files the course already took. Not taken, because the course does not need them: file-tabs.mjs, file-tabs.css and program-files.mjs (programs of several files, shared #104; each program here is one file, several-files is false), course-offline.mjs and .css (the offline Settings part for a course with no runtime, #137; this course pins a runtime) and config.mjs (the course mounts each part itself). node --test and tests/browser.cjs pass with it."
   },
   "CDG-1": {
    "verdict": "needs-person",
@@ -255,7 +254,7 @@
   },
   "CDG-50": {
    "verdict": "meets",
-   "evidence": "Shared's header check (platform/shell/tests/header-controls.cjs at e0f8a8f, the course's shell revision) passed on the live site on 2026-12-30, run by hand: Code runner, Manuals and Settings are in the header."
+   "evidence": "Shared's header check (platform/shell/tests/header-controls.cjs at e0f8a8f, the shell revision at that time) passed on the live site on 2026-12-30, run by hand: Code runner, Manuals and Settings are in the header."
   },
   "CDG-51": {
    "verdict": "needs-person",
@@ -643,9 +642,14 @@
    "evidence": "A rule for the way of working; not something a review of the course can check",
    "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
   },
+  "CDG-203": {
+   "verdict": "needs-person",
+   "evidence": "Nobody has read the lessons for this rule. Stored model output is shown as lesson content in several places: the timelines in the six runs.mjs files; the VALUES chart totals in from-a-disk/direct-path.mjs, managed-memory/pages-that-move.mjs, where-the-time-goes/how-small.mjs and whole-program/the-part-that-decides.mjs; SIZES in batches/batch-size.mjs, drawn by batches/pictures.mjs; the model GPU's cycle rows in inside-the-gpu/room-for-a-block.mjs, inside-the-gpu/what-a-warp-waits-for.mjs and comparing/what-holds-it-back.mjs; and times and cycle counts written into lesson text. The browser tests check only the live totals of the guess examples against the lesson; they do not read these stored numbers. content/how.mjs says no result is prepared in advance. content/ready.json holds compiled kernels, not output. Whether the stored numbers count as recorded output, or need an approved exception, is the owner's decision (#69).",
+   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/69"
+  },
   "HC-1": {
    "verdict": "meets",
-   "evidence": "Shared's header check (platform/shell/tests/header-controls.cjs at e0f8a8f, the course's shell revision) passed on the live site on 2026-12-30, run by hand; it checks the home link and the one-row header from 320 px. layout.mjs puts the mark and \"GPU Programming in Python\" in the home link on every page."
+   "evidence": "Shared's header check (platform/shell/tests/header-controls.cjs at e0f8a8f, the shell revision at that time) passed on the live site on 2026-12-30, run by hand; it checks the home link and the one-row header from 320 px. layout.mjs puts the mark and \"GPU Programming in Python\" in the home link on every page."
   },
   "HC-2": {
    "verdict": "does-not-meet",
@@ -654,19 +658,19 @@
   },
   "HC-3": {
    "verdict": "meets",
-   "evidence": "Shared's header check (platform/shell/tests/header-controls.cjs at e0f8a8f, the course's shell revision) passed on the live site on 2026-12-30, run by hand: Code runner control with its terminal icon. The shared header-controls.mjs at e0f8a8f."
+   "evidence": "Shared's header check (platform/shell/tests/header-controls.cjs at e0f8a8f, the shell revision at that time) passed on the live site on 2026-12-30, run by hand: Code runner control with its terminal icon. The course now takes the shared header-controls.mjs from f5872ec (shell.json)."
   },
   "HC-4": {
    "verdict": "meets",
-   "evidence": "Shared's header check (platform/shell/tests/header-controls.cjs at e0f8a8f, the course's shell revision) passed on the live site on 2026-12-30, run by hand. src/header.mjs mounts the shared Manuals control in the header."
+   "evidence": "Shared's header check (platform/shell/tests/header-controls.cjs at e0f8a8f, the shell revision at that time) passed on the live site on 2026-12-30, run by hand. src/header.mjs mounts the shared Manuals control in the header."
   },
   "HC-5": {
    "verdict": "meets",
-   "evidence": "Shared's header check (platform/shell/tests/header-controls.cjs at e0f8a8f, the course's shell revision) passed on the live site on 2026-12-30, run by hand: one Settings control with a gear icon; no separate Offline, App status or Theme control."
+   "evidence": "Shared's header check (platform/shell/tests/header-controls.cjs at e0f8a8f, the shell revision at that time) passed on the live site on 2026-12-30, run by hand: one Settings control with a gear icon; no separate Offline, App status or Theme control."
   },
   "HC-6": {
    "verdict": "meets",
-   "evidence": "tests/browser.cjs in CI (verify.yml, without a runtime): \"Settings keeps a theme, and offers to save the course\" passed. Shared's header check (platform/shell/tests/header-controls.cjs at e0f8a8f, the course's shell revision) passed on the live site on 2026-12-30, run by hand."
+   "evidence": "tests/browser.cjs in CI (verify.yml, without a runtime): \"Settings keeps a theme, and offers to save the course\" passed. Shared's header check (platform/shell/tests/header-controls.cjs at e0f8a8f, the shell revision at that time) passed on the live site on 2026-12-30, run by hand."
   },
   "HC-7": {
    "verdict": "meets",
@@ -693,20 +697,20 @@
   },
   "HC-12": {
    "verdict": "meets",
-   "evidence": "Shared's header check (platform/shell/tests/header-controls.cjs at e0f8a8f, the course's shell revision) passed on the live site on 2026-12-30, run by hand: icons, targets and labels. The icons are the bundled Material Symbols Rounded in header-controls.mjs."
+   "evidence": "Shared's header check (platform/shell/tests/header-controls.cjs at e0f8a8f, the shell revision at that time) passed on the live site on 2026-12-30, run by hand: icons, targets and labels. The icons are the bundled Material Symbols Rounded in header-controls.mjs."
   },
   "HC-13": {
    "verdict": "needs-person",
-   "evidence": "Shared's header check (platform/shell/tests/header-controls.cjs at e0f8a8f, the course's shell revision) passed on the live site on 2026-12-30, run by hand at 320, 390, 820 and 1440 px; the label rule at 900 px was not checked separately",
+   "evidence": "Shared's header check (platform/shell/tests/header-controls.cjs at e0f8a8f, the shell revision at that time) passed on the live site on 2026-12-30, run by hand at 320, 390, 820 and 1440 px; the label rule at 900 px was not checked separately",
    "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
   },
   "HC-14": {
    "verdict": "meets",
-   "evidence": "Shared's header check (platform/shell/tests/header-controls.cjs at e0f8a8f, the course's shell revision) passed on the live site on 2026-12-30, run by hand: 48 px targets. every page check of tests/browser.cjs checks targets at 320, 390, 820 and 1280 px."
+   "evidence": "Shared's header check (platform/shell/tests/header-controls.cjs at e0f8a8f, the shell revision at that time) passed on the live site on 2026-12-30, run by hand: 48 px targets. every page check of tests/browser.cjs checks targets at 320, 390, 820 and 1280 px."
   },
   "HC-15": {
    "verdict": "needs-person",
-   "evidence": "Shared's header check (platform/shell/tests/header-controls.cjs at e0f8a8f, the course's shell revision) passed on the live site on 2026-12-30, run by hand checks names; the Settings name with its badge status was not checked in each state",
+   "evidence": "Shared's header check (platform/shell/tests/header-controls.cjs at e0f8a8f, the shell revision at that time) passed on the live site on 2026-12-30, run by hand checks names; the Settings name with its badge status was not checked in each state",
    "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
   },
   "HC-16": {
@@ -741,7 +745,7 @@
   },
   "HC-22": {
    "verdict": "meets",
-   "evidence": "tests/browser.cjs in CI (verify.yml, without a runtime): \"text at 200% still fits, at 320, 390 and 1280 px\" passed. Shared's header check (platform/shell/tests/header-controls.cjs at e0f8a8f, the course's shell revision) passed on the live site on 2026-12-30, run by hand: one-row header at every width."
+   "evidence": "tests/browser.cjs in CI (verify.yml, without a runtime): \"text at 200% still fits, at 320, 390 and 1280 px\" passed. Shared's header check (platform/shell/tests/header-controls.cjs at e0f8a8f, the shell revision at that time) passed on the live site on 2026-12-30, run by hand: one-row header at every width."
   },
   "HC-23": {
    "verdict": "needs-person",
@@ -754,7 +758,7 @@
   },
   "HC-25": {
    "verdict": "meets",
-   "evidence": "Shared's header check (platform/shell/tests/header-controls.cjs at e0f8a8f, the course's shell revision) passed on the live site on 2026-12-30, run by hand: opening the runner panel does not start the environment."
+   "evidence": "Shared's header check (platform/shell/tests/header-controls.cjs at e0f8a8f, the shell revision at that time) passed on the live site on 2026-12-30, run by hand: opening the runner panel does not start the environment."
   },
   "HC-26": {
    "verdict": "needs-person",
@@ -793,11 +797,11 @@
   },
   "HC-33": {
    "verdict": "meets",
-   "evidence": "tests/browser.cjs in CI (verify.yml, without a runtime): \"Settings keeps a theme, and offers to save the course\" passed. Shared's header check (platform/shell/tests/header-controls.cjs at e0f8a8f, the course's shell revision) passed on the live site on 2026-12-30, run by hand: persistence across a reload."
+   "evidence": "tests/browser.cjs in CI (verify.yml, without a runtime): \"Settings keeps a theme, and offers to save the course\" passed. Shared's header check (platform/shell/tests/header-controls.cjs at e0f8a8f, the shell revision at that time) passed on the live site on 2026-12-30, run by hand: persistence across a reload."
   },
   "HC-34": {
    "verdict": "meets",
-   "evidence": "Shared's header check (platform/shell/tests/header-controls.cjs at e0f8a8f, the course's shell revision) passed on the live site on 2026-12-30, run by hand. It printed PASS. The course's CI does not run it yet."
+   "evidence": "Shared's header check (platform/shell/tests/header-controls.cjs at e0f8a8f, the shell revision at that time) passed on the live site on 2026-12-30, run by hand. It printed PASS. The course's CI does not run it yet."
   },
   "HC-40": {
    "verdict": "needs-person",
@@ -810,7 +814,7 @@
   },
   "LA-1": {
    "verdict": "partly",
-   "evidence": "This CONFORMANCE.json names the shared revision (f5872ec) and the profile, but the course has no review record that names the commit, the browsers and the reviewer",
+   "evidence": "This CONFORMANCE.json names the shared revision (41291ef) and the profile, but the course has no review record that names the commit, the browsers and the reviewer",
    "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
   },
   "LA-2": {
@@ -854,11 +858,11 @@
   },
   "LA-10": {
    "verdict": "meets",
-   "evidence": "This file answers every rule that applies at shared f5872ec. The licence job in verify.yml validates it with that revision's validator on every pull request and push to main."
+   "evidence": "This file answers every rule that applies at shared 41291ef, the licence check's pin. The licence job in verify.yml validates it with that revision's validator on every pull request and push to main."
   },
   "LC-1": {
    "verdict": "meets",
-   "evidence": "served-files.json lists every served file with origin and licence, and served-files-offline.json the offline page's. content/ready.json, the compiled kernels, is pinned by SHA-256 with its parts: the course's kernels (MIT), Numba 0.68.1 (BSD-2-Clause, 18 of 228 modules), LLVM libc 23.1.0 (Apache-2.0 WITH LLVM-exception, 12) and runtime-gpu's own helpers (MIT, 18). tools/ready_origins.py, run in CI, sorts every function and global in it by origin and fails on one it cannot place. content/NOTICE.txt names them with their licence texts, and every page links it. shell.json pins each shared file's SHA-256 at e0f8a8f; runtime.json pins the runtime release, commit and inventory SHA-256."
+   "evidence": "served-files.json lists every served file with origin and licence, and served-files-offline.json the offline page's. content/ready.json, the compiled kernels, is pinned by SHA-256 with its parts: the course's kernels (MIT), Numba 0.68.1 (BSD-2-Clause, 18 of 228 modules), LLVM libc 23.1.0 (Apache-2.0 WITH LLVM-exception, 12) and runtime-gpu's own helpers (MIT, 18). tools/ready_origins.py, run in CI, sorts every function and global in it by origin and fails on one it cannot place. content/NOTICE.txt names them with their licence texts, and every page links it. shell.json pins each shared file's SHA-256 at f5872ec; runtime.json pins the runtime release, commit and inventory SHA-256."
   },
   "LC-2": {
    "verdict": "meets",
@@ -871,7 +875,7 @@
   },
   "LC-12": {
    "verdict": "meets",
-   "evidence": "Shared's own rule: rules.json at f5872ec gives every licensing rule a check or a reason (conformance/check.py in shared's CI). Nothing for the course to do."
+   "evidence": "Shared's own rule: rules.json at 41291ef gives every licensing rule a check or a reason (conformance/check.py in shared's CI). Nothing for the course to do."
   },
   "LC-15": {
    "verdict": "needs-person",
@@ -893,7 +897,7 @@
   },
   "LC-27": {
    "verdict": "meets",
-   "evidence": "verify.yml calls shared's course-licence-check.yml at f5872ec01cd70eba0784598d1ecb4143b902467d on every pull request and push to main, twice. The licence job checks what the deploy would publish: the built site with served-files.json, or, while runtime.json pins no release, the offline page with served-files-offline.json. The licence-offline job checks the offline page on every run. deploy.yml runs only after Verify passed (workflow_run conclusion success), and deploy.py gate needs both licence check runs too, for a deploy started by hand. callers.py passes, with its note on workflow_dispatch. A scratch run with an empty pin passed both checks (see #53). The deploy builds the site again at the same commit with the same command rather than publishing the checked artifact; the build is deterministic, and the reviewer confirms this. Issue #61 tracks publishing the artifact itself. At f5872ec the check also reads every file given as the course's own for others' licence marks and copied text; served-files.json names one exception, the header icon credit."
+   "evidence": "verify.yml calls shared's course-licence-check.yml at 41291ef778c0ff5b090371c974c13fd9957cf9cc on every pull request and push to main, twice. The licence job checks what the deploy would publish: the built site with served-files.json, or, while runtime.json pins no release, the offline page with served-files-offline.json. The licence-offline job checks the offline page on every run. deploy.yml runs only after Verify passed (workflow_run conclusion success), and deploy.py gate needs both licence check runs too, for a deploy started by hand. callers.py passes, with its note on workflow_dispatch. A scratch run with an empty pin passed both checks (see #53). The deploy builds the site again at the same commit with the same command rather than publishing the checked artifact; the build is deterministic, and the reviewer confirms this. Issue #61 tracks publishing the artifact itself. Since f5872ec the check also reads every file given as the course's own for others' licence marks and copied text; served-files.json names one exception, the header icon credit. At 41291ef a run made only of numbers (the editor's line numbers, the tables of zeros in content/ready.json) no longer fails (shared #169, #174). The shell stays at f5872ec (shell.json, LC-14, CAL-1); only the licence check moved."
   },
   "LCR-1": {
    "verdict": "meets",
@@ -976,7 +980,7 @@
   },
   "OU-1": {
    "verdict": "needs-person",
-   "evidence": "Covered only in part, so a reviewer confirms the rest. tests/browser.cjs on the live site with the pinned runtime (run locally on 2026-12-30 with HOSTED set, or in the deploy's live job): \"only a learner who saved the course with an older version is offered the new one after a run\" passed. The shared course-copy.mjs at e0f8a8f handles a course of small pages.",
+   "evidence": "Covered only in part, so a reviewer confirms the rest. tests/browser.cjs on the live site with the pinned runtime (run locally on 2026-12-30 with HOSTED set, or in the deploy's live job): \"only a learner who saved the course with an older version is offered the new one after a run\" passed. That run used the shell at e0f8a8f; the course now takes course-copy.mjs from f5872ec, which changed since, and the test has not been run on the live site with it.",
    "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
   },
   "OU-2": {
@@ -990,7 +994,7 @@
   },
   "OU-4": {
    "verdict": "needs-person",
-   "evidence": "The shared shell's course-copy.mjs and course-worker.js at e0f8a8f; not checked against this course in this review",
+   "evidence": "The shared shell's course-copy.mjs and course-worker.js at f5872ec; not checked against this course in this review",
    "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
   },
   "OU-5": {
@@ -1023,7 +1027,7 @@
   },
   "OU-11": {
    "verdict": "needs-person",
-   "evidence": "The shared course-copy.mjs at e0f8a8f; not checked against this course",
+   "evidence": "The shared course-copy.mjs at f5872ec; not checked against this course",
    "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
   },
   "OU-12": {
@@ -1071,7 +1075,7 @@
   },
   "RP-4": {
    "verdict": "needs-person",
-   "evidence": "The course uses the shared header, Code runner and offline parts at e0f8a8f",
+   "evidence": "The course uses the shared header, Code runner and offline parts at f5872ec",
    "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
   },
   "RP-5": {
@@ -1089,7 +1093,7 @@
   },
   "RRC-3": {
    "verdict": "needs-person",
-   "evidence": "The service worker is the shared course-worker.js at e0f8a8f; not checked here that it passes runtime and source requests through without storing them",
+   "evidence": "The service worker is the shared course-worker.js at f5872ec; not checked here that it passes runtime and source requests through without storing them",
    "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
   },
   "RRC-4": {
@@ -1286,13 +1290,89 @@
   },
   "SE-32": {
    "verdict": "needs-person",
-   "evidence": "tests/browser.cjs \"the simulated GPU gets ready while the learner reads\" covers part of it. The quiet start of shared's shell (shared #122) is newer than the course's shell (e0f8a8f); Save-Data was not checked",
+   "evidence": "src/machine.mjs starts the simulated GPU with the shell's quiet start once the learner has closed the introduction, once in a window, and not with Save-Data on. tests/browser.cjs \"the simulated GPU gets ready while the learner reads\" covers part of it. The line that says what it does was not checked against the rule",
    "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/55"
   },
   "SE-33": {
    "verdict": "needs-person",
    "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
    "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "HC-42": {
+   "verdict": "meets",
+   "evidence": "src/header.mjs gives mountManuals the set in manuals/ (keepAll off). 20 entries of content/manuals.mjs open their page at the part they name, with the notice at its end, and leave out their link online; the others, among them the 12 on Numba's kernel page and the 9 on its host page, keep their link. tests/manuals.test.mjs checks each page and part; tests/manuals-browser.cjs opens them in a browser at 390 and 1280 px in both themes. The set is in course-files.json, so the saved copy has it."
+  },
+  "OU-20": {
+   "verdict": "meets",
+   "evidence": "The shared panel reads, once the lesson page is idle, the pages its entries name and nothing else of the set (keepAll is off). tests/manuals-browser.cjs opens first-gpu-programs/end-of-array/ and waits until its pages are in the cache, and checks that no other page is."
+  },
+  "LC-4": {
+   "verdict": "meets",
+   "evidence": "manuals/pages.json records for each page where its licence was read (Numba LICENSE and docs/source/conf.py; NumPy LICENSE.txt, doc/source/license.rst and conf.py; CPython LICENSE section B, Doc/license.rst and Doc/copyright.rst) with evidence strings that the build finds in the pinned files, or it stops. The docstring files have no licence headers of their own."
+  },
+  "LC-5": {
+   "verdict": "meets",
+   "evidence": "Each page in manuals/pages/ ends with its notice: the work, its authors and copyright, the licence (inline, verbatim, as BSD and PSF ask), the repository, version and commit, links to the unmodified source in manuals/source/ and online, and the dated note \"Converted from the original reStructuredText document to HTML with Sphinx ... on 2026-12-31: anchors and links added; text unchanged.\" Checked by shared's check.py in CI."
+  },
+  "LC-6": {
+   "verdict": "meets",
+   "evidence": "Sphinx converts each page whole; the notes list what the build changed in form (references outside the set as plain text with upstream's titles, the course's Sphinx configuration). check.py compares each page's text with the digest the build stored, and the manuals-rebuild job of verify.yml builds the set again and compares it file by file."
+  },
+  "LC-7": {
+   "verdict": "meets",
+   "evidence": "manuals/source/ holds every file each page was made from, unmodified, at the pinned commits, and the course's Sphinx configurations; each page links them. check.py checks them against packages.lock."
+  },
+  "LC-8": {
+   "verdict": "meets",
+   "evidence": "manuals/licences/ holds Numba's, NumPy's and CPython's licence files; NOTICE.md lists every page with its licence, and LICENCES.md is the review, with the pages left out. Served under manual_sets in served-files.json, and NOTICE.md is among the notices."
+  },
+  "LC-9": {
+   "verdict": "meets",
+   "evidence": "pages.json left_out lists Numba's kernel.html (text that matches NVIDIA's CUDA documentation; the owner's decision of 2026-12-28, #48), host.html (its driver.py docstrings follow NVIDIA's Driver API documentation in places; the owner's decision of 2026-12-31 on the rule that NVIDIA text is never copied, #68), intrinsics.html (does not exist), NumPy's Scalars page (an inherited CPython docstring; the owner's decision of 2026-12-28) and the front pages, each with its reason in LICENCES.md."
+  },
+  "LC-10": {
+   "verdict": "meets",
+   "evidence": "The course job of verify.yml runs shared's platform/manuals/check.py on manuals/ at the shell's revision; it fails on a missing notice, licence text, committed source or line in NOTICE.md or LICENCES.md."
+  },
+  "LC-11": {
+   "verdict": "not-applicable",
+   "evidence": "manuals/ holds 13 pages, built with shared's platform/manuals (Sphinx): Numba 0.68.1 Memory Management (BSD-2-Clause), 11 NumPy 2.0.2 reference pages (BSD-3-Clause) and Python 3.12.7's math page (PSF-2.0). No page is under the GFDL, and check.py fails on one without an approval record."
+  },
+  "LC-13": {
+   "verdict": "meets",
+   "evidence": "python-math's notice shows CPython's whole LICENSE verbatim and the PSF copyright line (attribution.copyright), as check.py requires for PSF-2.0."
+  },
+  "LC-14": {
+   "verdict": "meets",
+   "evidence": "manuals/ is built with shared's platform/manuals at the shell's revision, f5872ec (shell.json). verify.yml runs that revision's check.py in the course job, and its build.sh --verify in the manuals-rebuild job, which builds the set again from the pins and compares it file by file."
+  },
+  "LC-19": {
+   "verdict": "not-applicable",
+   "evidence": "The course ships no page of the Linux man-pages project. manuals/ holds 13 pages, built with shared's platform/manuals (Sphinx): Numba 0.68.1 Memory Management (BSD-2-Clause), 11 NumPy 2.0.2 reference pages (BSD-3-Clause) and Python 3.12.7's math page (PSF-2.0)."
+  },
+  "LC-20": {
+   "verdict": "not-applicable",
+   "evidence": "The course ships no GNU manual."
+  },
+  "LC-21": {
+   "verdict": "not-applicable",
+   "evidence": "The course ships no RFC."
+  },
+  "LC-22": {
+   "verdict": "meets",
+   "evidence": "Numba's, NumPy's and Python's licences were read in each project's own files at the pinned commits (LC-4; manuals/pages.json, LICENCES.md)."
+  },
+  "LC-23": {
+   "verdict": "meets",
+   "evidence": "No NVIDIA document ships; NVIDIA's documentation is linked only. Numba's kernel.html (passages that match NVIDIA's text almost word for word) and host.html (it needs numba/cuda/cudadrv/driver.py served whole, whose get_max_potential_block_size and get_active_blocks_per_multiprocessor docstrings follow NVIDIA's Driver API parameter text) are left out on the owner's own policy that NVIDIA text is never copied, and stay links (LC-9; three independent reviews, #68). No legal judgement is made. Recorded and kept: numba.cuda.managed_array's attach_global parameter on numba-memory has a 10-word run and a 7-word run in common with NVIDIA's documentation, 17 of its 90 words (about 19%). It is kept because its longest run is 10 words, one word below the 11-word run measured in Python's math page (a control with no NVIDIA origin), with about 19% of its words in shared runs, against host.html's 17-word run (59% and 86% in its two docstrings) and kernel.html's 21-word and 12-word runs. No general threshold has been adopted (manuals/LICENCES.md). tests/manuals.test.mjs checks that no entry links nvidia.com, that the kernel entries and the 9 host entries stay links, that no numba-host page is built, and that driver.py and the other host-only sources are not served. The course's entries are in its own words."
+  },
+  "LC-24": {
+   "verdict": "meets",
+   "evidence": "The course uses shared's reader unchanged (src/shell/manual-reader.mjs at f5872ec, pinned by shell.json), which shows each page with its notice at the end. tests/manuals-browser.cjs checks that the notice ends the page."
+  },
+  "LC-26": {
+   "verdict": "not-applicable",
+   "evidence": "No page of the set has a diagram drawn by a tool or a citation; pages.json declares no drawing tool."
   }
  }
 }

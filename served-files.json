@@ -4,8 +4,12 @@
     "LICENSE.txt",
     "app/shell/header-controls.LICENSE.txt",
     "content/NOTICE.txt",
-    "app/shell/README.txt"
+    "app/shell/README.txt",
+    "manuals/NOTICE.md"
   ],
+  "manual_sets": {
+    "manuals": "manuals/checksums.json"
+  },
   "files": {
     "LICENSE.txt": {
       "licence": "MIT",
@@ -80,8 +84,8 @@
       "origin": "upstream",
       "upstream": {
         "name": "course-and-lab-shared platform/shell/src",
-        "revision": "e0f8a8fd91887ea1b0f9c7a7278b61728201c3fe",
-        "url": "https://github.com/snowch-labs/course-and-lab-shared/tree/e0f8a8fd91887ea1b0f9c7a7278b61728201c3fe/platform/shell/src"
+        "revision": "f5872ec01cd70eba0784598d1ecb4143b902467d",
+        "url": "https://github.com/snowch-labs/course-and-lab-shared/tree/f5872ec01cd70eba0784598d1ecb4143b902467d/platform/shell/src"
       },
       "note": "Copied unchanged; shell.json pins each file's SHA-256 and CI checks them"
     },
@@ -91,8 +95,8 @@
       "sha256": "2f0e10abf2bdc22aa09919ab6886c4de3383957d7574c4d13b82efc5ddb4cf44",
       "upstream": {
         "name": "course-and-lab-shared platform/shell/src",
-        "revision": "e0f8a8fd91887ea1b0f9c7a7278b61728201c3fe",
-        "url": "https://github.com/snowch-labs/course-and-lab-shared/tree/e0f8a8fd91887ea1b0f9c7a7278b61728201c3fe/platform/shell/src"
+        "revision": "f5872ec01cd70eba0784598d1ecb4143b902467d",
+        "url": "https://github.com/snowch-labs/course-and-lab-shared/tree/f5872ec01cd70eba0784598d1ecb4143b902467d/platform/shell/src"
       },
       "note": "Shared's header, MIT, with icons from Material Symbols Rounded by Google under Apache-2.0; the licence text is header-controls.LICENSE.txt"
     },
@@ -152,6 +156,16 @@
       "licence": "MIT",
       "origin": "course",
       "note": "Written for the course; long lines hold an inline SVG picture or measured data, not minified code"
+    },
+    "manuals/checksums.json": {
+      "licence": "MIT",
+      "origin": "generated",
+      "inputs": [
+        "manuals/pages.json",
+        "manuals/packages.lock",
+        "manuals/sphinx"
+      ],
+      "note": "The SHA-256 of every file of the manual set, written by shared's platform/manuals. The set's pages, licences and sources are under manual_sets; NOTICE.md lists each page with its licence"
     }
   },
   "others_text": {
