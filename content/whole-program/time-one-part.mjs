@@ -120,7 +120,7 @@ print([round(x) for x in t])
     hints: ['Which two events stand around the copy to the GPU on line 25?', 'The event <code>e[1]</code> should mark the end of the CPU’s work, before the copy starts.'],
     solution: [['    d.copy_to_device(h)\n    e[1].record()', '    e[1].record()\n    d.copy_to_device(h)']],
     timeline: {cards: [{picture: 'rows'}]},
-    again: {find: /range\(6\)/, put: 'range(3)', wanted: '[38, 46, 60, 46]', words: 'Output shows the wanted numbers for 6 steps, but not for others. The page made it 3 steps, and Output was wrong.'},
+    again: {find: /range\(6\)/, put: 'range(4)', wanted: '[50, 61, 80, 61]', words: 'Output shows the wanted numbers for 6 steps, but not for others. The page made it 4 steps, and Output was wrong.'},
     pass: 'Each pair of events now stands around one part. Over 6 steps the CPU’s work takes 75 µs, each copy 92 µs and the kernel 120 µs in the model.',
   },
   done: 'You can time each part of a step with events, and add the times up over the whole run.',
