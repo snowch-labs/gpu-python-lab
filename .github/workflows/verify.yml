@@ -128,7 +128,7 @@ jobs:
     needs: course
     permissions:
       contents: read
-    uses: snowch-labs/course-and-lab-shared/.github/workflows/course-licence-check.yml@30fd96eb8cdac4291f001081bb4b5ac304d1e3f9
+    uses: snowch-labs/course-and-lab-shared/.github/workflows/course-licence-check.yml@d43ae67b0a442c0de85523f2dce8d0b2d4633568
     with:
       artifact: site
       site: .
@@ -138,7 +138,7 @@ jobs:
     needs: course
     permissions:
       contents: read
-    uses: snowch-labs/course-and-lab-shared/.github/workflows/course-licence-check.yml@30fd96eb8cdac4291f001081bb4b5ac304d1e3f9
+    uses: snowch-labs/course-and-lab-shared/.github/workflows/course-licence-check.yml@d43ae67b0a442c0de85523f2dce8d0b2d4633568
     with:
       artifact: offline-site
       site: .
