@@ -1,14 +1,14 @@
 {
 "format": 1,
 "sha256": {
-"LICENCES.md": "dd7aa3fa3dcd58e3f81c611fa512570478d4e64548ab5f230d1012ef7dad14ee",
-"NOTICE.md": "4c99fecbb98eb2e85f62677f4b91cd4861826735d612a5b3c80eb700d42ad293",
-"index.json": "c578aaf8feeb2fae88113432689b5f24de14e123511119a6c71f9c7680739284",
+"LICENCES.md": "a3dbd7fc8710e82f4a137dfd8adfd80e8cd48a861e7cda3297409a280c67a6e0",
+"NOTICE.md": "f8117e67830f8374a05531d36258c4214318c25f554216a7b0c1df760adc760f",
+"index.json": "9e7d2bab8146392ee32720ede1ba4bf453ec699ad66582d1479f758412ddf067",
 "licences/cpython-LICENSE.txt": "3b2f81fe21d181c499c59a256c8e1968455d6689d269aa85373bfb6af41da3bf",
 "licences/numba-LICENSE.txt": "3a70e0a21cad03147246f6363d07bf76fae216c72779707f4ae5db06bcacf067",
 "licences/numba-gpu-target-LICENSE.txt": "a9e4bc20eb44a09978a8787d4bd2c83cf266efb19094995dd9173744d321824f",
 "licences/numpy-LICENSE.txt": "01fb016849aa427edb1bbbbd55f91c26ca6cadb32a5b20e7f000655dd05b0760",
-"pages/numba-memory.html": "db338411ad91a14e2a9b1aabbf12376431f6f9830d3d76221016d63ca804f72b",
+"pages/numba-memory.html": "a63aeb813b9d9b4bc67c04dc0bf448272cfe0c6ab8a4b04c707121d9ae2fbf67",
 "pages/numpy.arange.html": "775c5031582be61ea441666bc4af784be897271897c861c9d59913fae48d7134",
 "pages/numpy.array.html": "262be8edddd992199b24923cb2a1cf7efc27ee414f539421bad5b4b9e2509ddf",
 "pages/numpy.concatenate.html": "d92898990d995fa83ce5a3dfd4ac0d977e31641d8e9d0c300632c76cc8343daa",
