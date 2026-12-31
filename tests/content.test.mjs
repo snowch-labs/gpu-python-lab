@@ -197,10 +197,10 @@ test('help(): the Manuals entries\' own words for the runtime, on from the pin o
     assert.ok(/^numba(\.\w+)+$/.test(object) && object.endsWith(`.${call.inHelp.split('.').at(-1)}`), call.id);
     assert.ok(HELP_DOCS[object].includes(`${call.what} ${call.note}\n\nFor example:\n\n`), call.id);
     assert.ok(HELP_DOCS[object].includes((call.helpExample ?? call.example).replace(/^/gm, '    ')), call.id);
-    // A method of the learner's own object: the hint names it as the example does, so it works as typed.
+    // A method of the learner's own object: the hint makes one, so it works as typed in any program.
     if (call.helpAs) {
-      assert.ok(call.example.includes(`${call.helpAs}(`) && call.helpAs.endsWith(`.${call.inHelp.split('.').at(-1)}`), call.id);
-      assert.match(helpHint(call), /^In your program, help\((a|g1)\.\w+\) shows this too, where (a is an event|g1 is a context)\.$/, call.id);
+      assert.ok(/^cuda\.(event|current_context)\(\)\.\w+$/.test(call.helpAs) && call.helpAs.endsWith(`.${call.inHelp.split('.').at(-1)}`), call.id);
+      assert.match(helpHint(call), /^In your program, help\(cuda\.\w+\(\)\.\w+\) shows this too\.$/, call.id);
     } else assert.ok(call.inHelp.startsWith('cuda.'), `${call.id}: needs helpAs`);
     if (call.helpExample) assert.ok(call.trial.includes(call.helpExample), call.id);
   }

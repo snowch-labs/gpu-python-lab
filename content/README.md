@@ -84,11 +84,11 @@ of the lessons decide in which lessons a call shows. Each entry has a whole prog
 and its output, `shows`. The browser tests run it.
 An entry for a Numba object has `inHelp`, what a learner types in `help()`, such as `cuda.jit`, and
 `object` when its full name is not `numba.` and that. For a method of the learner's own object,
-`helpAs` names it as the entry's example does, such as `a.record`, so that the hint works as typed.
-The runtime shows the entry's `what`, `note` and `example` first when a program calls `help()`, and
-Numba's own description below them. Manuals then adds one sentence to the entry: "In your program,
-help(cuda.jit) shows this too." This waits for runtime-gpu v0.1.0-rc.8: `HELP` in
-`content/manuals.mjs` turns both on, and a test says when.
+`helpAs` is a call that makes such an object, then the method, such as `cuda.event().record`, so
+that the hint works as typed in any program. The runtime shows the entry's `what`, `note` and
+`example` first when a program calls `help()`, and Numba's own description below them. Manuals then
+adds one sentence to the entry: "In your program, help(cuda.jit) shows this too." This waits for
+runtime-gpu v0.1.0-rc.8: `HELP` in `content/manuals.mjs` turns both on, and a test says when.
 
 The first hint asks a question. When a call is missing in the program to mend, the second hint
 names the group of calls in Manuals, and not the call.
