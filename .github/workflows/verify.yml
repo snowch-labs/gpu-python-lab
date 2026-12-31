@@ -114,8 +114,12 @@ jobs:
           ref: ${{ steps.shell.outputs.revision }}
           path: .work/shared
           persist-credentials: false
+      # The tool always writes licences/debian/, empty for a set with no Debian package, and Git keeps
+      # no empty folder (course-and-lab-shared#171).
       - name: Build the manual set again and compare it with the committed one
-        run: .work/shared/platform/manuals/build.sh manuals --verify
+        run: |
+          mkdir -p manuals/licences/debian
+          .work/shared/platform/manuals/build.sh manuals --verify
   # Shared's licence check (LC-27): every served file is in served-files.json with its licence and
   # origin, every page links the notices and the reporting route, and CONFORMANCE.json validates.
   # The deploy starts only when this workflow passed, so it waits for this job. It checks what the
