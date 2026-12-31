@@ -1,0 +1,3 @@
+# manuals/source/ holds unmodified upstream files: Git must not change their bytes or flag their
+# whitespace (an rst heading underline of seven "=" looks like a conflict marker).
+source/** -text -whitespace conflict-marker-size=200
