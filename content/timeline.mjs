@@ -67,7 +67,7 @@ export function timelinePicture(rows, {total, until = Infinity, keep = [], label
 // The total time for each value of one number: a line, with a dot at each value. `set` is the value
 // that the program set, which gets a ring. `name` is the number's name in the model.
 export function varyPicture({name, set, values}, {label = '', unit = ''} = {}) {
-  const high = 150, top = 12, bottom = high - 30, left = 52, right = RIGHT - 6;
+  const high = 150, top = 12, bottom = high - 30, left = 62, right = RIGHT - 6;
   const most = Math.max(...values.map(v => v.totalUs)), first = values[0].value, last = values.at(-1).value;
   const x = v => left + (right - left) * (v - first) / ((last - first) || 1), y = us => bottom - (bottom - top) * us / most;
   const points = values.map(v => `${n(x(v.value))} ${n(y(v.totalUs))}`).join('L');
@@ -118,9 +118,20 @@ export function enginesPicture({totalUs, engines = []}, {label = '', keep = []} 
   return `<svg class="cycles-map timeline-map" viewBox="0 0 ${WIDTH} ${shown.length * HIGH + 4}" role="img" aria-label="${esc(label)}">${body}</svg>`;
 }
 
-// Step 3 of a lesson. `map.timeline` is a function of the place that gives HTML.
+// Step 3 of a lesson. `map.timeline` is a function of the place, and of the learner's run with `map.live`, that gives HTML.
 export function drawTimeline(box, map) {
-  return place => { box.innerHTML = map.timeline(place); };
+  return (place, run) => { box.innerHTML = map.timeline(place, run); };
+}
+
+// What step 3 draws from a run of the model: its Output, its total time, the bars of each row, and the
+// totals of model.vary. `compare` holds the runs of changed copies of the program (src/lesson.mjs).
+export const runOf = ({output = '', timeline}) => ({output, total: timeline.totalUs, rows: barsOf(timeline), vary: timeline.vary ?? null, compare: {}});
+// A program as a lesson changes it: each [old, new] once, as in fix.solution.
+export function changed(source, change) {
+  return change.reduce((text, [old, put]) => {
+    if (!text.includes(old)) throw Error(`The program has no ${JSON.stringify(old)}`);
+    return text.replace(old, () => put);
+  }, source);
 }
 
 // The model's numbers as the runtime declares them (runtime-gpu, timeline.py). A goal in time is for

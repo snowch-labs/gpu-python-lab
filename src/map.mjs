@@ -78,6 +78,10 @@ ${reads ? `<g data-part="read">${each(i => `<path class="move is-on" d="M${over(
 // `now` is the place that shows. `changed` is called when it moves. What stands below the picture
 // waits until the learner has been at the last place, so there is only one thing to read at a time.
 // Those parts have the class map-later, and gpu.css hides them while `step` has the class is-walking. The learner can skip.
+// A picture with `map.live` draws the learner's own run of the program in step 2, which `walk.live(run)` brings.
+// Until then, and without a runtime, step 3 has the words of each place and says how to draw the picture.
+// A place's `ran(run)` adds what the run measured to its words.
+export const WAIT = 'Run the program in step 2 to draw this picture from your run.';
 export function mountWalk(box, {program, map, places}, step) {
   const make = (tag, className, text = '') => Object.assign(document.createElement(tag), {className, textContent: text});
   // The code is as large as its longest line allows: 3 more characters for the number, each .6 em wide.
@@ -119,13 +123,21 @@ export function mountWalk(box, {program, map, places}, step) {
   skipLine.append(skip);
   box.className = map.lanes ? 'map has-lanes' : 'map';
   box.replaceChildren(code, ...key ? [key] : [], controls, picture, say, skipLine, all, paper);
-  const draw = (map.timeline ? drawTimeline : map.cycles ? drawCycles : map.layers ? drawLayers : map.gpus ? drawGpus : map.sm ? drawBlock : map.memory ? drawMemory : map.warps ? drawWarps : map.arrays ? drawThreads : drawMap)(picture, map), walk = {changed() {}, ended() {}, now: places[0], go, wait(on) { through = !on; all.hidden = on; all.open = false; show(); }};
-  let at = 0, through = false;
+  const shape = (map.timeline ? drawTimeline : map.cycles ? drawCycles : map.layers ? drawLayers : map.gpus ? drawGpus : map.sm ? drawBlock : map.memory ? drawMemory : map.warps ? drawWarps : map.arrays ? drawThreads : drawMap)(picture, map), walk = {changed() {}, ended() {}, now: places[0], go, wait(on) { through = !on; all.hidden = on; all.open = false; show(); },
+    // The run stays on the box too: the browser tests compare step 3 with it.
+    live(ran) { run = box.run = ran; go(at, true); }};
+  const draw = place => {
+    if (!map.live) return shape(place);
+    if (run) return shape(place, run);
+    picture.replaceChildren(make('p', 'map-wait', WAIT));
+  };
+  let at = 0, through = false, run = null;
   function show() {
     step.classList.toggle('is-walking', !through);
     skipLine.hidden = through;
   }
-  function go(to) {
+  // `again` draws the same place with a new run, and moves nothing else.
+  function go(to, again = false) {
     at = to;
     const now = walk.now = places[at];
     draw(now);
@@ -134,7 +146,8 @@ export function mountWalk(box, {program, map, places}, step) {
       const line = now.at?.[t] ?? (now.hold ? now.from : 0);
       cell.className = line === n + 1 ? `lane-dot${now.waits?.includes(t) ? ' is-waiting' : ''}` : '';
     }));
-    say.innerHTML = `<b>${now.from === now.to ? `Line ${now.from}` : `Lines ${now.from} to ${now.to}`}:</b> ${now.say}`;
+    say.innerHTML = `<b>${now.from === now.to ? `Line ${now.from}` : `Lines ${now.from} to ${now.to}`}:</b> ${now.say}${run && now.ran ? ` ${now.ran(run)}` : ''}`;
+    if (again) return;
     [...code.children].forEach((row, i) => row.classList.toggle('is-here', i + 1 >= now.from && i + 1 <= now.to));
     back.disabled = at === 0;
     next.textContent = at === places.length - 1 ? 'Show again' : now.more ? 'Next' : 'Next line';

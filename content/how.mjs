@@ -21,7 +21,7 @@ export const HOW = {
   real: [
     ['Your program.', 'You write the same Python and the same kernels as for a GPU in a computer.'],
     ['The way of working.', 'The work is split into blocks and threads, and the threads share memory.'],
-    ['The numbers.', 'The simulated GPU calculates each one when you run your program. Output and the pictures below it come from your run. In lessons that measure time or cycles, the picture in step 3 still shows an earlier run of the same program.'],
+    ['The numbers.', 'The simulated GPU calculates each one when you run your program. Output and the pictures below it come from your run. In some lessons that measure time or cycles, the picture in step 3 still shows an earlier run of the same program.'],
   ],
   different: [
     ['Speed.', 'The simulated GPU is much slower than a real one. Where a lesson measures time, it uses a model, and says so. The model GPU, GPGPU-Sim’s timing model of a small GPU, counts cycles. The model of a machine, in the part “Getting data to the GPU”, times copies, kernels and reads from a few stated numbers. Neither gives the speed of a real GPU.'],

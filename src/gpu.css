@@ -21,6 +21,8 @@ html:not(.can-run) .needs-runtime,html.can-run .no-runtime{display:none!importan
    One box holds all that changes with the line. What sums up the program has a box of its own below (.whole-program). */
 .explain-box{container-type:inline-size}
 .map-list{max-width:44rem}
+/* Step 3 of a picture of the learner's run, before the run: words in place of the picture. */
+.map-wait{margin:.6rem 0;padding:.7rem .9rem;border:1px dashed var(--line);border-radius:var(--round-s)}
 .map{display:grid;grid-template-columns:minmax(0,1fr);gap:.6rem;margin:.6rem 0;border:1px solid var(--line);border-radius:var(--round-s);overflow:hidden;padding-bottom:.6rem}
 .map>:not(.map-code,.map-picture){margin-inline:.8rem}
 .map-picture{max-width:18rem;width:calc(100% - 1rem);margin:auto}

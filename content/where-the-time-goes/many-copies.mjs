@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: MIT
-import {keep, timelinePicture} from '../timeline.mjs';
+import {keep, time, timelinePicture} from '../timeline.mjs';
 import {pathPicture} from '../data-path.mjs';
-import {RUNS} from './runs.mjs';
 
-const run = RUNS.many_copies, ONE = 1034;
+// Step 3 draws the learner's run (src/map.mjs). The 100 copies are the first 100 bars of copies to the
+// GPU, and the two times are those that Output printed.
+const hundred = run => run.rows.in[99][1], printed = (run, what) => new RegExp(`^${what}: (\\d+) µs$`, 'm').exec(run.output)?.[1];
 export default {
   id: 'many-copies', title: 'Many copies or one',
   objective: 'Find out why 100 small copies take longer than one large copy of the same bytes.',
@@ -56,12 +57,15 @@ print(f'one copy: {us(a, b)} µs')
     shows: ['1.08 ms in the model'],
   },
   mapIntro: 'Watch the timeline of the model fill as the program runs. A bar is a copy, from its start to its end.',
-  map: {timeline: ({until, say}) => timelinePicture(run.rows, {total: run.total, until, label: say})},
+  map: {live: true, timeline: ({until, say}, run) => timelinePicture(run.rows, {total: run.total, until: until(run), label: say})},
   places: [
-    {from: 14, to: 16, until: 11, say: 'The first copy starts. For 10 µs no byte moves: that is the fixed cost of a copy in this model. Then its 4 KB cross the link in a fraction of a microsecond.'},
-    {from: 15, to: 17, until: ONE, say: 'The next copy starts when this one is done, and pays the fixed cost again. 100 copies take about 1,000 µs, almost all of it fixed cost.'},
-    {from: 20, to: 23, until: run.total, say: 'The whole 400 KB in one copy pays the fixed cost once. Its bytes take 13 µs on the link, and the CPU’s own work on them 20 µs more.'},
-    {from: 24, to: 24, until: run.total, say: 'Output shows the two times: about 1,030 µs and 43 µs, for the same bytes.'},
+    {from: 14, to: 16, until: run => run.rows.in[0][1], say: 'The first copy starts. For 10 µs no byte moves: that is the fixed cost of a copy in this model. Then its 4 KB cross the link in a fraction of a microsecond.'},
+    {from: 15, to: 17, until: hundred, say: 'The next copy starts when this one is done, and pays the fixed cost again. 100 copies pay 100 times 10 µs, about 1,000 µs of fixed cost.',
+      ran: run => `In your run the 100 copies end at ${Math.round(hundred(run)).toLocaleString('en')} µs.`},
+    {from: 20, to: 23, until: run => run.total, say: 'The whole 400 KB in one copy pays the fixed cost once. Then its bytes cross the link, after the CPU’s own work on them.',
+      ran: ({rows: {in: copies, cpu}}) => `In your run the CPU’s own work took ${time(cpu.at(-1)[1] - cpu.at(-1)[0])}, and then the copy ${time(copies.at(-1)[1] - copies.at(-1)[0])} on the link: the fixed cost, and its bytes.`},
+    {from: 24, to: 24, until: run => run.total, say: 'Output shows the two times, for the same bytes.',
+      ran: run => `In your run: ${printed(run, '100 copies')} µs and ${printed(run, 'one copy')} µs.`},
   ],
   after: `<h3>Where does the time go?</h3>
 <p>The time of a copy that does not depend on its size is called the <strong>copy overhead</strong>. Here the model takes 10 µs, a number chosen for teaching. On a real machine it is usually smaller: step 4 shows how to time it there.</p>

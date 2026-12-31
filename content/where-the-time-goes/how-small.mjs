@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: MIT
-import {keep, varyPicture} from '../timeline.mjs';
+import {keep, time, varyPicture} from '../timeline.mjs';
 
-// The totals of the run, from model.vary: the fixed cost of a copy in µs, and the time of the whole run.
-const VALUES = [[0, 67], [5, 572], [10, 1077], [15, 1582], [20, 2087]].map(([value, totalUs]) => ({value, totalUs}));
-const chart = (upto, say) => varyPicture({name: 'copy_cost_us', set: 0, values: VALUES.slice(0, upto)}, {label: say, unit: 'µs'});
+// Step 3 draws the totals of the learner's run, from model.vary: the fixed cost of a copy in µs, and the
+// time of the whole run (src/map.mjs). The two times are those that Output printed.
+const chart = (upto, say, {vary}) => varyPicture({...vary, values: vary.values.slice(0, upto)}, {label: say, unit: 'µs'});
+const printed = (run, what) => new RegExp(`^${what}: (\\d+) µs$`, 'm').exec(run.output)?.[1];
 export default {
   id: 'how-small', title: 'How small is small enough?',
   objective: 'Change one number of the model, and see how the time of many copies follows it.',
@@ -53,12 +54,16 @@ print(f'one copy: {us(a, b)} µs')
     shows: ['5 values'],
   },
   mapIntro: 'Watch the chart fill, one fixed cost at a time. A dot is the time of the whole run in the model.',
-  map: {timeline: ({upto, say}) => chart(upto, say)},
+  map: {live: true, timeline: ({upto, say}, run) => chart(upto, say, run)},
   places: [
-    {from: 11, to: 13, upto: 1, say: 'The program sets the fixed cost to 0, and asks for the time again at five fixed costs. The first dot is this run: 67 µs.'},
-    {from: 18, to: 22, upto: 1, say: 'At 0 µs, the 100 copies take 33 µs. That is the time of their bytes on the link, and the CPU’s own work on them.'},
-    {from: 24, to: 28, upto: 1, say: 'One copy of the same bytes takes 33 µs too. With no fixed cost, only the bytes count.'},
-    {from: 12, to: 13, upto: 5, say: 'Each 5 µs of fixed cost adds about 505 µs to the run, because 101 copies pay it. At 20 µs the run takes 2.1 ms.'},
+    {from: 11, to: 13, upto: 1, say: 'The program sets the fixed cost to 0, and asks for the time again at five fixed costs. The first dot is this run.',
+      ran: ({vary}) => `In your run it took ${time(vary.values[0].totalUs)}.`},
+    {from: 18, to: 22, upto: 1, say: 'At 0 µs, the 100 copies take only the time of their bytes on the link, and the CPU’s own work on them.',
+      ran: run => `In your run: ${printed(run, '100 copies')} µs.`},
+    {from: 24, to: 28, upto: 1, say: 'One copy of the same bytes takes as long. With no fixed cost, only the bytes count.',
+      ran: run => `In your run: ${printed(run, 'one copy')} µs.`},
+    {from: 12, to: 13, upto: 5, say: 'Each 5 µs of fixed cost adds 101 times 5 µs, about 505 µs, to the run, because 101 copies pay it.',
+      ran: ({vary}) => `In your run, at ${vary.values.at(-1).value} µs the run takes ${time(vary.values.at(-1).totalUs)}.`},
   ],
   after: `<h3>Where does the time go?</h3>
 <p>The line climbs by 101 times the fixed cost, once for each copy. So the number of copies decides how much a fixed cost matters, however small it is.</p>

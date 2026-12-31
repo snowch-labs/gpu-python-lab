@@ -11,6 +11,7 @@ import {check, early} from './check.mjs';
 import {countsHtml} from './counts.mjs';
 import {cyclesHtml} from './cycles.mjs';
 import {timelineHtml} from './timeline.mjs';
+import {changed, runOf} from '../content/timeline.mjs';
 import {mountChapterEnd} from './shell/chapter-end.mjs';
 import {FILE, leave, warmUp, work as onGPU} from './machine.mjs';
 import {mountWalk} from './map.mjs';
@@ -44,6 +45,8 @@ export function mountLesson(article, {canRun}) {
   const client = {};
   // What the last run of each program left: {ran, output, error, line, status, missed, refused}.
   const results = {example: {}, fix: {}};
+  // The runs of the changed copies that step 3 compares with the learner's run. They run once on this page.
+  let compared = null;
   const work = mode => record.mode === mode ? ui.code.value : record[mode] ?? given[mode];
   const fixing = () => record.mode === 'fix', result = () => results[record.mode];
   const asGiven = () => !fixing() && same(ui.code.value, given.example);
@@ -176,7 +179,7 @@ export function mountLesson(article, {canRun}) {
     // One mistake can stop the simulated GPU. The page says so and does not run the program: in a hint, or
     // beside the example, which has no hints.
     const stopped = early(source);
-    let verdict = mending ? stopped : null;
+    let verdict = mending ? stopped : null, drawn = null;
     if (stopped) Object.assign(now, mending ? {status: 'The program was not run.'} : {status: `The program was not run. ${stopped.text.replace(/<[^>]+>/g, '')}`, missed: true, refused: true});
     else try {
       await onGPU(client, async ask => {
@@ -193,7 +196,10 @@ export function mountLesson(article, {canRun}) {
           return answer;
         };
         if (mending) verdict = await check(unit, source, shown, record.misses);
-        else reply = await shown(source);
+        else {
+          reply = await shown(source);
+          drawn = await stepThree(reply, source, ask);
+        }
         return reply.problem ? 'no-compiler' : reply.late ? 'timed-out' : reply.error ? 'program-failed' : 'done';
       }, text => { if (!over) tell(text, /(\d+)%$/.exec(text)?.[1] ?? null); });
     } catch (error) {
@@ -201,6 +207,7 @@ export function mountLesson(article, {canRun}) {
     }
     busy = false;
     if (over) return;
+    if (drawn) walk.live(drawn);
     // A program that stops with a missing wait still ran to its end: its lesson is about that error.
     if (!now.missed && mode === 'example' && (!now.error || now.missingWait) && asGiven()) finished(now);
     if (verdict && !now.missed) judged(verdict, source, now);
@@ -209,6 +216,25 @@ export function mountLesson(article, {canRun}) {
     save();
     draw();
     steps?.changed();
+  }
+  // Step 3 of a lesson with `map.live` draws the learner's last run of the program as it was given,
+  // also one that stopped with a missing wait. A comparison in `map.compare` is a changed copy of that
+  // program, {change: [[old, new]], about}: it runs after the learner's run, and the page says so first.
+  async function stepThree(reply, source, ask) {
+    const {timeline, error = '', problem, late} = reply;
+    if (!unit.map?.live || !same(source, given.example) || !timeline || timeline.tooLong || problem || late || error && !/MissingWait/.test(error)) return null;
+    const run = runOf(reply);
+    if (!compared) {
+      const found = {};
+      for (const [name, {change, about}] of Object.entries(unit.map.compare ?? {})) {
+        tell(`Your run is done. Now the page runs the same work ${about}, to draw it beside yours in step 3. That takes about as long as your run.`);
+        const other = await ask(changed(given.example, change), {timeline: true});
+        if (other.timeline && !other.error && !other.problem && !other.late) found[name] = runOf(other);
+      }
+      if (Object.keys(found).length === Object.keys(unit.map.compare ?? {}).length) compared = found;
+      run.compare = found;
+    } else run.compare = compared;
+    return run;
   }
   // What a program printed, and what stopped it.
   function present(now, {output, error, late, problem, counts, cycles, ...timed}, source, mending) {

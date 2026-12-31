@@ -5,6 +5,7 @@
 // The texts of a lesson are HTML, written by the course. Programs and titles are plain text.
 import {nameOf} from './content/course.mjs';
 import {pixels} from './src/picture.mjs';
+import {WAIT} from './src/map.mjs';
 
 const esc = text => String(text).replace(/[&<>"]/g, char => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[char]));
 const plain = text => `<pre class="code-block" tabindex="0"><code>${esc(text)}</code></pre>`;
@@ -228,10 +229,11 @@ ${esc(source)}</textarea></div>
 </section>`;
 }
 const pictures = figures => `<div class="pictures">${figures.map(([caption, values, name]) => `<figure${name ? ` data-${name}` : ''}>${pixels(values)}<figcaption>${caption}</figcaption></figure>`).join('')}</div>`;
-// What each place of the picture says, for a page without scripts and for paper.
-const walk = ({places}) => `<ol class="map-list">
+// What each place of the picture says, for a page without scripts and for paper. A picture of the
+// learner's own run says how to draw it.
+const walk = ({places, map}) => `<ol class="map-list">
 ${places.map(({from, to, say}) => `<li>${from === to ? `Line ${from}` : `Lines ${from} to ${to}`}: ${say}</li>`).join('\n')}
-</ol>`;
+</ol>${map.live ? `\n<p class="map-wait">${WAIT}</p>` : ''}`;
 
 const runCard = ({picture, task, counts, cycles, timeline}) => `<section class="lesson-card lesson-run" aria-label="Run">
 <p class="no-runtime">Programs cannot run here yet. You can still read what the program does.</p>

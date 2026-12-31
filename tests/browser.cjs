@@ -52,7 +52,7 @@ const layout = () => {
 };
 
 (async () => {
-  const {COURSE, nameOf} = await import('../content/course.mjs'), {solved} = await import('../src/answer.mjs');
+  const {COURSE, nameOf} = await import('../content/course.mjs'), {solved} = await import('../src/answer.mjs'), {WAIT} = await import('../src/map.mjs');
   const units = COURSE.chapters.flatMap(chapter => chapter.units), lessons = units.filter(unit => !unit.isTask), [first, second] = lessons, task = units.find(unit => unit.isTask);
   const pages = ['', `${COURSE.how.folder}/`, `${COURSE.topics}/`, ...COURSE.chapters.map(item => `${item.folder}/`), ...units.map(unit => `${unit.key}/`), ...COURSE.projects.map(project => `${project.key}/`)];
   const browser = await chromium.launch({executablePath: process.env.CHROMIUM || undefined, args: ['--no-sandbox']});
@@ -140,7 +140,9 @@ const layout = () => {
         for (let at = 1; at <= count; at++) { const now = measure('.map-picture'); maps += now.length > 0; words.push(...now); if (at < count) document.querySelector('.map-next').click(); }
         return {maps, words};
       });
-      assert.equal(maps, lesson.places.length, lesson.id);
+      // A picture of the learner's own run is drawn only from a run.
+      assert.equal(maps, lesson.map.live ? 0 : lesson.places.length, lesson.id);
+      if (lesson.map.live) assert.equal(await page.locator('.map-picture .map-wait').innerText(), WAIT, lesson.id);
       for (const [word, size] of words) if (size < 11) small.push(`${lesson.number} ${word} ${size.toFixed(1)}`);
     }
     assert.deepEqual(small, []);
@@ -152,7 +154,7 @@ const layout = () => {
     for (const lesson of lessons) {
       await page.goto(`${plain}${lesson.key}/`);
       const seen = (await page.locator('main').innerText()).replace(/\s+/g, ' '), words = html => html.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/\s+/g, ' ');
-      for (const part of ['Programs cannot run here yet', words(lesson.why['']), ...lesson.places.map(({say}) => words(say)), words(lesson.fix.goal)]) assert.ok(seen.includes(part), `${lesson.id}: ${part}`);
+      for (const part of ['Programs cannot run here yet', words(lesson.why['']), ...lesson.places.map(({say}) => words(say)), words(lesson.fix.goal), ...lesson.map.live ? [WAIT] : []]) assert.ok(seen.includes(part), `${lesson.id}: ${part}`);
       assert.equal(await page.locator('[data-run]').isVisible(), false);
     }
     await context.close();
@@ -369,9 +371,10 @@ const layout = () => {
           assert.deepEqual([await page.locator('.map .map-say').count(), await page.locator('.map .map-steps').count(), await page.locator('.map .whole-program').count(), await page.locator('.whole-program .whole-label').count()], [1, 1, 0, 1], unit.id);
           assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.map>:not([hidden])')].filter(node => node.checkVisibility() && node.getBoundingClientRect().right > node.parentNode.getBoundingClientRect().right).map(node => node.className)), [], `${unit.id}: nothing is cut off`);
           // Through the picture, to its end and round to the start.
+          const drawn = unit.map.live ? await page.locator('.map').evaluate(node => node.run) : null;
           for (const place of [...unit.places.slice(1), unit.places[0]]) {
             await page.click('.map-steps button:last-of-type');
-            assert.equal((await page.locator('.map-say').innerText()).replace(/\s+/g, ' ').replace(/^Lines? [\d to]+: /, ''), place.say.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<'), unit.id);
+            assert.equal((await page.locator('.map-say').innerText()).replace(/\s+/g, ' ').replace(/^Lines? [\d to]+: /, ''), (place.say + (drawn && place.ran ? ` ${place.ran(drawn)}` : '')).replace(/<[^>]+>/g, '').replace(/&lt;/g, '<'), unit.id);
             assert.equal(await page.locator(width < 768 || unit.map.lanes ? '.map-code .is-here' : '.marker.is-next').count() > 0, true, `${unit.id}: the line is marked`);
             // In a lesson with lanes, each thread's dot stands at its line, dashed where it waits.
             if (unit.map.lanes) assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.map-code .lane-dot')].map(dot => [Number(dot.dataset.t), [...dot.closest('.map-code').children].indexOf(dot.closest('.map-code > div')) + 1, dot.classList.contains('is-waiting')])),
@@ -600,6 +603,44 @@ const layout = () => {
         assert.equal(await page.locator('[data-counts]').isVisible(), true, `step ${i + 1}`);
         assert.ok(await page.locator('[data-counts] .counts-table tbody tr').count() >= 4, `step ${i + 1}`);
         if (i < steps.length - 1) await page.click('[data-next-step]');
+      }
+      assert.deepEqual(errors, []);
+      await context.close();
+    });
+    // CDG-203: step 3 of these lessons draws the learner's own run, never a stored one.
+    await check('step 3 draws the learner\'s run of the program in step 2, and words before it', async () => {
+      const {page, context, errors, go} = await open(live, {viewport: {width: 390, height: 844}});
+      const {time} = await import('../content/timeline.mjs');
+      const rects = where => page.locator(`${where} svg rect`).evaluateAll(nodes => nodes.map(node => [node.getAttribute('x'), node.getAttribute('width'), node.getAttribute('class').replace(' is-later', '')]));
+      const dots = where => page.locator(`${where} svg circle`).evaluateAll(nodes => nodes.map(node => [node.getAttribute('cx'), node.getAttribute('cy'), node.getAttribute('class')]));
+      const say = async () => (await page.locator('.map-say').innerText()).replace(/\s+/g, ' ').replace(/^Lines? [\d to]+: /, '');
+      for (const lesson of lessons.filter(unit => unit.map.live)) {
+        await go(`${lesson.key}/`); await page.check(`input[value=${lesson.right}]`); await step(page, 'run'); await run(page);
+        const run1 = await page.locator('.map').evaluate(node => node.run);
+        // The run is the one below Output: the same total, and the same bars or dots.
+        assert.equal(run1.vary ? `${run1.vary.values.length} values` : `${time(run1.total)} in the model`, (await page.locator('[data-counts] .timeline-total').allTextContents())[0], lesson.id);
+        assert.equal(run1.output.trim(), (await text(page, 'output')).trim(), lesson.id);
+        await step(page, 'why');
+        const counts = lesson.timeline.cards.findIndex(({picture}) => picture === (run1.vary ? 'vary' : 'rows')), card = `[data-counts] .counts-card:nth-child(${counts + 1})`;
+        for (const [at, place] of lesson.places.entries()) {
+          if (at) await page.click('.map-next');
+          assert.equal(await say(), (place.say + (place.ran ? ` ${place.ran(run1)}` : '')).replace(/<[^>]+>/g, ''), `${lesson.id} ${at + 1}`);
+          assert.equal(await page.locator('.map-picture .map-wait').count(), 0, `${lesson.id} ${at + 1}`);
+          if (place.data) {
+            // A comparison: a changed copy of the program, run after the learner's run, on the same scale.
+            const other = run1.compare[place.data];
+            assert.ok(other && other.total < run1.total, `${lesson.id}: ${place.data}`);
+            assert.equal(await page.locator('.map-picture svg rect').count(), Object.values(other.rows).flat().length, lesson.id);
+          } else if (run1.vary) {
+            if (place.upto === run1.vary.values.length) assert.deepEqual(await dots('.map-picture'), await dots(card), `${lesson.id} ${at + 1}`);
+          } else assert.deepEqual(await rects('.map-picture'), await rects(card), `${lesson.id} ${at + 1}`);
+        }
+        // A learner who comes back finds the words, and the line that says how to draw the picture.
+        await page.reload(); await page.waitForSelector('html[data-ready]'); await rest(page);
+        if (!await page.locator('.map').isVisible()) await step(page, 'why');
+        assert.equal(await page.locator('.map-picture .map-wait').innerText(), WAIT, lesson.id);
+        assert.equal(await page.locator('.map-picture svg').count(), 0, lesson.id);
+        assert.equal(await say(), lesson.places[0].say.replace(/<[^>]+>/g, ''), lesson.id);
       }
       assert.deepEqual(errors, []);
       await context.close();
