@@ -131,7 +131,7 @@ print([round(x) for x in t])
     solution: [['        t[p] = us(e[p], e[p + 1])', '        t[p] += us(e[p], e[p + 1])']],
     timeline: {cards: [{picture: 'rows'}]},
     again: {find: /range\(6\)/, put: 'range(4)', wanted: '[50, 48, 80, 80, 48]', words: 'Output shows the wanted numbers for 6 steps, but not for others. The page made it 4 steps, and Output was wrong.'},
-    pass: 'Each sum now adds up its part over the 6 steps. In the model the CPU’s work takes 75 µs, each kernel 120 µs and each copy 72 µs, less than in the example because <code>h</code> is pinned.',
+    pass: 'Each sum now adds up its part over the 6 steps. In the model the CPU’s work takes 75 µs, each kernel 120 µs and each copy 72 µs. <code>h</code> is pinned, so no copy waits for the CPU to fill the driver’s buffer first.',
   },
   done: 'You can time each part of a step with events, and add the times up over the whole run.',
 };
