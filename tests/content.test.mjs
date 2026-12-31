@@ -616,9 +616,14 @@ test('managed memory: a print after a launch with no wait is refused, also in th
   assert.match(unwaited(made + 'print(m[:2])\n'), /^Line 3 prints/);
   // The refusals of the lessons: a copy, an ordinary array, and a missing wait.
   const one = chapter.units.find(({id}) => id === 'one-array');
-  assert.match(one.fix.refuse(one.fix.program), /still an ordinary NumPy array/);
-  assert.match(one.fix.refuse(solved(one.fix).replace('work[128, 256](h)', 'd = cuda.to_device(h)\nwork[128, 256](d)')), /still has a copy/);
-  assert.match(one.fix.refuse(solved(one.fix).replace('cuda.synchronize()', 'pass')), /Line 17 prints/);
+  // The given program waits too late: the CPU reads m on line 15 while the first kernel may still run.
+  assert.match(one.fix.refuse(one.fix.program), /^Line 15 uses the managed array on the CPU/);
+  assert.equal(one.fix.refuse(solved(one.fix)), '');
+  assert.match(one.fix.refuse(solved(one.fix).replace('m = cuda.managed_array(', 'm = np.zeros(')), /should stay a managed array/);
+  assert.match(one.fix.refuse(solved(one.fix).replace('m[:] = 2\n', 'm[:] = 2\nd = cuda.to_device(m)\n')), /needs no copy/);
+  // A write too early is found as well as a read, and a print at the end without its wait.
+  assert.match(one.fix.refuse(solved(one.fix).replace('cuda.synchronize()\ns = m[:3].sum()\nm[:] = 2', 's = m[:3].sum()\ncuda.synchronize()\nm[:] = 2')), /^Line 15 uses/);
+  assert.match(one.fix.refuse(solved(one.fix).replace(/cuda\.synchronize\(\)\nprint/, 'print')), /^Line 19 prints/);
 });
 
 test('a managed array that finds no room after many runs gets it after one fresh start, and other errors are left as they are', async () => {

@@ -77,7 +77,7 @@ print(f'one copy: {us(a, b)} µs')
 <p class="takeaway"><strong>Remember:</strong> collate the samples of a batch on the CPU first. Then the batch crosses the link in one copy.</p>`,
   tryIt: 'Give a copy a smaller fixed cost, <code>model.copy_cost_us = 2</code> on a new line after line 3. How far apart are the two ways now?',
   fix: {
-    goal: 'The program copies a batch of 32 samples of 256 tokens to the GPU one sample at a time, and adds up its tokens. Output should show <code>[24320]</code>. Make the run take less than 100 µs in the model: collate the batch in the pinned array <code>h</code>, with <code>model.prepare(h)</code> for that work, and copy the batch once.',
+    goal: 'The program copies a batch of 32 samples of 256 tokens to the GPU one sample at a time, and adds up its tokens. Output should show <code>[24320]</code>. Make the run take less than 100 µs in the model: keep the loop over <code>pick</code>, but let it put each picked row into its place in the pinned array <code>h</code>. Then get <code>h</code> ready with <code>model.prepare(h)</code>, and copy it once.',
     program: `from numba import cuda
 import numpy as np
 from course import model
@@ -102,17 +102,18 @@ out = cuda.to_device(
     np.zeros(1, np.int32))
 for j, k in enumerate(pick):
     d[j].copy_to_device(x[k])
-# Collate into h, then one copy.
+# Collate into h, get it
+# ready, and copy it once.
 total[32, L](d, out)
 print(out.copy_to_host())
 `,
     wanted: '[24320]',
-    hints: ['Which samples does <code>d</code> hold when the kernel starts?', 'Put the picked rows of <code>x</code> into <code>h</code>, and copy all of <code>h</code> to <code>d</code> before the kernel.'],
-    solution: [['for j, k in enumerate(pick):\n    d[j].copy_to_device(x[k])\n# Collate into h, then one copy.', 'h[:] = x[pick]\nmodel.prepare(h)\nd.copy_to_device(h)']],
+    hints: ['Which samples does <code>d</code> hold when the kernel starts?', 'Put each picked row of <code>x</code> into <code>h</code>, and copy all of <code>h</code> to <code>d</code> before the kernel.'],
+    solution: [['    d[j].copy_to_device(x[k])\n# Collate into h, get it\n# ready, and copy it once.', '    h[j] = x[k]\nmodel.prepare(h)\nd.copy_to_device(h)']],
     timeline: {cards: [{picture: 'rows'}], most: 100, refuse: (source, reply) => keep({in: 2, kernel: 1, cpuBytes: {min: 32768}})(source, reply)
-      || ((reply?.timeline?.ops ?? []).some(op => op.kind === 'copy' && op.direction === 'in' && op.bytes >= 4096 && !op.pinned) ? 'The batch still crosses from pageable memory. Collate it into the pinned array <code>h</code>, and copy <code>h</code> to the GPU.' : ''), hints: ['How many copies cross the link, and what does each one pay before its bytes?', 'Fill <code>h</code> with the picked rows on the CPU, in one line, and copy it to the GPU in one copy.']},
+      || ((reply?.timeline?.ops ?? []).some(op => op.kind === 'copy' && op.direction === 'in' && op.bytes >= 4096 && !op.pinned) ? 'The batch still crosses from pageable memory. Collate it into the pinned array <code>h</code>, and copy <code>h</code> to the GPU.' : ''), hints: ['How many copies cross the link, and what does each one pay before its bytes?', 'In the loop, put row <code>k</code> of <code>x</code> into row <code>j</code> of <code>h</code>. After the loop, one copy of <code>h</code> to <code>d</code>.']},
     again: {find: /L % 7/, put: 'L % 5', wanted: '[3072]', words: 'Output shows the wanted total for these tokens, but not for others. The page made the tokens 0 to 4 in place of 0 to 6, and Output was wrong.'},
-    pass: 'The batch crosses the link in one copy of 32 KB, after the CPU collates it. The run takes 57 µs in the model in place of 363 µs.',
+    pass: 'The batch crosses the link in one copy of 32 KB, after the CPU collates it row by row. The run takes 57 µs in the model in place of 363 µs.',
   },
   done: 'You can collate the samples of a batch on the CPU, and copy the batch to the GPU in one copy.',
 };
