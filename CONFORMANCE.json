@@ -23,7 +23,7 @@
  "answers": {
   "CAL-1": {
    "verdict": "meets",
-   "evidence": "shell.json takes the shared shell from f5872ec (2026-12-31), whose platform/shell is the same as 5c592c3's. The changes since e0f8a8f were read and ported: the manual reader (manual-reader.mjs and .css, used by Manuals), the quiet start (src/machine.mjs warmUp calls runner.start({quiet: true})), several files and the offline panel, which the course takes unchanged. node --test and tests/browser.cjs pass with it."
+   "evidence": "shell.json takes the shared shell from f5872ec (2026-12-31); its 25 files match f5872ec byte for byte, and platform/shell is the same at 5c592c3. Ported since e0f8a8f: the manual reader (manual-reader.mjs and .css, used by Manuals), the quiet start (src/machine.mjs warmUp calls runner.start({quiet: true})), the offline size count and the worker's reading of a lesson's saved copy, in the files the course already took. Not taken, because the course does not need them: file-tabs.mjs, file-tabs.css and program-files.mjs (programs of several files, shared #104; each program here is one file, several-files is false), course-offline.mjs and .css (the offline Settings part for a course with no runtime, #137; this course pins a runtime) and config.mjs (the course mounts each part itself). node --test and tests/browser.cjs pass with it."
   },
   "CDG-1": {
    "verdict": "needs-person",
@@ -1295,7 +1295,7 @@
   },
   "HC-42": {
    "verdict": "meets",
-   "evidence": "src/header.mjs gives mountManuals the set in manuals/ (keepAll off). 29 entries of content/manuals.mjs open their page at the part they name, with the notice at its end, and leave out their link online; the others, among them the 12 on Numba's kernel page, keep their link. tests/manuals.test.mjs checks each page and part; tests/manuals-browser.cjs opens them in a browser at 390 and 1280 px in both themes. The set is in course-files.json, so the saved copy has it."
+   "evidence": "src/header.mjs gives mountManuals the set in manuals/ (keepAll off). 20 entries of content/manuals.mjs open their page at the part they name, with the notice at its end, and leave out their link online; the others, among them the 12 on Numba's kernel page and the 9 on its host page, keep their link. tests/manuals.test.mjs checks each page and part; tests/manuals-browser.cjs opens them in a browser at 390 and 1280 px in both themes. The set is in course-files.json, so the saved copy has it."
   },
   "OU-20": {
    "verdict": "meets",
@@ -1303,7 +1303,7 @@
   },
   "LC-4": {
    "verdict": "meets",
-   "evidence": "manuals/pages.json records for each page where its licence was read (Numba LICENSE and docs/source/conf.py; NumPy LICENSE.txt, doc/source/license.rst and conf.py; CPython LICENSE section B, Doc/license.rst and Doc/copyright.rst) with evidence strings that the build finds in the pinned files, or it stops. The docstring files have no licence headers of their own. Numba's host page ships only if the independent licensing review clears its Stream.add_callback docstring (https://github.com/snowch-labs/gpu-python-lab/pull/68)."
+   "evidence": "manuals/pages.json records for each page where its licence was read (Numba LICENSE and docs/source/conf.py; NumPy LICENSE.txt, doc/source/license.rst and conf.py; CPython LICENSE section B, Doc/license.rst and Doc/copyright.rst) with evidence strings that the build finds in the pinned files, or it stops. The docstring files have no licence headers of their own."
   },
   "LC-5": {
    "verdict": "meets",
@@ -1323,7 +1323,7 @@
   },
   "LC-9": {
    "verdict": "meets",
-   "evidence": "pages.json left_out lists Numba's kernel.html (text that matches NVIDIA's CUDA documentation; the owner's decision of 2026-12-28, #48), intrinsics.html (does not exist), NumPy's Scalars page (an inherited CPython docstring; the owner's decision of 2026-12-28) and the front pages, each with its reason in LICENCES.md."
+   "evidence": "pages.json left_out lists Numba's kernel.html (text that matches NVIDIA's CUDA documentation; the owner's decision of 2026-12-28, #48), host.html (its driver.py docstrings follow NVIDIA's Driver API documentation in places; the owner's decision of 2026-12-31 on the rule that NVIDIA text is never copied, #68), intrinsics.html (does not exist), NumPy's Scalars page (an inherited CPython docstring; the owner's decision of 2026-12-28) and the front pages, each with its reason in LICENCES.md."
   },
   "LC-10": {
    "verdict": "meets",
@@ -1331,7 +1331,7 @@
   },
   "LC-11": {
    "verdict": "not-applicable",
-   "evidence": "manuals/ holds 14 pages, built with shared's platform/manuals (Sphinx): Numba 0.68.1 Memory Management and CUDA Host API (BSD-2-Clause), 11 NumPy 2.0.2 reference pages (BSD-3-Clause) and Python 3.12.7's math page (PSF-2.0). No page is under the GFDL, and check.py fails on one without an approval record."
+   "evidence": "manuals/ holds 13 pages, built with shared's platform/manuals (Sphinx): Numba 0.68.1 Memory Management (BSD-2-Clause), 11 NumPy 2.0.2 reference pages (BSD-3-Clause) and Python 3.12.7's math page (PSF-2.0). No page is under the GFDL, and check.py fails on one without an approval record."
   },
   "LC-13": {
    "verdict": "meets",
@@ -1339,11 +1339,11 @@
   },
   "LC-14": {
    "verdict": "meets",
-   "evidence": "manuals/ is built with shared's platform/manuals (build.sh at 5c592c3; check.py at f5872ec passes too). verify.yml runs check.py in the course job and build.sh --verify in the manuals-rebuild job."
+   "evidence": "manuals/ is built with shared's platform/manuals at the shell's revision, f5872ec (shell.json). verify.yml runs that revision's check.py in the course job, and its build.sh --verify in the manuals-rebuild job, which builds the set again from the pins and compares it file by file."
   },
   "LC-19": {
    "verdict": "not-applicable",
-   "evidence": "The course ships no page of the Linux man-pages project. manuals/ holds 14 pages, built with shared's platform/manuals (Sphinx): Numba 0.68.1 Memory Management and CUDA Host API (BSD-2-Clause), 11 NumPy 2.0.2 reference pages (BSD-3-Clause) and Python 3.12.7's math page (PSF-2.0)."
+   "evidence": "The course ships no page of the Linux man-pages project. manuals/ holds 13 pages, built with shared's platform/manuals (Sphinx): Numba 0.68.1 Memory Management (BSD-2-Clause), 11 NumPy 2.0.2 reference pages (BSD-3-Clause) and Python 3.12.7's math page (PSF-2.0)."
   },
   "LC-20": {
    "verdict": "not-applicable",
@@ -1359,7 +1359,7 @@
   },
   "LC-23": {
    "verdict": "meets",
-   "evidence": "NVIDIA's documentation is linked only and none ships. Numba's kernel.html, which holds passages that match NVIDIA's text almost word for word, is left out and stays a link (LC-9). tests/manuals.test.mjs checks that no entry links nvidia.com and that the kernel entries stay links. The course's entries are in its own words."
+   "evidence": "NVIDIA's documentation is linked only and none ships. Numba's kernel.html (passages that match NVIDIA's text almost word for word) and host.html (it needs numba/cuda/cudadrv/driver.py served whole, whose get_max_potential_block_size and get_active_blocks_per_multiprocessor docstrings follow NVIDIA's Driver API parameter text) are left out on the owner's rule that NVIDIA text is never copied, and stay links (LC-9; three independent reviews, #68). Recorded and kept: numba.cuda.managed_array's attach_global parameter on numba-memory shares one 10-word run with NVIDIA's Driver API, about 15% of its words, under the bar (manuals/LICENCES.md). tests/manuals.test.mjs checks that no entry links nvidia.com and that the kernel entries stay links. The course's entries are in its own words."
   },
   "LC-24": {
    "verdict": "meets",

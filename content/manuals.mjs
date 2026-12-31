@@ -141,8 +141,10 @@ const first = call => usedIn(call)[0] ?? units.find(unit => call.find.test(answe
 const place = unit => unit.isTask ? `the task of chapter ${unit.chapter.number}` : `lesson ${unit.number}`;
 // The pages of the manual set (manuals/index.json), by their address online. An entry whose page is here
 // opens it, at the part its link names, and leaves the link out: the page here is the version the runtime runs.
-// Numba's kernel.html is not shipped: it holds text from NVIDIA's documentation (manuals/LICENCES.md).
-const SHIPPED = {[NUMBA + 'memory.html']: 'numba-memory', [NUMBA + 'host.html']: 'numba-host',
+// Numba's kernel.html and host.html are not shipped, on the owner's rule that NVIDIA's documentation is never
+// copied: kernel.html holds passages from it, and host.html needs Numba's driver.py, whose docstrings follow it in
+// places (manuals/LICENCES.md). Their entries keep their links to the pinned 0.68.1 pages.
+const SHIPPED = {[NUMBA + 'memory.html']: 'numba-memory',
   'https://docs.python.org/3.12/library/math.html': 'python-math',
   ...Object.fromEntries(['ones', 'array', 'zeros', 'full', 'arange', 'isclose', 'concatenate', 'ndarray.size', 'ndarray.sum', 'ndarray.reshape', 'ndarray.round']
     .map(name => [`${NUMPY}generated/numpy.${name}.html`, `numpy.${name}`]))};

@@ -113,60 +113,7 @@
    "licence": {
     "spdx": "BSD-2-Clause",
     "read_from": "LICENSE at the repository root; docs/source/conf.py `copyright`",
-    "note": "Numba's documentation sources (docs/) and the Python files whose docstrings the page includes have no licence header of their own, so the repository's LICENSE covers them. Its text is the BSD 2-Clause licence (two conditions, no endorsement clause). LICENSES.third-party lists vendored code (appdirs, NetworkX, CPython, NumPy and others); none of it is in the files this page uses.",
-    "url": "https://spdx.org/licenses/BSD-2-Clause.html",
-    "evidence": [
-     [
-      "LICENSE",
-      "Copyright (c) 2012, Anaconda, Inc."
-     ],
-     [
-      "LICENSE",
-      "Redistributions of source code must retain the above copyright notice,"
-     ],
-     [
-      "docs/source/conf.py",
-      "copyright = u'2012-2020, Anaconda, Inc. and others'"
-     ]
-    ],
-    "file": "numba-LICENSE.txt"
-   },
-   "copyright": {
-    "inline_licence": true
-   }
-  },
-  {
-   "kind": "document",
-   "converter": "sphinx",
-   "id": "numba-host",
-   "repository": "numba",
-   "path": "docs/source/cuda-reference/host.rst",
-   "title": "CUDA Host API",
-   "description": "Numba CUDA reference: devices, contexts, compilation, profiling, events and streams",
-   "taken": "the page \"CUDA Host API\" of the CUDA reference, whole: docs/source/cuda-reference/host.rst with the docstrings it includes through autodoc",
-   "sphinx": {
-    "conf": "numba",
-    "autodoc_files": [
-     "numba/cuda/api.py",
-     "numba/cuda/device_init.py",
-     "numba/cuda/cudadrv/devices.py",
-     "numba/cuda/cudadrv/driver.py",
-     "numba/cuda/cudadrv/runtime.py",
-     "numba/cuda/compiler.py"
-    ],
-    "uses": [
-     "docs/source/conf.py (the course's configuration runs it: the text of the cuda-deprecated directive)"
-    ]
-   },
-   "attribution": {
-    "title": "Numba documentation, release 0.68.1",
-    "authors": "Anaconda, Inc. and others (docs/source/conf.py)",
-    "copyright": "Copyright (c) 2012, Anaconda, Inc. (LICENSE); documentation: 2012-2020, Anaconda, Inc. and others (docs/source/conf.py)"
-   },
-   "licence": {
-    "spdx": "BSD-2-Clause",
-    "read_from": "LICENSE at the repository root; docs/source/conf.py `copyright`",
-    "note": "Numba's documentation sources (docs/) and the Python files whose docstrings the page includes have no licence header of their own, so the repository's LICENSE covers them. Its text is the BSD 2-Clause licence (two conditions, no endorsement clause). LICENSES.third-party lists vendored code (appdirs, NetworkX, CPython, NumPy and others); none of it is in the files this page uses.",
+    "note": "Numba's documentation sources (docs/) and the Python files whose docstrings the page includes have no licence header of their own, so the repository's LICENSE covers them. Its text is the BSD 2-Clause licence (two conditions, no endorsement clause). LICENSES.third-party lists vendored code (appdirs, NetworkX, CPython, NumPy and others); none of it is in the files this page uses. Record (2026-12-31): the attach_global parameter of numba.cuda.managed_array (numba/cuda/api.py) shares one 10-word run with NVIDIA's Driver API memory documentation, about 15% of that docstring's words. It is kept: it is under the bar the course uses for NVIDIA text (gpu-python-lab#68).",
     "url": "https://spdx.org/licenses/BSD-2-Clause.html",
     "evidence": [
      [
@@ -801,6 +748,10 @@
   {
    "name": "Numba 0.68.1 cuda-reference/kernel.html (docs/source/cuda-reference/kernel.rst)",
    "reason": "Holds passages that match NVIDIA's CUDA documentation almost word for word: numba.cuda.activemask (50 words, CUDA C++ Programming Guide, Warp Vote Functions, __activemask), numba.cuda.ffs (21 words, CUDA Math API, __ffs) and numba.cuda.nanosleep (one sentence, PTX ISA, nanosleep). NVIDIA's documentation is link-only, and a page ships whole or not at all. The owner decided on 2026-12-28 that this page stays a link (gpu-python-lab#48)."
+  },
+  {
+   "name": "Numba 0.68.1 cuda-reference/host.html (docs/source/cuda-reference/host.rst)",
+   "reason": "Left out on the owner's rule that NVIDIA's documentation is never copied, not because of legal risk (owner's decision of 2026-12-31, after three independent reviews, gpu-python-lab#68). The page needs numba/cuda/cudadrv/driver.py committed whole and unmodified (LC-5, LC-7). Two of that file's docstrings follow NVIDIA's CUDA Driver API documentation line by line in their parameter text: get_max_potential_block_size (a 17-word run, about 59% of its words in shared runs) and get_active_blocks_per_multiprocessor (an 11-word run, about 86%). The text is the same in every Numba release since 0.22.0. The 9 entries on this page keep their own words and their link to the pinned 0.68.1 page."
   },
   {
    "name": "Numba 0.68.1 cuda-reference/intrinsics.html",

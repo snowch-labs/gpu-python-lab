@@ -22,9 +22,13 @@ test('every page of the set is opened by an entry', () => {
   const used = new Set(REFERENCE.calls.map(call => call.page));
   for (const id of pages.keys()) assert.ok(used.has(id), id);
 });
-test('NVIDIA\'s documentation and Numba\'s kernel page stay links', () => {
+test('NVIDIA\'s documentation and Numba\'s kernel and host pages stay links', () => {
   for (const call of REFERENCE.calls) if (call.docs) assert.doesNotMatch(call.docs, /nvidia\.com/, call.id);
   assert.ok(REFERENCE.calls.filter(call => call.docs?.includes('/cuda-reference/kernel.html#')).length >= 12);
   assert.ok(!REFERENCE.calls.some(call => call.docs?.includes('intrinsics.html')), 'Numba has no intrinsics.html');
+  // host.html is left out too: it needs Numba's driver.py, whose docstrings follow NVIDIA's text in places.
+  assert.equal(REFERENCE.calls.filter(call => call.docs?.includes('/cuda-reference/host.html')).length, 9);
+  assert.ok(!pages.has('numba-host'));
+  assert.ok(!Object.keys(JSON.parse(read('checksums.json')).sha256).some(name => name.endsWith('cudadrv/driver.py')), 'driver.py is not served');
   assert.match(read('LICENCES.md'), /kernel\.html/);
 });
