@@ -1,0 +1,818 @@
+{
+ "converted_on": "2026-12-31",
+ "course": {
+  "name": "GPU Programming in Python",
+  "url": "https://github.com/snowch-labs/gpu-python-lab"
+ },
+ "repositories": {
+  "numba": {
+   "title": "Numba",
+   "version": "0.68.1"
+  },
+  "numpy": {
+   "title": "NumPy",
+   "version": "2.0.2"
+  },
+  "cpython": {
+   "title": "Python",
+   "version": "3.12.7"
+  }
+ },
+ "licences": {
+  "BSD-2-Clause": {
+   "name": "BSD 2-Clause \"Simplified\" License",
+   "file": "numba-LICENSE.txt",
+   "from": "git:numba:LICENSE",
+   "url": "https://spdx.org/licenses/BSD-2-Clause.html"
+  },
+  "BSD-3-Clause": {
+   "name": "BSD 3-Clause \"New\" or \"Revised\" License",
+   "file": "numpy-LICENSE.txt",
+   "from": "git:numpy:LICENSE.txt",
+   "url": "https://spdx.org/licenses/BSD-3-Clause.html"
+  },
+  "PSF-2.0": {
+   "name": "Python Software Foundation License 2.0 (with CPython's whole LICENSE file: the BeOpen, CNRI and CWI agreements and the Zero-Clause BSD licence for code in the documentation)",
+   "file": "cpython-LICENSE.txt",
+   "from": "git:cpython:LICENSE",
+   "url": "https://spdx.org/licenses/PSF-2.0.html"
+  }
+ },
+ "licence_files": {
+  "numba-LICENSE.txt": "git:numba:LICENSE",
+  "numpy-LICENSE.txt": "git:numpy:LICENSE.txt",
+  "cpython-LICENSE.txt": "git:cpython:LICENSE"
+ },
+ "sphinx_builds": {
+  "numba": {
+   "repository": "numba",
+   "docs_dir": "docs/source",
+   "conf_file": "sphinx/numba-conf.py",
+   "python": "3.12.7",
+   "packages": {
+    "numba": "0.68.1",
+    "numpy": "2.0.2",
+    "sphinx": "5.3.0",
+    "docutils": "0.16",
+    "numpydoc": "1.5.0"
+   },
+   "must_not_install": [
+    "numba-cuda"
+   ],
+   "upstream_pins": "docs/environment.yml pins docutils==0.16 only; Sphinx, numpydoc and sphinx_rtd_theme are not pinned (sphinx_rtd_theme>=0.5.1). Read the Docs builds it (.readthedocs.yml)."
+  },
+  "numpy": {
+   "repository": "numpy",
+   "docs_dir": "doc/source",
+   "conf_file": "sphinx/numpy-conf.py",
+   "python": "3.12.7",
+   "packages": {
+    "numpy": "2.0.2",
+    "sphinx": "7.2.6",
+    "numpydoc": "1.4.0"
+   },
+   "upstream_pins": "requirements/doc_requirements.txt: sphinx==7.2.6, numpydoc==1.4, pydata-sphinx-theme>=0.15.2 and unpinned others"
+  },
+  "cpython": {
+   "repository": "cpython",
+   "docs_dir": "Doc",
+   "conf_file": "sphinx/cpython-conf.py",
+   "python": "3.12.7",
+   "packages": {
+    "sphinx": "8.0.2",
+    "docutils": "0.21.2"
+   },
+   "upstream_pins": "Doc/requirements.txt: sphinx~=8.0.0, with Doc/constraints.txt"
+  }
+ },
+ "pages": [
+  {
+   "kind": "document",
+   "converter": "sphinx",
+   "id": "numba-cuda-memory",
+   "repository": "numba",
+   "path": "docs/source/cuda-reference/memory.rst",
+   "title": "Memory Management",
+   "description": "Numba CUDA reference: to_device, device arrays and their copy methods",
+   "taken": "the page \"Memory Management\" of the CUDA reference, whole: docs/source/cuda-reference/memory.rst with the docstrings it includes through autodoc",
+   "sphinx": {
+    "conf": "numba",
+    "autodoc_files": [
+     "numba/cuda/api.py",
+     "numba/cuda/cudadrv/devicearray.py"
+    ],
+    "uses": [
+     "docs/source/conf.py (the course's configuration runs it: the text of the cuda-deprecated directive)"
+    ]
+   },
+   "attribution": {
+    "title": "Numba documentation, release 0.68.1",
+    "authors": "Anaconda, Inc. and others (docs/source/conf.py)",
+    "copyright": "Copyright (c) 2012, Anaconda, Inc. (LICENSE); documentation: 2012-2020, Anaconda, Inc. and others (docs/source/conf.py)"
+   },
+   "licence": {
+    "spdx": "BSD-2-Clause",
+    "read_from": "LICENSE at the repository root; docs/source/conf.py `copyright`",
+    "note": "Numba's documentation sources (docs/) and the Python files whose docstrings the page includes have no licence header of their own, so the repository's LICENSE covers them. Its text is the BSD 2-Clause licence (two conditions, no endorsement clause). LICENSES.third-party lists vendored code (appdirs, NetworkX, CPython, NumPy and others); none of it is in the files this page uses.",
+    "url": "https://spdx.org/licenses/BSD-2-Clause.html",
+    "evidence": [
+     [
+      "LICENSE",
+      "Copyright (c) 2012, Anaconda, Inc."
+     ],
+     [
+      "LICENSE",
+      "Redistributions of source code must retain the above copyright notice,"
+     ],
+     [
+      "docs/source/conf.py",
+      "copyright = u'2012-2020, Anaconda, Inc. and others'"
+     ]
+    ],
+    "file": "numba-LICENSE.txt"
+   },
+   "copyright": {
+    "inline_licence": true
+   }
+  },
+  {
+   "kind": "document",
+   "converter": "sphinx",
+   "id": "numba-cuda-host",
+   "repository": "numba",
+   "path": "docs/source/cuda-reference/host.rst",
+   "title": "CUDA Host API",
+   "description": "Numba CUDA reference: devices, contexts, compilation, profiling, events and streams",
+   "taken": "the page \"CUDA Host API\" of the CUDA reference, whole: docs/source/cuda-reference/host.rst with the docstrings it includes through autodoc",
+   "sphinx": {
+    "conf": "numba",
+    "autodoc_files": [
+     "numba/cuda/api.py",
+     "numba/cuda/device_init.py",
+     "numba/cuda/cudadrv/devices.py",
+     "numba/cuda/cudadrv/driver.py",
+     "numba/cuda/cudadrv/runtime.py",
+     "numba/cuda/compiler.py"
+    ],
+    "uses": [
+     "docs/source/conf.py (the course's configuration runs it: the text of the cuda-deprecated directive)"
+    ]
+   },
+   "attribution": {
+    "title": "Numba documentation, release 0.68.1",
+    "authors": "Anaconda, Inc. and others (docs/source/conf.py)",
+    "copyright": "Copyright (c) 2012, Anaconda, Inc. (LICENSE); documentation: 2012-2020, Anaconda, Inc. and others (docs/source/conf.py)"
+   },
+   "licence": {
+    "spdx": "BSD-2-Clause",
+    "read_from": "LICENSE at the repository root; docs/source/conf.py `copyright`",
+    "note": "Numba's documentation sources (docs/) and the Python files whose docstrings the page includes have no licence header of their own, so the repository's LICENSE covers them. Its text is the BSD 2-Clause licence (two conditions, no endorsement clause). LICENSES.third-party lists vendored code (appdirs, NetworkX, CPython, NumPy and others); none of it is in the files this page uses.",
+    "url": "https://spdx.org/licenses/BSD-2-Clause.html",
+    "evidence": [
+     [
+      "LICENSE",
+      "Copyright (c) 2012, Anaconda, Inc."
+     ],
+     [
+      "LICENSE",
+      "Redistributions of source code must retain the above copyright notice,"
+     ],
+     [
+      "docs/source/conf.py",
+      "copyright = u'2012-2020, Anaconda, Inc. and others'"
+     ]
+    ],
+    "file": "numba-LICENSE.txt"
+   },
+   "copyright": {
+    "inline_licence": true
+   }
+  },
+  {
+   "kind": "document",
+   "converter": "sphinx",
+   "id": "numpy.ones",
+   "repository": "numpy",
+   "path": "numpy/_core/numeric.py",
+   "title": "numpy.ones",
+   "description": "NumPy reference page for numpy.ones",
+   "taken": "the reference page numpy.ones, whole: the autosummary page that doc/source/reference/routines.array-creation.rst generates from doc/source/_templates/autosummary/base.rst, with the docstring of numpy.ones from numpy/_core/numeric.py",
+   "sphinx": {
+    "conf": "numpy",
+    "autosummary": "numpy.ones",
+    "template": "doc/source/_templates/autosummary/base.rst",
+    "autodoc_files": [
+     "numpy/_core/numeric.py",
+     "numpy/_core/overrides.py"
+    ],
+    "uses": [
+     "doc/source/conf.py (the course's configuration runs it: NumPy's settings and its scalar-name step)"
+    ]
+   },
+   "attribution": {
+    "title": "NumPy reference, release 2.0.2",
+    "authors": "NumPy Developers",
+    "copyright": "Copyright (c) 2005-2024, NumPy Developers. (LICENSE.txt); documentation: 2008-2024, NumPy Developers (doc/source/conf.py)"
+   },
+   "licence": {
+    "spdx": "BSD-3-Clause",
+    "read_from": "LICENSE.txt at the repository root; doc/source/license.rst includes it; doc/source/conf.py `copyright`",
+    "note": "NumPy's documentation (doc/source/license.rst) is the repository's LICENSE.txt, included literally. The docstring files have no header of their own. LICENSES_bundled.txt lists the bundled exceptions (lapack-lite, dragon4, libdivide, Meson, spin and others); none is a file this page uses.",
+    "url": "https://spdx.org/licenses/BSD-3-Clause.html",
+    "evidence": [
+     [
+      "LICENSE.txt",
+      "Copyright (c) 2005-2024, NumPy Developers."
+     ],
+     [
+      "LICENSE.txt",
+      "Neither the name of the NumPy Developers nor the names of any"
+     ],
+     [
+      "doc/source/conf.py",
+      "copyright = '2008-2024, NumPy Developers'"
+     ]
+    ],
+    "file": "numpy-LICENSE.txt"
+   },
+   "copyright": {
+    "inline_licence": true
+   }
+  },
+  {
+   "kind": "document",
+   "converter": "sphinx",
+   "id": "numpy.array",
+   "repository": "numpy",
+   "path": "numpy/_core/_add_newdocs.py",
+   "title": "numpy.array",
+   "description": "NumPy reference page for numpy.array",
+   "taken": "the reference page numpy.array, whole: the autosummary page that doc/source/reference/routines.array-creation.rst generates from doc/source/_templates/autosummary/base.rst, with the docstring of numpy.array from numpy/_core/_add_newdocs.py",
+   "sphinx": {
+    "conf": "numpy",
+    "autosummary": "numpy.array",
+    "template": "doc/source/_templates/autosummary/base.rst",
+    "autodoc_files": [
+     "numpy/_core/_add_newdocs.py",
+     "numpy/_core/overrides.py"
+    ],
+    "uses": [
+     "doc/source/conf.py (the course's configuration runs it: NumPy's settings and its scalar-name step)"
+    ]
+   },
+   "attribution": {
+    "title": "NumPy reference, release 2.0.2",
+    "authors": "NumPy Developers",
+    "copyright": "Copyright (c) 2005-2024, NumPy Developers. (LICENSE.txt); documentation: 2008-2024, NumPy Developers (doc/source/conf.py)"
+   },
+   "licence": {
+    "spdx": "BSD-3-Clause",
+    "read_from": "LICENSE.txt at the repository root; doc/source/license.rst includes it; doc/source/conf.py `copyright`",
+    "note": "NumPy's documentation (doc/source/license.rst) is the repository's LICENSE.txt, included literally. The docstring files have no header of their own. LICENSES_bundled.txt lists the bundled exceptions (lapack-lite, dragon4, libdivide, Meson, spin and others); none is a file this page uses.",
+    "url": "https://spdx.org/licenses/BSD-3-Clause.html",
+    "evidence": [
+     [
+      "LICENSE.txt",
+      "Copyright (c) 2005-2024, NumPy Developers."
+     ],
+     [
+      "LICENSE.txt",
+      "Neither the name of the NumPy Developers nor the names of any"
+     ],
+     [
+      "doc/source/conf.py",
+      "copyright = '2008-2024, NumPy Developers'"
+     ]
+    ],
+    "file": "numpy-LICENSE.txt"
+   },
+   "copyright": {
+    "inline_licence": true
+   }
+  },
+  {
+   "kind": "document",
+   "converter": "sphinx",
+   "id": "numpy.zeros",
+   "repository": "numpy",
+   "path": "numpy/_core/_add_newdocs.py",
+   "title": "numpy.zeros",
+   "description": "NumPy reference page for numpy.zeros",
+   "taken": "the reference page numpy.zeros, whole: the autosummary page that doc/source/reference/routines.array-creation.rst generates from doc/source/_templates/autosummary/base.rst, with the docstring of numpy.zeros from numpy/_core/_add_newdocs.py",
+   "sphinx": {
+    "conf": "numpy",
+    "autosummary": "numpy.zeros",
+    "template": "doc/source/_templates/autosummary/base.rst",
+    "autodoc_files": [
+     "numpy/_core/_add_newdocs.py",
+     "numpy/_core/overrides.py"
+    ],
+    "uses": [
+     "doc/source/conf.py (the course's configuration runs it: NumPy's settings and its scalar-name step)"
+    ]
+   },
+   "attribution": {
+    "title": "NumPy reference, release 2.0.2",
+    "authors": "NumPy Developers",
+    "copyright": "Copyright (c) 2005-2024, NumPy Developers. (LICENSE.txt); documentation: 2008-2024, NumPy Developers (doc/source/conf.py)"
+   },
+   "licence": {
+    "spdx": "BSD-3-Clause",
+    "read_from": "LICENSE.txt at the repository root; doc/source/license.rst includes it; doc/source/conf.py `copyright`",
+    "note": "NumPy's documentation (doc/source/license.rst) is the repository's LICENSE.txt, included literally. The docstring files have no header of their own. LICENSES_bundled.txt lists the bundled exceptions (lapack-lite, dragon4, libdivide, Meson, spin and others); none is a file this page uses.",
+    "url": "https://spdx.org/licenses/BSD-3-Clause.html",
+    "evidence": [
+     [
+      "LICENSE.txt",
+      "Copyright (c) 2005-2024, NumPy Developers."
+     ],
+     [
+      "LICENSE.txt",
+      "Neither the name of the NumPy Developers nor the names of any"
+     ],
+     [
+      "doc/source/conf.py",
+      "copyright = '2008-2024, NumPy Developers'"
+     ]
+    ],
+    "file": "numpy-LICENSE.txt"
+   },
+   "copyright": {
+    "inline_licence": true
+   }
+  },
+  {
+   "kind": "document",
+   "converter": "sphinx",
+   "id": "numpy.full",
+   "repository": "numpy",
+   "path": "numpy/_core/numeric.py",
+   "title": "numpy.full",
+   "description": "NumPy reference page for numpy.full",
+   "taken": "the reference page numpy.full, whole: the autosummary page that doc/source/reference/routines.array-creation.rst generates from doc/source/_templates/autosummary/base.rst, with the docstring of numpy.full from numpy/_core/numeric.py",
+   "sphinx": {
+    "conf": "numpy",
+    "autosummary": "numpy.full",
+    "template": "doc/source/_templates/autosummary/base.rst",
+    "autodoc_files": [
+     "numpy/_core/numeric.py",
+     "numpy/_core/overrides.py"
+    ],
+    "uses": [
+     "doc/source/conf.py (the course's configuration runs it: NumPy's settings and its scalar-name step)"
+    ]
+   },
+   "attribution": {
+    "title": "NumPy reference, release 2.0.2",
+    "authors": "NumPy Developers",
+    "copyright": "Copyright (c) 2005-2024, NumPy Developers. (LICENSE.txt); documentation: 2008-2024, NumPy Developers (doc/source/conf.py)"
+   },
+   "licence": {
+    "spdx": "BSD-3-Clause",
+    "read_from": "LICENSE.txt at the repository root; doc/source/license.rst includes it; doc/source/conf.py `copyright`",
+    "note": "NumPy's documentation (doc/source/license.rst) is the repository's LICENSE.txt, included literally. The docstring files have no header of their own. LICENSES_bundled.txt lists the bundled exceptions (lapack-lite, dragon4, libdivide, Meson, spin and others); none is a file this page uses.",
+    "url": "https://spdx.org/licenses/BSD-3-Clause.html",
+    "evidence": [
+     [
+      "LICENSE.txt",
+      "Copyright (c) 2005-2024, NumPy Developers."
+     ],
+     [
+      "LICENSE.txt",
+      "Neither the name of the NumPy Developers nor the names of any"
+     ],
+     [
+      "doc/source/conf.py",
+      "copyright = '2008-2024, NumPy Developers'"
+     ]
+    ],
+    "file": "numpy-LICENSE.txt"
+   },
+   "copyright": {
+    "inline_licence": true
+   }
+  },
+  {
+   "kind": "document",
+   "converter": "sphinx",
+   "id": "numpy.arange",
+   "repository": "numpy",
+   "path": "numpy/_core/_add_newdocs.py",
+   "title": "numpy.arange",
+   "description": "NumPy reference page for numpy.arange",
+   "taken": "the reference page numpy.arange, whole: the autosummary page that doc/source/reference/routines.array-creation.rst generates from doc/source/_templates/autosummary/base.rst, with the docstring of numpy.arange from numpy/_core/_add_newdocs.py",
+   "sphinx": {
+    "conf": "numpy",
+    "autosummary": "numpy.arange",
+    "template": "doc/source/_templates/autosummary/base.rst",
+    "autodoc_files": [
+     "numpy/_core/_add_newdocs.py",
+     "numpy/_core/overrides.py"
+    ],
+    "uses": [
+     "doc/source/conf.py (the course's configuration runs it: NumPy's settings and its scalar-name step)"
+    ]
+   },
+   "attribution": {
+    "title": "NumPy reference, release 2.0.2",
+    "authors": "NumPy Developers",
+    "copyright": "Copyright (c) 2005-2024, NumPy Developers. (LICENSE.txt); documentation: 2008-2024, NumPy Developers (doc/source/conf.py)"
+   },
+   "licence": {
+    "spdx": "BSD-3-Clause",
+    "read_from": "LICENSE.txt at the repository root; doc/source/license.rst includes it; doc/source/conf.py `copyright`",
+    "note": "NumPy's documentation (doc/source/license.rst) is the repository's LICENSE.txt, included literally. The docstring files have no header of their own. LICENSES_bundled.txt lists the bundled exceptions (lapack-lite, dragon4, libdivide, Meson, spin and others); none is a file this page uses.",
+    "url": "https://spdx.org/licenses/BSD-3-Clause.html",
+    "evidence": [
+     [
+      "LICENSE.txt",
+      "Copyright (c) 2005-2024, NumPy Developers."
+     ],
+     [
+      "LICENSE.txt",
+      "Neither the name of the NumPy Developers nor the names of any"
+     ],
+     [
+      "doc/source/conf.py",
+      "copyright = '2008-2024, NumPy Developers'"
+     ]
+    ],
+    "file": "numpy-LICENSE.txt"
+   },
+   "copyright": {
+    "inline_licence": true
+   }
+  },
+  {
+   "kind": "document",
+   "converter": "sphinx",
+   "id": "numpy.isclose",
+   "repository": "numpy",
+   "path": "numpy/_core/numeric.py",
+   "title": "numpy.isclose",
+   "description": "NumPy reference page for numpy.isclose",
+   "taken": "the reference page numpy.isclose, whole: the autosummary page that doc/source/reference/routines.logic.rst generates from doc/source/_templates/autosummary/base.rst, with the docstring of numpy.isclose from numpy/_core/numeric.py",
+   "sphinx": {
+    "conf": "numpy",
+    "autosummary": "numpy.isclose",
+    "template": "doc/source/_templates/autosummary/base.rst",
+    "autodoc_files": [
+     "numpy/_core/numeric.py"
+    ],
+    "uses": [
+     "doc/source/conf.py (the course's configuration runs it: NumPy's settings and its scalar-name step)"
+    ]
+   },
+   "attribution": {
+    "title": "NumPy reference, release 2.0.2",
+    "authors": "NumPy Developers",
+    "copyright": "Copyright (c) 2005-2024, NumPy Developers. (LICENSE.txt); documentation: 2008-2024, NumPy Developers (doc/source/conf.py)"
+   },
+   "licence": {
+    "spdx": "BSD-3-Clause",
+    "read_from": "LICENSE.txt at the repository root; doc/source/license.rst includes it; doc/source/conf.py `copyright`",
+    "note": "NumPy's documentation (doc/source/license.rst) is the repository's LICENSE.txt, included literally. The docstring files have no header of their own. LICENSES_bundled.txt lists the bundled exceptions (lapack-lite, dragon4, libdivide, Meson, spin and others); none is a file this page uses.",
+    "url": "https://spdx.org/licenses/BSD-3-Clause.html",
+    "evidence": [
+     [
+      "LICENSE.txt",
+      "Copyright (c) 2005-2024, NumPy Developers."
+     ],
+     [
+      "LICENSE.txt",
+      "Neither the name of the NumPy Developers nor the names of any"
+     ],
+     [
+      "doc/source/conf.py",
+      "copyright = '2008-2024, NumPy Developers'"
+     ]
+    ],
+    "file": "numpy-LICENSE.txt"
+   },
+   "copyright": {
+    "inline_licence": true
+   }
+  },
+  {
+   "kind": "document",
+   "converter": "sphinx",
+   "id": "numpy.concatenate",
+   "repository": "numpy",
+   "path": "numpy/_core/multiarray.py",
+   "title": "numpy.concatenate",
+   "description": "NumPy reference page for numpy.concatenate",
+   "taken": "the reference page numpy.concatenate, whole: the autosummary page that doc/source/reference/routines.array-manipulation.rst generates from doc/source/_templates/autosummary/base.rst, with the docstring of numpy.concatenate from numpy/_core/multiarray.py",
+   "sphinx": {
+    "conf": "numpy",
+    "autosummary": "numpy.concatenate",
+    "template": "doc/source/_templates/autosummary/base.rst",
+    "autodoc_files": [
+     "numpy/_core/multiarray.py"
+    ],
+    "uses": [
+     "doc/source/conf.py (the course's configuration runs it: NumPy's settings and its scalar-name step)"
+    ]
+   },
+   "attribution": {
+    "title": "NumPy reference, release 2.0.2",
+    "authors": "NumPy Developers",
+    "copyright": "Copyright (c) 2005-2024, NumPy Developers. (LICENSE.txt); documentation: 2008-2024, NumPy Developers (doc/source/conf.py)"
+   },
+   "licence": {
+    "spdx": "BSD-3-Clause",
+    "read_from": "LICENSE.txt at the repository root; doc/source/license.rst includes it; doc/source/conf.py `copyright`",
+    "note": "NumPy's documentation (doc/source/license.rst) is the repository's LICENSE.txt, included literally. The docstring files have no header of their own. LICENSES_bundled.txt lists the bundled exceptions (lapack-lite, dragon4, libdivide, Meson, spin and others); none is a file this page uses.",
+    "url": "https://spdx.org/licenses/BSD-3-Clause.html",
+    "evidence": [
+     [
+      "LICENSE.txt",
+      "Copyright (c) 2005-2024, NumPy Developers."
+     ],
+     [
+      "LICENSE.txt",
+      "Neither the name of the NumPy Developers nor the names of any"
+     ],
+     [
+      "doc/source/conf.py",
+      "copyright = '2008-2024, NumPy Developers'"
+     ]
+    ],
+    "file": "numpy-LICENSE.txt"
+   },
+   "copyright": {
+    "inline_licence": true
+   }
+  },
+  {
+   "kind": "document",
+   "converter": "sphinx",
+   "id": "numpy.ndarray.size",
+   "repository": "numpy",
+   "path": "numpy/_core/_add_newdocs.py",
+   "title": "numpy.ndarray.size",
+   "description": "NumPy reference page for numpy.ndarray.size",
+   "taken": "the reference page numpy.ndarray.size, whole: the autosummary page that doc/source/reference/arrays.ndarray.rst generates from doc/source/_templates/autosummary/attribute.rst, with the docstring of numpy.ndarray.size from numpy/_core/_add_newdocs.py",
+   "sphinx": {
+    "conf": "numpy",
+    "autosummary": "numpy.ndarray.size",
+    "template": "doc/source/_templates/autosummary/attribute.rst",
+    "autodoc_files": [
+     "numpy/_core/_add_newdocs.py"
+    ],
+    "uses": [
+     "doc/source/conf.py (the course's configuration runs it: NumPy's settings and its scalar-name step)"
+    ]
+   },
+   "attribution": {
+    "title": "NumPy reference, release 2.0.2",
+    "authors": "NumPy Developers",
+    "copyright": "Copyright (c) 2005-2024, NumPy Developers. (LICENSE.txt); documentation: 2008-2024, NumPy Developers (doc/source/conf.py)"
+   },
+   "licence": {
+    "spdx": "BSD-3-Clause",
+    "read_from": "LICENSE.txt at the repository root; doc/source/license.rst includes it; doc/source/conf.py `copyright`",
+    "note": "NumPy's documentation (doc/source/license.rst) is the repository's LICENSE.txt, included literally. The docstring files have no header of their own. LICENSES_bundled.txt lists the bundled exceptions (lapack-lite, dragon4, libdivide, Meson, spin and others); none is a file this page uses.",
+    "url": "https://spdx.org/licenses/BSD-3-Clause.html",
+    "evidence": [
+     [
+      "LICENSE.txt",
+      "Copyright (c) 2005-2024, NumPy Developers."
+     ],
+     [
+      "LICENSE.txt",
+      "Neither the name of the NumPy Developers nor the names of any"
+     ],
+     [
+      "doc/source/conf.py",
+      "copyright = '2008-2024, NumPy Developers'"
+     ]
+    ],
+    "file": "numpy-LICENSE.txt"
+   },
+   "copyright": {
+    "inline_licence": true
+   }
+  },
+  {
+   "kind": "document",
+   "converter": "sphinx",
+   "id": "numpy.ndarray.sum",
+   "repository": "numpy",
+   "path": "numpy/_core/_add_newdocs.py",
+   "title": "numpy.ndarray.sum",
+   "description": "NumPy reference page for numpy.ndarray.sum",
+   "taken": "the reference page numpy.ndarray.sum, whole: the autosummary page that doc/source/reference/arrays.ndarray.rst generates from doc/source/_templates/autosummary/method.rst, with the docstring of numpy.ndarray.sum from numpy/_core/_add_newdocs.py",
+   "sphinx": {
+    "conf": "numpy",
+    "autosummary": "numpy.ndarray.sum",
+    "template": "doc/source/_templates/autosummary/method.rst",
+    "autodoc_files": [
+     "numpy/_core/_add_newdocs.py"
+    ],
+    "uses": [
+     "doc/source/conf.py (the course's configuration runs it: NumPy's settings and its scalar-name step)"
+    ]
+   },
+   "attribution": {
+    "title": "NumPy reference, release 2.0.2",
+    "authors": "NumPy Developers",
+    "copyright": "Copyright (c) 2005-2024, NumPy Developers. (LICENSE.txt); documentation: 2008-2024, NumPy Developers (doc/source/conf.py)"
+   },
+   "licence": {
+    "spdx": "BSD-3-Clause",
+    "read_from": "LICENSE.txt at the repository root; doc/source/license.rst includes it; doc/source/conf.py `copyright`",
+    "note": "NumPy's documentation (doc/source/license.rst) is the repository's LICENSE.txt, included literally. The docstring files have no header of their own. LICENSES_bundled.txt lists the bundled exceptions (lapack-lite, dragon4, libdivide, Meson, spin and others); none is a file this page uses.",
+    "url": "https://spdx.org/licenses/BSD-3-Clause.html",
+    "evidence": [
+     [
+      "LICENSE.txt",
+      "Copyright (c) 2005-2024, NumPy Developers."
+     ],
+     [
+      "LICENSE.txt",
+      "Neither the name of the NumPy Developers nor the names of any"
+     ],
+     [
+      "doc/source/conf.py",
+      "copyright = '2008-2024, NumPy Developers'"
+     ]
+    ],
+    "file": "numpy-LICENSE.txt"
+   },
+   "copyright": {
+    "inline_licence": true
+   }
+  },
+  {
+   "kind": "document",
+   "converter": "sphinx",
+   "id": "numpy.ndarray.reshape",
+   "repository": "numpy",
+   "path": "numpy/_core/_add_newdocs.py",
+   "title": "numpy.ndarray.reshape",
+   "description": "NumPy reference page for numpy.ndarray.reshape",
+   "taken": "the reference page numpy.ndarray.reshape, whole: the autosummary page that doc/source/reference/arrays.ndarray.rst generates from doc/source/_templates/autosummary/method.rst, with the docstring of numpy.ndarray.reshape from numpy/_core/_add_newdocs.py",
+   "sphinx": {
+    "conf": "numpy",
+    "autosummary": "numpy.ndarray.reshape",
+    "template": "doc/source/_templates/autosummary/method.rst",
+    "autodoc_files": [
+     "numpy/_core/_add_newdocs.py"
+    ],
+    "uses": [
+     "doc/source/conf.py (the course's configuration runs it: NumPy's settings and its scalar-name step)"
+    ]
+   },
+   "attribution": {
+    "title": "NumPy reference, release 2.0.2",
+    "authors": "NumPy Developers",
+    "copyright": "Copyright (c) 2005-2024, NumPy Developers. (LICENSE.txt); documentation: 2008-2024, NumPy Developers (doc/source/conf.py)"
+   },
+   "licence": {
+    "spdx": "BSD-3-Clause",
+    "read_from": "LICENSE.txt at the repository root; doc/source/license.rst includes it; doc/source/conf.py `copyright`",
+    "note": "NumPy's documentation (doc/source/license.rst) is the repository's LICENSE.txt, included literally. The docstring files have no header of their own. LICENSES_bundled.txt lists the bundled exceptions (lapack-lite, dragon4, libdivide, Meson, spin and others); none is a file this page uses.",
+    "url": "https://spdx.org/licenses/BSD-3-Clause.html",
+    "evidence": [
+     [
+      "LICENSE.txt",
+      "Copyright (c) 2005-2024, NumPy Developers."
+     ],
+     [
+      "LICENSE.txt",
+      "Neither the name of the NumPy Developers nor the names of any"
+     ],
+     [
+      "doc/source/conf.py",
+      "copyright = '2008-2024, NumPy Developers'"
+     ]
+    ],
+    "file": "numpy-LICENSE.txt"
+   },
+   "copyright": {
+    "inline_licence": true
+   }
+  },
+  {
+   "kind": "document",
+   "converter": "sphinx",
+   "id": "numpy.ndarray.round",
+   "repository": "numpy",
+   "path": "numpy/_core/_add_newdocs.py",
+   "title": "numpy.ndarray.round",
+   "description": "NumPy reference page for numpy.ndarray.round",
+   "taken": "the reference page numpy.ndarray.round, whole: the autosummary page that doc/source/reference/arrays.ndarray.rst generates from doc/source/_templates/autosummary/method.rst, with the docstring of numpy.ndarray.round from numpy/_core/_add_newdocs.py",
+   "sphinx": {
+    "conf": "numpy",
+    "autosummary": "numpy.ndarray.round",
+    "template": "doc/source/_templates/autosummary/method.rst",
+    "autodoc_files": [
+     "numpy/_core/_add_newdocs.py"
+    ],
+    "uses": [
+     "doc/source/conf.py (the course's configuration runs it: NumPy's settings and its scalar-name step)"
+    ]
+   },
+   "attribution": {
+    "title": "NumPy reference, release 2.0.2",
+    "authors": "NumPy Developers",
+    "copyright": "Copyright (c) 2005-2024, NumPy Developers. (LICENSE.txt); documentation: 2008-2024, NumPy Developers (doc/source/conf.py)"
+   },
+   "licence": {
+    "spdx": "BSD-3-Clause",
+    "read_from": "LICENSE.txt at the repository root; doc/source/license.rst includes it; doc/source/conf.py `copyright`",
+    "note": "NumPy's documentation (doc/source/license.rst) is the repository's LICENSE.txt, included literally. The docstring files have no header of their own. LICENSES_bundled.txt lists the bundled exceptions (lapack-lite, dragon4, libdivide, Meson, spin and others); none is a file this page uses.",
+    "url": "https://spdx.org/licenses/BSD-3-Clause.html",
+    "evidence": [
+     [
+      "LICENSE.txt",
+      "Copyright (c) 2005-2024, NumPy Developers."
+     ],
+     [
+      "LICENSE.txt",
+      "Neither the name of the NumPy Developers nor the names of any"
+     ],
+     [
+      "doc/source/conf.py",
+      "copyright = '2008-2024, NumPy Developers'"
+     ]
+    ],
+    "file": "numpy-LICENSE.txt"
+   },
+   "copyright": {
+    "inline_licence": true
+   }
+  },
+  {
+   "kind": "document",
+   "converter": "sphinx",
+   "id": "python-math",
+   "repository": "cpython",
+   "path": "Doc/library/math.rst",
+   "title": "math — Mathematical functions",
+   "description": "The Python Standard Library: the math module, including math.exp",
+   "taken": "the page \"math — Mathematical functions\" of the Library Reference, whole: Doc/library/math.rst",
+   "sphinx": {
+    "conf": "cpython",
+    "uses": [
+     "Doc/tools/extensions/pyspecific.py (CPython's Sphinx extension: the impl-detail directive and its label 'CPython implementation detail:')"
+    ]
+   },
+   "attribution": {
+    "title": "The Python Standard Library, release 3.12.7",
+    "authors": "Python Software Foundation",
+    "copyright": "Copyright (c) 2001-2023 Python Software Foundation; All Rights Reserved (PSF's notice of copyright, as LICENSE asks). Doc/copyright.rst: Copyright © 2001-2023 Python Software Foundation. Copyright © 2000 BeOpen.com. Copyright © 1995-2000 Corporation for National Research Initiatives. Copyright © 1991-1995 Stichting Mathematisch Centrum."
+   },
+   "licence": {
+    "spdx": "PSF-2.0",
+    "read_from": "LICENSE section B and Doc/license.rst 'Terms and conditions for accessing or otherwise using Python'",
+    "note": "Both say: 'Python software and documentation are licensed under the PSF License Agreement' (LICENSE: 'Python Software Foundation License Version 2'), and that code in the documentation is also under the Zero-Clause BSD licence (so the code examples are PSF-2.0 OR 0BSD). Doc/copyright.rst lists the PSF, BeOpen.com, CNRI and Stichting Mathematisch Centrum copyrights for 'Python and this documentation', so the whole LICENSE file, with all four agreements, is shipped and shown.",
+    "url": "https://spdx.org/licenses/PSF-2.0.html",
+    "evidence": [
+     [
+      "LICENSE",
+      "Python software and documentation are licensed under the"
+     ],
+     [
+      "LICENSE",
+      "Python Software Foundation License Version 2."
+     ],
+     [
+      "LICENSE",
+      "the documentation are dual licensed under the PSF License Version 2"
+     ],
+     [
+      "Doc/license.rst",
+      "Python software and documentation are licensed under the"
+     ],
+     [
+      "Doc/copyright.rst",
+      "Python and this documentation is:"
+     ]
+    ],
+    "file": "cpython-LICENSE.txt"
+   },
+   "copyright": {
+    "inline_licence": true
+   }
+  }
+ ],
+ "left_out": [
+  {
+   "name": "Numba 0.68.1 cuda-reference/kernel.html (docs/source/cuda-reference/kernel.rst)",
+   "reason": "Holds passages that match NVIDIA's CUDA documentation almost word for word: numba.cuda.activemask (50 words, CUDA C++ Programming Guide, Warp Vote Functions, __activemask), numba.cuda.ffs (21 words, CUDA Math API, __ffs) and numba.cuda.nanosleep (one sentence, PTX ISA, nanosleep). NVIDIA's documentation is link-only, and a page ships whole or not at all. The owner decided on 2026-12-28 that this page stays a link (gpu-python-lab#48)."
+  },
+  {
+   "name": "Numba 0.68.1 cuda-reference/intrinsics.html",
+   "reason": "Does not exist (HTTP 404 on 2026-12-28). The course's link for shfl_down_sync now points to kernel.html#warp-intrinsics, which stays a link."
+  },
+  {
+   "name": "NumPy 2.0 reference/arrays.scalars.html (doc/source/reference/arrays.scalars.rst)",
+   "reason": "Its autosummary documents numpy.generic.__reduce__, which inherits CPython's docstring \"Helper for pickle.\", text from another project that is in none of the page's files, so the shared tool's docstring check stops on it. The owner decided on 2026-12-28 to leave the page out rather than add an exception to that check (gpu-python-lab#48). The five type entries (int8, int32, int64, float32, float64) keep their links."
+  },
+  {
+   "name": "Numba 0.68.1 cuda/index.html, NumPy 2.0 index.html, Python 3.12 index.html",
+   "reason": "Not needed: the manuals list links to each manual's front page, which holds no reference text. They stay online links."
+  }
+ ]
+}
