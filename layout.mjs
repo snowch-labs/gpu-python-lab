@@ -12,7 +12,7 @@ const plain = text => `<pre class="code-block" tabindex="0"><code>${esc(text)}</
 // Source and licences part of every page. Their words are fixed: runtime_pin.py looks for them.
 const WARNINGS = '<p>Use trusted code only. Keep secrets out of the guest, the simulated computer part that runs your programs here.</p>\n';
 const INDEPENDENT = '<p>This is an independent project. NVIDIA did not make, sponsor or endorse it. Your programs run on a simulator, GPGPU-Sim, not on an NVIDIA GPU. NVIDIA, CUDA, GPUDirect, RAPIDS and Nsight are trademarks or registered trademarks of NVIDIA Corporation or its affiliates in the U.S. and other countries. Other names of NVIDIA software, such as cuFile, KvikIO and NCCL, may be trademarks of NVIDIA too. This course uses the names only to say what it teaches and which programs run here.</p>\n<p>This course is for learning. It may have mistakes, and it comes with no warranty: see the MIT licence. Check NVIDIA\'s documentation before you rely on anything it says about NVIDIA\'s products.</p>\n';
-const SHELL = ['app-status.css', 'code-runner.css', 'manuals.css', 'runtime-recovery.css', 'course-parts.css'];
+const SHELL = ['app-status.css', 'code-runner.css', 'manuals.css', 'manual-reader.css', 'runtime-recovery.css', 'course-parts.css'];
 const REPORT = 'https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern';
 
 function page(course, {title, about, up, body, main}) {

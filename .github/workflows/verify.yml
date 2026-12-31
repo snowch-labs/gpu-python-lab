@@ -70,6 +70,13 @@ jobs:
           export CHROMIUM="$(command -v google-chrome)"
           export NODE_PATH="$PWD/.work/shared/templates/minimal-lab/tests/node_modules"
           node tests/browser.cjs
+      # HC-42 and OU-20: the shipped pages open whole in Manuals with their notice, and a lesson keeps its own.
+      - name: Open the manual pages in a browser
+        if: steps.pin.outputs.pinned == 'true'
+        run: |
+          export CHROMIUM="$(command -v google-chrome)"
+          export NODE_PATH="$PWD/.work/shared/templates/minimal-lab/tests/node_modules"
+          node tests/manuals-browser.cjs
       # While runtime.json pins no release, the deploy publishes this page instead of the course.
       # The licence-offline job checks it on every run, so it is checked before it is needed.
       - name: Build the page that stands in for the course while it is offline
