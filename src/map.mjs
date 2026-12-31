@@ -81,8 +81,10 @@ ${reads ? `<g data-part="read">${each(i => `<path class="move is-on" d="M${over(
 // A picture with `map.live` draws the learner's own run of the program in step 2, which `walk.live(run)` brings.
 // Until then, and without a runtime, step 3 has the words of each place and says how to draw the picture.
 // A place's `ran(run)` adds what the run measured to its words.
-export const WAIT = 'Run the program in step 2 to draw this picture from your run.';
-export function mountWalk(box, {program, map, places}, step) {
+export const WAIT = 'Run the program in step 2, as given, to draw this picture from your run.';
+// Without a runtime nothing can draw it.
+export const NO_RUNTIME = 'Programs can’t run on this page yet, so this picture isn’t drawn. The words below explain it.';
+export function mountWalk(box, {program, map, places}, step, {canRun = true} = {}) {
   const make = (tag, className, text = '') => Object.assign(document.createElement(tag), {className, textContent: text});
   // The code is as large as its longest line allows: 3 more characters for the number, each .6 em wide.
   // A lesson about one warp gives each thread a lane before the line numbers: 11 more characters.
@@ -129,7 +131,7 @@ export function mountWalk(box, {program, map, places}, step) {
   const draw = place => {
     if (!map.live) return shape(place);
     if (run) return shape(place, run);
-    picture.replaceChildren(make('p', 'map-wait', WAIT));
+    picture.replaceChildren(make('p', 'map-wait', canRun ? WAIT : NO_RUNTIME));
   };
   let at = 0, through = false, run = null;
   function show() {

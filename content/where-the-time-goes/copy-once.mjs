@@ -53,11 +53,11 @@ print(x[:3])
   places: [
     {from: 12, to: 12, until: run => run.rows.in[0][1], say: 'The CPU copies the array into a buffer of the driver. Then the array crosses the link to the GPU.',
       ran: ({rows: {cpu, in: copies}}) => `In your run the CPU’s copy took ${time(cpu[0][1] - cpu[0][0])}, and the crossing ${time(copies[0][1] - copies[0][0])}.`},
-    {from: 13, to: 13, until: run => run.rows.sm[0][1], say: 'The kernel runs for 20 µs. Only now do the SMs have work.'},
+    {from: 13, to: 13, until: run => run.rows.sm[0][1], say: 'In the model a kernel runs for 20 µs. Only now do the SMs have work.'},
     {from: 14, to: 14, until: round, say: 'The array crosses back, and the CPU copies it out of the driver’s buffer. The first round of the loop is done.',
       ran: run => `In your run it took ${time(round(run))}.`},
     {from: 11, to: 14, until: second, say: 'The second round does the same again: the same 128 KB to the GPU, a kernel, the same 128 KB back.'},
-    {from: 11, to: 14, until: run => run.total, data: 'kept', say: 'Here is the same work with one copy to the GPU before the loop, and one back after it, on the same scale. The page runs this changed copy of the program after yours.',
+    {from: 11, to: 14, until: run => run.total, data: 'kept', say: 'Here is the same work with one copy to the GPU before the loop, and one back after it, on the same scale. The page runs this changed copy of the program after yours: <code>d = cuda.to_device(x)</code> moves above line 11, and <code>x = d.copy_to_host()</code> below the loop.',
       ran: ({compare: {kept}}) => kept ? `It takes ${time(kept.total)}, and the 8 kernels of 20 µs take most of it.` : ''},
   ],
   after: `<h3>Where does the time go?</h3>

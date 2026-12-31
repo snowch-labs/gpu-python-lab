@@ -54,7 +54,7 @@ const layout = () => {
 };
 
 (async () => {
-  const {COURSE, nameOf} = await import('../content/course.mjs'), {solved} = await import('../src/answer.mjs'), {WAIT} = await import('../src/map.mjs');
+  const {COURSE, nameOf} = await import('../content/course.mjs'), {solved} = await import('../src/answer.mjs'), {WAIT, NO_RUNTIME} = await import('../src/map.mjs');
   const units = COURSE.chapters.flatMap(chapter => chapter.units), lessons = units.filter(unit => !unit.isTask), [first, second] = lessons, task = units.find(unit => unit.isTask);
   const pages = ['', `${COURSE.how.folder}/`, `${COURSE.topics}/`, ...COURSE.chapters.map(item => `${item.folder}/`), ...units.map(unit => `${unit.key}/`), ...COURSE.projects.map(project => `${project.key}/`)];
   const browser = await chromium.launch({executablePath: process.env.CHROMIUM || undefined, args: ['--no-sandbox']});
@@ -144,7 +144,7 @@ const layout = () => {
       });
       // A picture of the learner's own run is drawn only from a run.
       assert.equal(maps, lesson.map.live ? 0 : lesson.places.length, lesson.id);
-      if (lesson.map.live) assert.equal(await page.locator('.map-picture .map-wait').innerText(), WAIT, lesson.id);
+      if (lesson.map.live) assert.equal(await page.locator('.map-picture .map-wait').innerText(), NO_RUNTIME, lesson.id);
       for (const [word, size] of words) if (size < 11) small.push(`${lesson.number} ${word} ${size.toFixed(1)}`);
     }
     assert.deepEqual(small, []);
@@ -156,7 +156,7 @@ const layout = () => {
     for (const lesson of lessons) {
       await page.goto(`${plain}${lesson.key}/`);
       const seen = (await page.locator('main').innerText()).replace(/\s+/g, ' '), words = html => html.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/\s+/g, ' ');
-      for (const part of ['Programs cannot run here yet', words(lesson.why['']), ...lesson.places.map(({say}) => words(say)), words(lesson.fix.goal), ...lesson.map.live ? [WAIT] : []]) assert.ok(seen.includes(part), `${lesson.id}: ${part}`);
+      for (const part of ['Programs cannot run here yet', words(lesson.why['']), ...lesson.places.map(({say}) => words(say)), words(lesson.fix.goal), ...lesson.map.live ? [NO_RUNTIME] : []]) assert.ok(seen.includes(part), `${lesson.id}: ${part}`);
       assert.equal(await page.locator('[data-run]').isVisible(), false);
     }
     await context.close();
@@ -611,8 +611,36 @@ const layout = () => {
     });
     // CDG-203: step 3 of these lessons draws the learner's own run, never a stored one.
     await check('step 3 draws the learner\'s run of the program in step 2, and words before it', async () => {
-      const {page, context, errors, go} = await open(live, {viewport: {width: 390, height: 844}});
-      const {time} = await import('../content/timeline.mjs');
+      // At 320 px, the narrowest phone, where the words in a picture are smallest.
+      const {page, context, errors, go} = await open(live, {viewport: {width: 320, height: 700}});
+      const {time, MODEL} = await import('../content/timeline.mjs');
+      // A time as a place's words write it, in µs.
+      const us = words => Number(words.replace(/,/g, '').split(' ')[0]) * (words.endsWith('ms') ? 1000 : 1);
+      const near = (got, want, most, what) => assert.ok(Math.abs(got - want) <= most, `${what}: ${got}, and ${want} from elsewhere`);
+      const after = (words, before) => us(new RegExp(`${before} ([\\d.,]+ (?:µs|ms))`).exec(words)[1]);
+      // The numbers of "In your run" against what does not come from the same reading of the run: the times that
+      // Output printed, the total below Output, and the model's declared numbers.
+      const linked = (ms, bytes) => MODEL.copy_cost_us + bytes / (MODEL.link_gbps * 1000);
+      const INDEPENDENT = {
+        'many-copies': (says, run, [hundred, one]) => {
+          near(after(says[1], 'end at'), hundred, 1, 'the 100 copies');
+          near(after(says[2], 'work took') + after(says[2], 'the copy'), one, 2, 'the one copy');
+          assert.match(says[3], new RegExp(`In your run: ${hundred} µs and ${one} µs\\.$`));
+        },
+        'copy-once': (says, run) => {
+          near(after(says[0], 'crossing'), linked(0, 131072), 1, 'one crossing of 128 KB');
+          near(after(says[0], 'copy took'), 131072 / (MODEL.pageable_gbps * 1000), 1, 'the CPU’s copy of 128 KB');
+          near(after(says[2], 'it took'), run.total / 8, 1, 'one round of eight');
+          near(after(says[4], 'It takes'), 2 * (linked(0, 131072) + 131072 / (MODEL.pageable_gbps * 1000)) + 8 * MODEL.kernel_us, 1, 'the work with one copy each way');
+        },
+        'how-small': (says, run, [hundred, one]) => {
+          near(after(says[0], 'it took'), hundred + one, 2, 'this run');
+          near(after(says[1], 'In your run:'), hundred, 0, 'the 100 copies');
+          near(after(says[2], 'In your run:'), one, 0, 'the one copy');
+          near(after(says[3], 'the run takes'), after(says[0], 'it took') + 101 * 20, 10, 'the run at 20 µs');
+        },
+      };
+      const small = () => page.locator('.map-picture svg').evaluateAll(svgs => svgs.flatMap(svg => [...svg.querySelectorAll('text')].filter(node => node.textContent.trim()).map(node => [node.textContent, parseFloat(getComputedStyle(node).fontSize) * svg.getScreenCTM().a])).filter(([, size]) => size < 11));
       const rects = where => page.locator(`${where} svg rect`).evaluateAll(nodes => nodes.map(node => [node.getAttribute('x'), node.getAttribute('width'), node.getAttribute('class').replace(' is-later', '')]));
       const dots = where => page.locator(`${where} svg circle`).evaluateAll(nodes => nodes.map(node => [node.getAttribute('cx'), node.getAttribute('cy'), node.getAttribute('class')]));
       const say = async () => (await page.locator('.map-say').innerText()).replace(/\s+/g, ' ').replace(/^Lines? [\d to]+: /, '');
@@ -624,9 +652,12 @@ const layout = () => {
         assert.equal(run1.output.trim(), (await text(page, 'output')).trim(), lesson.id);
         await step(page, 'why');
         const counts = lesson.timeline.cards.findIndex(({picture}) => picture === (run1.vary ? 'vary' : 'rows')), card = `[data-counts] .counts-card:nth-child(${counts + 1})`;
+        const says = [];
         for (const [at, place] of lesson.places.entries()) {
           if (at) await page.click('.map-next');
-          assert.equal(await say(), untagged(place.say + (place.ran ? ` ${place.ran(run1)}` : '')), `${lesson.id} ${at + 1}`);
+          says.push(await say());
+          assert.equal(says.at(-1), untagged(place.say + (place.ran ? ` ${place.ran(run1)}` : '')), `${lesson.id} ${at + 1}`);
+          assert.deepEqual(await small(), [], `${lesson.id} ${at + 1}: words under 11 px`);
           assert.equal(await page.locator('.map-picture .map-wait').count(), 0, `${lesson.id} ${at + 1}`);
           if (place.data) {
             // A comparison: a changed copy of the program, run after the learner's run, on the same scale.
@@ -637,6 +668,14 @@ const layout = () => {
             if (place.upto === run1.vary.values.length) assert.deepEqual(await dots('.map-picture'), await dots(card), `${lesson.id} ${at + 1}`);
           } else assert.deepEqual(await rects('.map-picture'), await rects(card), `${lesson.id} ${at + 1}`);
         }
+        INDEPENDENT[lesson.id](says, run1, [...run1.output.matchAll(/: (\d+) µs$/mg)].map(([, n]) => Number(n)));
+        // After a run of a changed program, step 3 says nothing about the earlier run of the given one.
+        const back = async name => { await page.click(`[data-step=${name}] .step-title button`); await rest(page); };
+        await back('run'); await page.fill('[data-code]', `${lesson.program}# changed\n`); await run(page); await back('why');
+        assert.equal(await page.locator('.map-picture .map-wait').innerText(), WAIT, `${lesson.id}: after a changed program`);
+        assert.doesNotMatch(await say(), /In your run/, `${lesson.id}: after a changed program`);
+        await back('run'); await page.fill('[data-code]', lesson.program); await run(page); await back('why');
+        assert.equal(await page.locator('.map-picture .map-wait').count(), 0, `${lesson.id}: the given program again`);
         // A learner who comes back finds the words, and the line that says how to draw the picture.
         await page.reload(); await page.waitForSelector('html[data-ready]'); await rest(page);
         if (!await page.locator('.map').isVisible()) await step(page, 'why');

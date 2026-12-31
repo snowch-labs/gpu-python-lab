@@ -27,7 +27,7 @@ export function mountLesson(article, {canRun}) {
   const unit = unitOf(article.dataset.lesson), {fix, isTask} = unit, isLesson = !isTask, id = unit.key;
   const $ = name => article.querySelector(`[data-${name}]`);
   const ends = [], listen = (target, type, act) => { target.addEventListener(type, act); ends.push(() => target.removeEventListener(type, act)); };
-  const walk = isLesson ? mountWalk($('map-box'), unit, article.querySelector('[data-step=why]')) : null;
+  const walk = isLesson ? mountWalk($('map-box'), unit, article.querySelector('[data-step=why]'), {canRun}) : null;
   // The last page of a chapter asks what was unclear and, once every part is done, for a star.
   const end = article.dataset.parts ? mountChapterEnd({appId: 'gpu-python-lab', repository: 'https://github.com/snowch-labs/gpu-python-lab',
     chapter: document.querySelector('#place a').textContent, after: article,
@@ -198,7 +198,7 @@ export function mountLesson(article, {canRun}) {
         if (mending) verdict = await check(unit, source, shown, record.misses);
         else {
           reply = await shown(source);
-          drawn = await stepThree(reply, source, ask);
+          drawn = await stepThree(reply, source, ask, now);
         }
         return reply.problem ? 'no-compiler' : reply.late ? 'timed-out' : reply.error ? 'program-failed' : 'done';
       }, text => { if (!over) tell(text, /(\d+)%$/.exec(text)?.[1] ?? null); });
@@ -207,7 +207,9 @@ export function mountLesson(article, {canRun}) {
     }
     busy = false;
     if (over) return;
-    if (drawn) walk.live(drawn);
+    // Step 3 follows the learner's last run of the example: a run of a changed program, or one that
+    // failed, leaves only the words, so that no text says "in your run" about an earlier run.
+    if (unit.map?.live && mode === 'example' && !now.refused) walk.live(drawn);
     // A program that stops with a missing wait still ran to its end: its lesson is about that error.
     if (!now.missed && mode === 'example' && (!now.error || now.missingWait) && asGiven()) finished(now);
     if (verdict && !now.missed) judged(verdict, source, now);
@@ -220,7 +222,7 @@ export function mountLesson(article, {canRun}) {
   // Step 3 of a lesson with `map.live` draws the learner's last run of the program as it was given,
   // also one that stopped with a missing wait. A comparison in `map.compare` is a changed copy of that
   // program, {change: [[old, new]], about}: it runs after the learner's run, and the page says so first.
-  async function stepThree(reply, source, ask) {
+  async function stepThree(reply, source, ask, now) {
     const {timeline, error = '', problem, late} = reply;
     if (!unit.map?.live || !same(source, given.example) || !timeline || timeline.tooLong || problem || late || error && !/MissingWait/.test(error)) return null;
     const run = runOf(reply);
@@ -228,10 +230,12 @@ export function mountLesson(article, {canRun}) {
       const found = {};
       for (const [name, {change, about}] of Object.entries(unit.map.compare ?? {})) {
         tell(`Your run is done. Now the page runs the same work ${about}, to draw it beside yours in step 3. That takes about as long as your run.`);
-        const other = await ask(changed(given.example, change), {timeline: true});
+        // A comparison that fails leaves the learner's own run as it was: step 3 says it could not draw it.
+        const other = await ask(changed(given.example, change), {timeline: true}).catch(() => ({}));
         if (other.timeline && !other.error && !other.problem && !other.late) found[name] = runOf(other);
       }
       if (Object.keys(found).length === Object.keys(unit.map.compare ?? {}).length) compared = found;
+      else now.status += ' The page could not run the changed copy of the program for step 3.';
       run.compare = found;
     } else run.compare = compared;
     return run;
