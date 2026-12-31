@@ -864,8 +864,8 @@ const layout = () => {
       for (const {id, trial, shows} of CALLS) { await page.fill('[data-code]', trial + '\n'); await run(page); assert.equal((await text(page, 'output')).trim(), shows, id); }
       // help() shows an entry's own words first, then Numba's (content/manuals.mjs, HELP).
       const {HELP} = await import('../content/manuals.mjs');
-      for (const {id, inHelp, what} of HELP ? CALLS.filter(({inHelp}) => inHelp) : []) {
-        await page.fill('[data-code]', `from numba import cuda\ncontext = cuda.current_context()\nevent = cuda.event()\nhelp(${inHelp})\n`); await run(page);
+      for (const {id, inHelp, helpAs, what} of HELP ? CALLS.filter(({inHelp}) => inHelp) : []) {
+        await page.fill('[data-code]', `from numba import cuda\na = cuda.event()\ng1 = cuda.current_context()\nhelp(${helpAs ?? inHelp})\n`); await run(page);
         const shown = await text(page, 'output');
         assert.ok(shown.includes(what) && shown.indexOf(what) < shown.indexOf("Numba's own description:"), id);
       }

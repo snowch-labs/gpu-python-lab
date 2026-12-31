@@ -90,7 +90,7 @@ export const CALLS = [
     manual: 'Numba', docs: NUMBA + 'host.html#numba.cuda.select_device', words: 'device choose gpu', trial: START + 'cuda.select_device(1)\nb = cuda.to_device(np.array([5, 6]))\nprint(b.copy_to_host())', shows: '[5 6]'},
   {id: 'current-context', inHelp: 'cuda.current_context', group: TWO, name: 'cuda.current_context()', find: /cuda\.current_context\(\)/, what: 'Gives the context of the selected GPU: its state, with its memory.', example: 'g0 = cuda.current_context()', note: 'Give the handle of the context to enable_peer_access.',
     manual: 'Numba', docs: NUMBA + 'host.html#numba.cuda.current_context', words: 'context state', trial: PAIR + 'print(g0 is g1)', shows: 'False'},
-  {id: 'peer-access', inHelp: 'context.enable_peer_access', object: 'numba.cuda.cudadrv.driver.Context.enable_peer_access', group: TWO, name: 'context.enable_peer_access(handle)', find: /\.enable_peer_access\(/, what: 'Lets the selected GPU read the other GPU’s memory: that of the GPU that the handle names.', example: 'g1.enable_peer_access(g0.handle)', note: 'Call it with the GPU selected that gets the copy.',
+  {id: 'peer-access', helpAs: 'g1.enable_peer_access', inHelp: 'context.enable_peer_access', object: 'numba.cuda.cudadrv.driver.Context.enable_peer_access', group: TWO, name: 'context.enable_peer_access(handle)', find: /\.enable_peer_access\(/, what: 'Lets the selected GPU read the other GPU’s memory: that of the GPU that the handle names.', example: 'g1.enable_peer_access(g0.handle)', note: 'Call it with the GPU selected that gets the copy.',
     manual: 'Numba', docs: NUMBA + 'host.html#device-management', words: 'peer access copy between', trial: PAIR + 'g1.enable_peer_access(g0.handle)\nb = cuda.device_array_like(a)\nb.copy_to_device(a)\nprint(b.copy_to_host())', shows: '[1 2 3]'},
   {id: 'copy-to-device', group: TWO, name: 'array.copy_to_device(other)', find: /\.copy_to_device\(/, what: 'Copies the values of other into this GPU array. Other can be on the CPU or on a GPU.', example: 'b.copy_to_device(a)', note: 'From another GPU, the GPU of b needs peer access.',
     manual: 'Numba', docs: NUMBA + 'memory.html#numba.cuda.cudadrv.devicearray.DeviceNDArray.copy_to_device', words: 'copy peer move', trial: PAIR + 'g1.enable_peer_access(g0.handle)\nb = cuda.device_array_like(a)\nb.copy_to_device(a)\nprint(b.copy_to_host())', shows: '[1 2 3]'},
@@ -100,9 +100,9 @@ export const CALLS = [
     manual: 'Numba', docs: NUMBA + 'memory.html#numba.cuda.managed_array', words: 'unified shared both pages', trial: START + 'm = cuda.managed_array(4, np.float32)\nm[:] = 1\nprint(m)', shows: '[1. 1. 1. 1.]'},
   {id: 'event', inHelp: 'cuda.event', group: TIME, name: 'cuda.event()', find: /cuda\.event\(\)/, what: 'Makes an event: a mark that the GPU reaches when the work before it is done.', example: 'a = cuda.event()', note: 'Two events give the time of the work between them.',
     manual: 'Numba', docs: NUMBA + 'host.html#events', words: 'time measure timer', trial: TIMED + 'print(type(a).__name__)', shows: 'Event'},
-  {id: 'record', inHelp: 'event.record', object: 'numba.cuda.cudadrv.driver.Event.record', group: TIME, name: 'event.record()', find: /\.record\(/, what: 'Puts the event in a stream. The GPU reaches it when the work before it is done.', example: 'a.record()', note: 'Without a stream, it goes in the default stream, after all work so far.',
+  {id: 'record', helpAs: 'a.record', inHelp: 'event.record', object: 'numba.cuda.cudadrv.driver.Event.record', group: TIME, name: 'event.record()', find: /\.record\(/, what: 'Puts the event in a stream. The GPU reaches it when the work before it is done.', example: 'a.record()', note: 'Without a stream, it goes in the default stream, after all work so far.',
     manual: 'Numba', docs: NUMBA + 'host.html#numba.cuda.cudadrv.driver.Event.record', words: 'time mark', trial: TIMED + 'print("recorded")', shows: 'recorded'},
-  {id: 'synchronize', inHelp: 'cuda.synchronize', group: TIME, name: 'synchronize()', find: /\.synchronize\(\)/, what: 'The CPU waits until the work before it is done: of one event, one stream, or with cuda.synchronize() all of it.', example: 'b.synchronize()', note: 'Read a result only after its work is done.',
+  {id: 'synchronize', inHelp: 'cuda.synchronize', helpExample: 'cuda.synchronize()', group: TIME, name: 'synchronize()', find: /\.synchronize\(\)/, what: 'The CPU waits until the work before it is done: of one event, one stream, or with cuda.synchronize() all of it.', example: 'b.synchronize()', note: 'Read a result only after its work is done.',
     manual: 'Numba', docs: NUMBA + 'host.html#numba.cuda.synchronize', words: 'wait finish done', trial: TIMED + 'cuda.synchronize()\nprint("done")', shows: 'done'},
   {id: 'elapsed', inHelp: 'cuda.event_elapsed_time', group: TIME, name: 'cuda.event_elapsed_time(a, b)', find: /cuda\.event_elapsed_time\(/, what: 'Gives the time from event a to event b, in milliseconds.', example: 'ms = cuda.event_elapsed_time(a, b)', note: 'Here the time comes from the model, not from a GPU. Synchronize b first.',
     manual: 'Numba', docs: NUMBA + 'host.html#numba.cuda.event_elapsed_time', words: 'time measure milliseconds', trial: TIMED + 'ms = cuda.event_elapsed_time(a, b)\nprint(type(ms).__name__)', shows: 'float'},
@@ -112,7 +112,7 @@ export const CALLS = [
     manual: 'Numba', docs: NUMBA + 'host.html#stream-management', words: 'queue overlap async concurrent', trial: START + 's = cuda.stream()\nd = cuda.to_device(np.ones(4), stream=s)\ns.synchronize()\nprint(d.copy_to_host())', shows: '[1. 1. 1. 1.]'},
   {id: 'to-host-into', group: TIME, name: 'array.copy_to_host(h)', find: /\.copy_to_host\(\w+/, what: 'Copies a GPU array into the CPU array h, which must have the same length. With stream=s, it goes in the stream s.', example: 'd.copy_to_host(h, stream=s)', note: 'In a stream the CPU does not wait. Synchronize before you read h.',
     manual: 'Numba', docs: NUMBA + 'memory.html#numba.cuda.cudadrv.devicearray.DeviceNDArray.copy_to_host', words: 'download async', trial: START + 's = cuda.stream()\nh = cuda.pinned_array(2, np.float32)\nd = cuda.to_device(np.ones(2, np.float32))\nd.copy_to_host(h, stream=s)\ns.synchronize()\nprint(h)', shows: '[1. 1.]'},
-  {id: 'wait', inHelp: 'event.wait', object: 'numba.cuda.cudadrv.driver.Event.wait', group: TIME, name: 'event.wait(stream)', find: /\.wait\(/, what: 'The stream waits until the GPU reaches the event. The CPU goes on.', example: 'a.wait(s)', note: 'Use it when work in one stream needs the result of another.',
+  {id: 'wait', helpAs: 'a.wait', inHelp: 'event.wait', object: 'numba.cuda.cudadrv.driver.Event.wait', group: TIME, name: 'event.wait(stream)', find: /\.wait\(/, what: 'The stream waits until the GPU reaches the event. The CPU goes on.', example: 'a.wait(s)', note: 'Use it when work in one stream needs the result of another.',
     manual: 'Numba', docs: NUMBA + 'host.html#numba.cuda.cudadrv.driver.Event.wait', words: 'order dependency', trial: START + 's = cuda.stream()\na = cuda.event()\na.record()\na.wait(s)\ns.synchronize()\nprint("in order")', shows: 'in order'},
   {id: 'model', group: TIME, name: 'from course import model', find: /from course import/, what: 'Gives the settings of the model that times copies, kernels and reads. Set one like this: model.kernel_us = 300.', example: 'from course import model', note: 'Each run starts with the settings of the model. This is the course’s own module.',
     manual: 'This course', docs: RUNTIME + '#timeline', words: 'settings time model numbers', trial: 'from course import model\nprint(model.copy_cost_us)', shows: '10.0'},
@@ -131,20 +131,31 @@ export const CALLS = [
   {id: 'read-into-gpu', group: DISK, name: 'read_into_gpu(path, array)', find: /read_into_gpu\(/, what: 'Reads a file of the simulated disk into a GPU array. With model.direct_path = True it takes the model’s direct path.', example: "read_into_gpu('/disk/a.bin', d)", note: 'The course’s own call. It stands for the read of a library such as KvikIO, which does not run here.',
     manual: 'This course', docs: RUNTIME + '#the-simulated-disk', words: 'disk file direct storage load', trial: FILE + "from course import read_into_gpu\nd = cuda.device_array(4, np.float32)\nread_into_gpu('/disk/a.bin', d)\nprint(d.copy_to_host())", shows: '[0. 1. 2. 3.]'},
 ];
-// help() in a program shows an entry's own words too, for each entry with `inHelp`: what the learner types in
-// help(). `object` is the object's full name, where it is not "numba." and inHelp. The runtime takes these words
-// as `docs` in its start config (src/machine.mjs), puts them first, and keeps Numba's own description below.
-// Two entries of one object, threadIdx.x and threadIdx.y, stand together, each with its name. runtime-gpu takes `docs` from v0.1.0-rc.8 on, and rc.7
-// refuses it. TODO: set HELP to true when runtime.json pins rc.8.
+// help() in a program shows an entry's own words too, for each entry with `inHelp`: the object's name in
+// help(). `object` is its full name, where that is not "numba." and inHelp. `helpAs` is what a learner types
+// for a method of their own object, as the example names it. `helpExample` is an example of the object
+// itself, where the entry's example shows another call. The runtime takes these words as `docs` in its start
+// config (src/machine.mjs), puts them first, and keeps Numba's own description below. Two entries of one
+// object, threadIdx.x and threadIdx.y, stand together, each with its name.
+// TODO when runtime.json pins the first runtime-gpu tag with the docs field (runtime-gpu#23, planned for rc.8):
+// set HELP to true; reword HC-42 and content/README.md from 'waits for' to present tense; re-check LC-28 for
+// the runtime text that tag distributes. If that tag is not rc.8, change the tag test in
+// tests/content.test.mjs.
 export const HELP = false;
 const objectOf = ({inHelp, object}) => object ?? `numba.${inHelp}`;
-const ownWords = ({what, note, example}) => `${what}${note ? ` ${note}` : ''}\n\nFor example:\n\n${example.replace(/^/gm, '    ')}`;
+const ownWords = ({what, note, example, helpExample = example}) =>
+  `${what}${note ? ` ${note}` : ''}\n\nFor example:\n\n${helpExample.replace(/^/gm, '    ')}`;
 const byObject = new Map();
 for (const call of CALLS.filter(({inHelp}) => inHelp)) byObject.set(objectOf(call), [...byObject.get(objectOf(call)) ?? [], call]);
 export const HELP_DOCS = Object.fromEntries([...byObject].map(([object, calls]) =>
   [object, calls.length === 1 ? ownWords(calls[0]) : calls.map(call => `${call.name}: ${ownWords(call)}`).join('\n\n')]));
-const hint = ({inHelp}) => `In your program, help(${inHelp}) shows this too.`;
-const withHint = ({inHelp, object, ...call}) => HELP && inHelp ? {...call, note: call.note ? `${call.note} ${hint({inHelp})}` : hint({inHelp})} : call;
+// The sentence that Manuals adds to an entry's note.
+const WHAT_IS = {a: 'an event', g1: 'a context'};
+export const helpHint = ({inHelp, helpAs}) => helpAs ?
+  `In your program, help(${helpAs}) shows this too, where ${helpAs.split('.')[0]} is ${WHAT_IS[helpAs.split('.')[0]]}.` :
+  `In your program, help(${inHelp}) shows this too.`;
+const withHint = ({inHelp, object, helpAs, helpExample, ...call}) => HELP && inHelp ?
+  {...call, note: [call.note, helpHint({inHelp, helpAs})].filter(Boolean).join(' ')} : call;
 const units = COURSE.chapters.flatMap(({units}) => units);
 // Not the solution: a list that has a call more than the page would give the answer away.
 const programs = ({program = '', fix}) => `${program}\n${fix.program}`;
