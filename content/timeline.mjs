@@ -7,7 +7,7 @@
 // A row is one part of the machine that works: the CPU, the disk, the copies to the GPU, the copies
 // back, and the SMs. A bar is one piece of work on it.
 const WIDTH = 320, LEFT = 8, NAMES = 92, RIGHT = WIDTH - 8, HIGH = 30, BAR = 16;
-const esc = text => String(text).replace(/<[^>]+>/g, '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
+export const esc = text => String(text).replace(/<[^>]+>/g, '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
 const n = x => Math.round(x * 100) / 100;
 export const ROWS = [
   {row: 'cpu', name: 'CPU'},

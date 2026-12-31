@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: MIT
 // Pictures for step 3 of the chapter "Batches". The times were written down from runs of runtime-gpu
 // v0.1.0-rc.7 with its declared numbers: they are times in the model, not of a GPU.
-import {time} from '../timeline.mjs';
+import {esc, time} from '../timeline.mjs';
 
 const WIDTH = 320, LEFT = 8, NAMES = 70, RIGHT = WIDTH - 8, HIGH = 30, BAR = 16;
-const esc = text => String(text).replace(/<[^>]+>/g, '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
 const n = x => Math.round(x * 100) / 100;
 
 // The time of the whole data for each size of a batch, as bars on one scale. `upto` bars are shown.
