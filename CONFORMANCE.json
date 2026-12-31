@@ -22,9 +22,8 @@
  },
  "answers": {
   "CAL-1": {
-   "verdict": "partly",
-   "evidence": "The course's shell (shell.json) is shared e0f8a8f of 2026-12-26. Shared's main at 5c592c3 has newer shell changes, among them the quiet start (#122), several files (#104) and the offline panel (#140); they are not compared or ported yet",
-   "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/55"
+   "verdict": "meets",
+   "evidence": "shell.json takes the shared shell from f5872ec (2026-12-31), whose platform/shell is the same as 5c592c3's. The changes since e0f8a8f were read and ported: the manual reader (manual-reader.mjs and .css, used by Manuals), the quiet start (src/machine.mjs warmUp calls runner.start({quiet: true})), several files and the offline panel, which the course takes unchanged. node --test and tests/browser.cjs pass with it."
   },
   "CDG-1": {
    "verdict": "needs-person",
@@ -1286,13 +1285,89 @@
   },
   "SE-32": {
    "verdict": "needs-person",
-   "evidence": "tests/browser.cjs \"the simulated GPU gets ready while the learner reads\" covers part of it. The quiet start of shared's shell (shared #122) is newer than the course's shell (e0f8a8f); Save-Data was not checked",
+   "evidence": "src/machine.mjs starts the simulated GPU with the shell's quiet start once the learner has closed the introduction, once in a window, and not with Save-Data on. tests/browser.cjs \"the simulated GPU gets ready while the learner reads\" covers part of it. The line that says what it does was not checked against the rule",
    "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/55"
   },
   "SE-33": {
    "verdict": "needs-person",
    "evidence": "Not observed in a browser in this review, and no browser check of the course covers it",
    "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/54"
+  },
+  "HC-42": {
+   "verdict": "meets",
+   "evidence": "src/header.mjs gives mountManuals the set in manuals/ (keepAll off). 29 entries of content/manuals.mjs open their page at the part they name, with the notice at its end, and leave out their link online; the others, among them the 12 on Numba's kernel page, keep their link. tests/manuals.test.mjs checks each page and part; tests/manuals-browser.cjs opens them in a browser at 390 and 1280 px in both themes. The set is in course-files.json, so the saved copy has it."
+  },
+  "OU-20": {
+   "verdict": "meets",
+   "evidence": "The shared panel reads, once the lesson page is idle, the pages its entries name and nothing else of the set (keepAll is off). tests/manuals-browser.cjs opens first-gpu-programs/end-of-array/ and waits until its pages are in the cache, and checks that no other page is."
+  },
+  "LC-4": {
+   "verdict": "meets",
+   "evidence": "manuals/pages.json records for each page where its licence was read (Numba LICENSE and docs/source/conf.py; NumPy LICENSE.txt, doc/source/license.rst and conf.py; CPython LICENSE section B, Doc/license.rst and Doc/copyright.rst) with evidence strings that the build finds in the pinned files, or it stops. The docstring files have no licence headers of their own. Numba's host page ships only if the independent licensing review clears its Stream.add_callback docstring (https://github.com/snowch-labs/gpu-python-lab/pull/68)."
+  },
+  "LC-5": {
+   "verdict": "meets",
+   "evidence": "Each page in manuals/pages/ ends with its notice: the work, its authors and copyright, the licence (inline, verbatim, as BSD and PSF ask), the repository, version and commit, links to the unmodified source in manuals/source/ and online, and the dated note \"Converted from the original reStructuredText document to HTML with Sphinx ... on 2026-12-31: anchors and links added; text unchanged.\" Checked by shared's check.py in CI."
+  },
+  "LC-6": {
+   "verdict": "meets",
+   "evidence": "Sphinx converts each page whole; the notes list what the build changed in form (references outside the set as plain text with upstream's titles, the course's Sphinx configuration). check.py compares each page's text with the digest the build stored, and the manuals-rebuild job of verify.yml builds the set again and compares it file by file."
+  },
+  "LC-7": {
+   "verdict": "meets",
+   "evidence": "manuals/source/ holds every file each page was made from, unmodified, at the pinned commits, and the course's Sphinx configurations; each page links them. check.py checks them against packages.lock."
+  },
+  "LC-8": {
+   "verdict": "meets",
+   "evidence": "manuals/licences/ holds Numba's, NumPy's and CPython's licence files; NOTICE.md lists every page with its licence, and LICENCES.md is the review, with the pages left out. Served under manual_sets in served-files.json, and NOTICE.md is among the notices."
+  },
+  "LC-9": {
+   "verdict": "meets",
+   "evidence": "pages.json left_out lists Numba's kernel.html (text that matches NVIDIA's CUDA documentation; the owner's decision of 2026-12-28, #48), intrinsics.html (does not exist), NumPy's Scalars page (an inherited CPython docstring; the owner's decision of 2026-12-28) and the front pages, each with its reason in LICENCES.md."
+  },
+  "LC-10": {
+   "verdict": "meets",
+   "evidence": "The course job of verify.yml runs shared's platform/manuals/check.py on manuals/ at the shell's revision; it fails on a missing notice, licence text, committed source or line in NOTICE.md or LICENCES.md."
+  },
+  "LC-11": {
+   "verdict": "not-applicable",
+   "evidence": "manuals/ holds 14 pages, built with shared's platform/manuals (Sphinx): Numba 0.68.1 Memory Management and CUDA Host API (BSD-2-Clause), 11 NumPy 2.0.2 reference pages (BSD-3-Clause) and Python 3.12.7's math page (PSF-2.0). No page is under the GFDL, and check.py fails on one without an approval record."
+  },
+  "LC-13": {
+   "verdict": "meets",
+   "evidence": "python-math's notice shows CPython's whole LICENSE verbatim and the PSF copyright line (attribution.copyright), as check.py requires for PSF-2.0."
+  },
+  "LC-14": {
+   "verdict": "meets",
+   "evidence": "manuals/ is built with shared's platform/manuals (build.sh at 5c592c3; check.py at f5872ec passes too). verify.yml runs check.py in the course job and build.sh --verify in the manuals-rebuild job."
+  },
+  "LC-19": {
+   "verdict": "not-applicable",
+   "evidence": "The course ships no page of the Linux man-pages project. manuals/ holds 14 pages, built with shared's platform/manuals (Sphinx): Numba 0.68.1 Memory Management and CUDA Host API (BSD-2-Clause), 11 NumPy 2.0.2 reference pages (BSD-3-Clause) and Python 3.12.7's math page (PSF-2.0)."
+  },
+  "LC-20": {
+   "verdict": "not-applicable",
+   "evidence": "The course ships no GNU manual."
+  },
+  "LC-21": {
+   "verdict": "not-applicable",
+   "evidence": "The course ships no RFC."
+  },
+  "LC-22": {
+   "verdict": "meets",
+   "evidence": "Numba's, NumPy's and Python's licences were read in each project's own files at the pinned commits (LC-4; manuals/pages.json, LICENCES.md)."
+  },
+  "LC-23": {
+   "verdict": "meets",
+   "evidence": "NVIDIA's documentation is linked only and none ships. Numba's kernel.html, which holds passages that match NVIDIA's text almost word for word, is left out and stays a link (LC-9). tests/manuals.test.mjs checks that no entry links nvidia.com and that the kernel entries stay links. The course's entries are in its own words."
+  },
+  "LC-24": {
+   "verdict": "meets",
+   "evidence": "The course uses shared's reader unchanged (src/shell/manual-reader.mjs at f5872ec, pinned by shell.json), which shows each page with its notice at the end. tests/manuals-browser.cjs checks that the notice ends the page."
+  },
+  "LC-26": {
+   "verdict": "not-applicable",
+   "evidence": "No page of the set has a diagram drawn by a tool or a citation; pages.json declares no drawing tool."
   }
  }
 }
