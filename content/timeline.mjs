@@ -67,7 +67,7 @@ export function timelinePicture(rows, {total, until = Infinity, keep = [], label
 // The total time for each value of one number: a line, with a dot at each value. `set` is the value
 // that the program set, which gets a ring. `name` is the number's name in the model.
 export function varyPicture({name, set, values}, {label = '', unit = ''} = {}) {
-  const high = 150, top = 12, bottom = high - 30, left = 62, right = RIGHT - 6;
+  const high = 150, top = 12, bottom = high - 30, left = 72, right = RIGHT - 6;
   const most = Math.max(...values.map(v => v.totalUs)), first = values[0].value, last = values.at(-1).value;
   const x = v => left + (right - left) * (v - first) / ((last - first) || 1), y = us => bottom - (bottom - top) * us / most;
   const points = values.map(v => `${n(x(v.value))} ${n(y(v.totalUs))}`).join('L');

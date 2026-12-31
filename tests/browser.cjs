@@ -25,6 +25,8 @@ async function check(name, task) {
   if (process.env.ONLY && !new RegExp(process.env.ONLY).test(name)) return;
   try { await task(); console.log(`ok   ${name}`); } catch (error) { failed++; console.log(`FAIL ${name}\n     ${String(error.stack ?? error).split('\n').slice(0, 16).join('\n     ')}`); }
 }
+// The words of a lesson's HTML, as a page shows them: the tags left out, until none is left.
+const untagged = html => { let words = html, before; do { before = words; words = words.replace(/<[^<>]*>/g, ''); } while (words !== before); return words; };
 const contrast = () => {
   const parse = text => (text.match(/[\d.]+/g) ?? []).map(Number), found = [];
   const light = ([r, g, b]) => [r, g, b].map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }).reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
@@ -374,7 +376,7 @@ const layout = () => {
           const drawn = unit.map.live ? await page.locator('.map').evaluate(node => node.run) : null;
           for (const place of [...unit.places.slice(1), unit.places[0]]) {
             await page.click('.map-steps button:last-of-type');
-            assert.equal((await page.locator('.map-say').innerText()).replace(/\s+/g, ' ').replace(/^Lines? [\d to]+: /, ''), (place.say + (drawn && place.ran ? ` ${place.ran(drawn)}` : '')).replace(/<[^>]+>/g, '').replace(/&lt;/g, '<'), unit.id);
+            assert.equal((await page.locator('.map-say').innerText()).replace(/\s+/g, ' ').replace(/^Lines? [\d to]+: /, ''), untagged(place.say + (drawn && place.ran ? ` ${place.ran(drawn)}` : '')).replace(/&lt;/g, '<'), unit.id);
             assert.equal(await page.locator(width < 768 || unit.map.lanes ? '.map-code .is-here' : '.marker.is-next').count() > 0, true, `${unit.id}: the line is marked`);
             // In a lesson with lanes, each thread's dot stands at its line, dashed where it waits.
             if (unit.map.lanes) assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.map-code .lane-dot')].map(dot => [Number(dot.dataset.t), [...dot.closest('.map-code').children].indexOf(dot.closest('.map-code > div')) + 1, dot.classList.contains('is-waiting')])),
@@ -624,7 +626,7 @@ const layout = () => {
         const counts = lesson.timeline.cards.findIndex(({picture}) => picture === (run1.vary ? 'vary' : 'rows')), card = `[data-counts] .counts-card:nth-child(${counts + 1})`;
         for (const [at, place] of lesson.places.entries()) {
           if (at) await page.click('.map-next');
-          assert.equal(await say(), (place.say + (place.ran ? ` ${place.ran(run1)}` : '')).replace(/<[^>]+>/g, ''), `${lesson.id} ${at + 1}`);
+          assert.equal(await say(), untagged(place.say + (place.ran ? ` ${place.ran(run1)}` : '')), `${lesson.id} ${at + 1}`);
           assert.equal(await page.locator('.map-picture .map-wait').count(), 0, `${lesson.id} ${at + 1}`);
           if (place.data) {
             // A comparison: a changed copy of the program, run after the learner's run, on the same scale.
@@ -640,7 +642,7 @@ const layout = () => {
         if (!await page.locator('.map').isVisible()) await step(page, 'why');
         assert.equal(await page.locator('.map-picture .map-wait').innerText(), WAIT, lesson.id);
         assert.equal(await page.locator('.map-picture svg').count(), 0, lesson.id);
-        assert.equal(await say(), lesson.places[0].say.replace(/<[^>]+>/g, ''), lesson.id);
+        assert.equal(await say(), untagged(lesson.places[0].say), lesson.id);
       }
       assert.deepEqual(errors, []);
       await context.close();
