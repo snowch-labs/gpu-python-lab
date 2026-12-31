@@ -583,7 +583,10 @@ test('a loader for a model: each answer passes its step, and each shortcut and m
   const unwaited = four.answer.replace('    s.synchronize()\n', '');
   assert.notEqual(unwaited, four.answer);
   assert.match(refused(four, unwaited, run()), /wait for its stream/);
-  assert.match(waitsBeforeWrite(four.answer.replace('    s.synchronize()\n    h[j][:c] = x[k:k + c]', '    h[j][:c] = x[k:k + c]\n    s.synchronize()')), /wait for its stream/);
+  // A wait anywhere in the loop orders the buffer's next write after its copy; with none, a write by copyto or in a renamed loop is found too.
+  assert.equal(waitsBeforeWrite(four.answer.replace('    s.synchronize()\n    h[j][:c] = x[k:k + c]', '    h[j][:c] = x[k:k + c]\n    s.synchronize()')), '');
+  assert.match(waitsBeforeWrite(unwaited.replace('h[j][:c] = x[k:k + c]', 'np.copyto(h[j][:c], x[k:k + c])')), /wait for its stream/);
+  assert.match(waitsBeforeWrite(unwaited.replace(/\bk\b/g, 'i')), /wait for its stream/);
   assert.equal(waitsBeforeWrite(four.answer.replace('    s.synchronize()', '    ss[j].synchronize()  # wait')), '');
   // A program that does not write into a buffer h is not judged by this check.
   assert.equal(waitsBeforeWrite(steps[0].answer), '');
@@ -602,6 +605,10 @@ test('managed memory: a print after a launch with no wait is refused, also in th
   assert.match(unwaited(solved(task.fix).replace('cuda.synchronize()\n', '')), /^Line 20 prints/);
   // A print before the launch, in a loop with no wait: the next round reads what the last launch may still use.
   assert.match(unwaited(given.replace('    update[128, 256](w, g)\n    cuda.synchronize()\n    print(k, w[0])', '    print(k, w[0])\n    update[128, 256](w, g)\ncuda.synchronize()')), /^Line 18 prints/);
+  // A wait in a comment is no wait, and a copy back to the CPU waits.
+  assert.match(unwaited('work[1, 4](m)\n# cuda.synchronize()\nprint(m)\n'), /^Line 3 prints/);
+  assert.equal(unwaited('twice[256, 256](x, y)\nprint(y.copy_to_host()[:3])\n'), '');
+  assert.match(unwaited('for k in range(4):  # steps\n    print(m)\n    work[1, 4](m)\n'), /^Line 2 prints/);
   // The refusals of the lessons: a copy, an ordinary array, and a missing wait.
   const one = chapter.units.find(({id}) => id === 'one-array');
   assert.match(one.fix.refuse(one.fix.program), /still an ordinary NumPy array/);

@@ -5,10 +5,10 @@ import {RUNS} from './runs.mjs';
 const run = RUNS.loop, profile = {totalUs: run.total, engines: run.engines};
 export default {
   id: 'busiest-part', title: 'The busiest part',
-  objective: 'Read how long each part of the machine worked in a whole run, and find the part that decides the time.',
+  objective: 'Read how long each part of the machine worked in a whole run, and find the part where less work saves the most.',
   topics: ['profile'],
   intro: `<p>Times in this course come from a model with numbers we chose. They are not measurements of any GPU, disk or NVIDIA product. Where the course follows NVIDIA’s public documentation, it is not NVIDIA’s software and may differ from it. Check NVIDIA’s documentation before relying on any behaviour.</p>
-<p>A model learns from its data in batches, one piece at a time. A program that feeds it has many parts: the CPU gets each batch ready, the link copies it, and the GPU works on it.</p>
+<p>A neural network learns from its data in batches, one piece at a time. A program that feeds it has many parts: the CPU gets each batch ready, the link copies it, and the GPU works on it.</p>
 <p>This part times whole programs in the model of a machine from the part “Getting data to the GPU”. In this model a kernel takes a fixed 20 µs, whatever it does.</p>
 <p>Here the program feeds 8 batches of 128 KB to a small kernel. <code>model.prepare(h)</code> on line 15 stands for the CPU’s work on a batch, such as unpacking it. It takes 200 µs for each MB in the model.</p>`,
   program: `from numba import cuda
@@ -59,14 +59,14 @@ print(h[:2])
   after: `<h3>Where does the time go?</h3>
 <p>A <strong>profile</strong> of a whole run says how long each part of the machine worked, and how long it had nothing to do. Here the CPU works for 305 µs of the 691.</p>
 <p>200 µs of it is the CPU’s own work on the batches. The other 105 µs are its copies into and out of the driver’s buffer, because <code>h</code> is in pageable memory.</p>
-<p>The parts here take turns, so the run is as long as all their work together. The busiest part has the largest share of it, so it decides the time.</p>
+<p>The parts here take turns, so the run is as long as all their work together. The busiest part has the largest share of it, so giving it less to do saves the most.</p>
 <h3>What removes it</h3>
 <p>Give the busiest part less to do. Here that is the CPU: less work on each batch, or copies from pinned memory, which the CPU does not copy first, as in the chapter “Copy while the GPU works”.</p>
 <p>A faster kernel would change little. The SMs work for only 23% of the run.</p>
 <h3>On your own machine (optional)</h3>
 <p>NVIDIA’s profiler, Nsight Systems, records a whole run of a program, for example with <code>nsys profile python my_program.py</code>. Its timeline has rows for the CPU’s threads, the copies and the kernels. Look first for the row that is full, and for the rows with gaps.</p>
 <p><a href="https://docs.nvidia.com/nsight-systems/">NVIDIA’s documentation of Nsight Systems</a></p>
-<p class="takeaway"><strong>Remember:</strong> profile the whole run before you change anything. The busiest part decides the time.</p>`,
+<p class="takeaway"><strong>Remember:</strong> profile the whole run before you change anything. Less work for the busiest part saves the most.</p>`,
   tryIt: 'Take the CPU’s work away: delete <code>model.prepare(h)</code> on line 15. Which part is busiest now?',
   fix: {
     goal: 'The program feeds 8 batches to the kernel and adds up the results. Output should show <code>393216.0</code>. Make the run take less than 800 µs in the model. Keep the 8 batches, <code>model.prepare</code> of each batch and the kernel. Look at the profile below Output first.',
@@ -97,7 +97,8 @@ print(total)
     wanted: '393216.0',
     hints: ['Does every batch go through the kernel, and is its sum added to <code>total</code>?', 'Each batch <code>b</code> should be prepared, copied, scaled and added once.'],
     solution: [['8 * n, np.float64)', '8 * n, np.float32)']],
-    timeline: {cards: [{picture: 'engines'}, {picture: 'rows'}], most: 800, refuse: keep({cpu: 8, cpuBytes: {min: 1048576}, kernel: 8, in: 8}),
+    timeline: {cards: [{picture: 'engines'}, {picture: 'rows'}], most: 800, refuse: (source, reply) => keep({cpu: 8, cpuBytes: {min: 1048576}, kernel: 8, in: 8})(source, reply)
+      || (/^\s*model\.prepare\(b\)\s*(#.*)?$/m.test(source) ? '' : 'Keep <code>model.prepare(b)</code> on the whole batch. The goal is fewer bytes for the CPU to get ready, with every number of the batch still in them.'),
       hints: ['The CPU is the busiest part. How many bytes does it prepare on line 18 for each batch?', 'The data is in <code>np.float64</code>, 8 bytes a number, but the kernel works on <code>np.float32</code>, 4 bytes. Keep the data in 4 bytes a number.']},
     again: {find: /np\.ones\(8 \* n,/, put: 'np.full(8 * n, 2,', wanted: '524288.0', words: 'Output shows the wanted sum for data of ones, but not for other data. The page put 2 in every place, and Output was wrong.'},
     pass: 'The CPU now prepares 128 KB for each batch instead of 256 KB. The run takes 691 µs in the model instead of 891 µs.',

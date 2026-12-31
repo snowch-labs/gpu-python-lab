@@ -69,12 +69,12 @@ print([round(x) for x in t])
   ],
   after: `<h3>Where does the time go?</h3>
 <p>Events say which part of the program the time belongs to. Marking the parts of a program to time them is called <strong>instrumentation</strong>.</p>
-<p>Here the CPU’s work is the largest part, 200 µs. Each copy takes 166 µs, and 53 µs of each is the CPU copying into or out of the driver’s buffer.</p>
+<p>Here the CPU’s work is the largest part, 200 µs. The copies to the GPU take 166 µs in all, and so do the copies back. 52 µs of each is the CPU copying into or out of the driver’s buffer.</p>
 <p>The four sums add up to the run only because nothing overlaps. With streams, two parts can run at the same time, and the sums add up to more than the run.</p>
 <h3>What removes it</h3>
 <p>Events remove nothing. They show where to look. Start with the largest sum: here the CPU’s work, and then the CPU’s copies of pageable memory.</p>
 <h3>On your own machine (optional)</h3>
-<p>Events give times on a real GPU too, and the same sums. Nsight Systems can also show named ranges of the program beside its copies and kernels, so that you need not add up events yourself.</p>
+<p>Events give times on a real GPU too, and you can add them up the same way. Nsight Systems can also show named ranges of the program beside its copies and kernels, so that you need not add up events yourself.</p>
 <p><a href="https://docs.nvidia.com/nsight-systems/">NVIDIA’s documentation of Nsight Systems</a></p>
 <p class="takeaway"><strong>Remember:</strong> time each part of a step with events, and add the times up over the run. The largest sum is where to start.</p>`,
   tryIt: 'Make <code>h</code> pinned memory on line 17: <code>h = cuda.pinned_array(n, np.float32)</code>, and then <code>h[:] = 1</code>. Which sums change?',

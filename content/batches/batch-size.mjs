@@ -8,9 +8,10 @@ export default {
   id: 'batch-size', title: 'The size of a batch',
   objective: 'Time the same data in batches of four sizes, and see which costs a bigger batch spreads over more samples.',
   topics: ['batch size'],
-  intro: `<p>A model does not take its data one sample at a time. It takes a batch: some samples that the CPU gets ready, copies to the GPU and gives to one launch together.</p>
+  intro: `<p>A neural network does not take its data one sample at a time. It takes a batch: some samples that the CPU gets ready, copies to the GPU and gives to one launch together.</p>
 <p>How many samples go into one batch is the <strong>batch size</strong>. Here the same 65,536 numbers go through the loop of lines 26 to 30 four times, with four batch sizes.</p>
-<p>Line 25 and line 31 put events around each round, as in the chapter “Where does the time go?”. Output shows the time of all 65,536 samples for each size.</p>`,
+<p>Line 25 and line 31 put events around each round, as in the chapter “Where does the time go?”. Output shows the time of all 65,536 samples for each size.</p>
+<p>That chapter showed that each copy has a fixed cost. A batch pays it too, and the cost of a launch as well. What is new here is the part of the time that no batch size takes away.</p>`,
   program: `from numba import cuda
 import numpy as np
 from course import model

@@ -4,10 +4,10 @@ import {RUNS} from './runs.mjs';
 
 const run = RUNS.gather, copies = run.rows.in, gathered = run.rows.cpu.at(-1);
 export default {
-  id: 'gather-a-batch', title: 'Gather a batch',
-  objective: 'Gather the samples of a batch into one pinned array on the CPU, and copy them with one copy.',
+  id: 'collate-a-batch', title: 'Collate a batch',
+  objective: 'Collate the samples of a batch into one pinned array on the CPU, and copy them with one copy.',
   topics: ['collate'],
-  intro: `<p>A model sees its samples in a shuffled order, so that each batch is a mix. Here <code>x</code> holds 64 samples of 4 KB, one in each row, and <code>pick</code> holds the 16 rows of the next batch.</p>
+  intro: `<p>A neural network sees its samples in a shuffled order, so that each batch is a mix. The chapter “Where does the time go?” joined pieces that lay side by side. Here the samples of a batch lie apart. Here <code>x</code> holds 64 samples of 4 KB, one in each row, and <code>pick</code> holds the 16 rows of the next batch.</p>
 <p>Lines 19 and 20 copy the batch to the GPU one sample at a time. Lines 27 to 29 first put the 16 rows side by side in a pinned array <code>h</code>, and copy that once.</p>
 <p><code>model.prepare(h)</code> on line 28 stands for the CPU’s work of putting the rows together. In the model it takes 200 µs for each MB.</p>`,
   program: `from numba import cuda
@@ -42,13 +42,13 @@ d.copy_to_device(h)
 b.record()
 print(f'one copy: {us(a, b)} µs')
 `, look: [[19, 20], [27, 29]],
-  question: 'Both ways put the same 64 KB on the GPU. How do the 16 copies compare with gathering first and copying once, in the model?',
-  choices: {A: 'The 16 copies take about 6 times longer', B: 'They take the same time, as the bytes are the same', C: 'The one copy takes longer, because the CPU gathers first'}, right: 'A',
+  question: 'Both ways put the same 64 KB on the GPU. How do the 16 copies compare with collating first and copying once, in the model?',
+  choices: {A: 'The 16 copies take about 7 times longer', B: 'They take the same time, as the bytes are the same', C: 'The one copy takes longer, because the CPU collates first'}, right: 'A',
   why: {
-    A: '<strong>Yes, A.</strong> The 16 copies take 165 µs, and gathering with one copy takes 25 µs. Each copy pays its fixed cost, for only 4 KB.',
+    A: '<strong>Yes, A.</strong> The 16 copies take 165 µs, and collating with one copy takes 25 µs. Each copy pays its fixed cost, for only 4 KB.',
     B: '<strong>Not quite: it is A.</strong> The bytes are the same, but each of the 16 copies pays a fixed cost of 10 µs. They take 165 µs, against 25 µs.',
     C: '<strong>Not quite: it is A.</strong> The CPU’s work on 64 KB takes about 12 µs in the model. 16 fixed costs of 10 µs take far longer.',
-    '': '<strong>The answer is A.</strong> The 16 copies take 165 µs, and gathering with one copy takes 25 µs. Each copy pays its fixed cost, for only 4 KB.',
+    '': '<strong>The answer is A.</strong> The 16 copies take 165 µs, and collating with one copy takes 25 µs. Each copy pays its fixed cost, for only 4 KB.',
   },
   timeline: {
     cards: [{picture: 'rows', title: 'The timeline', say: 'The 16 bars at the start are the copies of single samples. The CPU’s bar and one wide copy at the end are the gathered batch.'}],
@@ -64,7 +64,7 @@ print(f'one copy: {us(a, b)} µs')
   ],
   after: `<h3>Where does the time go?</h3>
 <p>The samples of a shuffled batch lie apart in the CPU’s memory. One copy for each sample pays the fixed cost of a copy for every sample, however small.</p>
-<p>Putting the samples of a batch side by side in one array is called <strong>collate</strong>, or collating. It costs the CPU some work, but the batch then needs only one copy.</p>
+<p>To put the samples of a batch side by side in one array is to <strong>collate</strong> the batch. It costs the CPU some work, but the batch then needs only one copy.</p>
 <h3>What removes it</h3>
 <ul>
 <li>Collate each batch on the CPU, and copy it once.</li>
@@ -102,14 +102,15 @@ out = cuda.to_device(
     np.zeros(1, np.int32))
 for j, k in enumerate(pick):
     d[j].copy_to_device(x[k])
-# Gather into h, then one copy.
+# Collate into h, then one copy.
 total[32, L](d, out)
 print(out.copy_to_host())
 `,
     wanted: '[24320]',
     hints: ['Which samples does <code>d</code> hold when the kernel starts?', 'Put the picked rows of <code>x</code> into <code>h</code>, and copy all of <code>h</code> to <code>d</code> before the kernel.'],
-    solution: [['for j, k in enumerate(pick):\n    d[j].copy_to_device(x[k])\n# Gather into h, then one copy.', 'h[:] = x[pick]\nmodel.prepare(h)\nd.copy_to_device(h)']],
-    timeline: {cards: [{picture: 'rows'}], most: 100, refuse: keep({in: 2, kernel: 1, cpuBytes: {min: 32768}}), hints: ['How many copies cross the link, and what does each one pay before its bytes?', 'Fill <code>h</code> with the picked rows on the CPU, in one line, and copy it to the GPU in one copy.']},
+    solution: [['for j, k in enumerate(pick):\n    d[j].copy_to_device(x[k])\n# Collate into h, then one copy.', 'h[:] = x[pick]\nmodel.prepare(h)\nd.copy_to_device(h)']],
+    timeline: {cards: [{picture: 'rows'}], most: 100, refuse: (source, reply) => keep({in: 2, kernel: 1, cpuBytes: {min: 32768}})(source, reply)
+      || ((reply?.timeline?.ops ?? []).some(op => op.kind === 'copy' && op.direction === 'in' && op.bytes >= 4096 && !op.pinned) ? 'The batch still crosses from pageable memory. Collate it into the pinned array <code>h</code>, and copy <code>h</code> to the GPU.' : ''), hints: ['How many copies cross the link, and what does each one pay before its bytes?', 'Fill <code>h</code> with the picked rows on the CPU, in one line, and copy it to the GPU in one copy.']},
     again: {find: /L % 7/, put: 'L % 5', wanted: '[3072]', words: 'Output shows the wanted total for these tokens, but not for others. The page made the tokens 0 to 4 in place of 0 to 6, and Output was wrong.'},
     pass: 'The batch crosses the link in one copy of 32 KB, after the CPU collates it. The run takes 57 µs in the model in place of 363 µs.',
   },

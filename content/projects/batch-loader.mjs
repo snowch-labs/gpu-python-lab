@@ -95,18 +95,26 @@ const BYTES = 4 * 250000, BATCHES = keep({kernel: 4, cpu: 4, cpuBytes: {min: BYT
 // From step 2 on, the total comes back once, at the end.
 const ONCE = keep({out: 1});
 // Pinned memory, read from the run: every copy of a batch to the GPU is from pinned memory. The total,
-// one number, may come from and go back to a NumPy array.
-const pinned = reply => (reply?.timeline?.ops ?? []).some(op => op.kind === 'copy' && op.direction === 'in' && op.bytes > 4 && !op.pinned)
+// a few bytes, may come from and go back to a NumPy array.
+const pinned = reply => (reply?.timeline?.ops ?? []).some(op => op.kind === 'copy' && op.direction === 'in' && op.bytes >= 4096 && !op.pinned)
   ? 'A copy to the GPU still comes from pageable memory. Make the buffer <code>h</code> with <code>cuda.pinned_array</code>, put each batch into it, and copy from it to the GPU.' : '';
 // The runtime finds no missing wait when the CPU writes into pinned memory with NumPy while a copy may
-// still read it, so the page looks for a wait in the loop before the first write into a buffer h.
+// still read it. So the page looks at the loop that writes into a buffer h: it must wait for a stream
+// somewhere in its body. It stays silent when it finds no such loop.
+const indent = line => line.length - line.trimStart().length;
 export function waitsBeforeWrite(source) {
-  const lines = source.replace(/#.*$/gm, '').split('\n'), start = lines.findIndex(line => /^for k in /.test(line));
-  if (start < 0) return '';
-  const rest = lines.slice(start + 1), end = rest.findIndex(line => line.trim() && !/^\s/.test(line)), body = end < 0 ? rest : rest.slice(0, end);
-  const write = body.findIndex(line => /^\s+h\b[^=]*\]\s*=(?!=)/.test(line));
-  if (write < 0 || body.slice(0, write).some(line => /\.synchronize\(\)/.test(line))) return '';
-  return 'Before the CPU writes the next batch into <code>h[j]</code>, wait for its stream with <code>s.synchronize()</code>: a copy from that buffer may still be running. The runtime does not report this missing wait, so the page looks for it.';
+  const text = source.replace(/#.*$/gm, ''), lines = text.split('\n');
+  // The buffers: names given cuda.pinned_array, alone or in a list. h when none is found.
+  const names = [...text.matchAll(/^\s*(\w+)\s*=\s*\[?\s*cuda\.pinned_array\(/gm)].map(([, name]) => name), any = (names.length ? names : ['h']).join('|');
+  const WRITE = new RegExp(`^\\s+((${any})\\b[^=]*\\]\\s*=(?!=)|.*copyto\\(\\s*(${any})\\b)`);
+  for (const [i, line] of lines.entries()) {
+    if (!/^\s*(for|while)\b.*:\s*$/.test(line)) continue;
+    const body = [];
+    for (const inner of lines.slice(i + 1)) { if (inner.trim() && indent(inner) <= indent(line)) break; body.push(inner); }
+    if (body.some(inner => WRITE.test(inner)) && !body.some(inner => /\.synchronize\(\)/.test(inner)))
+      return 'Before the CPU writes the next batch into <code>h[j]</code>, wait for its stream with <code>s.synchronize()</code>: a copy from that buffer may still be running. The runtime does not report this missing wait, so the page looks for it.';
+  }
+  return '';
 }
 const timeline = (most, refuse, hints) => ({cards: [{picture: 'rows'}, {picture: 'engines'}], most, refuse, hints});
 
@@ -116,7 +124,7 @@ export default {
   pictures: false,
   title: 'A loader for a model',
   objective: 'Feed a model batch after batch in four steps, and shorten the run in the model at each one.',
-  intro: `<p>A loader gets the data of a model ready one batch at a time. Here 250,000 samples wait in the CPU’s memory, each a number from 0 to 7. For each batch the CPU gets it ready, a copy takes it to the GPU, and the kernel <code>score</code> adds its samples to a total. Output shows the sum of all samples, 875000.</p>
+  intro: `<p>A loader gets the data of a neural network ready one batch at a time. Here 250,000 samples wait in the CPU’s memory, each a number from 0 to 7. For each batch the CPU gets it ready, a copy takes it to the GPU, and the kernel <code>score</code> adds its samples to a total. Output shows the sum of all samples, 875000.</p>
 <p><code>model.prepare(b)</code> stands for the CPU’s work on a batch, such as unpacking it. In the model it takes 200 µs for each MB, and changes nothing. <code>score</code> starts 1,024 threads, and each adds every 1,024th sample of the batch, from its own number on.</p>
 <p>The program is right from the start, but slow. In this project you shorten it in four steps. Each step begins with your program from the step before. Below Output, the timeline shows where the time goes, and a second picture shows how busy each part of the machine was. The goal of each step is a time.</p>
 <p>The project is optional. It uses what the chapters “Copy while the GPU works”, “Profiling a whole program” and “Batches” showed. All times are times in the model, from its declared numbers. They are not times of a real machine.</p>`,
@@ -169,7 +177,7 @@ export default {
     id: 'two-streams',
     title: 'Get the next batch ready while the GPU works',
     goal: '<p>The CPU still waits for each batch’s copy and kernel before it gets the next batch ready. Give the work two streams, <code>ss</code>, each with its own pinned buffer <code>h[j]</code> and GPU array <code>d[j]</code>, and let batch number <code>k // B</code> use stream <code>j = (k // B) % 2</code>. Pass <code>stream=s</code> to the copy and start the kernel as <code>score[4, 256, s]</code>. Before the CPU writes a batch into <code>h[j]</code>, wait for its stream with <code>s.synchronize()</code>: a copy from that buffer may still be running. After the loop, <code>cuda.synchronize()</code> before the copy of the total. Make the run take less than 280 µs in the model.</p>',
-    help: ['While stream 0 copies and scores one batch, what can the CPU do with the next one?', 'Make <code>ss</code>, <code>h</code> and <code>d</code> as lists of two. In the loop: <code>j = (k // B) % 2</code>, <code>s = ss[j]</code>, <code>s.synchronize()</code>, then the batch into <code>h[j][:c]</code>, <code>model.prepare</code>, the copy with <code>stream=s</code> and <code>score[4, 256, s](d[j], c, o)</code>.'],
+    help: ['While one stream copies and scores a batch, what can the CPU do with the next one?', 'Make <code>ss</code>, <code>h</code> and <code>d</code> as lists of two. In the loop: <code>j = (k // B) % 2</code>, <code>s = ss[j]</code>, <code>s.synchronize()</code>, then the batch into <code>h[j][:c]</code>, <code>model.prepare</code>, the copy with <code>stream=s</code> and <code>score[4, 256, s](d[j], c, o)</code>.'],
     outline: ['two streams, two pinned buffers h and two arrays d', 'batch k // B uses stream (k // B) % 2', 'wait for the stream before writing into its buffer', 'copy and kernel in that stream', 'cuda.synchronize() after the loop'],
     wanted: WANTED,
     explain,

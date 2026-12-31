@@ -101,7 +101,7 @@ export function waitedPicture(report, label = '') {
 // How long each part of the machine worked in the whole run, as a share of it: one bar for each.
 // The busiest one decides the time. `report` is a timelineReport, or {totalUs, engines} written down.
 const ENGINES = [['cpu', 'CPU'], ['disk', 'disk'], ['to the GPU', 'to the GPU'], ['from the GPU', 'back'], ['SMs', 'SMs']];
-export function enginesPicture({totalUs, engines}, {label = '', keep = []} = {}) {
+export function enginesPicture({totalUs, engines = []}, {label = '', keep = []} = {}) {
   const busy = Object.fromEntries(engines.map(({engine, busyUs}) => [engine, busyUs]));
   const shown = ENGINES.filter(([engine, name]) => busy[engine] > 0 || keep.includes(name)), right = RIGHT - 44, total = totalUs || 1;
   const body = shown.map(([engine, name], k) => {

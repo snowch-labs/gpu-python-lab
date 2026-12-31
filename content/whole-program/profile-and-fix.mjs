@@ -27,18 +27,18 @@ print(x[:2])
 export default {
   id: 'profile-and-fix', kind: 'task', title: 'Profile and fix',
   objective: 'Find the busiest part of a whole run in its profile, and give it less to do.',
-  intro: `<p>A small model adds its weights <code>w</code> to a batch <code>x</code> in each of 6 steps. The weights are the same in every step.</p>
+  intro: `<p>A small neural network adds its weights <code>w</code> to a batch <code>x</code> in each of 6 steps. The weights are the same in every step.</p>
 <p>Before each array goes to the GPU, the CPU gets it ready with <code>model.prepare</code>. In the model that takes 200 µs for each MB.</p>`,
   program,
   fix: {
     goal: `<p>The program is right, but it takes 793 µs in the model. Make it take less than 650 µs:</p>
 <ul>
 <li>Look at the profile below Output first. Which part is busiest, and with what work?</li>
-<li>Keep the 6 steps, the kernel <code>add</code>, and <code>model.prepare</code> of each array before it is first copied.</li>
+<li>Keep the 6 steps and the kernel <code>add</code>. In each step, <code>x</code> is still got ready with <code>model.prepare</code>, copied to the GPU and copied back. <code>w</code> is got ready before it is first copied.</li>
 </ul>
 <p>The last line of Output shows the first two numbers of <code>x</code>.</p>`,
     program, wanted: [6, 6], shows: '[6. 6.]', lines: 1,
-    timeline: {cards: [{picture: 'engines'}, {picture: 'rows'}], most: 650, refuse: keep({kernel: 6, out: 6, cpu: {min: 7}, in: {min: 7}}),
+    timeline: {cards: [{picture: 'engines'}, {picture: 'rows'}], most: 650, refuse: keep({kernel: 6, out: 6, cpu: {min: 7}, cpuBytes: {min: 7 * 4 * (1 << 15)}, in: {min: 7}}),
       hints: ['The CPU and the copies to the GPU are the busiest parts. Which of their work is the same in every step?', 'The weights do not change. Prepare <code>w</code> and copy it to the GPU once, before the loop.']},
     again: {find: /range\(6\)/, put: 'range(4)', wanted: [4, 4], words: 'Output shows 6 for 6 steps, but not the right numbers for others. The page made it 4 steps, and Output was wrong.'},
     explain(got) {

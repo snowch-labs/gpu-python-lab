@@ -53,7 +53,7 @@ print(h[:2])
   ],
   after: `<h3>Where does the time go?</h3>
 <p>The kernels take 160 µs of the 691. A kernel twice as fast saves 80 µs, and a kernel that takes no time saves 160 µs, about a quarter of the run.</p>
-<p>This is <strong>Amdahl’s law</strong>: making one part faster shortens the whole run only by that part’s share of it. The other parts stay as they are.</p>
+<p>This is <strong>Amdahl’s law</strong>: making one part faster shortens the whole run at most by that part’s share of it. The other parts stay as they are.</p>
 <h3>What removes it</h3>
 <p>Change the part with the largest share first. Here the CPU’s work alone takes 200 µs, more than all the kernels. Taking it away would save more than a kernel that takes no time.</p>
 <h3>On your own machine (optional)</h3>

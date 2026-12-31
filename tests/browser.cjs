@@ -355,7 +355,8 @@ const layout = () => {
           } else if (unit.timeline) {
             assert.deepEqual(await page.locator('[data-counts] .timeline-total').allTextContents(), unit.timeline.shows, unit.id);
             assert.equal(await page.locator('[data-counts] .counts-say').count(), unit.timeline.cards.filter(({say}) => say).length, unit.id);
-          } else assert.equal((await text(page, 'output')).trim(), unit.choices[unit.right], unit.id);
+          // A guess about Output has it as its answer. "The last batch is short" asks where a wrong Output comes from.
+          } else assert.equal((await text(page, 'output')).trim(), {'last-batch': '[70.]'}[unit.id] ?? unit.choices[unit.right], unit.id);
           assert.deepEqual(await main(page), ['Next: what happened'], unit.id);
           assert.match(await text(page, 'guess-feedback'), new RegExp(`^Yes, ${unit.right}\\.`));
           assert.equal(await page.locator('[data-guess-feedback]').isVisible(), true, 'the result stands below Output');
@@ -477,10 +478,10 @@ const layout = () => {
         'the-part-that-decides': ["model.vary('kernel_us', 0, 40,\n           steps=5)", "model.vary('cpu_us_per_mb', 0,\n           400, steps=5)", '[1.9960938 1.9960938]'],
         // Part 6, "Batches". The times are the model's, the same on every run.
         'batch-size': ['from course import model\n', 'from course import model\nmodel.kernel_us = 2\n', '1024 777 µs\n4096 233 µs\n16384 113 µs\n65536 83 µs'], 'last-batch': ['B = 4\n', 'B = 5\n', '[55.]'],
-        'gather-a-batch': ['from course import model\n', 'from course import model\nmodel.copy_cost_us = 2\n', '16 copies: 37 µs\none copy: 17 µs'],
+        'collate-a-batch': ['from course import model\n', 'from course import model\nmodel.copy_cost_us = 2\n', '16 copies: 37 µs\none copy: 17 µs'],
         // Managed memory. The pages that move change the time, not Output.
         'one-array': [/1 << 16|work\[256/g, part => part === '1 << 16' ? '1 << 17' : 'work[512', '[3. 3. 3.]'], 'pages-that-move': [/1 << 16|work\[256/g, part => part === '1 << 16' ? '1 << 14' : 'work[64', '[2. 2. 2.]'],
-        'wait-once': ['    cuda.synchronize()', 'cuda.synchronize()', '[15. 15. 15.]']};
+        'wait-once': ['range(3)', 'range(6)', '[127. 127. 127.]']};
       for (const lesson of lessons) {
         await go(`${lesson.key}/`); await step(page, 'run'); await run(page); await step(page, 'why'); await page.click('.map-skip button');
         const trial = page.locator('.lesson-try');

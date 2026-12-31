@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// The modelled timeline that step 3 of "Gather a batch" draws: the bars of one run of its program, in
+// The modelled timeline that step 3 of "Collate a batch" draws: the bars of one run of its program, in
 // microseconds, rounded to 0.1. They come from the model of runtime-gpu v0.1.0-rc.7 with its declared
 // numbers, not from a GPU. The browser tests run the program and check its total.
 export const RUNS = {

@@ -31,10 +31,10 @@ print(m[:3])
   question: 'How many times do the 4 pages of the array move to the GPU?',
   choices: {A: 'Once, before the first kernel', B: '3 times, once before each kernel', C: 'Never, the array stays in the CPU’s memory'}, right: 'B',
   why: {
-    B: '<strong>Yes, B.</strong> Each wait sends the pages that the kernel changed back to the CPU. So the next kernel needs them on the GPU again.',
-    A: '<strong>Not quite: it is B.</strong> The pages would stay on the GPU between the kernels, but each wait sends them back to the CPU.',
+    B: '<strong>Yes, B.</strong> In the model each wait sends the pages that the kernel changed back to the CPU. So the next kernel needs them on the GPU again.',
+    A: '<strong>Not quite: it is B.</strong> The pages would stay on the GPU between the kernels, but in the model each wait sends them back to the CPU.',
     C: '<strong>Not quite: it is B.</strong> A kernel works on the GPU’s memory. Before each kernel the model moves the pages there.',
-    '': '<strong>The answer is B.</strong> Each wait sends the pages that the kernel changed back to the CPU. So the next kernel needs them on the GPU again.',
+    '': '<strong>The answer is B.</strong> In the model each wait sends the pages that the kernel changed back to the CPU. So the next kernel needs them on the GPU again.',
   },
   timeline: {
     cards: [{picture: 'rows', title: 'The timeline', say: 'The pages cross the link 6 times: to the GPU before each kernel, and back after each wait.'}],
@@ -55,10 +55,10 @@ print(m[:3])
 <p>Wait only where the CPU uses the array: here once, after the loop, before the print. Kernels in one stream run in order, so each kernel waits for the one before it without the CPU.</p>
 <p>Do not drop the last wait. The runtime does not find a CPU that uses a managed array while a kernel may still use it. Output would look right here, and a real GPU could give old values.</p>
 <h3>On your own machine (optional)</h3>
-<p>In Nsight Systems, look for moves of managed memory around each wait of the CPU. A print of a value from the GPU in each round of a loop is a common cause of such waits.</p>
+<p>On a real GPU a wait moves nothing by itself. Pages move back when the CPU touches the array, such as a print in each round of a loop. In Nsight Systems, look for moves of managed memory next to those lines.</p>
 <p><a href="https://docs.nvidia.com/nsight-systems/">NVIDIA’s documentation of Nsight Systems</a></p>
 <p class="takeaway"><strong>Remember:</strong> let the CPU wait for the GPU only where it uses the data. In this model every wait sends the changed pages back.</p>`,
-  tryIt: 'Move the wait out of the loop: take away the 4 spaces before <code>cuda.synchronize()</code> on line 16. How long does the run take now?',
+  tryIt: 'Make the loop 6 rounds, <code>range(6)</code> on line 14. How much longer does the run take, and how many times do the pages cross?',
   fix: {
     goal: 'The loop adds <code>b</code> to <code>a</code> 5 times, and Output should show <code>[11. 11. 11.]</code>. Make the run take less than 300 µs in the model, with the same 5 kernels and both arrays in managed memory.',
     program: `from numba import cuda

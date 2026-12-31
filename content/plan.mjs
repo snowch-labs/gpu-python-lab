@@ -33,8 +33,8 @@ export const PLAN = [
     {folder: 'again-and-again'},
   ]},
   {title: 'Batching data for a model', summary: 'Feed a model batch after batch: profile the whole program, choose the size of a batch, and let managed memory move the data.', chapters: [
-    {folder: 'whole-program', title: 'Profiling a whole program', summary: 'Find the part of the machine that decides the time, time each part with events, and speed up the part that counts.'},
-    {folder: 'batches', title: 'Batches', summary: 'Choose the size of a batch, handle a short last batch, and gather a batch before one copy.'},
-    {folder: 'managed-memory', title: 'Managed memory', summary: 'Use one array on the CPU and the GPU, see its pages move, and wait once instead of every step.'},
+    {folder: 'whole-program'},
+    {folder: 'batches'},
+    {folder: 'managed-memory'},
   ]},
 ];

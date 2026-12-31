@@ -83,7 +83,7 @@ print(out.copy_to_host())
     wanted: '[5]',
     hints: ['Which numbers does <code>d</code> hold in its places 2 and 3 when the last batch comes?', 'The kernel counts in every place of the array it gets. Give it a slice of <code>d</code> as long as this batch.'],
     solution: [['    count[1, B](d, out)', '    count[1, B](d[:p.size], out)']],
-    refuse: source => /^B = 4$/m.test(source) ? '' : 'Output is right, but the goal keeps batches of 4. With other batches the last one may be whole, and the mistake only hides. Put <code>B = 4</code> back, and give the kernel the places of its batch.',
+    refuse: source => /^B\s*=\s*4\b(?!\s*[*+<.])/m.test(source.replace(/#.*$/gm, '')) ? '' : 'Output is right, but the goal keeps batches of 4. With other batches the last one may be whole, and the mistake only hides. Put <code>B = 4</code> back, and give the kernel the places of its batch.',
     again: {find: /\[9, 2, 7/, put: '[1, 2, 7', wanted: '[4]', words: 'Output shows the wanted count for these numbers, but not for others. The page put 1 in place of the first 9, and Output was wrong.'},
     pass: 'The kernel now gets only the places of each batch. In the partial batch that is 2 places, and the old values in <code>d</code> are left alone.',
   },

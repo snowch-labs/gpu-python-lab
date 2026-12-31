@@ -53,12 +53,12 @@ print(m[:3])
   ],
   after: `<h3>Where does the time go?</h3>
 <p>A page that moves between the CPU’s memory and the GPU’s memory is a <strong>page migration</strong>. In this model each one pays a fixed 20 µs, and then its bytes.</p>
-<p>A copy of the same 256 KB pays its fixed cost of 10 µs once. So for an array that a kernel uses whole, the pages cost more than a copy here: 4 pages take 88 µs each way, one copy 18 µs.</p>
+<p>A copy of the same 256 KB pays its fixed cost of 10 µs once. So for an array that a kernel uses whole, the pages cost more than a copy here: 4 pages take 88 µs each way. One copy takes 18 µs on the link, and 31 µs with the CPU’s own copy of an ordinary array.</p>
 <p>These numbers are the model’s, chosen for teaching. On a real GPU the cost of a page depends on the GPU and its driver.</p>
 <h3>What removes it</h3>
 <ul>
 <li>Put data that a kernel only reads in an ordinary GPU array, with one copy.</li>
-<li>Keep the CPU away from a managed array between kernels, so that its pages stay on the GPU.</li>
+<li>Do not let the CPU wait between kernels without need: in this model each wait sends the changed pages back. On a real GPU, keep the CPU away from the array between kernels.</li>
 </ul>
 <p>A real GPU can also move many pages at once, and a program can ask it to move them before a kernel needs them. Numba has no call for that, and this course does not show it.</p>
 <h3>On your own machine (optional)</h3>
@@ -91,7 +91,8 @@ print(y[:3])
     hints: ['Does the kernel still get 3 in every place of <code>x</code>?', 'Keep the kernel as it is. Only the way <code>x</code> reaches the GPU changes.'],
     refuse: unwaited,
     solution: [['x = cuda.managed_array(\n    n, np.float32)\nx[:] = 3', 'x = cuda.to_device(\n    np.full(n, 3, np.float32))\n']],
-    timeline: {cards: [{picture: 'rows'}], most: 160, refuse: keep({kernel: 1}), hints: ['Look at the timeline. Which pages move to the GPU, and does the kernel change them?', 'The kernel reads all of <code>x</code>. In this model one copy of 256 KB costs less than 4 pages.']},
+    timeline: {cards: [{picture: 'rows'}], most: 160, refuse: (source, reply) => keep({kernel: 1})(source, reply)
+      || (/^n = 1 << 16\s*(#.*)?$/m.test(source) ? '' : 'Keep <code>n = 1 &lt;&lt; 16</code>. The goal is for the same 256 KB of <code>x</code>, in fewer moves.'), hints: ['Look at the timeline. Which pages move to the GPU, and does the kernel change them?', 'The kernel reads all of <code>x</code>. In this model one copy of 256 KB costs less than 4 pages.']},
     again: {find: /y\[i\] = 2 \* x\[i\]/, put: 'y[i] = 3 * x[i]', wanted: '[9. 9. 9.]', words: 'Output shows the wanted numbers for this kernel, but not for another. The page made it 3 times each number, and Output was wrong.'},
     pass: '<code>x</code> now crosses the link in one copy, and only the pages of <code>y</code> move, back to the CPU. The run takes 140 µs in the model, against 197 µs.',
   },

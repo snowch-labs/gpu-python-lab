@@ -33,8 +33,8 @@ print(m[:3])
   choices: {A: 'No, the CPU and the GPU use the same memory', B: 'Yes, the array crosses to the GPU before the kernel, and back after the wait', C: 'Yes, but only the 3 numbers that the print shows'}, right: 'B',
   why: {
     B: '<strong>Yes, B.</strong> The runtime moves the array for the program, in pieces of 64 KB. It crosses to the GPU before the kernel, and back after the wait.',
-    A: '<strong>Not quite: it is B.</strong> The CPU and the GPU each have a memory of their own. The runtime moves the array between them for the program.',
-    C: '<strong>Not quite: it is B.</strong> The array moves in pieces of 64 KB, not one number at a time. All of it crosses, both ways.',
+    A: '<strong>Not quite: it is B.</strong> Here the CPU and the GPU each have a memory of their own. The runtime moves the array between them for the program.',
+    C: '<strong>Not quite: it is B.</strong> The array moves in pieces of 64 KB, not one number at a time. In the model all 4 pieces cross, both ways.',
     '': '<strong>The answer is B.</strong> The runtime moves the array for the program, in pieces of 64 KB. It crosses to the GPU before the kernel, and back after the wait.',
   },
   timeline: {
@@ -51,7 +51,7 @@ print(m[:3])
   ],
   after: `<h3>Where does the time go?</h3>
 <p><strong>Managed memory</strong> is memory that the CPU and the GPU both use, through one array. The program makes no copy, but the bytes still cross the link. The runtime moves them for the program, in pieces called pages.</p>
-<p>In this model a page is 64 KB. Before a kernel, the pages that the CPU changed move to the GPU. After the CPU waits, the pages that a kernel changed move back.</p>
+<p>In this model a page is 64 KB. Before a kernel, the pages of its arrays that are in the CPU’s memory move to the GPU. Pages that the CPU never wrote, still all zeros, do not move. After the CPU waits, the pages that a kernel changed move back.</p>
 <p>The model cannot see the CPU read a page. So it moves back every page that a kernel changed, even one that the CPU never reads. A real GPU moves a page when the CPU or a kernel first touches it, not when this model says.</p>
 <h3>What removes it</h3>
 <p>Nothing here: the program is shorter, and right. The pages cross either way, and the next lesson counts what each costs in the model.</p>
