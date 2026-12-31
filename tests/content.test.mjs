@@ -583,8 +583,9 @@ test('a loader for a model: each answer passes its step, and each shortcut and m
   const unwaited = four.answer.replace('    s.synchronize()\n', '');
   assert.notEqual(unwaited, four.answer);
   assert.match(refused(four, unwaited, run()), /wait for its stream/);
-  // A wait anywhere in the loop orders the buffer's next write after its copy; with none, a write by copyto or in a renamed loop is found too.
-  assert.equal(waitsBeforeWrite(four.answer.replace('    s.synchronize()\n    h[j][:c] = x[k:k + c]', '    h[j][:c] = x[k:k + c]\n    s.synchronize()')), '');
+  // The wait comes before the write. With none before it, a write by copyto, to a renamed buffer or in a renamed loop is found too.
+  assert.match(waitsBeforeWrite(four.answer.replace('    s.synchronize()\n    h[j][:c] = x[k:k + c]', '    h[j][:c] = x[k:k + c]\n    s.synchronize()')), /wait for its stream/);
+  assert.match(waitsBeforeWrite(unwaited.replace(/\bh\b/g, 'buf')), /wait for its stream/);
   assert.match(waitsBeforeWrite(unwaited.replace('h[j][:c] = x[k:k + c]', 'np.copyto(h[j][:c], x[k:k + c])')), /wait for its stream/);
   assert.match(waitsBeforeWrite(unwaited.replace(/\bk\b/g, 'i')), /wait for its stream/);
   assert.equal(waitsBeforeWrite(four.answer.replace('    s.synchronize()', '    ss[j].synchronize()  # wait')), '');
@@ -609,6 +610,10 @@ test('managed memory: a print after a launch with no wait is refused, also in th
   assert.match(unwaited('work[1, 4](m)\n# cuda.synchronize()\nprint(m)\n'), /^Line 3 prints/);
   assert.equal(unwaited('twice[256, 256](x, y)\nprint(y.copy_to_host()[:3])\n'), '');
   assert.match(unwaited('for k in range(4):  # steps\n    print(m)\n    work[1, 4](m)\n'), /^Line 2 prints/);
+  // Only a print that names a managed array counts, when the program makes one.
+  const made = 'm = cuda.managed_array(4, np.float32)\nwork[1, 4](m)\n';
+  assert.equal(unwaited(made + 'print(k)\ncuda.synchronize()\nprint(m)\n'), '');
+  assert.match(unwaited(made + 'print(m[:2])\n'), /^Line 3 prints/);
   // The refusals of the lessons: a copy, an ordinary array, and a missing wait.
   const one = chapter.units.find(({id}) => id === 'one-array');
   assert.match(one.fix.refuse(one.fix.program), /still an ordinary NumPy array/);
@@ -619,13 +624,13 @@ test('managed memory: a print after a launch with no wait is refused, also in th
 test('a managed array that finds no room after many runs gets it after one fresh start, and other errors are left as they are', async () => {
   const {machine} = await import('../src/machine.mjs');
   const room = 'Traceback (most recent call last):\n  File "program.py", line 11, in <module>\nCudaAPIError: [2] Call to cuMemAllocManaged results in CUDA_ERROR_OUT_OF_MEMORY\n';
-  const runWith = async errors => {
+  const runWith = async (errors, memory = 9e8) => {
     const calls = [];
     const frame = {onEvent: () => () => {}, call: async name => {
       calls.push(name);
       if (name !== 'run') return {};
       const error = errors.shift();
-      return error ? {programError: true, error} : {stdout: '[3.]\n'};
+      return error ? {programError: true, error, memory} : {stdout: '[3.]\n'};
     }};
     const {outcome} = await machine(async () => frame, {ready: async () => undefined}).exec({task: ask => ask('m = cuda.managed_array(4, np.float32)\n')}, {stage: () => {}, crash: () => {}});
     return {outcome, calls: calls.join(' ')};
@@ -635,6 +640,9 @@ test('a managed array that finds no room after many runs gets it after one fresh
   // Only once: a second failure is the program's answer, as the runtime gave it.
   const twice = await runWith([room, room]);
   assert.deepEqual([twice.outcome.error, twice.calls], [room, 'start run stop start run']);
+  // In a tab with little memory used, the program itself asked for too much: no fresh start.
+  const small = await runWith([room], 1e8);
+  assert.deepEqual([small.outcome.error, small.calls], [room, 'start run']);
   const other = await runWith(['NameError: x\n']);
   assert.deepEqual([other.outcome.error, other.calls], ['NameError: x\n', 'start run']);
 });

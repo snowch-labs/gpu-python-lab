@@ -7,7 +7,7 @@ export default {
   id: 'collate-a-batch', title: 'Collate a batch',
   objective: 'Collate the samples of a batch into one pinned array on the CPU, and copy them with one copy.',
   topics: ['collate'],
-  intro: `<p>A neural network sees its samples in a shuffled order, so that each batch is a mix. The chapter “Where does the time go?” joined pieces that lay side by side. Here the samples of a batch lie apart. Here <code>x</code> holds 64 samples of 4 KB, one in each row, and <code>pick</code> holds the 16 rows of the next batch.</p>
+  intro: `<p>A neural network sees its samples in a shuffled order, so that each batch is a mix. The chapter “Where does the time go?” joined pieces in their own order. The samples of a shuffled batch lie apart. Here <code>x</code> holds 64 samples of 4 KB, one in each row, and <code>pick</code> holds the 16 rows of the next batch.</p>
 <p>Lines 19 and 20 copy the batch to the GPU one sample at a time. Lines 27 to 29 first put the 16 rows side by side in a pinned array <code>h</code>, and copy that once.</p>
 <p><code>model.prepare(h)</code> on line 28 stands for the CPU’s work of putting the rows together. In the model it takes 200 µs for each MB.</p>`,
   program: `from numba import cuda
@@ -51,7 +51,7 @@ print(f'one copy: {us(a, b)} µs')
     '': '<strong>The answer is A.</strong> The 16 copies take 165 µs, and collating with one copy takes 25 µs. Each copy pays its fixed cost, for only 4 KB.',
   },
   timeline: {
-    cards: [{picture: 'rows', title: 'The timeline', say: 'The 16 bars at the start are the copies of single samples. The CPU’s bar and one wide copy at the end are the gathered batch.'}],
+    cards: [{picture: 'rows', title: 'The timeline', say: 'The 16 bars at the start are the copies of single samples. The CPU’s bar and one wide copy at the end are the collated batch.'}],
     shows: ['190 µs in the model'],
   },
   mapIntro: 'Watch both ways on the timeline of the model, on one scale.',

@@ -92,7 +92,7 @@ print(y[:3])
     refuse: unwaited,
     solution: [['x = cuda.managed_array(\n    n, np.float32)\nx[:] = 3', 'x = cuda.to_device(\n    np.full(n, 3, np.float32))\n']],
     timeline: {cards: [{picture: 'rows'}], most: 160, refuse: (source, reply) => keep({kernel: 1})(source, reply)
-      || (/^n = 1 << 16\s*(#.*)?$/m.test(source) ? '' : 'Keep <code>n = 1 &lt;&lt; 16</code>. The goal is for the same 256 KB of <code>x</code>, in fewer moves.'), hints: ['Look at the timeline. Which pages move to the GPU, and does the kernel change them?', 'The kernel reads all of <code>x</code>. In this model one copy of 256 KB costs less than 4 pages.']},
+      || (/^n\s*=\s*(1\s*<<\s*16|65536)\s*(#.*)?$/m.test(source) ? '' : 'Keep <code>n = 1 &lt;&lt; 16</code>. The goal is for the same 256 KB of <code>x</code>, in fewer moves.'), hints: ['Look at the timeline. Which pages move to the GPU, and does the kernel change them?', 'The kernel reads all of <code>x</code>. In this model one copy of 256 KB costs less than 4 pages.']},
     again: {find: /y\[i\] = 2 \* x\[i\]/, put: 'y[i] = 3 * x[i]', wanted: '[9. 9. 9.]', words: 'Output shows the wanted numbers for this kernel, but not for another. The page made it 3 times each number, and Output was wrong.'},
     pass: '<code>x</code> now crosses the link in one copy, and only the pages of <code>y</code> move, back to the CPU. The run takes 140 µs in the model, against 197 µs.',
   },

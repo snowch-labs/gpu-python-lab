@@ -99,8 +99,8 @@ const ONCE = keep({out: 1});
 const pinned = reply => (reply?.timeline?.ops ?? []).some(op => op.kind === 'copy' && op.direction === 'in' && op.bytes >= 4096 && !op.pinned)
   ? 'A copy to the GPU still comes from pageable memory. Make the buffer <code>h</code> with <code>cuda.pinned_array</code>, put each batch into it, and copy from it to the GPU.' : '';
 // The runtime finds no missing wait when the CPU writes into pinned memory with NumPy while a copy may
-// still read it. So the page looks at the loop that writes into a buffer h: it must wait for a stream
-// somewhere in its body. It stays silent when it finds no such loop.
+// still read it. So the page looks at a loop that writes into a pinned buffer: it must wait for a stream
+// before its first write. It stays silent when it finds no such loop.
 const indent = line => line.length - line.trimStart().length;
 export function waitsBeforeWrite(source) {
   const text = source.replace(/#.*$/gm, ''), lines = text.split('\n');
@@ -111,7 +111,10 @@ export function waitsBeforeWrite(source) {
     if (!/^\s*(for|while)\b.*:\s*$/.test(line)) continue;
     const body = [];
     for (const inner of lines.slice(i + 1)) { if (inner.trim() && indent(inner) <= indent(line)) break; body.push(inner); }
-    if (body.some(inner => WRITE.test(inner)) && !body.some(inner => /\.synchronize\(\)/.test(inner)))
+    const write = body.findIndex(inner => WRITE.test(inner));
+    // A loop that only fills the buffers, with no copy or launch, needs no wait.
+    const works = body.some(inner => /copy_to_device\(|^\s*\w+\[[^\]]+\]\(/.test(inner));
+    if (works && write >= 0 && !body.slice(0, write).some(inner => /\.synchronize\(\)/.test(inner)))
       return 'Before the CPU writes the next batch into <code>h[j]</code>, wait for its stream with <code>s.synchronize()</code>: a copy from that buffer may still be running. The runtime does not report this missing wait, so the page looks for it.';
   }
   return '';
@@ -123,7 +126,7 @@ export default {
   part: 5,
   pictures: false,
   title: 'A loader for a model',
-  objective: 'Feed a model batch after batch in four steps, and shorten the run in the model at each one.',
+  objective: 'Feed a neural network batch after batch in four steps, and shorten the run in the model at each one.',
   intro: `<p>A loader gets the data of a neural network ready one batch at a time. Here 250,000 samples wait in the CPU’s memory, each a number from 0 to 7. For each batch the CPU gets it ready, a copy takes it to the GPU, and the kernel <code>score</code> adds its samples to a total. Output shows the sum of all samples, 875000.</p>
 <p><code>model.prepare(b)</code> stands for the CPU’s work on a batch, such as unpacking it. In the model it takes 200 µs for each MB, and changes nothing. <code>score</code> starts 1,024 threads, and each adds every 1,024th sample of the batch, from its own number on.</p>
 <p>The program is right from the start, but slow. In this project you shorten it in four steps. Each step begins with your program from the step before. Below Output, the timeline shows where the time goes, and a second picture shows how busy each part of the machine was. The goal of each step is a time.</p>

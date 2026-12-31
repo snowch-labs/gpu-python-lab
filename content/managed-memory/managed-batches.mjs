@@ -27,7 +27,7 @@ print(int(w.sum()))
 export default {
   id: 'managed-batches', kind: 'task', title: 'Managed batches',
   objective: 'Make a loop on managed memory faster in the model, by waiting only where the CPU needs the data.',
-  intro: `<p>A small model learns in 4 steps, one batch at a time. In each step the kernel <code>update</code> moves every weight in <code>w</code> a little, by its gradient in <code>g</code>. Both are managed arrays.</p>
+  intro: `<p>A small neural network learns in 4 steps, one batch at a time. In each step the kernel <code>update</code> moves every weight in <code>w</code> a little, by its gradient in <code>g</code>. Both are managed arrays.</p>
 <p>To follow the learning, the program prints the first weight after each step. The CPU waits for the GPU before each of these prints.</p>`,
   program,
   fix: {

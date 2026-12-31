@@ -8,21 +8,24 @@
 const LAUNCH = /^\s*\w+\[[^\]]+\]\(/, WAIT = /\.synchronize\(\)|\.copy_to_host\(/, PRINT = /^\s*print\(/;
 const indent = line => line.length - line.trimStart().length;
 export function unwaited(source) {
-  const lines = source.replace(/#.*$/gm, '').split('\n');
+  const text = source.replace(/#.*$/gm, ''), lines = text.split('\n');
+  // A print counts when it names a managed array, or any print when the program names none.
+  const names = [...text.matchAll(/^\s*(\w+)\s*=\s*cuda\.managed_array\(/gm)].map(([, name]) => name);
+  const prints = line => PRINT.test(line) && (!names.length || names.some(name => new RegExp(`\\b${name}\\b`).test(line)));
   const said = number => `Line ${number} prints on the CPU while a kernel may still use the managed array. The runtime does not find this, and Output looks right here. On a real GPU the CPU may read old values. Let the CPU wait for the GPU first.`;
   // In the order of the lines.
   let busy = false;
   for (const [i, line] of lines.entries()) {
     if (LAUNCH.test(line)) busy = true;
     else if (WAIT.test(line) && !PRINT.test(line)) busy = false;
-    else if (PRINT.test(line) && busy && !WAIT.test(line)) return said(i + 1);
+    else if (prints(line) && busy && !WAIT.test(line)) return said(i + 1);
   }
   // In a loop, a print before the launch reads what the launch of the round before may still use.
   for (const [i, line] of lines.entries()) {
     if (!/^\s*(for|while) .*:\s*$/.test(line)) continue;
     const body = [];
     for (const [j, inner] of lines.entries()) if (j > i) { if (inner.trim() && indent(inner) <= indent(line)) break; body.push([j, inner]); }
-    const launch = body.findIndex(([, inner]) => LAUNCH.test(inner)), print = body.findIndex(([, inner]) => PRINT.test(inner));
+    const launch = body.findIndex(([, inner]) => LAUNCH.test(inner)), print = body.findIndex(([, inner]) => prints(inner));
     if (launch >= 0 && print >= 0 && print < launch && !body.some(([, inner]) => WAIT.test(inner))) return said(body[print][0] + 1);
   }
   return '';

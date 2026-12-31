@@ -34,7 +34,7 @@ export default {
     goal: `<p>The program is right, but it takes 793 µs in the model. Make it take less than 650 µs:</p>
 <ul>
 <li>Look at the profile below Output first. Which part is busiest, and with what work?</li>
-<li>Keep the 6 steps and the kernel <code>add</code>. In each step, <code>x</code> is still got ready with <code>model.prepare</code>, copied to the GPU and copied back. <code>w</code> is got ready before it is first copied.</li>
+<li>Keep the 6 steps and the kernel <code>add</code>. In each step, the CPU still prepares <code>x</code> with <code>model.prepare</code>, copies it to the GPU and copies it back. Prepare <code>w</code> before its first copy.</li>
 </ul>
 <p>The last line of Output shows the first two numbers of <code>x</code>.</p>`,
     program, wanted: [6, 6], shows: '[6. 6.]', lines: 1,
