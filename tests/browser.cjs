@@ -676,6 +676,13 @@ const layout = () => {
         assert.doesNotMatch(await say(), /In your run/, `${lesson.id}: after a changed program`);
         await back('run'); await page.fill('[data-code]', lesson.program); await run(page); await back('why');
         assert.equal(await page.locator('.map-picture .map-wait').count(), 0, `${lesson.id}: the given program again`);
+        // A changed program that the page does not run leaves the words too.
+        const refused = `${lesson.program}\n@cuda.jit\ndef bad(a):\n    s = cuda.shared.array(32, np.float32)\n    t = cuda.threadIdx.x\n    s[t] = a[t]\n\nbad[1, 512](cuda.to_device(np.ones(512, np.float32)))\n`;
+        await back('run'); await page.fill('[data-code]', refused); await run(page);
+        assert.match(await text(page, 'status'), /^The program was not run\./, `${lesson.id}: refused`);
+        await back('why');
+        assert.equal(await page.locator('.map-picture .map-wait').innerText(), WAIT, `${lesson.id}: after a program that was not run`);
+        assert.doesNotMatch(await say(), /In your run/, `${lesson.id}: after a program that was not run`);
         // A learner who comes back finds the words, and the line that says how to draw the picture.
         await page.reload(); await page.waitForSelector('html[data-ready]'); await rest(page);
         if (!await page.locator('.map').isVisible()) await step(page, 'why');
@@ -683,6 +690,28 @@ const layout = () => {
         assert.equal(await page.locator('.map-picture svg').count(), 0, lesson.id);
         assert.equal(await say(), untagged(lesson.places[0].say), lesson.id);
       }
+      assert.deepEqual(errors, []);
+      await context.close();
+    });
+    // A comparison that fails leaves the learner's own run a success, and step 3 says so at its place.
+    await check('step 3: a comparison that fails leaves the learner\'s run as it was', async () => {
+      const {page, context, errors, go} = await open(live);
+      const lesson = lessons.find(unit => unit.id === 'copy-once'), at = lesson.places.findIndex(place => place.data);
+      // The changed copy of the program stops with an error at its first line.
+      await page.route('**/content/where-the-time-goes/copy-once.mjs', async route => {
+        const reply = await route.fetch(), body = await reply.text(), broken = body.replace("'d = cuda.to_device(x)\\n", "'raise RuntimeError(1)\\nd = cuda.to_device(x)\\n");
+        assert.notEqual(broken, body);
+        await route.fulfill({response: reply, body: broken});
+      });
+      await go(`${lesson.key}/`); await page.check(`input[value=${lesson.right}]`); await step(page, 'run'); await run(page);
+      assert.equal(await text(page, 'status'), 'The program ran to its end. The page could not run the changed copy of the program for step 3.');
+      assert.equal((await text(page, 'output')).trim(), '[8. 8. 8.]');
+      const run1 = await page.locator('.map').evaluate(node => node.run);
+      assert.deepEqual(run1.compare, {});
+      await step(page, 'why');
+      for (let i = 0; i < at; i++) await page.click('.map-next');
+      assert.equal(await page.locator('.map-picture .map-wait').innerText(), 'The page could not run the changed copy of the program. Run the program in step 2 again.');
+      assert.doesNotMatch(await page.locator('.map-say').innerText(), /It takes/);
       assert.deepEqual(errors, []);
       await context.close();
     });

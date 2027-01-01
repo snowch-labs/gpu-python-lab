@@ -208,8 +208,8 @@ export function mountLesson(article, {canRun}) {
     busy = false;
     if (over) return;
     // Step 3 follows the learner's last run of the example: a run of a changed program, or one that
-    // failed, leaves only the words, so that no text says "in your run" about an earlier run.
-    if (unit.map?.live && mode === 'example' && !now.refused) walk.live(drawn);
+    // failed or was not run, leaves only the words, so that no text says "in your run" about an earlier run.
+    if (unit.map?.live && mode === 'example') walk.live(drawn);
     // A program that stops with a missing wait still ran to its end: its lesson is about that error.
     if (!now.missed && mode === 'example' && (!now.error || now.missingWait) && asGiven()) finished(now);
     if (verdict && !now.missed) judged(verdict, source, now);
