@@ -973,6 +973,13 @@ const layout = () => {
       assert.ok((await panel.boundingBox()).y >= 0 && await panel.evaluate(node => node.matches(':popover-open')));
       await page.keyboard.press('Escape');
       for (const {id, trial, shows} of CALLS) { await page.fill('[data-code]', trial + '\n'); await run(page); assert.equal((await text(page, 'output')).trim(), shows, id); }
+      // help() shows an entry's own words first, then Numba's (content/manuals.mjs, HELP), with the hint as typed.
+      const {HELP} = await import('../content/manuals.mjs');
+      for (const {id, inHelp, helpAs, what} of HELP ? CALLS.filter(({inHelp}) => inHelp) : []) {
+        await page.fill('[data-code]', `from numba import cuda\nhelp(${helpAs ?? inHelp})\n`); await run(page);
+        const shown = await text(page, 'output');
+        assert.ok(shown.includes(what) && shown.indexOf(what) < shown.indexOf("Numba's own description:"), id);
+      }
       await context.close();
     });
     await check('the keyboard alone does a lesson, and focus always shows', async () => {

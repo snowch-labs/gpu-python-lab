@@ -7,6 +7,7 @@ import {machineBackend} from './shell/backends.mjs';
 import {defaultText, mountCodeRunner} from './shell/code-runner-host.mjs';
 import {checkPin, openRuntimeFrame} from './shell/runtime-frame.mjs';
 import {preferenceKeys} from './shell/code-runner-settings.mjs';
+import {HELP, HELP_DOCS} from '../content/manuals.mjs';
 
 const root = new URL('../', import.meta.url);
 const TITLE = 'The simulated GPU that runs your programs', LIMIT = 20_000;
@@ -43,6 +44,10 @@ const COMPILER = {
 export const ROOM = /cuMemAllocManaged[\s\S]*CUDA_ERROR_OUT_OF_MEMORY/, FULL = 300e6;
 const READY = 'Getting the simulated GPU ready\u2026', BUILDING = 'Getting the compiler ready for your changed kernel\u2026';
 
+// The runtime's start config. `course` is the name in the lessons for the settings of the runtime's modelled
+// timeline (src/timeline.mjs). `docs` are the Manuals entries' own words for help() (content/manuals.mjs).
+export const CONFIG = {moduleAliases: {course: 'gpu_model'}, ...(HELP ? {docs: HELP_DOCS} : {})};
+
 // Made with the pinned runtime by tools/ready.mjs, so that the course's own kernels need no
 // compiler. The runtime compiles any other kernel.
 const readyMade = () => fetch(new URL('content/ready.json', root)).then(reply => reply.ok ? reply.json() : undefined).catch(() => undefined);
@@ -67,8 +72,7 @@ export function machine(open, {ready = readyMade, warm = () => null} = {}) {
       if (!lost.length) crash(Error(WORDS[code] ?? WORDS.crash));
     });
     asked = true;
-    // `course` is the name in the lessons for the settings of the runtime's modelled timeline (src/timeline.mjs).
-    const reply = await frame.call('start', {ready: await ready(), config: {moduleAliases: {course: 'gpu_model'}}}, (done, all) => stage(`${READY} ${Math.min(99, Math.round(done / all * 100))}%`, 'starting'));
+    const reply = await frame.call('start', {ready: await ready(), config: CONFIG}, (done, all) => stage(`${READY} ${Math.min(99, Math.round(done / all * 100))}%`, 'starting'));
     bytes = reply.memory ?? null;
     running = true;
     // Started while the learner reads: a run that nobody sees makes the first real one quick.
