@@ -20,11 +20,11 @@ const faulty = units.map(({fix}) => fix.program).filter(source => !units.some(({
 const browser = await chromium.launch(process.env.CHROMIUM ? {executablePath: process.env.CHROMIUM} : {}), page = await browser.newPage();
 await page.goto(process.argv[2]);
 const entries = await page.evaluate(async ([programs, faulty, counted]) => {
-  const {available, modeOf} = await import(new URL('app/machine.mjs', document.baseURI)), {openRuntimeFrame} = await import(new URL('app/shell/runtime-frame.mjs', document.baseURI));
+  const {available, modeOf, CONFIG} = await import(new URL('app/machine.mjs', document.baseURI)), {openRuntimeFrame} = await import(new URL('app/shell/runtime-frame.mjs', document.baseURI));
   const frame = openRuntimeFrame((await available()).runtime_url, {title: 'Runtime'});
   await frame.ready;
-  // The name of the timeline's settings in the lessons, as src/machine.mjs gives it.
-  const begin = () => frame.call('start', {compiler: 'early', config: {moduleAliases: {course: 'gpu_model'}}});
+  // The start config of the lessons, as src/machine.mjs gives it.
+  const begin = () => frame.call('start', {compiler: 'early', config: CONFIG});
   await begin();
   const all = {};
   const runs = [...[...new Set(programs)].map(source => [source, false]), ...[...new Set(counted)].map(source => [source, true])];
