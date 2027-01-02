@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: MIT
 import {threadsPicture} from '../threads.mjs';
 
-const map = {arrays: [{name: 'total', values: [0]}], threads: 4, group: 'one block'};
+const map = {arrays: [{name: 'total', values: [0]}], threads: 4, group: 'one warp'};
 export default {
   id: 'lost-counts', title: 'Four threads, one place',
   objective: 'See what happens when several threads change the same number.',
   topics: ['race condition'],
-  intro: `<p>Every thread can have a place of its own in an array. In this program all threads change the same place. The four threads are one block: a group of threads that runs on one SM, a group of cores.</p>
+  intro: `<p>Every thread can have a place of its own in an array. In this program all threads change the same place. The four threads are one warp, so they run each line together.</p>
 <figure class="intro-picture">${threadsPicture(map, {}, 'One place in the GPU’s memory, called total. It holds 0. Below it stand four threads.')}
 <figcaption>Four threads share one place.</figcaption></figure>
 <ul>
@@ -37,17 +37,18 @@ print(total.copy_to_host())
   map,
   places: [
     {from: 10, to: 10, say: 'The array <code>total</code> has one place, and it holds 0. This line starts four threads.'},
-    {from: 6, to: 6, more: true, hold: [0, 0, 0, 0], reads: [0, 1, 2, 3].map(i => [i, 'total', 0]), say: 'First, each thread reads <code>total[0]</code>. All four read at the same time, so each of them gets 0.'},
+    {from: 6, to: 6, more: true, hold: [0, 0, 0, 0], reads: [0, 1, 2, 3].map(i => [i, 'total', 0]), say: 'First, each thread reads <code>total[0]</code>. The four threads are one warp, so they read together, and each of them gets 0.'},
     {from: 6, to: 6, more: true, hold: [1, 1, 1, 1], say: 'Next, each thread adds 1 to the number that it holds. Now every thread holds 1. The place in the GPU’s memory still holds 0.'},
     {from: 6, to: 6, hold: [1, 1, 1, 1], stores: [0, 1, 2, 3].map(i => [i, 'total', 0]), arrays: {total: [1]}, say: 'Last, each thread stores its number. All four store a 1 in the same place, so the place holds 1. Three counts are lost.'},
     {from: 11, to: 11, arrays: {total: [1]}, say: 'The array is copied back to the CPU’s memory, and the program prints 1.'},
   ],
   after: `<h3>Why does this happen?</h3>
-<p>The line <code>total[0] += 1</code> looks like one action, but it has three parts: read, add and store. Another thread can read the old number before the new one is stored.</p>
+<p>The line <code>total[0] += 1</code> looks like one action, but it has three parts: read, add and store. The warp runs each part for all four threads before the next part. So all four read the old number before any new one is stored.</p>
+<p>Threads in other warps or blocks do not move together, but they can come between the parts too.</p>
 <p>This fault is called a <strong>race condition</strong>, or a race for short. Threads use the same place, at least one of them changes it, and the result depends on which thread comes first.</p>
 <p>A race does not always show. On another GPU, or on another day, this program might print 2 or even 4. It is wrong in any case.</p>
 <p class="takeaway"><strong>Remember:</strong> when several threads change the same place with <code>+=</code>, some of the changes can get lost.</p>`,
-  tryIt: 'Change <code>[1, 4]</code> to <code>[4, 4]</code>, so that 16 threads start. Is any count still lost? The simulated GPU runs the four blocks one after another. A real GPU runs them together, so it may show another number.',
+  tryIt: 'Change <code>[1, 4]</code> to <code>[4, 4]</code>, so that 16 threads start. Is any count still lost? The simulated GPU runs the four blocks one after another. A real GPU may run some of them at the same time, so it may show another number.',
   fix: {
     goal: 'This program counts the days that were warmer than 30 degrees. There are four such days, but Output shows 1. The last line adds up all places of <code>hot</code>. Let each thread store its 1 in a place of its own. Change one line.',
     program: `from numba import cuda
