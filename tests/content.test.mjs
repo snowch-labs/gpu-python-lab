@@ -686,3 +686,27 @@ test('a managed array that finds no room after many runs gets it after one fresh
   const other = await runWith(['NameError: x\n']);
   assert.deepEqual([other.outcome.error, other.calls], ['NameError: x\n', 'start run']);
 });
+// CDG-203: step 3 of these lessons draws the learner's own run. Before a run it has only words, which
+// reason from the numbers the model declares; what a run measured comes from `ran`.
+test('step 3 of a picture of the learner\'s run stores no run, and its comparisons are changes to the example', async () => {
+  const {changed, runOf} = await import('../content/timeline.mjs'), live = lessons.filter(lesson => lesson.map?.live);
+  assert.ok(live.length >= 3);
+  for (const lesson of live) {
+    assert.ok(lesson.timeline, `${lesson.key}: a picture of a run needs the run's timeline`);
+    for (const place of lesson.places) {
+      assert.doesNotMatch(place.say, /in your run/i, `${lesson.key}: the words before a run`);
+      if (place.until !== undefined) assert.equal(typeof place.until, 'function', `${lesson.key}: a time of the run comes from the run`);
+      if (place.data) assert.ok(lesson.map.compare?.[place.data], `${lesson.key}: ${place.data}`);
+    }
+    for (const [name, {change, about}] of Object.entries(lesson.map.compare ?? {})) {
+      assert.notEqual(changed(lesson.program, change), lesson.program, `${lesson.key}: ${name}`);
+      assert.match(about, /^with /, `${lesson.key}: ${name}`);
+    }
+  }
+  assert.throws(() => changed('a = 1', [['b', 'c']]), /has no "b"/);
+  // The run as step 3 gets it.
+  const run = runOf({output: '7\n', timeline: {totalUs: 30, ops: [{kind: 'copy', direction: 'in', startUs: 0, endUs: 10, stream: 0, cpuUs: [0, 2]}, {kind: 'kernel', startUs: 10, endUs: 30, stream: 0}]}});
+  assert.deepEqual(run, {output: '7\n', total: 30, rows: {cpu: [[0, 2, 'copy']], disk: [], in: [[0, 10, 'copy', 0]], out: [], sm: [[10, 30, 'kernel', 0]]}, vary: null, compare: {}});
+  // The chapter "Where does the time go?" keeps no stored run.
+  assert.throws(() => readFileSync(new URL('../content/where-the-time-goes/runs.mjs', import.meta.url)));
+});

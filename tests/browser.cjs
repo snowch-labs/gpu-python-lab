@@ -25,6 +25,8 @@ async function check(name, task) {
   if (process.env.ONLY && !new RegExp(process.env.ONLY).test(name)) return;
   try { await task(); console.log(`ok   ${name}`); } catch (error) { failed++; console.log(`FAIL ${name}\n     ${String(error.stack ?? error).split('\n').slice(0, 16).join('\n     ')}`); }
 }
+// The words of a lesson's HTML, as a page shows them: the tags left out, until none is left.
+const untagged = html => { let words = html, before; do { before = words; words = words.replace(/<[^<>]*>/g, ''); } while (words !== before); return words; };
 const contrast = () => {
   const parse = text => (text.match(/[\d.]+/g) ?? []).map(Number), found = [];
   const light = ([r, g, b]) => [r, g, b].map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }).reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
@@ -52,7 +54,7 @@ const layout = () => {
 };
 
 (async () => {
-  const {COURSE, nameOf} = await import('../content/course.mjs'), {solved} = await import('../src/answer.mjs');
+  const {COURSE, nameOf} = await import('../content/course.mjs'), {solved} = await import('../src/answer.mjs'), {WAIT, NO_RUNTIME} = await import('../src/map.mjs');
   const units = COURSE.chapters.flatMap(chapter => chapter.units), lessons = units.filter(unit => !unit.isTask), [first, second] = lessons, task = units.find(unit => unit.isTask);
   const pages = ['', `${COURSE.how.folder}/`, `${COURSE.topics}/`, ...COURSE.chapters.map(item => `${item.folder}/`), ...units.map(unit => `${unit.key}/`), ...COURSE.projects.map(project => `${project.key}/`)];
   const browser = await chromium.launch({executablePath: process.env.CHROMIUM || undefined, args: ['--no-sandbox']});
@@ -140,7 +142,9 @@ const layout = () => {
         for (let at = 1; at <= count; at++) { const now = measure('.map-picture'); maps += now.length > 0; words.push(...now); if (at < count) document.querySelector('.map-next').click(); }
         return {maps, words};
       });
-      assert.equal(maps, lesson.places.length, lesson.id);
+      // A picture of the learner's own run is drawn only from a run.
+      assert.equal(maps, lesson.map.live ? 0 : lesson.places.length, lesson.id);
+      if (lesson.map.live) assert.equal(await page.locator('.map-picture .map-wait').innerText(), NO_RUNTIME, lesson.id);
       for (const [word, size] of words) if (size < 11) small.push(`${lesson.number} ${word} ${size.toFixed(1)}`);
     }
     assert.deepEqual(small, []);
@@ -152,7 +156,7 @@ const layout = () => {
     for (const lesson of lessons) {
       await page.goto(`${plain}${lesson.key}/`);
       const seen = (await page.locator('main').innerText()).replace(/\s+/g, ' '), words = html => html.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/\s+/g, ' ');
-      for (const part of ['Programs cannot run here yet', words(lesson.why['']), ...lesson.places.map(({say}) => words(say)), words(lesson.fix.goal)]) assert.ok(seen.includes(part), `${lesson.id}: ${part}`);
+      for (const part of ['Programs cannot run here yet', words(lesson.why['']), ...lesson.places.map(({say}) => words(say)), words(lesson.fix.goal), ...lesson.map.live ? [NO_RUNTIME] : []]) assert.ok(seen.includes(part), `${lesson.id}: ${part}`);
       assert.equal(await page.locator('[data-run]').isVisible(), false);
     }
     await context.close();
@@ -369,9 +373,10 @@ const layout = () => {
           assert.deepEqual([await page.locator('.map .map-say').count(), await page.locator('.map .map-steps').count(), await page.locator('.map .whole-program').count(), await page.locator('.whole-program .whole-label').count()], [1, 1, 0, 1], unit.id);
           assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.map>:not([hidden])')].filter(node => node.checkVisibility() && node.getBoundingClientRect().right > node.parentNode.getBoundingClientRect().right).map(node => node.className)), [], `${unit.id}: nothing is cut off`);
           // Through the picture, to its end and round to the start.
+          const drawn = unit.map.live ? await page.locator('.map').evaluate(node => node.run) : null;
           for (const place of [...unit.places.slice(1), unit.places[0]]) {
             await page.click('.map-steps button:last-of-type');
-            assert.equal((await page.locator('.map-say').innerText()).replace(/\s+/g, ' ').replace(/^Lines? [\d to]+: /, ''), place.say.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<'), unit.id);
+            assert.equal((await page.locator('.map-say').innerText()).replace(/\s+/g, ' ').replace(/^Lines? [\d to]+: /, ''), untagged(place.say + (drawn && place.ran ? ` ${place.ran(drawn)}` : '')).replace(/&lt;/g, '<'), unit.id);
             assert.equal(await page.locator(width < 768 || unit.map.lanes ? '.map-code .is-here' : '.marker.is-next').count() > 0, true, `${unit.id}: the line is marked`);
             // In a lesson with lanes, each thread's dot stands at its line, dashed where it waits.
             if (unit.map.lanes) assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.map-code .lane-dot')].map(dot => [Number(dot.dataset.t), [...dot.closest('.map-code').children].indexOf(dot.closest('.map-code > div')) + 1, dot.classList.contains('is-waiting')])),
@@ -601,6 +606,112 @@ const layout = () => {
         assert.ok(await page.locator('[data-counts] .counts-table tbody tr').count() >= 4, `step ${i + 1}`);
         if (i < steps.length - 1) await page.click('[data-next-step]');
       }
+      assert.deepEqual(errors, []);
+      await context.close();
+    });
+    // CDG-203: step 3 of these lessons draws the learner's own run, never a stored one.
+    await check('step 3 draws the learner\'s run of the program in step 2, and words before it', async () => {
+      // At 320 px, the narrowest phone, where the words in a picture are smallest.
+      const {page, context, errors, go} = await open(live, {viewport: {width: 320, height: 700}});
+      const {time, MODEL} = await import('../content/timeline.mjs');
+      // A time as a place's words write it, in µs.
+      const us = words => Number(words.replace(/,/g, '').split(' ')[0]) * (words.endsWith('ms') ? 1000 : 1);
+      const near = (got, want, most, what) => assert.ok(Math.abs(got - want) <= most, `${what}: ${got}, and ${want} from elsewhere`);
+      const after = (words, before) => us(new RegExp(`${before} ([\\d.,]+ (?:µs|ms))`).exec(words)[1]);
+      // The numbers of "In your run" against what does not come from the same reading of the run: the times that
+      // Output printed, the total below Output, and the model's declared numbers.
+      const linked = (ms, bytes) => MODEL.copy_cost_us + bytes / (MODEL.link_gbps * 1000);
+      const INDEPENDENT = {
+        'many-copies': (says, run, [hundred, one]) => {
+          near(after(says[1], 'end at'), hundred, 1, 'the 100 copies');
+          near(after(says[2], 'work took') + after(says[2], 'the copy'), one, 2, 'the one copy');
+          assert.match(says[3], new RegExp(`In your run: ${hundred} µs and ${one} µs\\.$`));
+        },
+        'copy-once': (says, run) => {
+          near(after(says[0], 'crossing'), linked(0, 131072), 1, 'one crossing of 128 KB');
+          near(after(says[0], 'copy took'), 131072 / (MODEL.pageable_gbps * 1000), 1, 'the CPU’s copy of 128 KB');
+          near(after(says[2], 'it took'), run.total / 8, 1, 'one round of eight');
+          near(after(says[4], 'It takes'), 2 * (linked(0, 131072) + 131072 / (MODEL.pageable_gbps * 1000)) + 8 * MODEL.kernel_us, 1, 'the work with one copy each way');
+        },
+        'how-small': (says, run, [hundred, one]) => {
+          near(after(says[0], 'it took'), hundred + one, 2, 'this run');
+          near(after(says[1], 'In your run:'), hundred, 0, 'the 100 copies');
+          near(after(says[2], 'In your run:'), one, 0, 'the one copy');
+          near(after(says[3], 'the run takes'), after(says[0], 'it took') + 101 * 20, 10, 'the run at 20 µs');
+        },
+      };
+      const small = () => page.locator('.map-picture svg').evaluateAll(svgs => svgs.flatMap(svg => [...svg.querySelectorAll('text')].filter(node => node.textContent.trim()).map(node => [node.textContent, parseFloat(getComputedStyle(node).fontSize) * svg.getScreenCTM().a])).filter(([, size]) => size < 11));
+      const rects = where => page.locator(`${where} svg rect`).evaluateAll(nodes => nodes.map(node => [node.getAttribute('x'), node.getAttribute('width'), node.getAttribute('class').replace(' is-later', '')]));
+      const dots = where => page.locator(`${where} svg circle`).evaluateAll(nodes => nodes.map(node => [node.getAttribute('cx'), node.getAttribute('cy'), node.getAttribute('class')]));
+      const say = async () => (await page.locator('.map-say').innerText()).replace(/\s+/g, ' ').replace(/^Lines? [\d to]+: /, '');
+      for (const lesson of lessons.filter(unit => unit.map.live)) {
+        await go(`${lesson.key}/`); await page.check(`input[value=${lesson.right}]`); await step(page, 'run'); await run(page);
+        const run1 = await page.locator('.map').evaluate(node => node.run);
+        // The run is the one below Output: the same total, and the same bars or dots.
+        assert.equal(run1.vary ? `${run1.vary.values.length} values` : `${time(run1.total)} in the model`, (await page.locator('[data-counts] .timeline-total').allTextContents())[0], lesson.id);
+        assert.equal(run1.output.trim(), (await text(page, 'output')).trim(), lesson.id);
+        await step(page, 'why');
+        const counts = lesson.timeline.cards.findIndex(({picture}) => picture === (run1.vary ? 'vary' : 'rows')), card = `[data-counts] .counts-card:nth-child(${counts + 1})`;
+        const says = [];
+        for (const [at, place] of lesson.places.entries()) {
+          if (at) await page.click('.map-next');
+          says.push(await say());
+          assert.equal(says.at(-1), untagged(place.say + (place.ran ? ` ${place.ran(run1)}` : '')), `${lesson.id} ${at + 1}`);
+          assert.deepEqual(await small(), [], `${lesson.id} ${at + 1}: words under 11 px`);
+          assert.equal(await page.locator('.map-picture .map-wait').count(), 0, `${lesson.id} ${at + 1}`);
+          if (place.data) {
+            // A comparison: a changed copy of the program, run after the learner's run, on the same scale.
+            const other = run1.compare[place.data];
+            assert.ok(other && other.total < run1.total, `${lesson.id}: ${place.data}`);
+            assert.equal(await page.locator('.map-picture svg rect').count(), Object.values(other.rows).flat().length, lesson.id);
+          } else if (run1.vary) {
+            if (place.upto === run1.vary.values.length) assert.deepEqual(await dots('.map-picture'), await dots(card), `${lesson.id} ${at + 1}`);
+          } else assert.deepEqual(await rects('.map-picture'), await rects(card), `${lesson.id} ${at + 1}`);
+        }
+        INDEPENDENT[lesson.id](says, run1, [...run1.output.matchAll(/: (\d+) µs$/mg)].map(([, n]) => Number(n)));
+        // After a run of a changed program, step 3 says nothing about the earlier run of the given one.
+        const back = async name => { await page.click(`[data-step=${name}] .step-title button`); await rest(page); };
+        await back('run'); await page.fill('[data-code]', `${lesson.program}# changed\n`); await run(page); await back('why');
+        assert.equal(await page.locator('.map-picture .map-wait').innerText(), WAIT, `${lesson.id}: after a changed program`);
+        assert.doesNotMatch(await say(), /In your run/, `${lesson.id}: after a changed program`);
+        await back('run'); await page.fill('[data-code]', lesson.program); await run(page); await back('why');
+        assert.equal(await page.locator('.map-picture .map-wait').count(), 0, `${lesson.id}: the given program again`);
+        // A changed program that the page does not run leaves the words too.
+        const refused = `${lesson.program}\n@cuda.jit\ndef bad(a):\n    s = cuda.shared.array(32, np.float32)\n    t = cuda.threadIdx.x\n    s[t] = a[t]\n\nbad[1, 512](cuda.to_device(np.ones(512, np.float32)))\n`;
+        await back('run'); await page.fill('[data-code]', refused); await run(page);
+        assert.match(await text(page, 'status'), /^The program was not run\./, `${lesson.id}: refused`);
+        await back('why');
+        assert.equal(await page.locator('.map-picture .map-wait').innerText(), WAIT, `${lesson.id}: after a program that was not run`);
+        assert.doesNotMatch(await say(), /In your run/, `${lesson.id}: after a program that was not run`);
+        // A learner who comes back finds the words, and the line that says how to draw the picture.
+        await page.reload(); await page.waitForSelector('html[data-ready]'); await rest(page);
+        if (!await page.locator('.map').isVisible()) await step(page, 'why');
+        assert.equal(await page.locator('.map-picture .map-wait').innerText(), WAIT, lesson.id);
+        assert.equal(await page.locator('.map-picture svg').count(), 0, lesson.id);
+        assert.equal(await say(), untagged(lesson.places[0].say), lesson.id);
+      }
+      assert.deepEqual(errors, []);
+      await context.close();
+    });
+    // A comparison that fails leaves the learner's own run a success, and step 3 says so at its place.
+    await check('step 3: a comparison that fails leaves the learner\'s run as it was', async () => {
+      const {page, context, errors, go} = await open(live);
+      const lesson = lessons.find(unit => unit.id === 'copy-once'), at = lesson.places.findIndex(place => place.data);
+      // The changed copy of the program stops with an error at its first line.
+      await page.route('**/content/where-the-time-goes/copy-once.mjs', async route => {
+        const reply = await route.fetch(), body = await reply.text(), broken = body.replace("'d = cuda.to_device(x)\\n", "'raise RuntimeError(1)\\nd = cuda.to_device(x)\\n");
+        assert.notEqual(broken, body);
+        await route.fulfill({response: reply, body: broken});
+      });
+      await go(`${lesson.key}/`); await page.check(`input[value=${lesson.right}]`); await step(page, 'run'); await run(page);
+      assert.equal(await text(page, 'status'), 'The program ran to its end. The page could not run the changed copy of the program for step 3.');
+      assert.equal((await text(page, 'output')).trim(), '[8. 8. 8.]');
+      const run1 = await page.locator('.map').evaluate(node => node.run);
+      assert.deepEqual(run1.compare, {});
+      await step(page, 'why');
+      for (let i = 0; i < at; i++) await page.click('.map-next');
+      assert.equal(await page.locator('.map-picture .map-wait').innerText(), 'The page could not run the changed copy of the program. Run the program in step 2 again.');
+      assert.doesNotMatch(await page.locator('.map-say').innerText(), /It takes/);
       assert.deepEqual(errors, []);
       await context.close();
     });

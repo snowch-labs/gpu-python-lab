@@ -43,6 +43,15 @@ Before the page runs a program of a lesson, a chapter task or a project, it look
 of its own number in a shared array, and a block has more threads than places (`outsideShared` in `content/shared-places.mjs`).
 Then it says so and runs nothing. It stays silent when the program does not show this without doubt.
 
+`map.live` makes step 3 draw the learner's own run of the program as given, as CDG-203 asks: recorded
+output is not lesson content. `map.timeline(place, run)` gets that run: its Output, total, bars, `vary` and
+`compare` (`runOf` in `content/timeline.mjs`). Before a run, without a runtime and on paper, step 3 shows
+each place's `say` and the line "Run the program in step 2, as given, to draw this picture from your run." Without a runtime the line is `NO_RUNTIME` in `src/map.mjs`. So `say`
+holds only words and the model's declared numbers, written as reasoning ("100 copies pay 100 times
+10 µs"). A place's `ran(run)` adds what the run measured, and its `until` is a function of the run. A
+comparison is `map.compare.name = {change: [[old, new]], about}`, a changed copy of the example: the page
+runs it once after the learner's run, says so first, and a place with `data: 'name'` draws it.
+
 `map.layers` draws step 3 as a KV cache, a table for each layer: `content/layers.mjs` says what a place can hold.
 
 `map.cycles` draws step 3 with a picture of `content/cycles.mjs`. The numbers there are written down from a run of

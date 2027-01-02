@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: MIT
-import {keep, timelinePicture} from '../timeline.mjs';
-import {RUNS} from './runs.mjs';
+import {keep, time, timelinePicture} from '../timeline.mjs';
 
-const run = RUNS.copy_once, kept = RUNS.copy_once_kept;
-const round = run.rows.cpu[1][1], second = run.rows.cpu[3][1];
+// Step 3 draws the learner's run (src/map.mjs). In the CPU's row each copy has a bar: the first two are
+// the CPU's work on the copy to the GPU and on the copy back of the first round.
+const round = run => run.rows.cpu[1][1], second = run => run.rows.cpu[3][1];
+const LOOP = 'for k in range(8):\n    d = cuda.to_device(x)\n    step[128, 256](d)\n    x = d.copy_to_host()';
 export default {
   id: 'copy-once', title: 'Copy once, run many times',
   objective: 'Keep data on the GPU between kernels, and see what part of the time the kernel takes.',
@@ -43,13 +44,21 @@ print(x[:3])
     shows: ['491 µs in the model', '491 µs in the model'],
   },
   mapIntro: 'Watch the first two rounds of the loop on the timeline of the model.',
-  map: {timeline: ({until, data = run, say}) => timelinePicture(data.rows, {total: run.total, until, label: say})},
+  // The same work with one copy each way, a changed copy of the program that runs after the learner's run.
+  map: {live: true, compare: {kept: {change: [[LOOP, 'd = cuda.to_device(x)\nfor k in range(8):\n    step[128, 256](d)\nx = d.copy_to_host()']], about: 'with one copy to the GPU before the loop and one back after it'}},
+    timeline: ({until, data, say}, run) => {
+      const shown = data ? run.compare[data] : run;
+      return shown ? timelinePicture(shown.rows, {total: run.total, until: until(run), label: say}) : '<p class="map-wait">The page could not run the changed copy of the program. Run the program in step 2 again.</p>';
+    }},
   places: [
-    {from: 12, to: 12, until: run.rows.in[0][1], say: 'The array crosses the link to the GPU in 14 µs. Before that the CPU copies it into a buffer of the driver, which takes 7 µs more.'},
-    {from: 13, to: 13, until: run.rows.sm[0][1], say: 'The kernel runs for 20 µs. Only now do the SMs have work.'},
-    {from: 14, to: 14, until: round, say: 'The array crosses back, and the CPU copies it out of the driver’s buffer. The first round of the loop is done, and it took about 61 µs.'},
+    {from: 12, to: 12, until: run => run.rows.in[0][1], say: 'The CPU copies the array into a buffer of the driver. Then the array crosses the link to the GPU.',
+      ran: ({rows: {cpu, in: copies}}) => `In your run the CPU’s copy took ${time(cpu[0][1] - cpu[0][0])}, and the crossing ${time(copies[0][1] - copies[0][0])}.`},
+    {from: 13, to: 13, until: run => run.rows.sm[0][1], say: 'In the model a kernel runs for 20 µs. Only now do the SMs have work.'},
+    {from: 14, to: 14, until: round, say: 'The array crosses back, and the CPU copies it out of the driver’s buffer. The first round of the loop is done.',
+      ran: run => `In your run it took ${time(round(run))}.`},
     {from: 11, to: 14, until: second, say: 'The second round does the same again: the same 128 KB to the GPU, a kernel, the same 128 KB back.'},
-    {from: 11, to: 14, until: run.total, data: kept, say: 'Here is the same work with one copy to the GPU before the loop, and one back after it, on the same scale. It takes 201 µs, and the kernels take most of it.'},
+    {from: 11, to: 14, until: run => run.total, data: 'kept', say: 'Here is the same work with one copy to the GPU before the loop, and one back after it, on the same scale. The page runs this changed copy of the program after yours: <code>d = cuda.to_device(x)</code> moves above line 11, and <code>x = d.copy_to_host()</code> below the loop.',
+      ran: ({compare: {kept}}) => kept ? `It takes ${time(kept.total)}, and the 8 kernels of 20 µs take most of it.` : ''},
   ],
   after: `<h3>Where does the time go?</h3>
 <p>The array does not change between rounds on the CPU. So every copy after the first one moves bytes that the GPU already had.</p>
