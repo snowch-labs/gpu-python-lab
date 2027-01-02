@@ -39,9 +39,9 @@ export function launchPicture({blocks, threads}, label) {
     const warps = Array.from({length: count}, (_, k) => {
       const y = 150 + 46 * k, from = first + 32 * k, to = Math.min(first + threads, from + 32) - 1;
       const slots = Array.from({length: 32}, (_, s) => from + s <= to
-        ? `<g class="cell"><rect x="${n(left + 8 + s * slot)}" y="${y + 6}" width="${n(slot - .4)}" height="14"/></g>`
-        : `<rect class="warp-empty" x="${n(left + 8 + s * slot)}" y="${y + 6}" width="${n(slot - .4)}" height="14"/>`).join('');
-      return `<text class="s" x="${n(left + 8)}" y="${y}">warp ${k}: ${from} to ${to}</text>${slots}`;
+        ? `<g class="cell"><rect x="${n(left + 8 + s * slot)}" y="${y + 6}" width="${n(slot - 1)}" height="14"/></g>`
+        : `<rect class="warp-empty" x="${n(left + 8 + s * slot)}" y="${y + 6}" width="${n(slot - 1)}" height="14"/>`).join('');
+      return `<text class="s" x="${n(left + 8)}" y="${y}">warp ${k}: ${from} to ${to}</text><g class="slots">${slots}</g>`;
     }).join('');
     return `<rect class="block" x="${n(left + 4)}" y="40" width="${n(wide - 8)}" height="50" rx="8"/><text class="t" x="${n(middle)}" y="60" text-anchor="middle">Block ${b}</text><text class="s" x="${n(middle)}" y="79" text-anchor="middle">threads ${first} to ${first + threads - 1}</text>
 <path class="move is-on" d="M${n(middle)} 92V108" marker-end="url(#launch-tip)"/>

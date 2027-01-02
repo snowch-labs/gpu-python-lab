@@ -145,6 +145,8 @@ html:not(.can-run) .needs-runtime,html.can-run .no-runtime{display:none!importan
 .cycles-swatch.is-V{background:var(--line)}.cycles-swatch.is-M{background:var(--ink)}.cycles-swatch.is-B{background:var(--done)}
 .cycles-swatch:is(.is-T,.is-U,.is-F){border:1px solid var(--muted)}.cycles-swatch.is-E{background:var(--soft);outline:1px solid var(--line);outline-offset:-1px}
 .cache-map .cell .is-empty{fill:none;stroke-dasharray:3 3}
+/* The launch picture's slots are about 4 units wide: a thin line keeps a gap between them. */
+.gpu-map .slots .cell rect,.gpu-map .slots .warp-empty{stroke-width:.6}
 .gpu-map .room{fill:none;stroke:var(--line);stroke-width:1.2;stroke-dasharray:4 3}
 .gpu-map .is-first{fill:none;stroke:var(--accent);stroke-width:2.5}.gpu-map .is-place{fill:var(--accent)}
 /* In an opening the picture has a margin inside its frame, so its small words need more: 11 px at a width of 320 px. */
