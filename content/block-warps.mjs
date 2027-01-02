@@ -30,7 +30,8 @@ ${give}${rows}</svg>`;
 
 // The whole chapter in one still picture: a launch of `blocks` blocks of `threads` threads. Each block runs
 // on one SM, and each SM cuts its block into warps of 32. The numbers are those of cuda.grid(1), so a
-// warp never mixes the threads of two blocks. A small box is a thread, and a dashed box an empty place in a warp. Grey bars are cores in every picture.
+// warp never mixes the threads of two blocks. A small box is a thread, and a dashed box an empty place in a warp.
+// Grey bars are kept for cores, as in the pictures of later lessons.
 export function launchPicture({blocks, threads}, label) {
   const wide = (318 - 6 * (blocks - 1)) / blocks, count = Math.ceil(threads / 32), slot = (wide - 16) / 32;
   const parts = Array.from({length: blocks}, (_, b) => {
@@ -39,7 +40,7 @@ export function launchPicture({blocks, threads}, label) {
       const y = 150 + 46 * k, from = first + 32 * k, to = Math.min(first + threads, from + 32) - 1;
       const slots = Array.from({length: 32}, (_, s) => from + s <= to
         ? `<g class="cell"><rect x="${n(left + 8 + s * slot)}" y="${y + 6}" width="${n(slot - .4)}" height="14"/></g>`
-        : `<rect class="room" x="${n(left + 8 + s * slot)}" y="${y + 6}" width="${n(slot - .4)}" height="14"/>`).join('');
+        : `<rect class="warp-empty" x="${n(left + 8 + s * slot)}" y="${y + 6}" width="${n(slot - .4)}" height="14"/>`).join('');
       return `<text class="s" x="${n(left + 8)}" y="${y}">warp ${k}: ${from} to ${to}</text>${slots}`;
     }).join('');
     return `<rect class="block" x="${n(left + 4)}" y="40" width="${n(wide - 8)}" height="50" rx="8"/><text class="t" x="${n(middle)}" y="60" text-anchor="middle">Block ${b}</text><text class="s" x="${n(middle)}" y="79" text-anchor="middle">threads ${first} to ${first + threads - 1}</text>
