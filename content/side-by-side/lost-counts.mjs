@@ -43,10 +43,9 @@ print(total.copy_to_host())
     {from: 11, to: 11, arrays: {total: [1]}, say: 'The array is copied back to the CPU’s memory, and the program prints 1.'},
   ],
   after: `<h3>Why does this happen?</h3>
-<p>The line <code>total[0] += 1</code> looks like one action, but it has three parts: read, add and store. The warp runs each part for all four threads before the next part. So all four read the old number before any new one is stored.</p>
-<p>Threads in other warps or blocks do not move together, but they can come between the parts too.</p>
-<p>This fault is called a <strong>race condition</strong>, or a race for short. Threads use the same place, at least one of them changes it, and the result depends on which thread comes first.</p>
-<p>A race does not always show. On another GPU, or on another day, this program might print 2 or even 4. It is wrong in any case.</p>
+<p>The line <code>total[0] += 1</code> looks like one action, but it has three parts: read, add and store. Picture a wait after each part, as after each line in “A warp moves together”. Then all four threads read the old number before any new one is stored.</p>
+<p>This fault is called a <strong>race condition</strong>, or a race for short. Threads use the same place, at least one of them changes it, and the result depends on the order in which the threads read and store.</p>
+<p>The wait after each part is only a picture. On some GPUs the threads of a warp go on by themselves, and threads of other warps or blocks never wait for this one. So on another GPU this program might print 2 or even 4. It is wrong in any case.</p>
 <p class="takeaway"><strong>Remember:</strong> when several threads change the same place with <code>+=</code>, some of the changes can get lost.</p>`,
   tryIt: 'Change <code>[1, 4]</code> to <code>[4, 4]</code>, so that 16 threads start. Is any count still lost? The simulated GPU runs the four blocks one after another. A real GPU may run some of them at the same time, so it may show another number.',
   fix: {
