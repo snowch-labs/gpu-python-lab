@@ -28,6 +28,28 @@ export function blockPicture({sm: threads, rows: memory}, {from, warp = null, va
 ${give}${rows}</svg>`;
 }
 
+// The whole chapter in one still picture: a launch of `blocks` blocks of `threads` threads. Each block runs
+// on one SM, and each SM cuts its block into warps of 32. The numbers are those of cuda.grid(1), so a
+// warp never mixes the threads of two blocks. A small box is a thread, and a grey box an empty place in a warp.
+export function launchPicture({blocks, threads}, label) {
+  const wide = (318 - 6 * (blocks - 1)) / blocks, count = Math.ceil(threads / 32), slot = (wide - 16) / 32;
+  const parts = Array.from({length: blocks}, (_, b) => {
+    const left = 1 + b * (wide + 6), middle = left + wide / 2, first = b * threads;
+    const warps = Array.from({length: count}, (_, k) => {
+      const y = 150 + 46 * k, from = first + 32 * k, to = Math.min(first + threads, from + 32) - 1;
+      const slots = Array.from({length: 32}, (_, s) => from + s <= to
+        ? `<g class="cell"><rect x="${n(left + 8 + s * slot)}" y="${y + 6}" width="${n(slot - .4)}" height="14"/></g>`
+        : `<rect class="core" x="${n(left + 8 + s * slot)}" y="${y + 6}" width="${n(slot - .4)}" height="14"/>`).join('');
+      return `<text class="s" x="${n(left + 8)}" y="${y}">warp ${k}: ${from} to ${to}</text>${slots}`;
+    }).join('');
+    return `<rect class="block" x="${n(left + 4)}" y="40" width="${n(wide - 8)}" height="50" rx="8"/><text class="t" x="${n(middle)}" y="60" text-anchor="middle">Block ${b}</text><text class="s" x="${n(middle)}" y="79" text-anchor="middle">threads ${first} to ${first + threads - 1}</text>
+<path class="move is-on" d="M${n(middle)} 92V108" marker-end="url(#launch-tip)"/>
+<rect class="chip" x="${n(left)}" y="112" width="${n(wide)}" height="${46 * count + 22}" rx="12"/><text class="t" x="${n(left + 8)}" y="132">SM ${b}</text>${warps}`;
+  }).join('');
+  return `<svg class="gpu-map" viewBox="0 0 320 ${46 * count + 138}" role="img" aria-label="${label}">${tip('launch-tip')}
+<text class="c" x="160" y="22" text-anchor="middle">[${blocks}, ${threads}]: ${blocks} blocks of ${threads} threads</text>${parts}</svg>`;
+}
+
 export function drawBlock(box, map) {
   return place => { box.innerHTML = blockPicture(map, place); };
 }

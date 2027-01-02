@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: MIT
 import {threadsPicture} from '../threads.mjs';
 
-const BASKET = [2, 0, 2, 1], map = {arrays: [{name: 'kinds', values: BASKET}, {name: 'counts', values: [0, 0, 0]}], threads: 4, group: 'one block'};
+const BASKET = [2, 0, 2, 1], map = {arrays: [{name: 'kinds', values: BASKET}, {name: 'counts', values: [0, 0, 0]}], threads: 4, group: 'one warp'};
 export default {
   id: 'count-by-kind', title: 'Count without a loss',
   objective: 'Let several threads add to the same place, one after the other.',
   topics: ['atomic', 'histogram'],
-  intro: `<p>When several threads add to the same place, counts can get lost. This program counts without a loss. Four pieces of fruit lie in a basket. The array <code>kinds</code> has a number for each piece: 0 is an apple, 1 is a pear and 2 is a plum. The array <code>counts</code> has one place for each kind, in the same order. The four threads are one block. It runs on one SM, a group of cores.</p>
+  intro: `<p>When several threads add to the same place, counts can get lost. This program counts without a loss. Four pieces of fruit lie in a basket. The array <code>kinds</code> has a number for each piece: 0 is an apple, 1 is a pear and 2 is a plum. The array <code>counts</code> has one place for each kind, in the same order. The four threads are one warp, so they run each line together. On line 8, threads that want the same place take turns.</p>
 <figure class="intro-picture">${threadsPicture(map, {}, 'Two arrays in the GPU’s memory. The array kinds holds 2, 0, 2 and 1. The array counts has three places that hold 0. Below stand four threads.')}
 <figcaption>Each thread looks at one piece of fruit.</figcaption></figure>
 <ul>
