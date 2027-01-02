@@ -38,7 +38,7 @@ export default {
     {from: 9, to: 9, show: ['python', 'values', 'out', 'to-gpu'], mark: ['out'], say: 'The four zeros are copied to the GPU’s memory. The program calls this second array <code>out</code>.'},
     {from: 10, to: 10, more: true, show: [...all, 'send'], mark: ['gpu-code'], say: '<strong>First, the code goes to the GPU.</strong> The GPU cannot run Python. So the CPU translates <code>store</code> into code for the GPU, and sends that code to the GPU’s memory.'},
     {from: 10, to: 10, more: true, show: all, mark: ['gpu-code', 'busy'], say: '<strong>Then the GPU gets its work.</strong> One run of a kernel is called a <strong>thread</strong>. Threads start in groups, and such a group is a block. The numbers <code>[1, 1]</code> ask for one block with one thread in it.'},
-    {from: 10, to: 10, show: [...all, 'store'], mark: ['busy', 'out-values'], out: stored, say: '<strong>Now the thread runs line 6.</strong> The GPU gives the block to one SM (streaming multiprocessor), a group of cores. One core does the work of the thread. The thread stores 42 in <code>out[0]</code>.'},
+    {from: 10, to: 10, show: [...all, 'store'], mark: ['busy', 'out-values'], out: stored, say: '<strong>Now the thread runs line 6.</strong> The GPU gives the block to one SM (streaming multiprocessor), a group of cores. The SM does the work of the thread. The thread stores 42 in <code>out[0]</code>.'},
     {from: 11, to: 11, show: [...all, 'copy', 'to-cpu'], mark: ['copy', 'copy-values'], out: stored, say: 'The array is copied back to the CPU’s memory, and <code>print</code> shows this copy. <code>values</code> still holds four zeros.'},
   ],
   after: `<h3>Why copy the result back?</h3>

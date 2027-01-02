@@ -38,7 +38,13 @@ export default {
 <li>the kernel looks at all 48 hours</li>
 <li>an hour below 10 degrees counts as cold, and an hour with 20 degrees or more counts as warm. All other hours are mild</li>
 <li>no hour gets lost</li>
+<li>the threads of a warp take the same way: work out <code>k</code> without an <code>if</code>. Only the test that a thread has an hour stays</li>
 </ul>`,
+    // A thread works out its kind in one line, so that the threads of a warp take the same way. Only the test of i stays.
+    refuse(source) {
+      const lines = source.split('\n').map(line => line.replace(/#.*/, '')).filter(line => /\b(el)?if\b/.test(line) && !/^\s*if\s+i\s*</.test(line));
+      return lines.length ? 'The kernel still has an <code>if</code> for the kind of an hour, so the threads of a warp take different ways. Work out <code>k</code> in one line. <code>t // 10</code> is 0 for a cold hour, 1 for a mild one, and 2 or more for a warm one. <code>min</code> gives the smaller of two numbers.' : '';
+    },
     program, wanted, shows: `[${wanted.map(n => String(n).padStart(2)).join(' ')}]`,
     again: {find: new RegExp(HOURS[3]), put: OTHER, wanted: kinds(HOURS.with(3, OTHER)), words: 'The three counts are right, but the program is wrong for other temperatures. Let the kernel count the hours in <code>temps</code>.'},
     // Says what is still wrong, from the numbers that the program printed.
@@ -53,8 +59,8 @@ export default {
       return wrong < 0 ? '' : `All 48 hours are counted, but Output has ${got[wrong]} ${NAMES[wrong]} hours, and there are ${wanted[wrong]}. An hour with exactly 10 degrees is mild, and one with exactly 20 degrees is warm.`;
     },
     race: 'On a real GPU this program could lose some of the changes. Several threads change the same place with <code>+=</code>. The simulated GPU runs one block after another, so the fault does not show here.',
-    solution: [['        else:\n            k = 1\n        # For a warm hour,\n        # k should be 2.', '        elif t < 20:\n            k = 1\n        else:\n            k = 2'], ['out[k] += 1', 'cuda.atomic.add(out, k, 1)'], ['count[2, 8](temps, out)', 'count[6, 8](temps, out)']],
-    pass: 'Your threads sorted 48 hours into three kinds, and counted them all in one launch. Programs count the colours of a photo in the same way.',
+    solution: [['        if t < 10:\n            k = 0\n        else:\n            k = 1\n        # For a warm hour,\n        # k should be 2.', '        # t // 10 is 0 for a\n        # cold hour, 1 for a mild\n        # one, and 2 or more for\n        # a warm one.\n        k = t // 10\n        k = min(k, 2)'], ['out[k] += 1', 'cuda.atomic.add(out, k, 1)'], ['count[2, 8](temps, out)', 'count[6, 8](temps, out)']],
+    pass: 'Your threads sorted 48 hours into three kinds, and counted them all in one launch. Every thread of a warp ran the same lines, so none waited for another. Programs count the colours of a photo in the same way.',
   },
   done: 'This was the last page of the chapter “Threads side by side”. You can let threads count together without a loss, and you know when some of them wait.',
 };
