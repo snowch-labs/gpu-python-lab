@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 const HOURS = ['7, 6, 5, 5, 6, 8, 11, 14', '17, 19, 21, 23, 24, 24, 22, 20', '18, 16, 14, 12, 11, 10, 9, 8', '8, 7, 7, 6, 7, 9, 12, 16', '19, 22, 25, 27, 28, 27, 25, 23', '20, 18, 15, 13, 12, 11, 10, 9'];
 const numbers = rows => rows.join().split(',').map(Number), kinds = rows => numbers(rows).reduce((sums, t) => sums.with(Math.min(Math.trunc(t / 10), 2), sums[Math.min(Math.trunc(t / 10), 2)] + 1), [0, 0, 0]);
-const OTHER = '3, 4, 5, 6, 7, 21, 22, 13', wanted = kinds(HOURS), program = `from numba import cuda
+const OTHER = '3, 4, 5, 6, 7, 21, 34, 13', wanted = kinds(HOURS), program = `from numba import cuda
 import numpy as np
 
 @cuda.jit
@@ -30,7 +30,7 @@ const NAMES = ['cold', 'mild', 'warm'];
 export default {
   id: 'warm-hours', kind: 'task', title: 'Count cold, mild and warm hours',
   objective: 'Sort the hours of two days by their temperature, and count them.',
-  intro: '<p>A weather station wrote down the temperature every hour for two days. That makes 48 numbers. The array <code>out</code> has three places: place 0 is for cold hours, place 1 for mild hours and place 2 for warm hours.</p>',
+  intro: '<p>A weather station wrote down the temperature every hour for two days. That makes 48 numbers, and none is below 0. The array <code>out</code> has three places: place 0 is for cold hours, place 1 for mild hours and place 2 for warm hours.</p>',
   program,
   fix: {
     goal: `<p>The program is not finished. Change it, so that:</p>
@@ -40,10 +40,13 @@ export default {
 <li>no hour gets lost</li>
 <li>the threads of a warp take the same way: work out <code>k</code> without an <code>if</code>. Only the test that a thread has an hour stays</li>
 </ul>`,
-    // A thread works out its kind in one line, so that the threads of a warp take the same way. Only the test of i stays.
+    // A thread works out its kind without an if, so that the threads of a warp take the same way. Only the test of i
+    // against the size of the array stays, in any of its usual forms. Strings, comments and the CPU's lines do not count.
     refuse(source) {
-      const lines = source.split('\n').map(line => line.replace(/#.*/, '')).filter(line => /\b(el)?if\b/.test(line) && !/^\s*if\s+i\s*</.test(line));
-      return lines.length ? 'The kernel still has an <code>if</code> for the kind of an hour, so the threads of a warp take different ways. Work out <code>k</code> in one line. <code>t // 10</code> is 0 for a cold hour, 1 for a mild one, and 2 or more for a warm one. <code>min</code> gives the smaller of two numbers.' : '';
+      const kernel = source.match(/@cuda\.jit[^\n]*\n\s*def [^\n]*\n((?:[ \t]+[^\n]*\n|[ \t]*\n)*)/)?.[1] ?? source;
+      const bounds = /^\s*if\s*\(?\s*(?:i\s*(?:<|>=)\s*[\w.()[\]]+|[\w.()[\]]+\s*(?:>|<=)\s*i)\s*\)?\s*:/;
+      const left = kernel.split('\n').map(line => line.replace(/(['"]).*?\1/g, '').replace(/#.*/, '').replace(bounds, ''));
+      return left.some(line => /\b(el)?if\b/.test(line)) ? 'The kernel still has an <code>if</code> for the kind of an hour, so the threads of a warp take different ways. Work out <code>k</code> without an <code>if</code>. <code>t // 10</code> is 0 for a cold hour, 1 for a mild one, and 2 or more for a warm one. <code>min</code> gives the smaller of two numbers.' : '';
     },
     program, wanted, shows: `[${wanted.map(n => String(n).padStart(2)).join(' ')}]`,
     again: {find: new RegExp(HOURS[3]), put: OTHER, wanted: kinds(HOURS.with(3, OTHER)), words: 'The three counts are right, but the program is wrong for other temperatures. Let the kernel count the hours in <code>temps</code>.'},
@@ -60,7 +63,7 @@ export default {
     },
     race: 'On a real GPU this program could lose some of the changes. Several threads change the same place with <code>+=</code>. The simulated GPU runs one block after another, so the fault does not show here.',
     solution: [['        if t < 10:\n            k = 0\n        else:\n            k = 1\n        # For a warm hour,\n        # k should be 2.', '        # t // 10 is 0 for a\n        # cold hour, 1 for a mild\n        # one, and 2 or more for\n        # a warm one.\n        k = t // 10\n        k = min(k, 2)'], ['out[k] += 1', 'cuda.atomic.add(out, k, 1)'], ['count[2, 8](temps, out)', 'count[6, 8](temps, out)']],
-    pass: 'Your threads sorted 48 hours into three kinds, and counted them all in one launch. Every thread of a warp ran the same lines, so none waited for another. Programs count the colours of a photo in the same way.',
+    pass: 'Your threads sorted 48 hours into three kinds, and counted them all in one launch. Each thread worked out its kind on the same lines, so a warp took different ways only at the test of <code>i</code>. Programs count the colours of a photo in the same way.',
   },
   done: 'This was the last page of the chapter “Threads side by side”. You can let threads count together without a loss, and you know when some of them wait.',
 };

@@ -710,3 +710,16 @@ test('step 3 of a picture of the learner\'s run stores no run, and its compariso
   // The chapter "Where does the time go?" keeps no stored run.
   assert.throws(() => readFileSync(new URL('../content/where-the-time-goes/runs.mjs', import.meta.url)));
 });
+
+test('chapter 2: the task refuses an if for the kind of an hour, and takes the test of i in its usual forms', () => {
+  const fix = units.find(item => item.id === 'warm-hours').fix, answer = solved(fix);
+  const swap = (from, to) => { assert.ok(answer.includes(from), from); return answer.replace(from, to); };
+  assert.ok(fix.refuse(fix.program), 'the given program');
+  assert.equal(fix.refuse(answer), '', 'the answer');
+  for (const test of ['if i < len(temps):', 'if (i < temps.size):', 'if temps.size > i:', 'if i < temps.shape[0]:']) assert.equal(fix.refuse(swap('if i < temps.size:', test)), '', test);
+  assert.equal(fix.refuse(swap('if i < temps.size:', 'if i >= temps.size: return\n    if i < temps.size:')), '', 'an early return');
+  assert.equal(fix.refuse(answer.replace('print(', 'print("if", ')), '', 'a string on the CPU');
+  assert.equal(fix.refuse(swap('k = min(k, 2)', 'k = (t >= 10) + (t >= 20)')), '', 'comparisons added up');
+  assert.ok(fix.refuse(swap('k = min(k, 2)', 'k = 0 if t < 10 else 1')), 'an if inside a line');
+  assert.ok(fix.refuse(swap('if i < temps.size:', 'if i < temps.size and temps[i] >= 20:')), 'a test of i with more after it');
+});
