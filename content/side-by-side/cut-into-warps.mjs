@@ -9,7 +9,7 @@ export default {
   topics: ['warp'],
   intro: `<p>A launch starts blocks of threads, and each block runs on one SM, a group of cores. The SM cuts its block into groups of up to 32 threads. Such a group is called a <strong>warp</strong>. This picture shows the whole path of a launch of two blocks. The rest of this chapter looks at one warp at a time.</p>
 <figure class="intro-picture">${launchPicture({blocks: 2, threads: 40}, 'A launch of two blocks of 40 threads. Block 0 has the threads 0 to 39 and goes to SM 0. Block 1 has the threads 40 to 79 and goes to SM 1. Each SM cuts its block into two warps. In SM 0, warp 0 has the threads 0 to 31, and warp 1 has the threads 32 to 39 and 24 empty places. In SM 1, warp 0 has the threads 40 to 71, and warp 1 has the threads 72 to 79 and 24 empty places.')}
-<figcaption>Each small box is a thread, not a core. A grey box is an empty place in a warp. The program below starts only block 0.</figcaption></figure>
+<figcaption>Each small box is a thread, not a core. A dashed box is an empty place in a warp. The program below starts only block 0.</figcaption></figure>
 <ul>
 <li>Line 11: <code>[1, 40]</code> starts one block of 40 threads.</li>
 <li>Line 6 gives each thread its number, <code>i</code>.</li>
